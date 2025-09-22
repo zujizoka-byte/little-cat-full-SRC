@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Question extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'quiz_id',
+        'question_text',
+        'instruction',
+        'question_type',
+        'question_data',
+        'correct_answer',
+        'points',
+        'order_index',
+        'level',
+        'category_id',
+        'grade_level',
+    ];
+
+    protected $casts = [
+        'question_data' => 'array',
+        'correct_answer' => 'array',
+        'points' => 'integer',
+        'order_index' => 'integer',
+    ];
+
+    public function quiz()
+    {
+        return $this->belongsTo(Quiz::class);
+    }
+
+    public function options()
+    {
+        return $this->hasMany(QuestionOption::class)->orderBy('order_index');
+    }
+
+    public function userAnswers()
+    {
+        return $this->hasMany(UserAnswer::class);
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+}

@@ -1,0 +1,263 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Quiz;
+use App\Models\QuizAttempt;
+use App\Models\QuizAttemptAnswer;
+use App\Models\Question;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+class QuizController extends Controller
+{
+    public function index(Request $request)
+    {
+        $week = $request->get('week', 1);
+
+        $quizzes = Quiz::where('is_active', true)
+            ->where('week_number', $week)
+            ->with(['questions' => function ($query) {
+                $query->inRandomOrder();
+            }])
+            ->get();
+
+        return Inertia::render('Quiz/Index', [
+            'quizzes' => $quizzes,
+            'currentWeek' => $week,
+            'totalWeeks' => 36,
+        ]);
+    }
+
+    public function show(Quiz $quiz)
+    {
+        // Load all questions randomly, limit to 10
+        // Force fresh query to avoid caching
+        $questions = Question::where('quiz_id', $quiz->id)
+            ->with('options')
+            ->inRandomOrder()
+            ->limit(10)
+            ->get();
+
+        return Inertia::render('Quiz/Show', [
+            'quiz' => $quiz,
+            'questions' => $questions,
+        ]);
+    }
+
+    public function start(Quiz $quiz)
+    {
+        // Load questions randomly with fresh query
+        $questions = Question::where('quiz_id', $quiz->id)
+            ->with('options')
+            ->inRandomOrder()
+            ->get();
+
+        // Create a new attempt
+        $attempt = QuizAttempt::create([
+            'user_id' => auth()->id(),
+            'quiz_id' => $quiz->id,
+            'total_questions' => $questions->count(),
+            'started_at' => now(),
+        ]);
+
+        return Inertia::render('Quiz/Start', [
+            'quiz' => $quiz->load('questions'),
+            'questions' => $questions,
+            'attempt' => $attempt,
+        ]);
+    }
+
+    public function submit(Request $request, Quiz $quiz)
+    {
+        // Create a new quiz attempt
+        $attempt = QuizAttempt::create([
+            'user_id' => auth()->id(),
+            'quiz_id' => $quiz->id,
+            'total_questions' => count($request->answers),
+            'started_at' => now(),
+        ]);
+
+        $answers = $request->answers;
+        $score = 0;
+        $totalQuestions = count($answers);
+
+        // Load questions for this attempt (random order) with options
+        $questions = Question::whereIn('id', array_keys($answers))
+            ->with('options')
+            ->inRandomOrder()
+            ->get();
+
+        foreach ($questions as $question) {
+            $userAnswer = $answers[$question->id] ?? null;
+            $isCorrect = $this->checkAnswer($question, $userAnswer);
+
+            if ($isCorrect) {
+                $score += $question->points;
+            }
+
+            // Store user answer (old structure for compatibility)
+            $attempt->userAnswers()->create([
+                'question_id' => $question->id,
+                'answer_data' => $userAnswer,
+                'is_correct' => $isCorrect,
+                'points_earned' => $isCorrect ? $question->points : 0,
+            ]);
+
+            // Store detailed answer for reporting
+            $this->storeDetailedAnswer($attempt, $question, $userAnswer, $isCorrect);
+        }
+
+        // Calculate time taken
+        $timeTaken = $attempt->started_at ? now()->diffInSeconds($attempt->started_at) : 0;
+
+        // Update attempt
+        $attempt->update([
+            'score' => $score,
+            'total_questions' => $totalQuestions,
+            'time_taken' => $timeTaken,
+            'is_completed' => true,
+            'completed_at' => now(),
+        ]);
+
+        // Award stars based on score
+        $starsEarned = max(1, intval(($score / $totalQuestions) * 5)); // 1-5 stars
+        auth()->user()->increment('stars', $starsEarned);
+
+        return Inertia::render('Quiz/Result', [
+            'quiz' => $quiz,
+            'attempt' => $attempt->load('attemptAnswers.question'),
+            'starsEarned' => $starsEarned,
+        ]);
+    }
+
+    private function checkAnswer($question, $userAnswer)
+    {
+        $correctAnswer = $question->correct_answer;
+
+        switch ($question->question_type) {
+            case 'multiple_choice':
+            case 'image_selection':
+                return $userAnswer === $correctAnswer['value'];
+
+            case 'fill_blank':
+                return (int)$userAnswer === (int)$correctAnswer['value'];
+
+            case 'drag_drop':
+            case 'ordering':
+                return json_encode($userAnswer) === json_encode($correctAnswer['value']);
+
+            case 'true_false':
+                return $userAnswer === $correctAnswer['value'];
+
+            case 'comparison':
+                return $userAnswer === $correctAnswer['value'];
+
+            case 'calculation':
+                return (int)$userAnswer === (int)$correctAnswer['value'];
+
+            case 'fill_sequence':
+                // For fill_sequence, userAnswer should be comma-separated values
+                $userAnswers = is_array($userAnswer) ? $userAnswer : explode(',', $userAnswer);
+                $correctAnswers = explode(',', $correctAnswer['value']);
+                sort($userAnswers);
+                sort($correctAnswers);
+                return $userAnswers === $correctAnswers;
+
+            case 'select_number':
+                // For select_number, userAnswer is an array of selected numbers
+                $userAnswers = is_array($userAnswer) ? $userAnswer : explode(',', $userAnswer);
+                $correctAnswers = explode(',', $correctAnswer['value']);
+
+                // Convert to strings and sort for comparison
+                $userAnswers = array_map('strval', $userAnswers);
+                $correctAnswers = array_map('strval', $correctAnswers);
+                sort($userAnswers);
+                sort($correctAnswers);
+
+                return $userAnswers === $correctAnswers;
+
+            case 'sort_numbers':
+                // For sort_numbers, userAnswer is an array of numbers in order
+                $userAnswers = is_array($userAnswer) ? $userAnswer : explode(',', $userAnswer);
+                $correctAnswers = is_array($correctAnswer['value']) ? $correctAnswer['value'] : explode(',', $correctAnswer['value']);
+
+                // Convert to integers for comparison
+                $userAnswers = array_map('intval', $userAnswers);
+                $correctAnswers = array_map('intval', $correctAnswers);
+
+                return $userAnswers === $correctAnswers;
+
+            default:
+                return false;
+        }
+    }
+
+    private function storeDetailedAnswer($attempt, $question, $userAnswer, $isCorrect)
+    {
+        $questionOptionId = null;
+        $answerText = null;
+        $answerData = null;
+
+        // Xác định loại câu trả lời và lưu phù hợp
+        switch ($question->question_type) {
+            case 'multiple_choice':
+            case 'image_selection':
+            case 'true_false':
+            case 'comparison':
+                // Tìm question_option_id nếu có
+                if (is_string($userAnswer)) {
+                    $option = $question->options()
+                        ->where('content', $userAnswer)
+                        ->first();
+                    $questionOptionId = $option?->id;
+                }
+                $answerText = $userAnswer;
+                break;
+
+            case 'fill_blank':
+            case 'calculation':
+                $answerText = $userAnswer;
+                break;
+
+            case 'fill_sequence':
+                $answerText = is_array($userAnswer) ? implode(',', $userAnswer) : $userAnswer;
+                break;
+
+            case 'select_number':
+                // For select_number, userAnswer is an array of selected numbers
+                $answerText = is_array($userAnswer) ? implode(',', $userAnswer) : $userAnswer;
+                $answerData = $userAnswer; // Store as JSON for detailed analysis
+                break;
+
+            case 'sort_numbers':
+                // For sort_numbers, userAnswer is an array of numbers in order
+                $answerText = is_array($userAnswer) ? implode(',', $userAnswer) : $userAnswer;
+                $answerData = $userAnswer; // Store as JSON for detailed analysis
+                break;
+
+            case 'drag_drop':
+            case 'ordering':
+                $answerData = $userAnswer;
+                break;
+
+            default:
+                $answerText = $userAnswer;
+                break;
+        }
+
+        // Lưu vào bảng quiz_attempt_answers
+        QuizAttemptAnswer::create([
+            'quiz_attempt_id' => $attempt->id,
+            'user_id' => auth()->id(),
+            'quiz_id' => $attempt->quiz_id,
+            'question_id' => $question->id,
+            'question_option_id' => $questionOptionId,
+            'answer_text' => $answerText,
+            'answer_data' => $answerData,
+            'is_correct' => $isCorrect,
+            'points_earned' => $isCorrect ? $question->points : 0,
+            'answered_at' => now(),
+        ]);
+    }
+}
