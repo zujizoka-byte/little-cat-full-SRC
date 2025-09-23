@@ -58,7 +58,7 @@ class MultipleChoiceTestSeeder extends Seeder
             $options = $this->generateCountOptions($count);
 
             $questions[] = [
-                'text' => "Có bao nhiêu {$item} trong hình?",
+                'question_text' => "Có bao nhiêu {$item} trong hình?",
                 'question_data' => [
                     'type' => 'counting',
                     'correct_count' => $count,
@@ -80,7 +80,7 @@ class MultipleChoiceTestSeeder extends Seeder
             $options = $this->generateCalculationOptions($result);
 
             $questions[] = [
-                'text' => "{$a} + {$b} = ?",
+                'question_text' => "{$a} + {$b} = ?",
                 'question_data' => [
                     'type' => 'addition',
                     'operand1' => $a,
@@ -103,7 +103,7 @@ class MultipleChoiceTestSeeder extends Seeder
             $options = $this->generateCalculationOptions($result);
 
             $questions[] = [
-                'text' => "{$a} - {$b} = ?",
+                'question_text' => "{$a} - {$b} = ?",
                 'question_data' => [
                     'type' => 'subtraction',
                     'operand1' => $a,
@@ -126,7 +126,7 @@ class MultipleChoiceTestSeeder extends Seeder
             $options = $this->generateComparisonOptions($a, $b);
 
             $questions[] = [
-                'text' => "Số {$a} so với số {$b} như thế nào?",
+                'question_text' => "Số {$a} so với số {$b} như thế nào?",
                 'question_data' => [
                     'type' => 'comparison',
                     'number1' => $a,
@@ -149,7 +149,7 @@ class MultipleChoiceTestSeeder extends Seeder
             $options = $this->generateMinMaxOptions($numbers, $target);
 
             $questions[] = [
-                'text' => "Trong các số " . implode(', ', $numbers) . ", số " . ($isLargest ? 'lớn nhất' : 'nhỏ nhất') . " là:",
+                'question_text' => "Trong các số " . implode(', ', $numbers) . ", số " . ($isLargest ? 'lớn nhất' : 'nhỏ nhất') . " là:",
                 'question_data' => [
                     'type' => 'min_max',
                     'numbers' => $numbers,
@@ -172,7 +172,7 @@ class MultipleChoiceTestSeeder extends Seeder
             $options = $this->generatePositionOptions($sequence['numbers'], $target);
 
             $questions[] = [
-                'text' => "Trong dãy số {$sequence['display']}, số đứng sau số {$target} là số:",
+                'question_text' => "Trong dãy số {$sequence['display']}, số đứng sau số {$target} là số:",
                 'question_data' => [
                     'type' => 'sequence_position',
                     'sequence' => $sequence['numbers'],
@@ -190,7 +190,7 @@ class MultipleChoiceTestSeeder extends Seeder
         foreach ($questions as $questionData) {
             $question = Question::create([
                 'quiz_id' => $quiz->id,
-                'question_text' => $questionData['text'],
+                'question_text' => $questionData['question_text'],
                 'question_type' => 'multiple_choice',
                 'question_data' => $questionData['question_data'],
                 'correct_answer' => $questionData['correct_answer'],
@@ -208,6 +208,7 @@ class MultipleChoiceTestSeeder extends Seeder
         $quiz->update(['total_questions' => count($questions)]);
 
         $this->command->info("Created Multiple Choice quiz with ID {$quiz->id} and " . count($questions) . " questions");
+        $this->command->info("Category ID: {$mathCategory->id}, Grade Level: grade_1");
     }
 
     private function generateCountOptions($correctCount)
@@ -343,7 +344,8 @@ class MultipleChoiceTestSeeder extends Seeder
     private function createQuestionOptions($question, $options)
     {
         foreach ($options as $index => $option) {
-            $isCorrect = $option === $question->correct_answer['value'];
+            $correctAnswer = is_array($question->correct_answer) ? $question->correct_answer['value'] : $question->correct_answer;
+            $isCorrect = $option === $correctAnswer;
 
             QuestionOption::create([
                 'question_id' => $question->id,

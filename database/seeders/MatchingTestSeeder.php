@@ -30,7 +30,7 @@ class MatchingTestSeeder extends Seeder
                 'topic' => 'Ghép nối',
                 'difficulty' => 1,
                 'time_limit' => 600, // 10 phút
-                'total_questions' => 50,
+                'total_questions' => 100,
                 'is_active' => true,
             ]);
         }
@@ -47,11 +47,11 @@ class MatchingTestSeeder extends Seeder
             Question::whereIn('id', $oldQuestionIds)->delete();
         }
 
-        // Tạo 50 câu hỏi Matching với các dạng khác nhau
+        // Tạo 100 câu hỏi Matching với các dạng khác nhau
         $questions = [];
 
-        // Câu hỏi ghép nối số với số (10 câu)
-        for ($i = 1; $i <= 10; $i++) {
+        // Câu hỏi ghép nối số với số (20 câu)
+        for ($i = 1; $i <= 20; $i++) {
             $leftItems = $this->generateNumberPairs(4);
             $rightItems = $this->shuffleArray($leftItems);
 
@@ -70,8 +70,8 @@ class MatchingTestSeeder extends Seeder
             ];
         }
 
-        // Câu hỏi ghép nối số với hình dạng (10 câu)
-        for ($i = 11; $i <= 20; $i++) {
+        // Câu hỏi ghép nối số với hình dạng (20 câu)
+        for ($i = 21; $i <= 40; $i++) {
             $leftItems = $this->generateNumberShapePairs(4);
             $rightItems = $this->shuffleArray(array_column($leftItems, 'shape'));
 
@@ -90,8 +90,8 @@ class MatchingTestSeeder extends Seeder
             ];
         }
 
-        // Câu hỏi ghép nối màu sắc với từ (10 câu)
-        for ($i = 21; $i <= 30; $i++) {
+        // Câu hỏi ghép nối màu sắc với từ (20 câu)
+        for ($i = 41; $i <= 60; $i++) {
             $leftItems = $this->generateColorWordPairs(4);
             $rightItems = $this->shuffleArray(array_column($leftItems, 'word'));
 
@@ -110,8 +110,8 @@ class MatchingTestSeeder extends Seeder
             ];
         }
 
-        // Câu hỏi ghép nối phép tính với kết quả (10 câu)
-        for ($i = 31; $i <= 40; $i++) {
+        // Câu hỏi ghép nối phép tính với kết quả (20 câu)
+        for ($i = 61; $i <= 80; $i++) {
             $leftItems = $this->generateCalculationPairs(4);
             $rightItems = $this->shuffleArray(array_column($leftItems, 'result'));
 
@@ -130,8 +130,8 @@ class MatchingTestSeeder extends Seeder
             ];
         }
 
-        // Câu hỏi ghép nối từ với hình ảnh (10 câu)
-        for ($i = 41; $i <= 50; $i++) {
+        // Câu hỏi ghép nối từ với hình ảnh (20 câu)
+        for ($i = 81; $i <= 100; $i++) {
             $leftItems = $this->generateWordImagePairs(4);
             $rightItems = $this->shuffleArray(array_column($leftItems, 'image'));
 

@@ -57,7 +57,7 @@ class ComparisonTestSeeder extends Seeder
                 'topic' => 'So sánh số',
                 'difficulty' => 1,
                 'time_limit' => 600, // 10 phút
-                'total_questions' => 50,
+                'total_questions' => 100,
                 'is_active' => true,
             ]);
         }
@@ -67,11 +67,11 @@ class ComparisonTestSeeder extends Seeder
             ->where('question_type', 'comparison')
             ->delete();
 
-        // Tạo 50 câu hỏi Comparison với các dạng khác nhau
+        // Tạo 100 câu hỏi Comparison với các dạng khác nhau
         $questions = [];
 
-        // Câu hỏi so sánh cơ bản (20 câu)
-        for ($i = 1; $i <= 20; $i++) {
+        // Câu hỏi so sánh cơ bản (40 câu)
+        for ($i = 1; $i <= 40; $i++) {
             $leftNumber = rand(1, 10);
             $rightNumber = rand(1, 10);
 
@@ -92,8 +92,8 @@ class ComparisonTestSeeder extends Seeder
             ];
         }
 
-        // Câu hỏi so sánh với số bằng nhau (10 câu)
-        for ($i = 21; $i <= 30; $i++) {
+        // Câu hỏi so sánh với số bằng nhau (20 câu)
+        for ($i = 41; $i <= 60; $i++) {
             $number = rand(1, 10);
 
             $questions[] = [
@@ -106,8 +106,8 @@ class ComparisonTestSeeder extends Seeder
             ];
         }
 
-        // Câu hỏi so sánh với số lớn hơn (10 câu)
-        for ($i = 31; $i <= 40; $i++) {
+        // Câu hỏi so sánh với số lớn hơn (20 câu)
+        for ($i = 61; $i <= 80; $i++) {
             $leftNumber = rand(5, 10);
             $rightNumber = rand(1, $leftNumber - 1);
 
@@ -121,8 +121,8 @@ class ComparisonTestSeeder extends Seeder
             ];
         }
 
-        // Câu hỏi so sánh với số nhỏ hơn (10 câu)
-        for ($i = 41; $i <= 50; $i++) {
+        // Câu hỏi so sánh với số nhỏ hơn (20 câu)
+        for ($i = 81; $i <= 100; $i++) {
             $leftNumber = rand(1, 5);
             $rightNumber = rand($leftNumber + 1, 10);
 

@@ -27,7 +27,8 @@ export default defineConfig({
         host: '0.0.0.0',
         port: 5175,
         hmr: {
-            host: 'localhost',
+            host: 'litlecat.dev.com',
+            port: 5175,
         },
     },
     build: {

@@ -38,15 +38,15 @@ class SelectNumberTestSeeder extends Seeder
     }
 
     /**
-     * Generate 130 select number questions in range 0-20
+     * Generate 100 select number questions in range 0-20
      */
     private function generateSelectNumberQuestions()
     {
         $questions = [];
         $questionIndex = 1;
 
-        // 1. Số chẵn (20 câu)
-        for ($i = 0; $i < 20; $i++) {
+        // 1. Số chẵn (15 câu)
+        for ($i = 0; $i < 15; $i++) {
             $numbers = $this->generateRandomNumbers(5, 0, 20);
             $evenNumbers = array_filter($numbers, function($n) { return $n % 2 == 0; });
 
@@ -66,8 +66,8 @@ class SelectNumberTestSeeder extends Seeder
             ];
         }
 
-        // 2. Số lẻ (20 câu)
-        for ($i = 0; $i < 20; $i++) {
+        // 2. Số lẻ (15 câu)
+        for ($i = 0; $i < 15; $i++) {
             $numbers = $this->generateRandomNumbers(5, 0, 20);
             $oddNumbers = array_filter($numbers, function($n) { return $n % 2 == 1; });
 
@@ -87,8 +87,8 @@ class SelectNumberTestSeeder extends Seeder
             ];
         }
 
-        // 3. Số đứng trước số X (15 câu)
-        for ($i = 0; $i < 15; $i++) {
+        // 3. Số đứng trước số X (10 câu)
+        for ($i = 0; $i < 10; $i++) {
             $numbers = $this->generateRandomNumbers(6, 1, 20);
             $targetNumber = rand(2, 19); // Số đích (không phải 0 hoặc 20)
             $beforeNumber = $targetNumber - 1;
@@ -108,8 +108,8 @@ class SelectNumberTestSeeder extends Seeder
             ];
         }
 
-        // 4. Số đứng sau số X (15 câu)
-        for ($i = 0; $i < 15; $i++) {
+        // 4. Số đứng sau số X (10 câu)
+        for ($i = 0; $i < 10; $i++) {
             $numbers = $this->generateRandomNumbers(6, 0, 19);
             $targetNumber = rand(0, 18); // Số đích (không phải 20)
             $afterNumber = $targetNumber + 1;
@@ -129,8 +129,8 @@ class SelectNumberTestSeeder extends Seeder
             ];
         }
 
-        // 5. Số lớn hơn X (10 câu)
-        for ($i = 0; $i < 10; $i++) {
+        // 5. Số lớn hơn X (8 câu)
+        for ($i = 0; $i < 8; $i++) {
             $numbers = $this->generateRandomNumbers(6, 0, 20);
             $threshold = rand(5, 15);
             $greaterThan = array_filter($numbers, function($n) use ($threshold) { return $n > $threshold; });
@@ -150,8 +150,8 @@ class SelectNumberTestSeeder extends Seeder
             ];
         }
 
-        // 6. Số nhỏ hơn X (10 câu)
-        for ($i = 0; $i < 10; $i++) {
+        // 6. Số nhỏ hơn X (8 câu)
+        for ($i = 0; $i < 8; $i++) {
             $numbers = $this->generateRandomNumbers(6, 0, 20);
             $threshold = rand(5, 15);
             $lessThan = array_filter($numbers, function($n) use ($threshold) { return $n < $threshold; });
@@ -171,8 +171,8 @@ class SelectNumberTestSeeder extends Seeder
             ];
         }
 
-        // 7. Số trong khoảng X-Y (10 câu)
-        for ($i = 0; $i < 10; $i++) {
+        // 7. Số trong khoảng X-Y (8 câu)
+        for ($i = 0; $i < 8; $i++) {
             $numbers = $this->generateRandomNumbers(6, 0, 20);
             $min = rand(3, 8);
             $max = rand($min + 2, 15);
@@ -193,8 +193,8 @@ class SelectNumberTestSeeder extends Seeder
             ];
         }
 
-        // 8. Những số đứng trước số X (15 câu)
-        for ($i = 0; $i < 15; $i++) {
+        // 8. Những số đứng trước số X (8 câu)
+        for ($i = 0; $i < 8; $i++) {
             $targetNumber = rand(5, 15); // Số đích ở giữa để có nhiều số đứng trước
             $numbers = $this->generateRandomNumbers(8, 0, $targetNumber - 1); // Chỉ tạo số nhỏ hơn targetNumber
 
@@ -222,8 +222,8 @@ class SelectNumberTestSeeder extends Seeder
             ];
         }
 
-        // 9. Những số đứng sau số X (15 câu)
-        for ($i = 0; $i < 15; $i++) {
+        // 9. Những số đứng sau số X (8 câu)
+        for ($i = 0; $i < 8; $i++) {
             $targetNumber = rand(3, 12); // Số đích ở đầu để có nhiều số đứng sau
             $numbers = $this->generateRandomNumbers(8, $targetNumber + 1, 20); // Chỉ tạo số lớn hơn targetNumber
 
@@ -286,7 +286,7 @@ class SelectNumberTestSeeder extends Seeder
                 'topic' => 'Số học cơ bản',
                 'difficulty' => 1,
                 'time_limit' => 600, // 10 phút
-                'total_questions' => 130,
+                'total_questions' => 100,
                 'is_active' => true,
             ]);
         }
@@ -296,7 +296,7 @@ class SelectNumberTestSeeder extends Seeder
             ->where('question_type', 'select_number')
             ->delete();
 
-        // Tạo 130 câu hỏi Select Number với các dạng khác nhau
+        // Tạo 100 câu hỏi Select Number với các dạng khác nhau
         $questions = $this->generateSelectNumberQuestions();
 
         foreach ($questions as $questionData) {
@@ -325,6 +325,6 @@ class SelectNumberTestSeeder extends Seeder
             }
         }
 
-        $this->command->info('Created 130 Select Number questions successfully!');
+        $this->command->info('Created 100 Select Number questions successfully!');
     }
 }

@@ -33,16 +33,16 @@ class FillSequenceTestSeeder extends Seeder
             ]);
         }
 
-        // Xóa tất cả câu hỏi fill_sequence cũ trong toàn bộ database
-        $fillSequenceQuestionIds = Question::where('question_type', 'fill_sequence')->pluck('id');
+        // Xóa các câu hỏi fill_sequence cũ của quiz này
+        $oldQuestionIds = Question::where('quiz_id', $quiz->id)
+            ->where('question_type', 'fill_sequence')
+            ->pluck('id');
 
-        if ($fillSequenceQuestionIds->count() > 0) {
-            // Xóa các QuestionOption liên quan
-            QuestionOption::whereIn('question_id', $fillSequenceQuestionIds)->delete();
-            // Xóa các câu hỏi fill_sequence
-            Question::where('question_type', 'fill_sequence')->delete();
-
-            $this->command->info("Đã xóa " . $fillSequenceQuestionIds->count() . " câu hỏi fill_sequence cũ");
+        if ($oldQuestionIds->count() > 0) {
+            // Xóa question_options trước
+            QuestionOption::whereIn('question_id', $oldQuestionIds)->delete();
+            // Sau đó xóa questions
+            Question::whereIn('id', $oldQuestionIds)->delete();
         }
 
         // Tạo 100 câu hỏi Fill Sequence với phạm vi 1-20, không trùng lặp
