@@ -6,7 +6,7 @@ use Illuminate\Database\Seeder;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuestionOption;
-use App\Models\Category;
+use App\Models\Subject;
 
 class FillBlankTestSeeder extends Seeder
 {
@@ -134,10 +134,10 @@ class FillBlankTestSeeder extends Seeder
 
     public function run(): void
     {
-        // Lấy category Toán
-        $mathCategory = Category::where('slug', 'toan')->first();
-        if (!$mathCategory) {
-            $this->command->error('Category "Toán" not found. Please run CategorySeeder first.');
+        // Lấy subject Toán
+        $mathSubject = Subject::where('slug', 'toan')->first();
+        if (!$mathSubject) {
+            $this->command->error('Subject "Toán" not found. Please run SubjectSeeder first.');
             return;
         }
 
@@ -147,7 +147,6 @@ class FillBlankTestSeeder extends Seeder
         if (!$quiz) {
             $quiz = Quiz::create([
                 'title' => 'Fill Blank Test Quiz',
-                'week_number' => 2,
                 'topic' => 'Mathematics',
                 'difficulty' => 1,
                 'time_limit' => 30,
@@ -174,7 +173,7 @@ class FillBlankTestSeeder extends Seeder
                 'correct_answer' => $questionData['correct_answer'],
                 'points' => $questionData['points'],
                 'order_index' => $questionData['order_index'],
-                'category_id' => $mathCategory->id,
+                'subject_id' => $mathSubject->id,
                 'grade_level' => 'grade_1',
             ]);
 

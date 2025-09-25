@@ -9,10 +9,12 @@ class Province extends Model
 {
     protected $fillable = [
         'id',
+        'province_code',
         'name',
-        'name_slug',
-        'full_name',
-        'type',
+        'short_name',
+        'code',
+        'place_type',
+        'country',
     ];
 
     public $incrementing = false;

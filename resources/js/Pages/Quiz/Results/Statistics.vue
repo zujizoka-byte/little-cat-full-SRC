@@ -123,7 +123,6 @@
           >
             <div class="flex-1">
               <div class="font-semibold text-gray-800">{{ week.quiz.title }}</div>
-              <div class="text-sm text-gray-600">Tuần {{ week.quiz.week_number }}</div>
             </div>
             <div class="flex items-center space-x-6">
               <div class="text-center">
@@ -160,7 +159,7 @@
 
 <script setup>
 import { Link } from '@inertiajs/vue3'
-import { route } from '@/helpers/route'
+import { route } from 'ziggy-js'
 
 defineProps({
   overall: Object,

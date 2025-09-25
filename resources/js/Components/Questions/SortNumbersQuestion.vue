@@ -70,16 +70,6 @@
           </button>
         </div>
       </div>
-
-      <!-- Answer Display -->
-      <div v-if="selectedNumbers.length === shuffledNumbers.length" class="text-center">
-        <div class="bg-purple-50 rounded-xl p-6">
-          <h4 class="text-lg font-semibold text-purple-700 mb-2">Kết quả cuối cùng:</h4>
-          <div class="text-2xl font-bold text-purple-800">
-            {{ selectedNumbers.join(' → ') }}
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </template>

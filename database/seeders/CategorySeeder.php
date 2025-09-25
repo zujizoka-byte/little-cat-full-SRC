@@ -2,19 +2,19 @@
 
 namespace Database\Seeders;
 
-use App\Models\Category;
+use App\Models\Subject;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
-class CategorySeeder extends Seeder
+class SubjectSeeder extends Seeder
 {
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
-        $categories = [
+        $subjects = [
             [
                 'name' => 'Toán',
                 'slug' => 'toan',
@@ -32,10 +32,10 @@ class CategorySeeder extends Seeder
             ],
         ];
 
-        foreach ($categories as $category) {
-            Category::updateOrCreate(
-                ['slug' => $category['slug']],
-                $category
+        foreach ($subjects as $subject) {
+            Subject::updateOrCreate(
+                ['slug' => $subject['slug']],
+                $subject
             );
         }
     }

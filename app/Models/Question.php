@@ -19,7 +19,7 @@ class Question extends Model
         'points',
         'order_index',
         'level',
-        'category_id',
+        'subject_id',
         'grade_level',
     ];
 
@@ -45,8 +45,8 @@ class Question extends Model
         return $this->hasMany(UserAnswer::class);
     }
 
-    public function category()
+    public function subject()
     {
-        return $this->belongsTo(Category::class);
+        return $this->belongsTo(Subject::class);
     }
 }

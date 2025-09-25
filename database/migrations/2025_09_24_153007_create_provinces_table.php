@@ -13,11 +13,16 @@ return new class extends Migration
     {
         Schema::create('provinces', function (Blueprint $table) {
             $table->integer('id')->primary();
-            $table->string('name')->nullable();
-            $table->string('name_slug')->nullable();
-            $table->string('full_name')->nullable();
-            $table->string('type', 50)->nullable();
+            $table->string('province_code', 2);
+            $table->string('name');
+            $table->string('short_name');
+            $table->string('code', 5);
+            $table->string('place_type');
+            $table->string('country', 10);
             $table->timestamps();
+
+            $table->unique('province_code');
+            $table->unique('code');
         });
     }
 

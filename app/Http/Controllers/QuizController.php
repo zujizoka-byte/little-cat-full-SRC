@@ -13,19 +13,35 @@ class QuizController extends Controller
 {
     public function index(Request $request)
     {
+        $gradeLevel = $request->get('grade_level');
+        $subjectId = $request->get('subject_id');
         $week = $request->get('week', 1);
 
-        $quizzes = Quiz::where('is_active', true)
-            ->where('week_number', $week)
-            ->with(['questions' => function ($query) {
+        $query = Quiz::where('is_active', true);
+
+        // Filter by grade level if provided
+        if ($gradeLevel) {
+            $query->whereHas('questions', function ($q) use ($gradeLevel) {
+                $q->where('grade_level', $gradeLevel);
+            });
+        }
+
+        // Filter by subject if provided
+        if ($subjectId) {
+            $query->whereHas('questions', function ($q) use ($subjectId) {
+                $q->where('subject_id', $subjectId);
+            });
+        }
+
+        $quizzes = $query->with(['questions' => function ($query) {
                 $query->inRandomOrder();
             }])
             ->get();
 
         return Inertia::render('Quiz/Index', [
             'quizzes' => $quizzes,
-            'currentWeek' => $week,
-            'totalWeeks' => 36,
+            'selectedGrade' => $gradeLevel,
+            'selectedSubject' => $subjectId,
         ]);
     }
 
@@ -120,14 +136,9 @@ class QuizController extends Controller
             'completed_at' => now(),
         ]);
 
-        // Award stars based on score
-        $starsEarned = max(1, intval(($score / $totalQuestions) * 5)); // 1-5 stars
-        auth()->user()->increment('stars', $starsEarned);
-
         return Inertia::render('Quiz/Result', [
             'quiz' => $quiz,
             'attempt' => $attempt->load('attemptAnswers.question'),
-            'starsEarned' => $starsEarned,
         ]);
     }
 

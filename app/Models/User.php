@@ -22,10 +22,10 @@ class User extends Authenticatable
         'email',
         'password',
         'avatar',
-        'stars',
-        'current_week',
         'phone',
         'type',
+        'province_id',
+        'ward_id',
     ];
 
     /**

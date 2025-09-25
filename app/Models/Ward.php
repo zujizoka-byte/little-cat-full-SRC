@@ -8,24 +8,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Ward extends Model
 {
     protected $fillable = [
-        'id',
-        'province_id',
+        'ward_code',
         'name',
-        'slug',
-        'type',
-        'name_with_type',
-        'path',
-        'path_with_type',
+        'province_code',
     ];
-
-    public $incrementing = false;
-    protected $keyType = 'integer';
 
     /**
      * Get the province that owns the ward.
      */
     public function province(): BelongsTo
     {
-        return $this->belongsTo(Province::class, 'province_id', 'id');
+        return $this->belongsTo(Province::class, 'province_code', 'province_code');
     }
 }

@@ -1,21 +1,6 @@
 <template>
   <div class="min-h-screen bg-gradient-to-br from-blue-100 to-purple-100">
-    <!-- Header -->
-    <header class="bg-white shadow-lg">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center py-4">
-          <Link href="/" class="text-3xl font-bold text-purple-600 font-display">
-            🧮 Math Quiz Fun
-          </Link>
-          <div class="flex items-center space-x-4">
-            <div class="flex items-center space-x-2">
-              <span class="text-yellow-500 text-2xl">⭐</span>
-              <span class="font-bold text-lg">{{ auth.user.stars }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
+    <Header />
 
     <!-- Main Content -->
     <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -131,7 +116,8 @@
 <script setup>
 import { computed } from 'vue'
 import { Link } from '@inertiajs/vue3'
-import { route } from '@/helpers/route'
+import { route } from 'ziggy-js'
+import Header from '@/Components/Layouts/Header.vue'
 
 const props = defineProps({
   attempts: Object,

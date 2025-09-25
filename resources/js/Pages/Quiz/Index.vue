@@ -1,50 +1,21 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
-    <header class="bg-white/80 backdrop-blur-md shadow-xl border-b border-white/20 sticky top-0 z-50">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center py-6">
-          <Link href="/" class="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent font-display hover:scale-105 transition-transform duration-300">🧮 Math Quiz Fun</Link>
-          <div class="flex items-center space-x-6">
-            <div class="bg-gradient-to-r from-blue-100 to-purple-100 px-4 py-2 rounded-full shadow-md">
-              <span class="text-sm font-semibold text-gray-700">
-                <span class="text-purple-600">Tuần:</span> {{ currentWeek }}
-              </span>
-            </div>
-            <div class="flex items-center space-x-2 bg-gradient-to-r from-yellow-100 to-orange-100 px-4 py-2 rounded-full shadow-md">
-              <span class="text-yellow-500 text-2xl animate-pulse">⭐</span>
-              <span class="font-bold text-lg text-orange-600">{{ auth.user.stars }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
+  <div class="min-h-screen bg-white">
+    <Header />
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div class="text-center mb-12">
-        <h2 class="text-5xl font-display bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-4">
-          Bài Quiz Tuần {{ currentWeek }}
-        </h2>
-        <p class="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-          Chọn một bài quiz để bắt đầu luyện tập các kỹ năng toán học!
-        </p>
-      </div>
-
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         <div
           v-for="quiz in quizzes"
           :key="quiz.id"
-          class="quiz-card group relative bg-white/70 backdrop-blur-sm rounded-2xl p-8 cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 hover:scale-105 border border-white/30 overflow-hidden"
+          class="quiz-card group relative bg-white/80 backdrop-blur-sm rounded-2xl p-8 cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 hover:scale-105 border border-white/30 overflow-hidden"
           @click="startQuiz(quiz)"
         >
-          <!-- Background gradient overlay -->
-          <div class="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-purple-500/5 to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+          <!-- Background overlay (no gradient) -->
+          <div class="absolute inset-0 bg-primary-100/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
 
           <!-- Content -->
           <div class="relative z-10">
             <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
-                <span class="text-white text-xl font-bold">{{ quiz.id }}</span>
-              </div>
               <div class="flex space-x-1">
                 <span
                   v-for="i in 3"
@@ -79,16 +50,16 @@
             </div>
 
             <div class="text-center">
-              <span class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 group-hover:from-purple-600 group-hover:to-pink-600">
+              <span class="inline-flex items-center px-3 py-2 font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300" style="background-color:#ffe066;color:#000;">
                 <span class="mr-2">🚀</span>
-                Bắt đầu ngay!
+                Bắt đầu ngay
               </span>
             </div>
           </div>
 
-          <!-- Decorative elements -->
-          <div class="absolute top-4 right-4 w-20 h-20 bg-gradient-to-br from-blue-200/30 to-purple-200/30 rounded-full blur-xl"></div>
-          <div class="absolute bottom-4 left-4 w-16 h-16 bg-gradient-to-br from-pink-200/30 to-yellow-200/30 rounded-full blur-lg"></div>
+          <!-- Decorative elements (no gradient) -->
+          <div class="absolute top-4 right-4 w-20 h-20 bg-primary-200/30 rounded-full blur-xl"></div>
+          <div class="absolute bottom-4 left-4 w-16 h-16 bg-secondary-200/30 rounded-full blur-lg"></div>
         </div>
       </div>
 
@@ -125,7 +96,8 @@
 
 <script setup>
 import { Link, router } from '@inertiajs/vue3'
-import { route } from '@/helpers/route'
+import { route } from 'ziggy-js'
+import Header from '@/Components/Layouts/Header.vue'
 
 defineProps({
   quizzes: Array,

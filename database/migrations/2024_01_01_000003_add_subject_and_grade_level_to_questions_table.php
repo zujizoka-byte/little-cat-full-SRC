@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('questions', function (Blueprint $table) {
-            $table->foreignId('category_id')->nullable()->constrained()->onDelete('set null');
+            $table->foreignId('subject_id')->nullable()->constrained('subjects')->onDelete('set null');
             $table->enum('grade_level', [
                 'kindergarten',
                 'grade_1',
@@ -37,8 +37,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('questions', function (Blueprint $table) {
-            $table->dropForeign(['category_id']);
-            $table->dropColumn(['category_id', 'grade_level']);
+            $table->dropForeign(['subject_id']);
+            $table->dropColumn(['subject_id', 'grade_level']);
         });
     }
 };

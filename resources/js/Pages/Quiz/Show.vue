@@ -1,31 +1,14 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-100 to-purple-100">
-    <!-- Header -->
-    <header class="bg-white shadow-lg">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center py-4">
-          <Link href="/" class="text-3xl font-bold text-purple-600 font-display">
-            🧮 Math Quiz Fun
-          </Link>
-          <div class="flex items-center space-x-4">
-            <div class="text-sm text-gray-600">
-              <span class="font-semibold">Câu hỏi:</span> {{ currentQuestionIndex + 1 }}/{{ questions.length }}
-            </div>
-            <div class="flex items-center space-x-2">
-              <span class="text-yellow-500 text-2xl">⭐</span>
-              <span class="font-bold text-lg">{{ auth.user.stars }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
+  <div class="min-h-screen bg-white">
+    <Header />
 
     <!-- Progress Bar -->
     <div class="bg-white shadow-sm">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
         <div class="w-full bg-gray-200 rounded-full h-3">
           <div
-            class="bg-gradient-to-r from-purple-500 to-pink-500 h-3 rounded-full transition-all duration-300"
+            class="h-3 rounded-full transition-all duration-300"
+            style="background-color:#ffe066;"
             :style="{ width: progressPercentage + '%' }"
           ></div>
         </div>
@@ -126,7 +109,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
-import { route } from '@/helpers/route'
+import { route } from 'ziggy-js'
+import Header from '@/Components/Layouts/Header.vue'
 
 // Import question components
 import FillSequenceQuestion from '@/Components/Questions/FillSequenceQuestion.vue'

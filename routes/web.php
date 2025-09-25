@@ -1,20 +1,17 @@
 <?php
 
+use App\Http\Controllers\Auth\RegisterPageController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuizResultController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::get('/', [DashboardController::class, 'index'])->middleware('demo.auth')->name('dashboard');
 
-
-
-
-
-
-
+// Registration routes
+Route::get('/register', [RegisterPageController::class, 'show'])->name('register');
+Route::post('/register', [RegisterPageController::class, 'register'])->name('register.submit');
 
 Route::middleware('demo.auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

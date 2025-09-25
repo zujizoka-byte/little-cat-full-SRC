@@ -12,8 +12,9 @@ class Quiz extends Model
     protected $fillable = [
         'title',
         'description',
-        'week_number',
         'topic',
+        'subject_id',
+        'grade_level',
         'difficulty',
         'time_limit',
         'total_questions',
@@ -35,5 +36,10 @@ class Quiz extends Model
     public function attempts()
     {
         return $this->hasMany(QuizAttempt::class);
+    }
+
+    public function subject()
+    {
+        return $this->belongsTo(Subject::class);
     }
 }

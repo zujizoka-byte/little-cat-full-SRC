@@ -10,7 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             UserSeeder::class,
-            CategorySeeder::class,
+            SubjectSeeder::class,
             MathGrade1Seeder::class,
             ProvinceSeeder::class,
             WardSeeder::class,

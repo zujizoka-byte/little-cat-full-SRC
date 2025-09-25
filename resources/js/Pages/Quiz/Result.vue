@@ -1,21 +1,6 @@
 <template>
   <div class="min-h-screen bg-gradient-to-br from-green-100 to-blue-100">
-    <!-- Header -->
-    <header class="bg-white shadow-lg">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center py-4">
-          <Link href="/" class="text-3xl font-bold text-purple-600 font-display">
-            🧮 Math Quiz Fun
-          </Link>
-          <div class="flex items-center space-x-4">
-            <div class="flex items-center space-x-2">
-              <span class="text-yellow-500 text-2xl">⭐</span>
-              <span class="font-bold text-lg">{{ auth.user.stars }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
+    <Header />
 
     <!-- Main Content -->
     <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -48,16 +33,10 @@
 
           <!-- Stars Earned -->
           <div class="text-center">
-            <div class="text-4xl font-bold text-yellow-500 mb-2">
-              {{ starsEarned }}
+            <div class="text-4xl font-bold text-green-500 mb-2">
+              {{ attempt.score }}/{{ attempt.total_questions }}
             </div>
-            <div class="text-lg text-gray-600">Sao nhận được</div>
-            <div class="flex justify-center mt-2">
-              <span v-for="i in 5" :key="i" class="text-2xl">
-                <span v-if="i <= starsEarned">⭐</span>
-                <span v-else class="text-gray-300">⭐</span>
-              </span>
-            </div>
+            <div class="text-lg text-gray-600">Điểm số</div>
           </div>
 
           <!-- Time Taken -->
@@ -156,12 +135,12 @@
 <script setup>
 import { computed } from 'vue'
 import { Link } from '@inertiajs/vue3'
-import { route } from '@/helpers/route'
+import { route } from 'ziggy-js'
+import Header from '@/Components/Layouts/Header.vue'
 
 const props = defineProps({
   quiz: Object,
   attempt: Object,
-  starsEarned: Number,
   auth: Object,
 })
 

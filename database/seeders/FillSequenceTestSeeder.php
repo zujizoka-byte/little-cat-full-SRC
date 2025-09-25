@@ -6,16 +6,16 @@ use Illuminate\Database\Seeder;
 use App\Models\Quiz;
 use App\Models\Question;
 use App\Models\QuestionOption;
-use App\Models\Category;
+use App\Models\Subject;
 
 class FillSequenceTestSeeder extends Seeder
 {
     public function run(): void
     {
-        // Lấy category Toán
-        $mathCategory = Category::where('slug', 'toan')->first();
-        if (!$mathCategory) {
-            $this->command->error('Category "Toán" not found. Please run CategorySeeder first.');
+        // Lấy subject Toán
+        $mathSubject = Subject::where('slug', 'toan')->first();
+        if (!$mathSubject) {
+            $this->command->error('Subject "Toán" not found. Please run SubjectSeeder first.');
             return;
         }
 
@@ -24,7 +24,6 @@ class FillSequenceTestSeeder extends Seeder
             $quiz = Quiz::create([
                 'title' => 'Điền số theo thứ tự - Lớp 1',
                 'description' => 'Hãy điền các số còn thiếu theo đúng thứ tự trong dãy số. Phù hợp cho học sinh lớp 1',
-                'week_number' => 1,
                 'topic' => 'Số học cơ bản - Lớp 1',
                 'difficulty' => 1, // 1: Easy
                 'time_limit' => 1200, // 20 phút cho 100 câu
@@ -222,7 +221,7 @@ class FillSequenceTestSeeder extends Seeder
                 'points' => $questionData['points'],
                 'order_index' => $questionData['order_index'],
                 'level' => $questionData['level'],
-                'category_id' => $mathCategory->id,
+                'subject_id' => $mathSubject->id,
                 'grade_level' => 'grade_1',
             ]);
 

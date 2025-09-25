@@ -6,7 +6,7 @@ use Illuminate\Database\Seeder;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuestionOption;
-use App\Models\Category;
+use App\Models\Subject;
 
 class SelectNumberTestSeeder extends Seeder
 {
@@ -268,10 +268,10 @@ class SelectNumberTestSeeder extends Seeder
 
     public function run(): void
     {
-        // Lấy category Toán
-        $mathCategory = Category::where('slug', 'toan')->first();
-        if (!$mathCategory) {
-            $this->command->error('Category "Toán" not found. Please run CategorySeeder first.');
+        // Lấy subject Toán
+        $mathSubject = Subject::where('slug', 'toan')->first();
+        if (!$mathSubject) {
+            $this->command->error('Subject "Toán" not found. Please run SubjectSeeder first.');
             return;
         }
 
@@ -282,7 +282,6 @@ class SelectNumberTestSeeder extends Seeder
             $quiz = Quiz::create([
                 'title' => 'Chọn Số - Lớp 1',
                 'description' => 'Học cách chọn số theo yêu cầu, phù hợp cho học sinh lớp 1',
-                'week_number' => 1,
                 'topic' => 'Số học cơ bản',
                 'difficulty' => 1,
                 'time_limit' => 600, // 10 phút
@@ -308,7 +307,7 @@ class SelectNumberTestSeeder extends Seeder
                 'correct_answer' => $questionData['correct_answer'],
                 'points' => $questionData['points'],
                 'order_index' => $questionData['order_index'],
-                'category_id' => $mathCategory->id,
+                'subject_id' => $mathSubject->id,
                 'grade_level' => 'grade_1',
             ]);
 

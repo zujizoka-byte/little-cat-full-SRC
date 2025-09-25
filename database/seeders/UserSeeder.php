@@ -14,8 +14,6 @@ class UserSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => Hash::make('password'),
-            'stars' => 0,
-            'current_week' => 1,
         ]);
     }
 }

@@ -12,17 +12,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('wards', function (Blueprint $table) {
-            $table->integer('id')->primary();
-            $table->integer('province_id')->nullable();
-            $table->string('name')->nullable();
-            $table->string('slug')->nullable();
-            $table->string('type', 50)->nullable();
-            $table->string('name_with_type')->nullable();
-            $table->string('path')->nullable();
-            $table->string('path_with_type')->nullable();
+            $table->bigIncrements('id');
+            $table->string('ward_code', 6)->unique();
+            $table->string('name');
+            $table->string('province_code', 2);
             $table->timestamps();
-            
-            $table->index('province_id');
+
+            $table->index('province_code');
+            $table->foreign('province_code')->references('province_code')->on('provinces')->onDelete('cascade');
         });
     }
 

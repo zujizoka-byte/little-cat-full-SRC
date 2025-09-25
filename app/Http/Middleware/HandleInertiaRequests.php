@@ -43,8 +43,6 @@ class HandleInertiaRequests extends Middleware
                     'id' => $request->user()->id,
                     'name' => $request->user()->name,
                     'email' => $request->user()->email,
-                    'stars' => $request->user()->stars ?? 0,
-                    'current_week' => $request->user()->current_week ?? 1,
                 ] : null,
             ],
             'flash' => [

@@ -193,7 +193,7 @@
 
 <script setup>
 import { Link } from '@inertiajs/vue3'
-import { route } from '@/helpers/route'
+import { route } from 'ziggy-js'
 
 defineProps({
   attempt: Object,
