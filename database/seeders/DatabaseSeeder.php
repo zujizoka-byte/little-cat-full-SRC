@@ -12,6 +12,8 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             CategorySeeder::class,
             MathGrade1Seeder::class,
+            ProvinceSeeder::class,
+            WardSeeder::class,
         ]);
     }
 }

@@ -24,6 +24,8 @@ class User extends Authenticatable
         'avatar',
         'stars',
         'current_week',
+        'phone',
+        'type',
     ];
 
     /**
@@ -46,6 +48,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'type' => 'integer',
         ];
     }
 }

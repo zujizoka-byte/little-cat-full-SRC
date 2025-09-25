@@ -15,6 +15,12 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
+            $table->string('phone', 20)->nullable()->unique();
+            $table->string('avatar')->nullable();
+            $table->integer('province_id')->unsigned()->nullable();
+            $table->integer('ward_id')->unsigned()->nullable();
+            $table->tinyInteger('type')->default(1)->comment('1: Member, 2: Parent, 3: Admin');
+            $table->integer('stars')->default(0);
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
