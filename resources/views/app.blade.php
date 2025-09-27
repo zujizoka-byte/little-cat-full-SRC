@@ -5,15 +5,31 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title inertia>{{ config('app.name', 'Math Quiz App') }}</title>
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap" rel="stylesheet">
+        <!-- Courseplus CSS -->
+        <link rel="stylesheet" href="/courseplus/assets/css/icons.css">
+        <link rel="stylesheet" href="/courseplus/assets/css/uikit.css">
+        <link rel="stylesheet" href="/courseplus/assets/css/style.css">
+        <style>
+            header .header_inner .right-side { flex: 1 1 auto; width: 100%; max-width: none !important; }
+        </style>
+        <!-- Tailwind for Courseplus compatibility -->
+        <link href="https://unpkg.com/tailwindcss@4.1.13/dist/tailwind.min.css" rel="stylesheet">
+        <!-- Ionicons (module/nomodule) -->
+        <script type="module" src="https://unpkg.com/ionicons@5.2.3/dist/ionicons/ionicons.esm.js"></script>
+        <script nomodule src="https://unpkg.com/ionicons@5.2.3/dist/ionicons/ionicons.js"></script>
         <!-- Scripts -->
         @routes
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @vite(['resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-white text-black">
+    <body>
         @inertia
+        <!-- jQuery (required for Courseplus JS) -->
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <!-- Courseplus JS -->
+        <script src="/courseplus/assets/js/uikit.js"></script>
+        <script src="/courseplus/assets/js/tippy.all.min.js"></script>
+        <script src="/courseplus/assets/js/simplebar.js"></script>
+        <script src="/courseplus/assets/js/bootstrap-select.min.js"></script>
+        <script src="/courseplus/assets/js/custom.js"></script>
     </body>
 </html>

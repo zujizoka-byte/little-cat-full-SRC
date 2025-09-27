@@ -1,17 +1,16 @@
 <template>
-  <header class="bg-white shadow-lg">
+  <header class="bg-white shadow-lg border-b border-gray-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between items-center py-4">
         <div class="flex items-center">
-          <h1 class="text-3xl font-bold text-secondary-600 font-display animate-fade-in">Litle Cat</h1>
+          <h1 class="text-3xl font-bold text-gray-800 font-display animate-fade-in">Litle Cat</h1>
         </div>
-        <div class="flex items-center space-x-4">
+        <div class="flex items-center gap-4">
           <!-- User not logged in -->
           <template v-if="!user">
             <Link
               :href="route('register')"
-              class="px-4 py-2 rounded-lg transition-all duration-200 hover:scale-105"
-              style="background-color:#ffe066;color:#000;"
+              class="px-6 py-2 rounded-lg transition-all duration-200 hover:scale-105 bg-yellow-400 hover:bg-yellow-500 text-black font-medium shadow-sm hover:shadow-md"
             >
               Đăng ký
             </Link>
