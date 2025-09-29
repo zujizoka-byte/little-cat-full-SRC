@@ -16,9 +16,6 @@
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
               </button>
             </div>
-            <button class="bg-gray-50 border border-gray-200 px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors duration-200" data-tippy-placement="top" title="Filter" uk-toggle="target: #course-filter;flip: true">
-              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd"></path></svg>
-            </button>
           </div>
         </div>
 
@@ -29,11 +26,6 @@
               <div class="relative h-48 bg-gradient-to-br from-blue-50 to-indigo-100">
                 <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition-all duration-300"></div>
                 <img v-if="quiz.feature_image" :src="quiz.feature_image" :alt="quiz.title" class="w-full h-full object-cover">
-                <div class="absolute top-3 right-3">
-                  <span class="bg-white text-gray-800 text-xs font-medium px-2 py-1 rounded-full shadow-sm">
-                    {{ getDifficultyText(quiz.difficulty) }}
-                  </span>
-                </div>
               </div>
               <div class="p-5">
                 <h3 class="font-semibold text-gray-900 text-lg mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors duration-200">
@@ -44,15 +36,14 @@
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
-                    {{ quiz.questions_count || 10 }} câu hỏi
+                    Thời gian: {{ quiz.time_limit }} phút
                   </span>
                   <span>•</span>
-                  <span class="text-blue-600 font-medium">{{ quiz.topic }}</span>
                 </div>
                 <div class="flex items-center justify-between">
-                  <span class="text-sm text-gray-500">Miễn phí</span>
+                  <span class="text-sm text-gray-500">{{ quiz.questions_count || 10 }} câu hỏi</span>
                   <div class="flex items-center text-blue-600 text-sm font-medium group-hover:text-blue-700">
-                    Bắt đầu
+                    Vào thi
                     <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform duration-200" fill="currentColor" viewBox="0 0 20 20">
                       <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
                     </svg>

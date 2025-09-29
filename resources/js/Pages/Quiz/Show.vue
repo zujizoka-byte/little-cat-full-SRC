@@ -1,7 +1,5 @@
 <template>
-  <div class="min-h-screen bg-white">
-    <Header />
-
+  <MasterLayout>
     <!-- Progress Bar -->
     <div class="bg-white shadow-sm">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
@@ -88,7 +86,7 @@
                 : 'quiz-button-primary hover:scale-105 active:scale-95'
             ]"
           >
-            Câu tiếp →
+            Câu tiếp theo →
           </button>
         </div>
       </div>
@@ -103,14 +101,14 @@
         </button>
       </div>
     </main>
-  </div>
+  </MasterLayout>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
-import Header from '@/Components/Layouts/Header.vue'
+import MasterLayout from '@/Components/Layouts/MasterLayout.vue'
 
 // Import question components
 import FillSequenceQuestion from '@/Components/Questions/FillSequenceQuestion.vue'

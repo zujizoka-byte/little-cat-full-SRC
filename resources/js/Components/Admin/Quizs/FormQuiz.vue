@@ -60,7 +60,7 @@
       <label class="block text-sm font-medium text-gray-700 mb-1">Ảnh đại diện</label>
       <input type="file" accept="image/*" @change="onFileChange" />
       <div v-if="previewUrl || initialImageUrl" class="mt-2 space-y-2">
-        <img :src="previewUrl || initialImageUrl" alt="preview" class="h-24" />
+        <img :src="previewUrl || initialImageUrl" alt="preview" class="" />
       </div>
     </div>
 
@@ -122,7 +122,7 @@ watch(() => props.value, (val) => {
     })
     // Derive initial image url from existing data if present
     if (val.feature_image) {
-      initialImageUrl.value = val.feature_image.startsWith('http') ? val.feature_image : `/storage/${val.feature_image}`
+      initialImageUrl.value = val.feature_image
     } else {
       initialImageUrl.value = null
     }
