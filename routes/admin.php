@@ -7,6 +7,11 @@ use App\Http\Controllers\Admin\EditQuestionController;
 use App\Http\Controllers\Admin\UpdateQuestionController;
 use App\Http\Controllers\Admin\AdminSubjectController;
 use App\Http\Controllers\Admin\AdminQuizController;
+use App\Http\Controllers\Admin\Quizs\ListQuizController;
+use App\Http\Controllers\Admin\Quizs\CreateQuizController;
+use App\Http\Controllers\Admin\Quizs\StoreQuizController;
+use App\Http\Controllers\Admin\Quizs\EditQuizController as QuizEditController;
+use App\Http\Controllers\Admin\Quizs\UpdateQuizController as QuizUpdateController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminQuizAttemptController;
 use App\Http\Controllers\Admin\AdminSettingController;
@@ -40,7 +45,15 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('subjects/bulk-delete', [AdminSubjectController::class, 'bulkDelete'])->name('subjects.bulk-delete');
 
     // Quiz Management
-    Route::resource('quizzes', AdminQuizController::class);
+    // Custom controllers for list/create/edit/update
+    Route::get('quizzes', [ListQuizController::class, 'index'])->name('quizzes.index');
+    Route::get('quizzes/create', [CreateQuizController::class, 'create'])->name('quizzes.create');
+    Route::post('quizzes', [StoreQuizController::class, 'store'])->name('quizzes.store');
+    Route::get('quizzes/{quiz}/edit', [QuizEditController::class, 'edit'])->name('quizzes.edit');
+    Route::put('quizzes/{quiz}', [QuizUpdateController::class, 'update'])->name('quizzes.update');
+    // Keep show/destroy/duplicate/publish on AdminQuizController
+    Route::get('quizzes/{quiz}', [AdminQuizController::class, 'show'])->name('quizzes.show');
+    Route::delete('quizzes/{quiz}', [AdminQuizController::class, 'destroy'])->name('quizzes.destroy');
     Route::post('quizzes/{quiz}/duplicate', [AdminQuizController::class, 'duplicate'])->name('quizzes.duplicate');
     Route::post('quizzes/{quiz}/publish', [AdminQuizController::class, 'publish'])->name('quizzes.publish');
     Route::post('quizzes/{quiz}/unpublish', [AdminQuizController::class, 'unpublish'])->name('quizzes.unpublish');

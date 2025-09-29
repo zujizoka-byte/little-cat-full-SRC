@@ -8,7 +8,7 @@
       <AdminSidebar />
 
       <!-- Main Content Area -->
-      <main class="flex-1 p-2 sm:p-4 lg:p-6">
+      <main class="flex-1 p-2 sm:p-4 lg:p-6 mt-6">
         <div class="max-w-7xl mx-auto">
           <!-- Page Header -->
           <div class="mb-4" v-if="$slots.header">

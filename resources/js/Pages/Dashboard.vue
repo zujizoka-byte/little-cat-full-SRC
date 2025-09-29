@@ -28,7 +28,7 @@
             <div class="bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 hover:border-gray-200 overflow-hidden group-hover:scale-105">
               <div class="relative h-48 bg-gradient-to-br from-blue-50 to-indigo-100">
                 <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition-all duration-300"></div>
-                <img src="/courseplus/assets/images/courses/img-4.jpg" alt="Quiz thumbnail" class="w-full h-full object-cover">
+                <img v-if="quiz.feature_image" :src="quiz.feature_image" :alt="quiz.title" class="w-full h-full object-cover">
                 <div class="absolute top-3 right-3">
                   <span class="bg-white text-gray-800 text-xs font-medium px-2 py-1 rounded-full shadow-sm">
                     {{ getDifficultyText(quiz.difficulty) }}

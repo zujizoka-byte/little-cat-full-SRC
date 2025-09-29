@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Quiz extends Model
 {
@@ -12,6 +13,7 @@ class Quiz extends Model
     protected $fillable = [
         'title',
         'description',
+        'feature_image',
         'topic',
         'subject_id',
         'grade_level',
@@ -41,5 +43,10 @@ class Quiz extends Model
     public function subject()
     {
         return $this->belongsTo(Subject::class);
+    }
+
+    public function getFeatureImageAttribute($value)
+    {
+        return $value ? Storage::url($value) : null;
     }
 }

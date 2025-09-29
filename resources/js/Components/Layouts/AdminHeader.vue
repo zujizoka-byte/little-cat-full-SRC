@@ -18,21 +18,12 @@
 
         <!-- Right side: User menu and actions -->
         <div class="flex items-center space-x-1 sm:space-x-2 lg:space-x-4">
-          <!-- Notifications -->
-          <button class="p-1.5 sm:p-2 rounded-lg text-gray-600 hover:bg-gray-100 relative hidden sm:block">
-            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5-5-5h5V6h0z"></path>
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-            </svg>
-            <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-          </button>
-
           <!-- Back to Site -->
           <Link
             :href="route('dashboard')"
             class="px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors hidden lg:block"
           >
-            ← Về trang chính
+            ← Xem trang
           </Link>
 
           <!-- Mobile Back Button -->

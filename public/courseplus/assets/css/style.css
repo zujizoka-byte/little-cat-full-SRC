@@ -9421,6 +9421,8 @@ input[type="button"].dark1, input[type="submit"].dark1 {
   background: #62d76b;
 }
 
+header .header_inner .right-side { flex: 1 1 auto; width: 100%; max-width: none !important; }
+
 /* -------------------------------------------------------------- */
 /* 05. Add your custom classes
 ----------------------------------------------------------------- */
