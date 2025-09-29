@@ -14,91 +14,118 @@
     </div>
 
     <!-- Main Content -->
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <!-- Quiz Info -->
       <div class="text-center mb-8">
         <h1 class="text-4xl font-display text-gray-800 mb-2">{{ quiz.title }}</h1>
         <p class="text-lg text-gray-600">{{ quiz.description }}</p>
       </div>
 
-      <!-- Question Container -->
-      <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
-        <div v-if="currentQuestion" class="question-container">
-          <!-- Question Number and Type -->
-          <div class="flex justify-between items-center mb-6">
-            <h2 class="text-2xl font-bold text-purple-700">
-              Câu hỏi {{ currentQuestionIndex + 1 }}
-            </h2>
-            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold">
-              {{ getQuestionTypeLabel(currentQuestion.question_type) }}
-            </span>
+      <!-- Two Column Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <!-- Left: Question Container -->
+        <div class="lg:col-span-2">
+          <div class="bg-white rounded-xl shadow-lg p-8">
+            <div v-if="currentQuestion" class="question-container">
+              <!-- Question Number and Type -->
+              <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl text-purple-700">
+                  Câu hỏi {{ currentQuestionIndex + 1 }}
+                </h2>
+                <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold">
+                  {{ getQuestionTypeLabel(currentQuestion.question_type) }}
+                </span>
+              </div>
+
+              <!-- Dynamic Question Component -->
+              <component
+                :is="getQuestionComponent(currentQuestion.question_type)"
+                :question="currentQuestion"
+                :user-answer="userAnswers[currentQuestion.id]"
+                @answer="handleAnswer"
+              />
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between items-center mt-8">
+              <button
+                @click="previousQuestion"
+                :disabled="currentQuestionIndex === 0"
+                :class="[
+                  'px-6 py-3 rounded-lg font-semibold transition-all duration-200',
+                  currentQuestionIndex === 0
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : 'quiz-button-secondary hover:scale-105 active:scale-95'
+                ]"
+              >
+                ← Câu trước
+              </button>
+
+              <button
+                @click="nextQuestion"
+                :disabled="currentQuestionIndex === questions.length - 1"
+                :class="[
+                  'px-6 py-3 rounded-lg font-semibold transition-all duration-200',
+                  currentQuestionIndex === questions.length - 1
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : 'quiz-button-primary hover:scale-105 active:scale-95'
+                ]"
+              >
+                Câu tiếp theo →
+              </button>
+            </div>
           </div>
 
-          <!-- Dynamic Question Component -->
-          <component
-            :is="getQuestionComponent(currentQuestion.question_type)"
-            :question="currentQuestion"
-            :user-answer="userAnswers[currentQuestion.id]"
-            @answer="handleAnswer"
-          />
-        </div>
-
-        <!-- Navigation Buttons -->
-        <div class="flex justify-between items-center mt-8">
-          <button
-            @click="previousQuestion"
-            :disabled="currentQuestionIndex === 0"
-            :class="[
-              'px-6 py-3 rounded-lg font-semibold transition-all duration-200',
-              currentQuestionIndex === 0
-                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                : 'quiz-button-secondary hover:scale-105 active:scale-95'
-            ]"
-          >
-            ← Câu trước
-          </button>
-
-          <div class="flex space-x-2">
+          <!-- Submit Button -->
+          <div v-if="isAllAnswered" class="text-center mt-8">
             <button
-              v-for="(question, index) in questions"
-              :key="question.id"
-              @click="goToQuestion(index)"
-              :class="[
-                'w-8 h-8 rounded-full text-sm font-semibold transition-all duration-200',
-                index === currentQuestionIndex
-                  ? 'bg-purple-500 text-white scale-110'
-                  : userAnswers[question.id]
-                    ? 'bg-green-500 text-white'
-                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-              ]"
+              @click="submitQuiz"
+              class="quiz-button-success text-xl px-8 py-4"
             >
-              {{ index + 1 }}
+              🎉 Hoàn thành bài quiz!
             </button>
           </div>
-
-          <button
-            @click="nextQuestion"
-            :disabled="currentQuestionIndex === questions.length - 1"
-            :class="[
-              'px-6 py-3 rounded-lg font-semibold transition-all duration-200',
-              currentQuestionIndex === questions.length - 1
-                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                : 'quiz-button-primary hover:scale-105 active:scale-95'
-            ]"
-          >
-            Câu tiếp theo →
-          </button>
         </div>
-      </div>
 
-      <!-- Submit Button -->
-      <div v-if="isAllAnswered" class="text-center">
-        <button
-          @click="submitQuiz"
-          class="quiz-button-success text-xl px-8 py-4"
-        >
-          🎉 Hoàn thành bài quiz!
-        </button>
+        <!-- Right: Sidebar with Question List and Timer -->
+        <div class="lg:col-span-1">
+          <div class="bg-white rounded-xl shadow-lg p-6 sticky top-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Danh sách câu hỏi</h3>
+            <div class="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-5 xl:grid-cols-6 gap-2">
+              <button
+                v-for="(question, index) in questions"
+                :key="question.id"
+                @click="goToQuestion(index)"
+                :class="[
+                  'w-9 h-9 rounded-full text-sm font-semibold transition-all duration-200',
+                  index === currentQuestionIndex
+                    ? 'bg-purple-500 text-white scale-110'
+                    : userAnswers[question.id]
+                      ? 'bg-green-500 text-white'
+                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                ]"
+              >
+                {{ index + 1 }}
+              </button>
+            </div>
+
+            <!-- Countdown Timer -->
+            <div class="mt-6 p-4 rounded-lg border border-gray-200 bg-gray-50 text-center">
+              <div class="text-sm text-gray-600 mb-1">Thời gian còn lại</div>
+              <div class="text-2xl font-bold" :class="timerSeconds <= 60 ? 'text-red-600' : 'text-gray-800'">
+                {{ formattedTime }}
+              </div>
+              <div class="mt-3">
+                <button
+                  @click="submitQuiz"
+                  class="quiz-button-primary px-4 py-2"
+                >
+                  Nộp bài ngay
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
   </MasterLayout>
@@ -131,6 +158,8 @@ const props = defineProps({
 
 const currentQuestionIndex = ref(0)
 const userAnswers = ref({})
+const timerSeconds = ref(quizDurationSeconds())
+let timerIntervalId = null
 
 const currentQuestion = computed(() => {
   return props.questions[currentQuestionIndex.value] || null
@@ -212,5 +241,38 @@ onMounted(() => {
   props.questions.forEach(question => {
     userAnswers.value[question.id] = null
   })
+
+  // Start countdown timer
+  startTimer()
 })
+
+// Helpers for timer
+function quizDurationSeconds() {
+  // Prefer server-provided duration if available; fallback to 20 minutes
+  const minutes = (props.quiz && (props.quiz.duration_minutes || props.quiz.duration)) || 20
+  return Math.max(1, Number(minutes) * 60)
+}
+
+const formattedTime = computed(() => {
+  const mins = Math.floor(timerSeconds.value / 60)
+  const secs = timerSeconds.value % 60
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+})
+
+function startTimer() {
+  if (timerIntervalId) return
+  timerIntervalId = setInterval(() => {
+    if (timerSeconds.value > 0) {
+      timerSeconds.value -= 1
+    } else {
+      clearInterval(timerIntervalId)
+      timerIntervalId = null
+      // Auto submit without confirmation
+      router.post(route('quizzes.submit', props.quiz.id), {
+        answers: userAnswers.value,
+        auto_submit: true
+      })
+    }
+  }, 1000)
+}
 </script>
