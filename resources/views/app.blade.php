@@ -8,7 +8,7 @@
         <!-- Courseplus CSS -->
         <link rel="stylesheet" href="/courseplus/assets/css/icons.css">
         <link rel="stylesheet" href="/courseplus/assets/css/uikit.css">
-        <link rel="stylesheet" href="/courseplus/assets/css/style.css">
+        {{-- <link rel="stylesheet" href="/courseplus/assets/css/style.css"> --}}
         <style>
             header .header_inner .right-side { flex: 1 1 auto; width: 100%; max-width: none !important; }
         </style>

@@ -12,6 +12,11 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
+    // User types
+    const TYPE_MEMBER = 1;
+    const TYPE_PARENT = 2;
+    const TYPE_ADMIN = 3;
+
     /**
      * The attributes that are mass assignable.
      *
@@ -50,5 +55,42 @@ class User extends Authenticatable
             'password' => 'hashed',
             'type' => 'integer',
         ];
+    }
+
+    /**
+     * Check if user is admin
+     */
+    public function isAdmin(): bool
+    {
+        return $this->type === self::TYPE_ADMIN;
+    }
+
+    /**
+     * Check if user is member
+     */
+    public function isMember(): bool
+    {
+        return $this->type === self::TYPE_MEMBER;
+    }
+
+    /**
+     * Check if user is parent
+     */
+    public function isParent(): bool
+    {
+        return $this->type === self::TYPE_PARENT;
+    }
+
+    /**
+     * Get user type label
+     */
+    public function getTypeLabel(): string
+    {
+        return match($this->type) {
+            self::TYPE_MEMBER => 'Member',
+            self::TYPE_PARENT => 'Parent',
+            self::TYPE_ADMIN => 'Admin',
+            default => 'Không xác định'
+        };
     }
 }
