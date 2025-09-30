@@ -8,33 +8,53 @@
         :key="index"
         class="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg"
       >
-        <input
-          type="radio"
-          :name="`correct_option_${index}`"
-          :checked="option.is_correct"
-          @change="setCorrectOption(index)"
-          class="w-4 h-4 text-blue-600 focus:ring-blue-500"
+        <select
+          v-model="option.option_type"
+          class="px-3 py-2 w-32 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
+          <option value="text">Văn bản</option>
+          <option value="image">Hình ảnh</option>
+        </select>
 
+        <!-- Text input for text type -->
         <input
+          v-if="option.option_type === 'text'"
           v-model="option.content"
           type="text"
           :placeholder="`Tùy chọn ${index + 1}`"
           class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
 
-        <select
-          v-model="option.option_type"
-          class="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        <!-- File input for image type -->
+        <div v-else class="flex-1 flex items-center space-x-3">
+          <input :name="`answer_option_${index}_image`"
+            type="file"
+            accept="image/*"
+            @change="onOptionFileChange($event, index)"
+            class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+          <!-- Show image preview if exists -->
+          <div v-if="option.previewUrl">
+            <img :src="option.previewUrl" :alt="`Preview ${index + 1}`" class="w-40 h-40 object-cover">
+          </div>
+          <!-- Show existing image if editing -->
+          <div v-else-if="option.content && isImagePath(option.content)">
+            <img :src="resolveImageUrl(option.content)" :alt="`Option ${index + 1}`" class="w-40 h-40 object-cover">
+          </div>
+        </div>
+
+        <input
+          type="radio"
+          :name="`correct_option_${index}`"
+          :checked="option.is_correct"
+          @change="setCorrectOption(index)"
+          class="w-6 h-6 text-blue-500 focus:ring-blue-200 cursor-pointer"
         >
-          <option value="text">Văn bản</option>
-          <option value="image">Hình ảnh</option>
-        </select>
 
         <button
           type="button"
           @click="removeOption(index)"
-          class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+          class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
           :disabled="localOptions.length <= 2"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -71,8 +91,8 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 
 const localOptions = ref([
-  { content: '', option_type: 'text', is_correct: false },
-  { content: '', option_type: 'text', is_correct: false }
+  { content: '', option_type: 'text', is_correct: false, file: null, previewUrl: null },
+  { content: '', option_type: 'text', is_correct: false, file: null, previewUrl: null }
 ])
 
 // Initialize with existing options
@@ -80,7 +100,9 @@ if (props.modelValue.options && props.modelValue.options.length > 0) {
   localOptions.value = props.modelValue.options.map(option => ({
     content: option.content || '',
     option_type: option.option_type || 'text',
-    is_correct: option.is_correct || false
+    is_correct: option.is_correct || false,
+    file: null,
+    previewUrl: null
   }))
 }
 
@@ -97,7 +119,9 @@ const addOption = () => {
     localOptions.value.push({
       content: '',
       option_type: 'text',
-      is_correct: false
+      is_correct: false,
+      file: null,
+      previewUrl: null
     })
   }
 }
@@ -115,5 +139,37 @@ const setCorrectOption = (index) => {
   })
   // Set the selected option as correct
   localOptions.value[index].is_correct = true
+}
+
+// Handle file upload for image options
+const onOptionFileChange = (event, index) => {
+  const file = event.target.files[0]
+  if (file) {
+    // Create preview URL
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      const base64Data = e.target.result
+      localOptions.value[index].previewUrl = base64Data
+      localOptions.value[index].content = base64Data // Store base64 data
+      localOptions.value[index].file = null // Clear file object since we use base64
+    }
+    reader.readAsDataURL(file)
+  }
+}
+
+// Helper to check if content is an image path
+const isImagePath = (content) => {
+  if (!content) return false
+  const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg']
+  return imageExtensions.some(ext => content.toLowerCase().includes(ext))
+}
+
+// Helper to resolve image URL
+const resolveImageUrl = (path) => {
+  if (!path) return ''
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path
+  }
+  return `/storage/${path}`
 }
 </script>

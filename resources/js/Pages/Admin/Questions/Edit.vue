@@ -22,14 +22,29 @@
     </template>
 
     <!-- Form -->
-    <form @submit.prevent="submitForm" class="space-y-6">
+    <form @submit.prevent="submitForm" class="space-y-6" enctype="multipart/form-data">
       <!-- Basic Information -->
       <div class="bg-white rounded-lg border border-gray-200 p-4 sm:p-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Thông tin cơ bản</h2>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Question Text -->
-          <div class="lg:col-span-2">
+          <!-- Content Type -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Loại nội dung <span class="text-red-500">*</span>
+            </label>
+            <select
+              v-model="form.content_type"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              required
+            >
+              <option value="text">Văn bản</option>
+              <option value="image">Hình ảnh</option>
+            </select>
+          </div>
+
+          <!-- Question Text (Text) -->
+          <div v-if="form.content_type === 'text'" class="lg:col-span-2">
             <label class="block text-sm font-medium text-gray-700 mb-2">
               Nội dung câu hỏi <span class="text-red-500">*</span>
             </label>
@@ -40,6 +55,30 @@
               placeholder="Nhập nội dung câu hỏi..."
               required
             ></textarea>
+          </div>
+
+          <!-- Question Image (Image) -->
+          <div v-else class="lg:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Hình ảnh câu hỏi <span class="text-red-500">*</span>
+            </label>
+            <div class="space-y-3">
+              <input
+                type="file"
+                accept="image/*"
+                @change="onQuestionImageChange"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                required
+              >
+              <!-- Show image preview if exists -->
+              <div v-if="questionImagePreview" class="mt-2">
+                <img :src="questionImagePreview" alt="Question Preview" class="max-w-full h-48 object-contain rounded-lg border border-gray-200">
+              </div>
+              <!-- Show existing image if editing -->
+              <div v-else-if="form.question_text && (isImagePath(form.question_text) || isBase64Image(form.question_text))" class="mt-2">
+                <img :src="isBase64Image(form.question_text) ? form.question_text : resolveImageUrl(form.question_text)" alt="Question Image" class="max-w-full h-48 object-contain rounded-lg border border-gray-200">
+              </div>
+            </div>
           </div>
 
           <!-- Instruction -->
@@ -146,7 +185,7 @@
 
         <!-- Multiple Choice -->
         <div v-if="form.question_type === 'multiple_choice'">
-          <MultipleChoiceForm v-model="form" />
+          <MultipleChoiceForm v-model="form" @update:modelValue="onFormUpdate" />
         </div>
 
         <!-- True/False -->
@@ -295,6 +334,26 @@ const props = defineProps({
   }
 })
 
+// Helper functions
+const isImagePath = (content) => {
+  if (!content) return false
+  const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg']
+  return imageExtensions.some(ext => content.toLowerCase().includes(ext))
+}
+
+const isBase64Image = (content) => {
+  if (!content) return false
+  return content.startsWith('data:image/')
+}
+
+const resolveImageUrl = (path) => {
+  if (!path) return ''
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path
+  }
+  return `/storage/${path}`
+}
+
 // Form data
 const form = reactive({
   question_text: props.question.question_text || '',
@@ -302,6 +361,7 @@ const form = reactive({
   subject_id: props.question.subject_id || (props.subjects && props.subjects.length > 0 ? props.subjects[0].id : ''),
   grade_level: props.question.grade_level || 'grade_1',
   question_type: props.question.question_type || '',
+  content_type: props.question.content_type || (props.question.question_text && isImagePath(props.question.question_text) ? 'image' : 'text'),
   level: props.question.level || 'easy',
   points: props.question.points || 1,
   question_data: props.question.question_data || {},
@@ -310,19 +370,51 @@ const form = reactive({
 })
 
 const isSubmitting = ref(false)
+const questionImagePreview = ref(null)
+
+// Handle form updates from child components
+const onFormUpdate = (newFormData) => {
+  console.log('Edit.vue received form update:', newFormData)
+  // Update form with new data
+  Object.assign(form, newFormData)
+  console.log('Form after update:', form)
+}
+
+// Handle question image upload
+const onQuestionImageChange = (event) => {
+  const file = event.target.files[0]
+  console.log('Question image file selected:', file)
+  if (file) {
+    // Create preview URL
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      const base64Data = e.target.result
+      console.log('Question image base64 created, length:', base64Data.length)
+      questionImagePreview.value = base64Data
+      form.question_text = base64Data // Store base64 data
+      console.log('Form question_text updated with base64')
+    }
+    reader.readAsDataURL(file)
+  }
+}
 
 
 // Submit form
 const submitForm = () => {
   isSubmitting.value = true
 
-  // Ensure correct_answer and question_data are always arrays
+  // Use regular object - base64 data is handled as string
   const formData = {
     ...form,
     correct_answer: Array.isArray(form.correct_answer) ? form.correct_answer : (form.correct_answer ? [form.correct_answer] : []),
     question_data: Array.isArray(form.question_data) ? form.question_data : (form.question_data ? [form.question_data] : {})
   }
 
+  console.log('Submitting form data:', {
+    content_type: formData.content_type,
+    question_text_length: formData.question_text?.length,
+    question_text_preview: formData.question_text?.substring(0, 50) + '...'
+  })
 
   router.put(route('admin.questions.update', props.question.id), formData, {
     onFinish: () => {
@@ -330,6 +422,7 @@ const submitForm = () => {
     },
     onError: (errors) => {
       console.error('Validation errors:', errors)
+      isSubmitting.value = false
     }
   })
 }

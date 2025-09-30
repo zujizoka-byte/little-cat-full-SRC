@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Question;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 
 class UpdateQuestionController extends Controller
 {
@@ -13,7 +15,6 @@ class UpdateQuestionController extends Controller
      */
     public function update(Request $request, Question $question)
     {
-
         // Simple validation for now
         $validated = $request->validate([
             'question_text' => 'required|string|max:2000',
@@ -21,19 +22,33 @@ class UpdateQuestionController extends Controller
             'subject_id' => 'required|exists:subjects,id',
             'grade_level' => 'required|string',
             'question_type' => 'required|string',
+            'content_type' => 'required|string|in:text,image',
             'level' => 'required|string|in:easy,medium,hard',
             'points' => 'required|integer|min:1|max:100',
             'question_data' => 'nullable|array',
             'correct_answer' => 'nullable|array'
         ]);
 
+        // Handle question_text based on content_type
+        $questionText = $validated['question_text'];
+        Log::info('UpdateQuestion - Content type: ' . $validated['content_type']);
+        Log::info('UpdateQuestion - Question text length: ' . strlen($questionText));
+        Log::info('UpdateQuestion - Is base64 image: ' . ($this->isBase64Image($questionText) ? 'true' : 'false'));
+
+        if ($validated['content_type'] === 'image' && $this->isBase64Image($questionText)) {
+            Log::info('UpdateQuestion - Processing base64 image for question');
+            $questionText = $this->saveBase64Image($questionText, $question->id, 'question');
+            Log::info('UpdateQuestion - Saved image path: ' . $questionText);
+        }
+
         // Update the question
         $question->update([
-            'question_text' => $validated['question_text'],
+            'question_text' => $questionText,
             'instruction' => $validated['instruction'],
             'subject_id' => $validated['subject_id'],
             'grade_level' => $validated['grade_level'],
             'question_type' => $validated['question_type'],
+            'content_type' => $validated['content_type'],
             'level' => $validated['level'],
             'points' => $validated['points'],
             'question_data' => $validated['question_data'] ?? null,
@@ -47,16 +62,64 @@ class UpdateQuestionController extends Controller
 
             // Create new options
             foreach ($request->options as $index => $option) {
+                $content = $option['content'] ?? $option['text'] ?? '';
+
+                // Handle base64 image data
+                if (($option['option_type'] ?? 'text') === 'image' && $this->isBase64Image($content)) {
+                    $content = $this->saveBase64Image($content, $question->id, $index);
+                }
+
                 $question->options()->create([
                     'option_type' => $option['option_type'] ?? 'text',
-                    'content' => $option['content'] ?? $option['text'] ?? '',
+                    'content' => $content,
                     'is_correct' => $option['is_correct'] ?? false,
                     'order_index' => $index
                 ]);
             }
         }
 
-        return redirect()->route('admin.questions.index')
+        return redirect()->back()
             ->with('success', 'Câu hỏi đã được cập nhật thành công.');
+    }
+
+    /**
+     * Check if content is base64 image data
+     */
+    private function isBase64Image($content)
+    {
+        if (empty($content)) {
+            return false;
+        }
+
+        // Check if it starts with data:image/
+        return strpos($content, 'data:image/') === 0;
+    }
+
+    /**
+     * Save base64 image to storage and return path
+     */
+    private function saveBase64Image($base64Data, $questionId, $type = 'option', $optionIndex = null)
+    {
+        // Extract image data and extension
+        $imageData = explode(',', $base64Data);
+        $imageInfo = explode(';', $imageData[0]);
+        $imageType = explode('/', $imageInfo[0])[1];
+
+        // Generate unique filename based on type
+        if ($type === 'question') {
+            $filename = "question_{$questionId}_" . time() . ".{$imageType}";
+            $path = "questions/{$filename}";
+        } else {
+            $filename = "question_{$questionId}_option_{$optionIndex}_" . time() . ".{$imageType}";
+            $path = "question_options/{$filename}";
+        }
+
+        // Decode base64 data
+        $imageContent = base64_decode($imageData[1]);
+
+        // Save to storage
+        Storage::disk('public')->put($path, $imageContent);
+
+        return $path;
     }
 }
