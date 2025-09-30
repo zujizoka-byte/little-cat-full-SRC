@@ -1,13 +1,13 @@
 <template>
   <div class="matching-question">
     <div class="text-center mb-8">
-      <h3 class="text-2xl font-bold text-gray-800 mb-6">{{ question.question_text }}</h3>
+      <h3 class="text-2xl text-gray-800 mb-6">{{ question.question_text }}</h3>
 
       <!-- Matching Pairs -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
         <!-- Left Column -->
         <div class="space-y-4">
-          <h4 class="text-lg font-semibold text-blue-600 mb-4">Cột A</h4>
+          <h4 class="text-lg text-blue-600 mb-4">Cột A</h4>
           <div
             v-for="(item, index) in leftItems"
             :key="`left-${index}`"
@@ -27,7 +27,7 @@
 
         <!-- Right Column -->
         <div class="space-y-4">
-          <h4 class="text-lg font-semibold text-green-600 mb-4">Cột B</h4>
+          <h4 class="text-lg text-green-600 mb-4">Cột B</h4>
           <div
             v-for="(item, index) in rightItems"
             :key="`right-${index}`"
@@ -49,7 +49,7 @@
 
       <!-- Matches Display -->
       <div v-if="matches.length > 0" class="mt-8">
-        <h4 class="text-lg font-semibold text-gray-700 mb-4">Các cặp đã nối:</h4>
+        <h4 class="text-lg text-gray-700 mb-4">Các cặp đã nối:</h4>
         <div class="flex flex-wrap justify-center gap-4">
           <div
             v-for="(match, index) in matches"

@@ -1,7 +1,7 @@
 <template>
   <div class="multiple-choice-question">
-    <div class="text-center mb-8">
-      <h3 class="text-2xl font-bold text-gray-800 mb-6">{{ question.question_text }}</h3>
+      <div class="text-center mb-8">
+        <div class="text-2xl text-gray-800 mb-8">{{ question.question_text }}</div>
 
       <!-- Options Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
@@ -10,25 +10,32 @@
           :key="index"
           @click="selectOption(option)"
           :class="[
-            'p-6 rounded-xl border-2 transition-all duration-200 text-left',
+            'p-5 rounded-lg border border-gray-200 border-dashed transition-colors duration-200 text-left',
             selectedOption === option
-              ? 'border-purple-500 bg-purple-50 text-purple-700 scale-105 shadow-lg'
-              : 'border-gray-200 bg-white hover:border-purple-300 hover:bg-purple-25 hover:scale-102'
+              ? 'border border-purple-800 text-purple-700'
+              : 'border border-gray-200 border-dashed hover:border-purple-700'
           ]"
         >
           <div class="flex items-center">
-            <div class="w-8 h-8 rounded-full border-2 mr-4 flex items-center justify-center font-bold"
+            <div class="w-8 h-8 rounded-full border-2 mr-4 flex items-center justify-center"
                  :class="selectedOption === option ? 'border-purple-500 bg-purple-500 text-white' : 'border-gray-300'">
               {{ String.fromCharCode(65 + index) }}
             </div>
-            <div class="text-lg font-semibold">{{ option }}</div>
+            <div class="text-lg">
+              <template v-if="isImageOption(option)">
+                <img :src="resolveImageUrl(option)" alt="option image" class="max-h-24 rounded" />
+              </template>
+              <template v-else>
+                {{ option }}
+              </template>
+            </div>
           </div>
         </button>
       </div>
 
       <!-- Answer Display -->
       <div v-if="selectedOption" class="mt-6">
-        <div class="text-lg font-semibold text-gray-700">
+        <div class="text-lg text-gray-700">
           Bạn đã chọn: <span class="text-purple-600">{{ selectedOption }}</span>
         </div>
       </div>
@@ -48,13 +55,11 @@ const emit = defineEmits(['answer'])
 
 const selectedOption = ref(props.userAnswer || null)
 
+const rawOptions = computed(() => props.question.options || [])
 const options = computed(() => {
-  // Lấy options từ question_options table
-  if (props.question.options && props.question.options.length > 0) {
-    return props.question.options.map(option => option.content)
+  if (rawOptions.value.length > 0) {
+    return rawOptions.value.map(option => option.content)
   }
-
-  // Fallback nếu không có options
   return ['A', 'B', 'C', 'D']
 })
 
@@ -72,6 +77,17 @@ watch(() => props.userAnswer, (newValue) => {
 watch(() => props.question, () => {
   selectedOption.value = null
 }, { deep: true })
+
+function isImageOption(content) {
+  const item = rawOptions.value.find(o => o.content === content)
+  return item && item.option_type === 'image'
+}
+
+function resolveImageUrl(path) {
+  if (!path) return ''
+  if (/^https?:\/\//.test(path)) return path
+  return `/storage/${path}`
+}
 </script>
 
 <style scoped>

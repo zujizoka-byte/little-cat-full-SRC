@@ -1,7 +1,7 @@
 <template>
   <div class="word-problem-question">
     <div class="text-center mb-8">
-      <h3 class="text-2xl font-bold text-gray-800 mb-6">{{ question.question_text }}</h3>
+      <h3 class="text-2xl text-gray-800 mb-6">{{ question.question_text }}</h3>
 
       <!-- Problem Image/Visual -->
       <div class="bg-yellow-50 rounded-xl p-8 mb-6">
@@ -10,25 +10,25 @@
 
         <!-- Answer Input -->
         <div class="flex justify-center items-center gap-4">
-          <span class="text-xl font-semibold">Có tất cả:</span>
+          <span class="text-xl">Có tất cả:</span>
           <input
             v-model="userAnswer"
             type="number"
-            class="w-20 h-12 text-center text-2xl font-bold border-2 border-yellow-300 rounded-lg focus:border-yellow-500 focus:outline-none"
+            class="w-20 h-12 text-center text-2xl border-2 border-yellow-300 rounded-lg focus:border-yellow-500 focus:outline-none"
             placeholder="?"
             @input="handleInput"
           />
-          <span class="text-xl font-semibold">{{ unit }}</span>
+          <span class="text-xl">{{ unit }}</span>
         </div>
       </div>
 
       <!-- Answer Display -->
       <div v-if="userAnswer !== null && userAnswer !== ''" class="mt-6">
-        <div class="text-lg font-semibold text-gray-700">
+        <div class="text-lg text-gray-700">
           Câu trả lời của bạn: <span class="text-yellow-600">{{ userAnswer }} {{ unit }}</span>
         </div>
         <div v-if="isCorrect !== null" class="mt-2">
-          <span :class="isCorrect ? 'text-green-600' : 'text-red-600'" class="font-bold">
+          <span :class="isCorrect ? 'text-green-600' : 'text-red-600'">
             {{ isCorrect ? '✅ Đúng rồi!' : '❌ Chưa đúng' }}
           </span>
         </div>

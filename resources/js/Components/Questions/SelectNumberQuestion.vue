@@ -1,7 +1,7 @@
 <template>
   <div class="select-number-question">
     <div class="text-center mb-8">
-      <h3 class="text-2xl font-bold text-gray-800 mb-6">{{ question.question_text }}</h3>
+      <h3 class="text-2xl text-gray-800 mb-6">{{ question.question_text }}</h3>
 
       <!-- Number Grid -->
       <div class="bg-orange-50 rounded-xl p-8 mb-6">
@@ -13,7 +13,7 @@
             :key="number"
             @click="toggleNumber(number)"
             :class="[
-              'w-16 h-16 rounded-xl border-2 text-2xl font-bold transition-all duration-200',
+              'w-16 h-16 rounded-xl border-2 text-2xl transition-all duration-200',
               selectedNumbers.includes(number)
                 ? 'border-orange-500 bg-orange-500 text-white scale-110 shadow-lg'
                 : 'border-gray-300 bg-white hover:border-orange-300 hover:scale-105'
@@ -26,7 +26,7 @@
 
       <!-- Selected Numbers Display -->
       <div v-if="selectedNumbers.length > 0" class="mt-6">
-        <div class="text-lg font-semibold text-gray-700 mb-2">
+        <div class="text-lg text-gray-700 mb-2">
           Các số bạn đã chọn:
           <span class="text-orange-600">{{ selectedNumbers.join(', ') }}</span>
         </div>

@@ -1,7 +1,7 @@
 <template>
   <div class="comparison-question">
     <div class="text-center mb-8">
-      <h3 class="text-2xl font-bold text-gray-800 mb-6">{{ question.question_text }}</h3>
+      <h3 class="text-2xl text-gray-800 mb-6">{{ question.question_text }}</h3>
 
       <!-- Instruction -->
       <div class="text-center mb-6">
@@ -11,7 +11,7 @@
       <!-- Numbers to Compare -->
       <div class="flex justify-center items-center gap-8 mb-8">
         <div class="number-box">
-          <div class="text-6xl font-bold text-blue-600">{{ leftNumber }}</div>
+          <div class="text-6xl text-blue-600">{{ leftNumber }}</div>
         </div>
 
         <div class="comparison-operator">
@@ -31,13 +31,13 @@
         </div>
 
         <div class="number-box">
-          <div class="text-6xl font-bold text-green-600">{{ rightNumber }}</div>
+          <div class="text-6xl text-green-600">{{ rightNumber }}</div>
         </div>
       </div>
 
       <!-- Answer Display -->
       <div v-if="selectedOperator" class="mt-6">
-        <div class="text-lg font-semibold text-gray-700">
+        <div class="text-lg text-gray-700">
           So sánh: <span class="text-blue-600">{{ leftNumber }}</span>
           <span class="text-purple-600 mx-2">{{ selectedOperator }}</span>
           <span class="text-green-600">{{ rightNumber }}</span>

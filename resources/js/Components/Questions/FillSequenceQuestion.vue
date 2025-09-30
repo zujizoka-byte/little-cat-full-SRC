@@ -3,7 +3,7 @@
     <div class="max-w-4xl mx-auto">
       <!-- Question Text -->
       <div class="text-center mb-8">
-        <h3 class="text-2xl font-bold text-gray-800 mb-4">{{ question.question_text }}</h3>
+        <h3 class="text-2xl text-gray-800 mb-4">{{ question.question_text }}</h3>
         <p v-if="question.instruction" class="text-lg text-gray-600 mb-6">
           {{ question.instruction }}
         </p>
@@ -11,7 +11,7 @@
 
       <!-- Sequence Display -->
       <div class="bg-blue-50 rounded-xl p-8 mb-6">
-        <div class="flex flex-wrap justify-center items-center gap-4 text-3xl font-bold text-blue-700">
+        <div class="flex flex-wrap justify-center items-center gap-4 text-3xl text-blue-700">
           <div
             v-for="(item, index) in sequenceItems"
             :key="index"
@@ -21,7 +21,7 @@
               v-if="item === '?'"
               v-model="userAnswers[index]"
               type="number"
-              class="w-16 h-16 text-center text-2xl font-bold border-2 border-blue-300 rounded-lg focus:border-blue-500 focus:outline-none"
+              class="w-16 h-16 text-center text-2xl border-2 border-blue-300 rounded-lg focus:border-blue-500 focus:outline-none"
               :placeholder="'?'"
               min="1"
               max="20"
@@ -36,12 +36,12 @@
 
       <!-- Answer Options Display (for reference) -->
       <div v-if="showOptions" class="bg-gray-50 rounded-xl p-6 mb-6">
-        <h4 class="text-lg font-semibold text-gray-700 mb-4">Các lựa chọn có thể:</h4>
+        <h4 class="text-lg text-gray-700 mb-4">Các lựa chọn có thể:</h4>
         <div class="flex flex-wrap gap-2 justify-center">
           <span
             v-for="option in availableOptions"
             :key="option.id"
-            class="px-4 py-2 bg-white rounded-lg border border-gray-300 text-lg font-medium"
+            class="px-4 py-2 bg-white rounded-lg border border-gray-300 text-lg"
             :class="{
               'bg-green-100 border-green-300 text-green-700': option.is_correct,
               'bg-gray-100 border-gray-300 text-gray-600': !option.is_correct
@@ -55,8 +55,8 @@
       <!-- Answer Display -->
       <div v-if="hasAnswers" class="text-center">
         <div class="bg-green-50 rounded-xl p-6">
-          <h4 class="text-lg font-semibold text-green-700 mb-2">Câu trả lời của bạn:</h4>
-          <div class="text-xl font-bold text-green-800">
+          <h4 class="text-lg text-green-700 mb-2">Câu trả lời của bạn:</h4>
+          <div class="text-xl text-green-800">
             {{ getAnswerString() }}
           </div>
         </div>

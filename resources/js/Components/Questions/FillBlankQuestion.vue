@@ -1,18 +1,18 @@
 <template>
   <div class="fill-blank-question">
     <div class="text-center mb-8">
-      <h3 class="text-2xl font-bold text-gray-800 mb-4">{{ question.question_text }}</h3>
+      <h3 class="text-2xl text-gray-800 mb-4">{{ question.question_text }}</h3>
       <p v-if="question.instruction" class="text-lg text-gray-600 mb-6">{{ question.instruction }}</p>
 
       <!-- Math Expression with Blank -->
       <div class="bg-green-50 rounded-xl p-8 mb-6">
-        <div class="text-4xl font-bold text-green-700 mb-4">
+        <div class="text-4xl text-green-700 mb-4">
           <!-- Input trước toán tử -->
           <input
             v-if="inputPosition === 'before_operator'"
             v-model="userAnswer"
             type="number"
-            class="w-20 h-12 text-center text-3xl font-bold border-2 border-green-300 rounded-lg focus:border-green-500 focus:outline-none mx-2"
+            class="w-20 h-12 text-center text-3xl border-2 border-green-300 rounded-lg focus:border-green-500 focus:outline-none mx-2"
             :placeholder="placeholder"
             @input="handleInput"
           />
@@ -25,7 +25,7 @@
             v-if="inputPosition === 'after_operator'"
             v-model="userAnswer"
             type="number"
-            class="w-20 h-12 text-center text-3xl font-bold border-2 border-green-300 rounded-lg focus:border-green-500 focus:outline-none mx-2"
+            class="w-20 h-12 text-center text-3xl border-2 border-green-300 rounded-lg focus:border-green-500 focus:outline-none mx-2"
             :placeholder="placeholder"
             @input="handleInput"
           />
@@ -38,7 +38,7 @@
             v-if="inputPosition === 'after_equals'"
             v-model="userAnswer"
             type="number"
-            class="w-20 h-12 text-center text-3xl font-bold border-2 border-green-300 rounded-lg focus:border-green-500 focus:outline-none mx-2"
+            class="w-20 h-12 text-center text-3xl border-2 border-green-300 rounded-lg focus:border-green-500 focus:outline-none mx-2"
             :placeholder="placeholder"
             @input="handleInput"
           />

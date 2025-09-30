@@ -1,11 +1,11 @@
 <template>
   <div class="calculation-question">
     <div class="text-center mb-8">
-      <h3 class="text-2xl font-bold text-gray-800 mb-6">{{ question.question_text }}</h3>
+      <h3 class="text-2xl text-gray-800 mb-6">{{ question.question_text }}</h3>
 
       <!-- Math Expression Display -->
       <div class="bg-blue-50 rounded-xl p-8 mb-6">
-        <div class="text-4xl font-bold text-blue-700 mb-4">
+        <div class="text-4xl text-blue-700 mb-4">
           {{ leftNumber }} {{ operator }} {{ rightNumber }} = ?
         </div>
 
@@ -14,7 +14,7 @@
           <input
             v-model="userAnswer"
             type="number"
-            class="w-24 h-16 text-center text-3xl font-bold border-2 border-blue-300 rounded-lg focus:border-blue-500 focus:outline-none"
+            class="w-24 h-16 text-center text-3xl border-2 border-blue-300 rounded-lg focus:border-blue-500 focus:outline-none"
             placeholder="?"
             @input="handleInput"
           />
@@ -23,11 +23,11 @@
 
       <!-- Answer Display -->
       <div v-if="userAnswer !== null && userAnswer !== ''" class="mt-6">
-        <div class="text-lg font-semibold text-gray-700">
+        <div class="text-lg text-gray-700">
           Câu trả lời của bạn: <span class="text-blue-600">{{ userAnswer }}</span>
         </div>
         <div v-if="isCorrect !== null" class="mt-2">
-          <span :class="isCorrect ? 'text-green-600' : 'text-red-600'" class="font-bold">
+          <span :class="isCorrect ? 'text-green-600' : 'text-red-600'">
             {{ isCorrect ? '✅ Đúng rồi!' : '❌ Chưa đúng' }}
           </span>
         </div>

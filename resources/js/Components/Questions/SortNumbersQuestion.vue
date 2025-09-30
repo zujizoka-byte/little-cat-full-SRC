@@ -3,11 +3,11 @@
     <div class="max-w-4xl mx-auto">
       <!-- Question Text -->
       <div class="text-center mb-8">
-        <h3 class="text-2xl font-bold text-gray-800 mb-4">{{ question.question_text }}</h3>
+        <h3 class="text-2xl text-gray-800 mb-4">{{ question.question_text }}</h3>
         <p v-if="question.instruction" class="text-lg text-gray-600 mb-6">
           {{ question.instruction }}
         </p>
-        <div v-if="question.level" class="inline-block px-3 py-1 rounded-full text-sm font-medium mb-4"
+        <div v-if="question.level" class="inline-block px-3 py-1 rounded-full text-sm mb-4"
              :class="{
                'bg-green-100 text-green-700': question.level === 'easy',
                'bg-yellow-100 text-yellow-700': question.level === 'medium',
@@ -19,7 +19,7 @@
 
       <!-- Available Numbers (to select from) -->
       <div class="bg-blue-50 rounded-xl p-6 mb-6">
-        <h4 class="text-lg font-semibold text-blue-700 mb-4 text-center">Các số có sẵn:</h4>
+        <h4 class="text-lg text-blue-700 mb-4 text-center">Các số có sẵn:</h4>
         <div class="flex flex-wrap justify-center gap-3">
           <button
             v-for="(number, index) in availableNumbers"
@@ -27,7 +27,7 @@
             @click="selectNumber(number)"
             :disabled="selectedNumbers.includes(number)"
             :class="[
-              'w-16 h-16 rounded-xl border-2 flex items-center justify-center text-2xl font-bold transition-all duration-200',
+              'w-16 h-16 rounded-xl border-2 flex items-center justify-center text-2xl transition-all duration-200',
               selectedNumbers.includes(number)
                 ? 'border-gray-300 bg-gray-100 text-gray-400 cursor-not-allowed opacity-50'
                 : 'border-blue-300 bg-white text-blue-700 hover:border-blue-500 hover:scale-105 cursor-pointer shadow-sm'
@@ -40,15 +40,15 @@
 
       <!-- Selected Numbers (in order) -->
       <div class="bg-green-50 rounded-xl p-6 mb-6">
-        <h4 class="text-lg font-semibold text-green-700 mb-4 text-center">Thứ tự bạn đã chọn:</h4>
+        <h4 class="text-lg text-green-700 mb-4 text-center">Thứ tự bạn đã chọn:</h4>
         <div class="flex flex-wrap justify-center gap-3 min-h-[80px]">
           <div
             v-for="(number, index) in selectedNumbers"
             :key="`selected-${number}-${index}`"
-            class="w-16 h-16 rounded-xl bg-green-500 text-white flex items-center justify-center text-2xl font-bold shadow-lg relative"
+            class="w-16 h-16 rounded-xl bg-green-500 text-white flex items-center justify-center text-2xl shadow-lg relative"
           >
             {{ number }}
-            <span class="absolute -top-2 -right-2 w-6 h-6 bg-green-600 rounded-full flex items-center justify-center text-xs font-bold">
+            <span class="absolute -top-2 -right-2 w-6 h-6 bg-green-600 rounded-full flex items-center justify-center text-xs">
               {{ index + 1 }}
             </span>
           </div>
