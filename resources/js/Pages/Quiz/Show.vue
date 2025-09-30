@@ -1,53 +1,44 @@
 <template>
   <MasterLayout>
-    <!-- Progress Bar -->
-    <div class="bg-white shadow-sm">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
-        <div class="w-full bg-gray-200 rounded-full h-3">
-          <div
-            class="h-3 rounded-full transition-all duration-300"
-            style="background-color:#ffe066;"
-            :style="{ width: progressPercentage + '%' }"
-          ></div>
-        </div>
-      </div>
-    </div>
+
 
     <!-- Main Content -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <!-- Quiz Info -->
       <div class="text-center mb-8">
         <h1 class="text-4xl font-display text-gray-800 mb-2">{{ quiz.title }}</h1>
-        <p class="text-lg text-gray-600">{{ quiz.description }}</p>
+        <p class="text-lg text-gray-600">{{ quiz.subject?.name }}</p>
       </div>
 
       <!-- Two Column Layout -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
         <!-- Left: Question Container -->
-        <div class="lg:col-span-2">
-          <div class="bg-white rounded-xl shadow-lg p-8">
-            <div v-if="currentQuestion" class="question-container">
-              <!-- Question Number and Type -->
-              <div class="flex justify-between items-center mb-6">
-                <h2 class="text-2xl text-purple-700">
-                  Câu hỏi {{ currentQuestionIndex + 1 }}
-                </h2>
-                <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold">
-                  {{ getQuestionTypeLabel(currentQuestion.question_type) }}
-                </span>
-              </div>
+        <div class="lg:col-span-3">
+          <div class="bg-white rounded-xl shadow-lg">
+            <div class="p-8">
+              <div v-if="currentQuestion" class="question-container">
+                <!-- Question Number and Type -->
+                <div class="flex justify-between items-center mb-6">
+                  <h2 class="text-2xl text-purple-700">
+                    Câu hỏi {{ currentQuestionIndex + 1 }}
+                  </h2>
+                  <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold">
+                    {{ getQuestionTypeLabel(currentQuestion.question_type) }}
+                  </span>
+                </div>
 
-              <!-- Dynamic Question Component -->
-              <component
-                :is="getQuestionComponent(currentQuestion.question_type)"
-                :question="currentQuestion"
-                :user-answer="userAnswers[currentQuestion.id]"
-                @answer="handleAnswer"
-              />
+                <!-- Dynamic Question Component -->
+                <component
+                  :is="getQuestionComponent(currentQuestion.question_type)"
+                  :question="currentQuestion"
+                  :user-answer="userAnswers[currentQuestion.id]"
+                  @answer="handleAnswer"
+                />
+              </div>
             </div>
 
-            <!-- Navigation Buttons -->
-            <div class="flex justify-between items-center mt-8">
+            <!-- Footer Navigation Buttons -->
+            <div class="border-t px-4 py-3 rounded-b-xl flex items-center gap-4">
               <button
                 @click="previousQuestion"
                 :disabled="currentQuestionIndex === 0"
@@ -58,8 +49,22 @@
                     : 'quiz-button-secondary hover:scale-105 active:scale-95'
                 ]"
               >
-                ← Câu trước
+                <span class="inline-flex items-center">
+                  <ion-icon name="chevron-back-outline" class="text-xl mr-2"></ion-icon>
+                  Câu trước
+                </span>
               </button>
+
+              <!-- Progress Bar between buttons -->
+              <div class="flex-1">
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                  <div
+                    class="h-3 rounded-full transition-all duration-300"
+                    style="background-color:#ffe066;"
+                    :style="{ width: progressPercentage + '%' }"
+                  ></div>
+                </div>
+              </div>
 
               <button
                 @click="nextQuestion"
@@ -71,7 +76,10 @@
                     : 'quiz-button-primary hover:scale-105 active:scale-95'
                 ]"
               >
-                Câu tiếp theo →
+                <span class="inline-flex items-center">
+                  Câu tiếp theo
+                  <ion-icon name="chevron-forward-outline" class="text-xl ml-2"></ion-icon>
+                </span>
               </button>
             </div>
           </div>
@@ -91,7 +99,7 @@
         <div class="lg:col-span-1">
           <div class="bg-white rounded-xl shadow-lg p-6 sticky top-6">
             <h3 class="text-lg font-semibold text-gray-800 mb-4">Danh sách câu hỏi</h3>
-            <div class="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-5 xl:grid-cols-6 gap-2">
+            <div class="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-4 xl:grid-cols-5 gap-2">
               <button
                 v-for="(question, index) in questions"
                 :key="question.id"
