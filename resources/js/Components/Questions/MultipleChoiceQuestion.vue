@@ -30,7 +30,7 @@
                  :class="selectedOption === option ? 'border-purple-500 bg-purple-500 text-white' : 'border-gray-300'">
               {{ String.fromCharCode(65 + index) }}
             </div>
-            <div class="text-lg">
+            <div class="text-xl">
               <template v-if="isImageOption(option)">
                 <img :src="resolveImageUrl(option)" alt="option image" class="max-h-24 rounded" />
               </template>
