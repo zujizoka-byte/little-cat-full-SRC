@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Http\Controllers\Admin\Questions;
+
+use App\Http\Controllers\Controller;
+use App\Models\Question;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+
+class StoreQuestionController extends Controller
+{
+    /**
+     * Store a newly created question in storage.
+     */
+    public function store(Request $request)
+    {
+        // Enhanced validation based on content type
+        $validationRules = [
+            'instruction' => 'nullable|string|max:1000',
+            'subject_id' => 'required|exists:subjects,id',
+            'grade_level' => 'required|string',
+            'question_type' => 'required|string',
+            'content_type' => 'required|string|in:text,image',
+            'level' => 'required|string|in:easy,medium,hard',
+            'points' => 'required|integer|min:1|max:100',
+            'question_data' => 'nullable|array',
+            'correct_answer' => 'nullable|array'
+        ];
+
+        // Add question_text validation based on content_type
+        if ($request->content_type === 'text') {
+            $validationRules['question_text'] = 'required|string|max:2000';
+        } else {
+            $validationRules['question_text'] = 'required|string';
+        }
+
+        $validated = $request->validate($validationRules);
+
+        // Handle question_text based on content_type
+        $questionText = $validated['question_text'];
+        Log::info('StoreQuestion - Content type: ' . $validated['content_type']);
+        Log::info('StoreQuestion - Question text length: ' . strlen($questionText));
+        Log::info('StoreQuestion - Is base64 image: ' . ($this->isBase64Image($questionText) ? 'true' : 'false'));
+
+        if ($validated['content_type'] === 'image') {
+            if ($this->isBase64Image($questionText)) {
+                Log::info('StoreQuestion - Processing base64 image for question');
+                try {
+                    // Create a temporary question to get an ID for image naming
+                    $tempQuestion = new Question();
+                    $tempQuestion->save();
+                    $questionText = $this->saveBase64Image($questionText, $tempQuestion->id, 'question');
+                    Log::info('StoreQuestion - Saved image path: ' . $questionText);
+                } catch (\Exception $e) {
+                    Log::error('StoreQuestion - Error saving image: ' . $e->getMessage());
+                    return redirect()->back()
+                        ->withErrors(['question_text' => 'Lỗi khi lưu hình ảnh: ' . $e->getMessage()])
+                        ->withInput();
+                }
+            }
+        }
+
+        // Create the question
+        $question = Question::create([
+            'question_text' => $questionText,
+            'instruction' => $validated['instruction'],
+            'subject_id' => $validated['subject_id'],
+            'grade_level' => $validated['grade_level'],
+            'question_type' => $validated['question_type'],
+            'content_type' => $validated['content_type'],
+            'level' => $validated['level'],
+            'points' => $validated['points'],
+            'question_data' => $validated['question_data'] ?? null,
+            'correct_answer' => $validated['correct_answer']
+        ]);
+
+        // Handle question options if provided
+        if ($request->has('options') && is_array($request->options)) {
+            foreach ($request->options as $index => $option) {
+                $content = $option['content'] ?? $option['text'] ?? '';
+
+                // Handle base64 image data
+                if (($option['option_type'] ?? 'text') === 'image' && $this->isBase64Image($content)) {
+                    $content = $this->saveBase64Image($content, $question->id, $index);
+                }
+
+                $question->options()->create([
+                    'option_type' => $option['option_type'] ?? 'text',
+                    'content' => $content,
+                    'is_correct' => $option['is_correct'] ?? false,
+                    'order_index' => $index
+                ]);
+            }
+        }
+
+        return redirect()->route('admin.questions.index')
+            ->with('success', 'Câu hỏi đã được tạo thành công.');
+    }
+
+    /**
+     * Check if content is base64 image data
+     */
+    private function isBase64Image($content)
+    {
+        if (empty($content)) {
+            return false;
+        }
+
+        // Check if it starts with data:image/
+        return strpos($content, 'data:image/') === 0;
+    }
+
+    /**
+     * Save base64 image to storage and return path
+     */
+    private function saveBase64Image($base64Data, $questionId, $type = 'option', $optionIndex = null)
+    {
+        // Validate base64 format
+        if (!preg_match('/^data:image\/(\w+);base64,/', $base64Data, $matches)) {
+            throw new \Exception('Định dạng base64 không hợp lệ');
+        }
+
+        $imageType = $matches[1];
+        $allowedTypes = ['jpeg', 'jpg', 'png', 'gif', 'webp', 'svg'];
+
+        if (!in_array($imageType, $allowedTypes)) {
+            throw new \Exception('Định dạng ảnh không được hỗ trợ: ' . $imageType);
+        }
+
+        // Extract image data
+        $imageData = explode(',', $base64Data);
+        if (count($imageData) !== 2) {
+            throw new \Exception('Dữ liệu base64 không hợp lệ');
+        }
+
+        // Decode base64 data
+        $imageContent = base64_decode($imageData[1]);
+        if ($imageContent === false) {
+            throw new \Exception('Không thể giải mã dữ liệu base64');
+        }
+
+        // Check file size (5MB max)
+        $maxSize = 5 * 1024 * 1024; // 5MB
+        if (strlen($imageContent) > $maxSize) {
+            throw new \Exception('Kích thước file quá lớn (tối đa 5MB)');
+        }
+
+        // Generate unique filename based on type
+        if ($type === 'question') {
+            $filename = "question_{$questionId}_" . time() . ".{$imageType}";
+            $path = "questions/{$filename}";
+        } else {
+            $filename = "question_{$questionId}_option_{$optionIndex}_" . time() . ".{$imageType}";
+            $path = "question_options/{$filename}";
+        }
+
+        // Save to storage
+        $saved = Storage::disk('public')->put($path, $imageContent);
+
+        if (!$saved) {
+            throw new \Exception('Không thể lưu file vào storage');
+        }
+
+        Log::info("Image saved successfully: {$path}");
+        return $path;
+    }
+}
+

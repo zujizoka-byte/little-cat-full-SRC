@@ -8017,7 +8017,6 @@ header .header_inner,
   .is-verticle header .header_inner .right-side {
     height: 72px;
     width: calc(100% - 300px);
-    max-width: 1160px;
     padding: 0 30px;
     border-bottom-width: 1px;
     background-color: rgba(249, 250, 251, 0.9);

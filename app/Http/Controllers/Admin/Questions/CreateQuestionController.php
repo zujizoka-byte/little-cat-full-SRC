@@ -1,21 +1,19 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers\Admin\Questions;
 
 use App\Http\Controllers\Controller;
-use App\Models\Question;
 use App\Models\Subject;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
-class EditQuestionController extends Controller
+class CreateQuestionController extends Controller
 {
     /**
-     * Show the form for editing the specified question.
+     * Show the form for creating a new question.
      */
-    public function edit(Question $question)
+    public function create()
     {
-        $question->load(['subject', 'options']);
         $subjects = Subject::orderBy('name')->get();
 
         // Get available question types
@@ -61,8 +59,7 @@ class EditQuestionController extends Controller
             'hard' => 'Khó'
         ];
 
-        return Inertia::render('Admin/Questions/Edit', [
-            'question' => $question,
+        return Inertia::render('Admin/Questions/Create', [
             'subjects' => $subjects,
             'questionTypes' => $questionTypes,
             'gradeLevels' => $gradeLevels,
@@ -70,3 +67,4 @@ class EditQuestionController extends Controller
         ]);
     }
 }
+

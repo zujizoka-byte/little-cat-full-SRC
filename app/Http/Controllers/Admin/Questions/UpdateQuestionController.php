@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers\Admin\Questions;
 
 use App\Http\Controllers\Controller;
 use App\Models\Question;
@@ -15,9 +15,8 @@ class UpdateQuestionController extends Controller
      */
     public function update(Request $request, Question $question)
     {
-        // Simple validation for now
-        $validated = $request->validate([
-            'question_text' => 'required|string|max:2000',
+        // Enhanced validation based on content type
+        $validationRules = [
             'instruction' => 'nullable|string|max:1000',
             'subject_id' => 'required|exists:subjects,id',
             'grade_level' => 'required|string',
@@ -27,7 +26,16 @@ class UpdateQuestionController extends Controller
             'points' => 'required|integer|min:1|max:100',
             'question_data' => 'nullable|array',
             'correct_answer' => 'nullable|array'
-        ]);
+        ];
+
+        // Add question_text validation based on content_type
+        if ($request->content_type === 'text') {
+            $validationRules['question_text'] = 'required|string|max:2000';
+        } else {
+            $validationRules['question_text'] = 'required|string';
+        }
+
+        $validated = $request->validate($validationRules);
 
         // Handle question_text based on content_type
         $questionText = $validated['question_text'];
@@ -35,10 +43,23 @@ class UpdateQuestionController extends Controller
         Log::info('UpdateQuestion - Question text length: ' . strlen($questionText));
         Log::info('UpdateQuestion - Is base64 image: ' . ($this->isBase64Image($questionText) ? 'true' : 'false'));
 
-        if ($validated['content_type'] === 'image' && $this->isBase64Image($questionText)) {
-            Log::info('UpdateQuestion - Processing base64 image for question');
-            $questionText = $this->saveBase64Image($questionText, $question->id, 'question');
-            Log::info('UpdateQuestion - Saved image path: ' . $questionText);
+        if ($validated['content_type'] === 'image') {
+            if ($this->isBase64Image($questionText)) {
+                Log::info('UpdateQuestion - Processing base64 image for question');
+                try {
+                    $questionText = $this->saveBase64Image($questionText, $question->id, 'question');
+                    Log::info('UpdateQuestion - Saved image path: ' . $questionText);
+                } catch (\Exception $e) {
+                    Log::error('UpdateQuestion - Error saving image: ' . $e->getMessage());
+                    return redirect()->back()
+                        ->withErrors(['question_text' => 'Lỗi khi lưu hình ảnh: ' . $e->getMessage()])
+                        ->withInput();
+                }
+            } else {
+                // If it's not base64, it might be an existing image path
+                // Keep the existing image path if no new image is uploaded
+                Log::info('UpdateQuestion - Using existing image path: ' . $questionText);
+            }
         }
 
         // Update the question
@@ -100,10 +121,35 @@ class UpdateQuestionController extends Controller
      */
     private function saveBase64Image($base64Data, $questionId, $type = 'option', $optionIndex = null)
     {
-        // Extract image data and extension
+        // Validate base64 format
+        if (!preg_match('/^data:image\/(\w+);base64,/', $base64Data, $matches)) {
+            throw new \Exception('Định dạng base64 không hợp lệ');
+        }
+
+        $imageType = $matches[1];
+        $allowedTypes = ['jpeg', 'jpg', 'png', 'gif', 'webp', 'svg'];
+
+        if (!in_array($imageType, $allowedTypes)) {
+            throw new \Exception('Định dạng ảnh không được hỗ trợ: ' . $imageType);
+        }
+
+        // Extract image data
         $imageData = explode(',', $base64Data);
-        $imageInfo = explode(';', $imageData[0]);
-        $imageType = explode('/', $imageInfo[0])[1];
+        if (count($imageData) !== 2) {
+            throw new \Exception('Dữ liệu base64 không hợp lệ');
+        }
+
+        // Decode base64 data
+        $imageContent = base64_decode($imageData[1]);
+        if ($imageContent === false) {
+            throw new \Exception('Không thể giải mã dữ liệu base64');
+        }
+
+        // Check file size (5MB max)
+        $maxSize = 5 * 1024 * 1024; // 5MB
+        if (strlen($imageContent) > $maxSize) {
+            throw new \Exception('Kích thước file quá lớn (tối đa 5MB)');
+        }
 
         // Generate unique filename based on type
         if ($type === 'question') {
@@ -114,12 +160,14 @@ class UpdateQuestionController extends Controller
             $path = "question_options/{$filename}";
         }
 
-        // Decode base64 data
-        $imageContent = base64_decode($imageData[1]);
-
         // Save to storage
-        Storage::disk('public')->put($path, $imageContent);
+        $saved = Storage::disk('public')->put($path, $imageContent);
 
+        if (!$saved) {
+            throw new \Exception('Không thể lưu file vào storage');
+        }
+
+        Log::info("Image saved successfully: {$path}");
         return $path;
     }
 }

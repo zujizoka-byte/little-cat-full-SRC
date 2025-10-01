@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminQuestionController;
-use App\Http\Controllers\Admin\ListQuestionController;
-use App\Http\Controllers\Admin\EditQuestionController;
-use App\Http\Controllers\Admin\UpdateQuestionController;
+use App\Http\Controllers\Admin\Questions\ListQuestionController;
+use App\Http\Controllers\Admin\Questions\CreateQuestionController;
+use App\Http\Controllers\Admin\Questions\StoreQuestionController;
+use App\Http\Controllers\Admin\Questions\EditQuestionController;
+use App\Http\Controllers\Admin\Questions\UpdateQuestionController;
 use App\Http\Controllers\Admin\AdminSubjectController;
 use App\Http\Controllers\Admin\AdminQuizController;
 use App\Http\Controllers\Admin\Quizs\ListQuizController;
@@ -34,7 +36,9 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // Question Management
-    Route::resource('questions', ListQuestionController::class)->except(['edit', 'update']);
+    Route::get('questions', [ListQuestionController::class, 'index'])->name('questions.index');
+    Route::get('questions/create', [CreateQuestionController::class, 'create'])->name('questions.create');
+    Route::post('questions', [StoreQuestionController::class, 'store'])->name('questions.store');
     Route::get('questions/{question}/edit', [EditQuestionController::class, 'edit'])->name('questions.edit');
     Route::put('questions/{question}', [UpdateQuestionController::class, 'update'])->name('questions.update');
     Route::post('questions/bulk-delete', [ListQuestionController::class, 'bulkDelete'])->name('questions.bulk-delete');

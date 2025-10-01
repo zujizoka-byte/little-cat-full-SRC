@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers\Admin\Questions;
 
 use App\Http\Controllers\Controller;
 use App\Models\Question;
@@ -90,17 +90,6 @@ class ListQuestionController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new question.
-     */
-    public function create()
-    {
-        $subjects = Subject::orderBy('name')->get();
-
-        return Inertia::render('Admin/Questions/Create', [
-            'subjects' => $subjects
-        ]);
-    }
 
     /**
      * Store a newly created question in storage.

@@ -21,6 +21,7 @@ class Question extends Model
         'level',
         'subject_id',
         'grade_level',
+        'content_type',
     ];
 
     protected $casts = [
