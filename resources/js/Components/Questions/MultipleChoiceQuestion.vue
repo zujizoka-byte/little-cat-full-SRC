@@ -1,7 +1,16 @@
 <template>
   <div class="multiple-choice-question">
       <div class="text-center mb-8">
-        <div class="text-2xl text-gray-800 mb-8">{{ question.question_text }}</div>
+        <!-- Display image if content_type is image -->
+        <div v-if="question.content_type === 'image'" class="mb-8">
+          <img
+            :src="resolveQuestionImageUrl(question.question_text)"
+            :alt="'Question image'"
+            class="max-w-full h-auto max-h-96 mx-auto rounded-lg shadow-lg"
+          />
+        </div>
+        <!-- Display text if content_type is not image -->
+        <div v-else class="text-2xl text-gray-800 mb-8">{{ question.question_text }}</div>
 
       <!-- Options Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
@@ -16,8 +25,8 @@
               : 'border border-gray-200 border-dashed hover:border-purple-700'
           ]"
         >
-          <div class="flex items-center">
-            <div class="w-8 h-8 rounded-full border-2 mr-4 flex items-center justify-center"
+          <div class="flex items-center ">
+            <div class="w-8 h-8 rounded-full border-2 mr-4 flex items-center justify-center flex-shrink-0 mt-1"
                  :class="selectedOption === option ? 'border-purple-500 bg-purple-500 text-white' : 'border-gray-300'">
               {{ String.fromCharCode(65 + index) }}
             </div>
@@ -33,12 +42,6 @@
         </button>
       </div>
 
-      <!-- Answer Display -->
-      <div v-if="selectedOption" class="mt-6">
-        <div class="text-lg text-gray-700">
-          Bạn đã chọn: <span class="text-purple-600">{{ selectedOption }}</span>
-        </div>
-      </div>
     </div>
   </div>
 </template>
@@ -84,6 +87,12 @@ function isImageOption(content) {
 }
 
 function resolveImageUrl(path) {
+  if (!path) return ''
+  if (/^https?:\/\//.test(path)) return path
+  return `/storage/${path}`
+}
+
+function resolveQuestionImageUrl(path) {
   if (!path) return ''
   if (/^https?:\/\//.test(path)) return path
   return `/storage/${path}`

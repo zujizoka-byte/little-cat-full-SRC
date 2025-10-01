@@ -120,7 +120,7 @@
             <!-- Countdown Timer -->
             <div class="mt-6 p-4 rounded-lg border border-gray-200 bg-gray-50 text-center">
               <div class="text-sm text-gray-600 mb-1">Thời gian còn lại</div>
-              <div class="text-2xl font-bold" :class="timerSeconds <= 60 ? 'text-red-600' : 'text-gray-800'">
+              <div class="text-3xl font-bold" :class="timerSeconds <= 60 ? 'text-red-600' : 'text-gray-800'">
                 {{ formattedTime }}
               </div>
               <div class="mt-3">
