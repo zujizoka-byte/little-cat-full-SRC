@@ -7064,12 +7064,11 @@ header.is_fixed {
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
+  align-items: center;
   -webkit-box-align: center;
-      -ms-flex-align: center;
-          align-items: center;
+  -ms-flex-align: center;
   -webkit-box-pack: justify;
-      -ms-flex-pack: justify;
-          justify-content: space-between;
+  -ms-flex-pack: justify;
 }
 
 .header_dropdown .drop_headline h4 {
@@ -8022,8 +8021,7 @@ header .header_inner,
     background-color: rgba(249, 250, 251, 0.9);
     color: #1d1929;
     -webkit-box-pack: justify;
-        -ms-flex-pack: justify;
-            justify-content: space-between;
+    -ms-flex-pack: justify;
   }
   .is-verticle header .header_inner .right-side > div {
     display: -webkit-box;

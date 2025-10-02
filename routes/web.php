@@ -7,13 +7,17 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [DashboardController::class, 'index'])->middleware('demo.auth')->name('dashboard');
+require __DIR__.'/auth.php';
+// Admin routes
+require __DIR__.'/admin.php';
+
+Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
 // Registration routes
 Route::get('/register', [RegisterPageController::class, 'show'])->name('register');
 Route::post('/register', [RegisterPageController::class, 'register'])->name('register.submit');
 
-Route::middleware('demo.auth')->group(function () {
+Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -30,8 +34,3 @@ Route::middleware('demo.auth')->group(function () {
     Route::get('/quiz-statistics', [QuizResultController::class, 'statistics'])->name('quiz.statistics');
     Route::get('/quiz-results/{attempt}/detailed', [QuizResultController::class, 'detailedResults'])->name('quiz.results.detailed');
 });
-
-require __DIR__.'/auth.php';
-
-// Admin routes
-require __DIR__.'/admin.php';

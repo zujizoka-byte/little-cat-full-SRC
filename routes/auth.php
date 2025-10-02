@@ -1,10 +1,10 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
-// Simple auth routes for now
-Route::get('login', function () {
-    return Inertia::render('Auth/Login');
-})->name('login');
+// Auth routes
+Route::get('login', [LoginController::class, 'show'])->name('login');
+Route::post('login', [LoginController::class, 'login']);
+Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 

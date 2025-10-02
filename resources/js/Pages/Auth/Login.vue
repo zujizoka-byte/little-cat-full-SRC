@@ -75,12 +75,16 @@ const login = async () => {
   isLoading.value = true
 
   try {
-    // For now, just redirect to dashboard
-    // In a real app, this would make an API call to authenticate
-    router.visit(route('dashboard'))
+    router.post(route('login'), {
+      email: form.value.email,
+      password: form.value.password,
+    }, {
+      onFinish: () => {
+        isLoading.value = false
+      }
+    })
   } catch (error) {
     console.error('Login error:', error)
-  } finally {
     isLoading.value = false
   }
 }

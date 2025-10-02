@@ -18,157 +18,52 @@
           </div>
         </div>
 
-        <div class="right-side">
+        <div class="flex right-side">
           <div class="flex items-center justify-end space-x-4">
-            <!-- Notifications Icon and Dropdown -->
-            <div class="relative">
-              <a href="#" class="header_widgets" uk-toggle="target: #notifications-dropdown">
-                <ion-icon name="notifications-outline" class="is-icon"></ion-icon>
-                <span> 2 </span>
-              </a>
-              <div id="notifications-dropdown" uk-drop="mode: click" class="header_dropdown">
-                <div class="drop_headline">
-                  <h4>Notifications </h4>
-                  <div class="btn_action">
-                    <div class="btn_action">
-                      <a href="#">
-                        <ion-icon name="settings-outline" uk-tooltip="title: Notifications settings ; pos: left"></ion-icon>
-                      </a>
-                      <a href="#">
-                        <ion-icon name="checkbox-outline" uk-tooltip="title: Mark as read all ; pos: left"></ion-icon>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-                <ul class="dropdown_scrollbar" data-simplebar>
-                  <li>
-                    <a href="#">
-                      <div class="drop_avatar"> <img src="/courseplus/assets/images/avatars/avatar-1.jpg" alt=""></div>
-                      <div class="drop_content">
-                        <p> <strong>Adrian Mohani</strong> Like Your Comment On Course
-                          <span class="text-link">Javascript Introduction </span>
-                        </p>
-                        <span class="time-ago"> 2 hours ago </span>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#">
-                      <div class="drop_avatar"> <img src="/courseplus/assets/images/avatars/avatar-2.jpg" alt=""></div>
-                      <div class="drop_content">
-                        <p>
-                          <strong>Stella Johnson</strong> Replay Your Comments in
-                          <span class="text-link">Programming for Games</span>
-                        </p>
-                        <span class="time-ago"> 9 hours ago </span>
-                      </div>
-                    </a>
-                  </li>
-                </ul>
-                <a href="#" class="see-all">See all</a>
-              </div>
-            </div>
-
-            <!-- Messages Icon and Dropdown -->
-            <div class="relative">
-              <a href="#" class="header_widgets" uk-toggle="target: #messages-dropdown">
-                <ion-icon name="chatbubble-outline" class="is-icon"></ion-icon>
-                <span> 3 </span>
-              </a>
-              <div id="messages-dropdown" uk-drop="mode: click" class="header_dropdown">
-                <div class="drop_headline">
-                  <h4>Messages </h4>
-                  <div class="btn_action">
-                    <a href="#">
-                      <ion-icon name="settings-outline" uk-tooltip="title: Message settings ; pos: left"></ion-icon>
-                    </a>
-                    <a href="#">
-                      <ion-icon name="checkbox-outline" uk-tooltip="title: Mark as read all ; pos: left"></ion-icon>
-                    </a>
-                  </div>
-                </div>
-                <ul class="dropdown_scrollbar" data-simplebar>
-                  <li>
-                    <a href="#">
-                      <div class="drop_avatar"> <img src="/courseplus/assets/images/avatars/avatar-1.jpg" alt=""></div>
-                      <div class="drop_content">
-                        <strong> John menathon </strong> <span class="time"> 6:43 PM</span>
-                        <p> Lorem ipsum dolor sit amet, consectetur </p>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#">
-                      <div class="drop_avatar"> <img src="/courseplus/assets/images/avatars/avatar-2.jpg" alt=""></div>
-                      <div class="drop_content">
-                        <strong> Zara Ali </strong> <span class="time">12:43 PM</span>
-                        <p> Lorem ipsum dolor sit amet, consectetur </p>
-                      </div>
-                    </a>
-                  </li>
-                </ul>
-                <a href="#" class="see-all">See all</a>
-              </div>
-            </div>
-
-            <!-- Profile Avatar and Dropdown -->
-            <div class="relative">
-              <a href="#" uk-toggle="target: #profile-dropdown">
-                <img src="/courseplus/assets/images/avatars/placeholder.png" class="header_widgets_avatar" alt="">
+            <!-- Authenticated User Profile -->
+            <div v-if="user" class="relative">
+              <a href="#" uk-toggle="target: #profile-dropdown" class="flex items-center space-x-2">
+                <span class="text-sm font-medium text-gray-700">{{ user.name }}</span>
+                <img src="/courseplus/assets/images/avatars/avatar-2.jpg" class="header_widgets_avatar" alt="">
               </a>
               <div id="profile-dropdown" uk-drop="mode: click;offset:5" class="header_dropdown profile_dropdown">
                 <ul>
-                  <li>
-                    <a href="#" class="user">
-                      <div class="user_avatar">
-                        <img src="/courseplus/assets/images/avatars/avatar-2.jpg" alt="">
-                      </div>
-                      <div class="user_name">
-                        <div> Stella Johnson </div>
-                        <span> @Johnson </span>
-                      </div>
-                    </a>
-                  </li>
+                  <li><a href="#"><ion-icon name="person-circle-outline" class="is-icon"></ion-icon>Thông tin cá nhân</a></li>
+                  <li><a href="#"><ion-icon name="settings-outline" class="is-icon"></ion-icon>Đổi mật khẩu</a></li>
                   <li><hr></li>
-                  <li>
-                    <a href="#" class="is-link">
-                      <ion-icon name="rocket-outline" class="is-icon"></ion-icon> <span>  Upgrade Membership  </span>
-                    </a>
-                  </li>
-                  <li><hr></li>
-                  <li><a href="#"><ion-icon name="person-circle-outline" class="is-icon"></ion-icon> My Account</a></li>
-                  <li><a href="#"><ion-icon name="card-outline" class="is-icon"></ion-icon> Subscriptions</a></li>
-                  <li><a href="#"><ion-icon name="color-wand-outline" class="is-icon"></ion-icon> My Billing</a></li>
-                  <li><a href="#"><ion-icon name="settings-outline" class="is-icon"></ion-icon> Account Settings</a></li>
-                  <li><hr></li>
-                  <li>
-                    <a href="#" id="night-mode" class="btn-night-mode">
-                      <ion-icon name="moon-outline" class="is-icon"></ion-icon>
-                      Night mode
-                      <span class="btn-night-mode-switch">
-                        <span class="uk-switch-button"></span>
-                      </span>
-                    </a>
-                  </li>
-                  <li><a href="#"><ion-icon name="log-out-outline" class="is-icon"></ion-icon> Log Out</a></li>
+                  <li><a href="#" @click.prevent="logout"><ion-icon name="log-out-outline" class="is-icon"></ion-icon> Đăng xuất</a></li>
                 </ul>
               </div>
+            </div>
+
+            <!-- Guest User - Login/Register Buttons -->
+            <div v-else class="flex items-center space-x-3">
+              <a :href="route('register')" class="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors">
+                Đăng ký
+              </a>
+              <a :href="route('login')" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+                Đăng nhập
+              </a>
             </div>
           </div>
         </div>
       </div>
     </header>
-
-    <main>
-      <slot />
-    </main>
   </div>
 </template>
 
 <script setup>
-import { Link } from '@inertiajs/vue3'
+import { Link, router, usePage } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
-// Base layout for Courseplus styles
+
+// Get auth data from Inertia
+const page = usePage()
+const user = page.props.auth?.user || null
+
+// Logout function
+const logout = () => {
+  router.post(route('logout'))
+}
 </script>
 
 <style scoped>

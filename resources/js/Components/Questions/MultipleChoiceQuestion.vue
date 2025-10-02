@@ -16,26 +16,26 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
         <button
           v-for="(option, index) in options"
-          :key="index"
+          :key="option.id"
           @click="selectOption(option)"
           :class="[
             'p-5 rounded-lg border border-gray-200 border-dashed transition-colors duration-200 text-left',
-            selectedOption === option
+            selectedOptionId === option.id
               ? 'border border-purple-800 text-purple-700'
               : 'border border-gray-200 border-dashed hover:border-purple-700'
           ]"
         >
           <div class="flex items-center ">
             <div class="w-8 h-8 rounded-full border-2 mr-4 flex items-center justify-center flex-shrink-0 mt-1"
-                 :class="selectedOption === option ? 'border-purple-500 bg-purple-500 text-white' : 'border-gray-300'">
+                 :class="selectedOptionId === option.id ? 'border-purple-500 bg-purple-500 text-white' : 'border-gray-300'">
               {{ String.fromCharCode(65 + index) }}
             </div>
             <div class="text-xl">
               <template v-if="isImageOption(option)">
-                <img :src="resolveImageUrl(option)" alt="option image" class="max-h-24 rounded" />
+                <img :src="resolveImageUrl(option.content)" alt="option image" class="max-h-24 rounded" />
               </template>
               <template v-else>
-                {{ option }}
+                {{ option.content }}
               </template>
             </div>
           </div>
@@ -56,34 +56,38 @@ const props = defineProps({
 
 const emit = defineEmits(['answer'])
 
-const selectedOption = ref(props.userAnswer || null)
+const selectedOptionId = ref(props.userAnswer || null)
 
 const rawOptions = computed(() => props.question.options || [])
 const options = computed(() => {
   if (rawOptions.value.length > 0) {
-    return rawOptions.value.map(option => option.content)
+    return rawOptions.value
   }
-  return ['A', 'B', 'C', 'D']
+  return [
+    { id: 'A', content: 'A' },
+    { id: 'B', content: 'B' },
+    { id: 'C', content: 'C' },
+    { id: 'D', content: 'D' }
+  ]
 })
 
 const selectOption = (option) => {
-  selectedOption.value = option
-  emit('answer', props.question.id, option)
+  selectedOptionId.value = option.id
+  emit('answer', props.question.id, option.id)
 }
 
 // Watch for external changes to userAnswer
 watch(() => props.userAnswer, (newValue) => {
-  selectedOption.value = newValue
+  selectedOptionId.value = newValue
 })
 
 // Watch for question changes to reset selection
 watch(() => props.question, () => {
-  selectedOption.value = null
+  selectedOptionId.value = null
 }, { deep: true })
 
-function isImageOption(content) {
-  const item = rawOptions.value.find(o => o.content === content)
-  return item && item.option_type === 'image'
+function isImageOption(option) {
+  return option.option_type === 'image'
 }
 
 function resolveImageUrl(path) {

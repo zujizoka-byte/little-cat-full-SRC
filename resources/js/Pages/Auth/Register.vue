@@ -1,7 +1,5 @@
 <template>
   <div class="min-h-screen bg-gradient-to-br from-blue-100 to-purple-100">
-    <Header />
-
     <main class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div class="bg-white rounded-xl shadow-lg p-8">
         <div class="text-center mb-8">
@@ -121,7 +119,6 @@ import { ref } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
 import { useWards } from '@/composables/useWards'
-import Header from '@/Components/Layouts/Header.vue'
 
 const props = defineProps({
   provinces: Array,

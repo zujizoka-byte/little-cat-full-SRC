@@ -18,21 +18,21 @@
                         <a href="/">
                             <ion-icon name="compass" class="side-icon">
                             </ion-icon>
-                            <span> Explore</span>
+                            <span>Tất cả</span>
                         </a>
                     </li>
                     <li class="active">
                         <a href="/quizzes">
                             <ion-icon name="play-circle" class="side-icon">
                             </ion-icon>
-                            <span> Courses</span>
+                            <span>Lớp 1</span>
                         </a>
                     </li>
                     <li>
                         <a href="/quiz-results">
                             <ion-icon name="albums" class="side-icon">
                             </ion-icon>
-                            <span> Results </span>
+                            <span>Lớp 2</span>
                         </a>
                     </li>
                 </ul>
