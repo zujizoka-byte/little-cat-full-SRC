@@ -106,7 +106,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { route } from 'ziggy-js'
-import SidebarItem from './SidebarItem.vue'
+import SidebarItem from '../SidebarItem.vue'
 
 // Props for counts (would come from backend)
 const props = defineProps({

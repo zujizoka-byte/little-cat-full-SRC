@@ -1,6 +1,6 @@
 <template>
   <header class="bg-white shadow-lg border-b border-gray-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between items-center py-4">
         <div class="flex items-center">
           <h1 class="text-3xl font-bold text-gray-800 font-display animate-fade-in">Litle Cat</h1>

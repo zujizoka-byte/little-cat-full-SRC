@@ -41,7 +41,7 @@
 import { reactive } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
-import AdminLayout from '@/Components/Layouts/AdminLayout.vue'
+import AdminLayout from '@/Components/Layouts/Admin/AdminLayout.vue'
 import QuestionForm from '@/Components/Admin/Questions/Form.vue'
 
 const props = defineProps({

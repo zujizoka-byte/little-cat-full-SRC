@@ -27,7 +27,7 @@
 import { ref } from 'vue'
 import { router } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
-import AdminLayout from '@/Components/Layouts/AdminLayout.vue'
+import AdminLayout from '@/Components/Layouts/Admin/AdminLayout.vue'
 import FormQuiz from '@/Components/Admin/Quizs/FormQuiz.vue'
 
 const props = defineProps({

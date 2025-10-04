@@ -1,86 +1,57 @@
 <template>
-    <div id="wrapper" class="is-verticle">
+    <div class="min-h-screen bg-gray-50">
         <!-- Header from BaseLayout -->
         <BaseLayout />
-
-        <!-- Main Contents -->
-        <div class="main_content">
-            <div class="px-4 md:px-6 lg:px-16 md:space-y-10 space-y-5">
-                <slot />
-            </div>
-        </div>
-
-        <!-- Sidebar (static for now) -->
-        <div class="sidebar">
-            <div class="sidebar_inner" data-simplebar>
-                <ul class="side-colored">
-                    <li>
-                        <a href="/">
-                            <ion-icon name="compass" class="side-icon">
-                            </ion-icon>
-                            <span>Tất cả</span>
+        <div class="flex">
+            <!-- Sidebar -->
+            <div class="w-64 bg-white shadow-lg min-h-screen">
+                <div class="p-4">
+                    <!-- Navigation Links -->
+                    <div class="space-y-2 mb-8">
+                        <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Lớp học</h3>
+                        <a href="/" class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 rounded-md transition-colors">
+                            <ion-icon name="compass" class="mr-3 h-5 w-5"></ion-icon>
+                            Tất cả
                         </a>
-                    </li>
-                    <li class="active">
-                        <a href="/quizzes">
-                            <ion-icon name="play-circle" class="side-icon">
-                            </ion-icon>
-                            <span>Lớp 1</span>
+                        <a href="/quizzes" class="flex items-center px-3 py-2 text-sm font-medium bg-blue-50 text-blue-700 rounded-md">
+                            <ion-icon name="play-circle" class="mr-3 h-5 w-5"></ion-icon>
+                            Lớp 1
                         </a>
-                    </li>
-                    <li>
-                        <a href="/quiz-results">
-                            <ion-icon name="albums" class="side-icon">
-                            </ion-icon>
-                            <span>Lớp 2</span>
+                        <a href="/quiz-results" class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 rounded-md transition-colors">
+                            <ion-icon name="albums" class="mr-3 h-5 w-5"></ion-icon>
+                            Lớp 2
                         </a>
-                    </li>
-                </ul>
+                    </div>
 
-                <ul class="side_links" data-sub-title="Chủ đề">
-                    <li>
-                        <a href="/page-pricing">
-                            <ion-icon
-                                name="card-outline"
-                                class="side-icon"
-                            ></ion-icon>
+                    <!-- Subject Links -->
+                    <div class="space-y-2">
+                        <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Chủ đề</h3>
+                        <a href="/page-pricing" class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 rounded-md transition-colors">
+                            <ion-icon name="card-outline" class="mr-3 h-5 w-5"></ion-icon>
                             Môn toán
                         </a>
-                    </li>
-                    <li>
-                        <a href="/page-faq">
-                            <ion-icon
-                                name="albums-outline"
-                                class="side-icon"
-                            ></ion-icon
-                            >Tiếng Việt</a
-                        >
-                    </li>
-                    <li>
-                        <a href="/pages-cart">
-                            <ion-icon
-                                name="receipt-outline"
-                                class="side-icon"
-                            ></ion-icon
-                            >Tiếng Anh</a
-                        >
-                    </li>
-                    <li>
-                        <a href="/pages-payment-info">
-                            <ion-icon
-                                name="wallet-outline"
-                                class="side-icon"
-                            ></ion-icon>
-                            Trạng nguyên tiếng việt</a
-                        >
-                    </li>
-                </ul>
+                        <a href="/page-faq" class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 rounded-md transition-colors">
+                            <ion-icon name="albums-outline" class="mr-3 h-5 w-5"></ion-icon>
+                            Tiếng Việt
+                        </a>
+                        <a href="/pages-cart" class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 rounded-md transition-colors">
+                            <ion-icon name="receipt-outline" class="mr-3 h-5 w-5"></ion-icon>
+                            Tiếng Anh
+                        </a>
+                        <a href="/pages-payment-info" class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 rounded-md transition-colors">
+                            <ion-icon name="wallet-outline" class="mr-3 h-5 w-5"></ion-icon>
+                            Trạng nguyên tiếng việt
+                        </a>
+                    </div>
+                </div>
             </div>
 
-            <div
-                class="side_overly"
-                uk-toggle="target: #wrapper ; cls: is-collapse is-active"
-            ></div>
+            <!-- Main Content -->
+            <div class="flex-1">
+                <div class="px-4 md:px-6 lg:px-16 md:space-y-10 space-y-5 py-6">
+                    <slot />
+                </div>
+            </div>
         </div>
     </div>
 </template>

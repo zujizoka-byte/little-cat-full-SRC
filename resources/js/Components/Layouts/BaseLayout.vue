@@ -1,38 +1,51 @@
 <template>
-  <div class="hero">
+  <div class="bg-white">
     <!-- Header -->
-    <header uk-sticky>
-      <div class="header_inner">
-        <div class="left-side">
-          <!-- Logo -->
-          <div id="logo">
-            <a href="/">
-              <img src="/courseplus/assets/images/logo.png" alt="">
-              <img src="/courseplus/assets/images/logo-light.png" class="logo_inverse" alt="">
-              <img src="/courseplus/assets/images/logo-mobile.png" class="logo_mobile" alt="">
-            </a>
+    <header class="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-200">
+      <div class="mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center">
+            <!-- Logo -->
+            <div class="flex-shrink-0">
+              <a href="/" class="flex items-center">
+                <div class="h-8 w-32 bg-blue-600 rounded-lg flex items-center justify-center">
+                  <span class="text-white font-bold text-lg">Quiz App</span>
+                </div>
+              </a>
+            </div>
           </div>
 
-          <!-- icon menu for mobile -->
-          <div class="triger" uk-toggle="target: #wrapper ; cls: is-active">
-          </div>
-        </div>
-
-        <div class="flex right-side">
-          <div class="flex items-center justify-end space-x-4">
+          <div class="flex items-center space-x-4">
             <!-- Authenticated User Profile -->
             <div v-if="user" class="relative">
-              <a href="#" uk-toggle="target: #profile-dropdown" class="flex items-center space-x-2">
-                <span class="text-sm font-medium text-gray-700">{{ user.name }}</span>
-                <img src="/courseplus/assets/images/avatars/avatar-2.jpg" class="header_widgets_avatar" alt="">
-              </a>
-              <div id="profile-dropdown" uk-drop="mode: click;offset:5" class="header_dropdown profile_dropdown">
-                <ul>
-                  <li><a href="#"><ion-icon name="person-circle-outline" class="is-icon"></ion-icon>Thông tin cá nhân</a></li>
-                  <li><a href="#"><ion-icon name="settings-outline" class="is-icon"></ion-icon>Đổi mật khẩu</a></li>
-                  <li><hr></li>
-                  <li><a href="#" @click.prevent="logout"><ion-icon name="log-out-outline" class="is-icon"></ion-icon> Đăng xuất</a></li>
-                </ul>
+              <button
+                @click="toggleProfileDropdown"
+                class="flex items-center space-x-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
+              >
+                <span>{{ user.name }}</span>
+                <div class="h-8 w-8 rounded-full bg-gray-300 flex items-center justify-center">
+                  <span class="text-gray-600 font-medium text-sm">{{ user.name.charAt(0).toUpperCase() }}</span>
+                </div>
+              </button>
+
+              <!-- Profile Dropdown -->
+              <div
+                v-if="showProfileDropdown"
+                class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200"
+              >
+                <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                  <ion-icon name="person-circle-outline" class="mr-3 h-4 w-4"></ion-icon>
+                  Thông tin cá nhân
+                </a>
+                <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                  <ion-icon name="settings-outline" class="mr-3 h-4 w-4"></ion-icon>
+                  Đổi mật khẩu
+                </a>
+                <hr class="my-1">
+                <a href="#" @click.prevent="logout" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                  <ion-icon name="log-out-outline" class="mr-3 h-4 w-4"></ion-icon>
+                  Đăng xuất
+                </a>
               </div>
             </div>
 
@@ -55,32 +68,41 @@
 <script setup>
 import { Link, router, usePage } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
+import { ref, onMounted, onUnmounted } from 'vue'
 
 // Get auth data from Inertia
 const page = usePage()
 const user = page.props.auth?.user || null
 
+// Profile dropdown state
+const showProfileDropdown = ref(false)
+
+// Toggle profile dropdown
+const toggleProfileDropdown = () => {
+  showProfileDropdown.value = !showProfileDropdown.value
+}
+
+// Close dropdown when clicking outside
+const closeDropdown = (event) => {
+  if (!event.target.closest('.relative')) {
+    showProfileDropdown.value = false
+  }
+}
+
 // Logout function
 const logout = () => {
   router.post(route('logout'))
 }
+
+// Add event listeners
+onMounted(() => {
+  document.addEventListener('click', closeDropdown)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', closeDropdown)
+})
 </script>
 
-<style scoped>
-.hero {
-  background: white;
-}
-
-.container {
-  max-width: 1000px;
-}
-
-@media (min-width: 960px) {
-  .view-on-mobile { display: none; }
-}
-@media (max-width: 960px) {
-  .hide-on-mobile { display: none; }
-}
-</style>
 
 

@@ -119,7 +119,7 @@
 import { computed } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
-import AdminLayout from '@/Components/Layouts/AdminLayout.vue'
+import AdminLayout from '@/Components/Layouts/Admin/AdminLayout.vue'
 import StatCard from '@/Components/Admin/StatCard.vue'
 
 // Props from backend

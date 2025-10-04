@@ -155,7 +155,7 @@
 import { ref } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
-import AdminLayout from '@/Components/Layouts/AdminLayout.vue'
+import AdminLayout from '@/Components/Layouts/Admin/AdminLayout.vue'
 import Pagination from '@/Components/Pagination.vue'
 
 const props = defineProps({
