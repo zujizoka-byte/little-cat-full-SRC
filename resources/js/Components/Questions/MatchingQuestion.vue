@@ -15,10 +15,11 @@
             :class="[
               'p-4 rounded-lg border-2 cursor-pointer transition-all duration-200',
               isLeftItemMatched(index)
-                ? getLeftItemMatchColor(index) + ' opacity-60 cursor-not-allowed'
+                ? getLeftItemMatchColor(index) +
+                  ' opacity-60 cursor-not-allowed'
                 : selectedLeftIndex === index
-                ? 'border-blue-500 bg-blue-50 text-blue-700 scale-105'
-                : 'border-gray-300 bg-white hover:border-blue-300 hover:scale-102'
+                  ? 'border-blue-500 bg-blue-50 text-blue-700 scale-105'
+                  : 'border-gray-300 bg-white hover:border-blue-300 hover:scale-102',
             ]"
           >
             {{ item }}
@@ -35,17 +36,17 @@
             :class="[
               'p-4 rounded-lg border-2 cursor-pointer transition-all duration-200',
               isRightItemMatched(index)
-                ? getRightItemMatchColor(index) + ' opacity-60 cursor-not-allowed'
+                ? getRightItemMatchColor(index) +
+                  ' opacity-60 cursor-not-allowed'
                 : selectedRightIndex === index
-                ? 'border-green-500 bg-green-50 text-green-700 scale-105'
-                : 'border-gray-300 bg-white hover:border-green-300 hover:scale-102'
+                  ? 'border-green-500 bg-green-50 text-green-700 scale-105'
+                  : 'border-gray-300 bg-white hover:border-green-300 hover:scale-102',
             ]"
           >
             {{ item }}
           </div>
         </div>
       </div>
-
 
       <!-- Matches Display -->
       <div v-if="matches.length > 0" class="mt-8">
@@ -56,7 +57,7 @@
             :key="index"
             :class="[
               'px-4 py-2 rounded-lg flex items-center gap-2',
-              match.color || 'bg-purple-100 text-purple-700'
+              match.color || 'bg-purple-100 text-purple-700',
             ]"
           >
             <span>{{ match.left }}</span>
@@ -76,39 +77,39 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch } from 'vue';
 
 const props = defineProps({
   question: Object,
-  userAnswer: [Array, null]
-})
+  userAnswer: [Array, null],
+});
 
-const emit = defineEmits(['answer'])
+const emit = defineEmits(['answer']);
 
-const selectedLeftIndex = ref(null)
-const selectedRightIndex = ref(null)
-const matches = ref(props.userAnswer || [])
-const matchColors = ref([])
+const selectedLeftIndex = ref(null);
+const selectedRightIndex = ref(null);
+const matches = ref(props.userAnswer || []);
+const matchColors = ref([]);
 
 const questionData = computed(() => {
-  return props.question.question_data ? props.question.question_data : {}
-})
+  return props.question.question_data ? props.question.question_data : {};
+});
 
 const leftItems = computed(() => {
-  return questionData.value.left_items || ['1', '2', '3', '4']
-})
+  return questionData.value.left_items || ['1', '2', '3', '4'];
+});
 
 const rightItems = computed(() => {
-  return questionData.value.right_items || ['Một', 'Hai', 'Ba', 'Bốn']
-})
+  return questionData.value.right_items || ['Một', 'Hai', 'Ba', 'Bốn'];
+});
 
-const isLeftItemMatched = (index) => {
-  return matches.value.some(match => match.leftIndex === index)
-}
+const isLeftItemMatched = index => {
+  return matches.value.some(match => match.leftIndex === index);
+};
 
-const isRightItemMatched = (index) => {
-  return matches.value.some(match => match.rightIndex === index)
-}
+const isRightItemMatched = index => {
+  return matches.value.some(match => match.rightIndex === index);
+};
 
 const generateRandomColor = () => {
   const colors = [
@@ -121,84 +122,92 @@ const generateRandomColor = () => {
     'bg-indigo-100 border-indigo-500 text-indigo-700',
     'bg-orange-100 border-orange-500 text-orange-700',
     'bg-teal-100 border-teal-500 text-teal-700',
-    'bg-cyan-100 border-cyan-500 text-cyan-700'
-  ]
-  return colors[Math.floor(Math.random() * colors.length)]
-}
+    'bg-cyan-100 border-cyan-500 text-cyan-700',
+  ];
+  return colors[Math.floor(Math.random() * colors.length)];
+};
 
-const getLeftItemMatchColor = (index) => {
-  const match = matches.value.find(match => match.leftIndex === index)
-  return match ? match.color : 'border-green-500 bg-green-100 text-green-700'
-}
+const getLeftItemMatchColor = index => {
+  const match = matches.value.find(match => match.leftIndex === index);
+  return match ? match.color : 'border-green-500 bg-green-100 text-green-700';
+};
 
-const getRightItemMatchColor = (index) => {
-  const match = matches.value.find(match => match.rightIndex === index)
-  return match ? match.color : 'border-green-500 bg-green-100 text-green-700'
-}
+const getRightItemMatchColor = index => {
+  const match = matches.value.find(match => match.rightIndex === index);
+  return match ? match.color : 'border-green-500 bg-green-100 text-green-700';
+};
 
-const selectLeftItem = (index) => {
+const selectLeftItem = index => {
   // Không cho phép chọn item đã được match
-  if (isLeftItemMatched(index)) return
+  if (isLeftItemMatched(index)) return;
 
-  selectedLeftIndex.value = index
-  selectedRightIndex.value = null
-}
+  selectedLeftIndex.value = index;
+  selectedRightIndex.value = null;
+};
 
-const selectRightItem = (index) => {
+const selectRightItem = index => {
   // Không cho phép chọn item đã được match
-  if (isRightItemMatched(index)) return
+  if (isRightItemMatched(index)) return;
 
-  selectedRightIndex.value = index
+  selectedRightIndex.value = index;
 
   // Tự động tạo match nếu đã chọn cả left và right
   if (selectedLeftIndex.value !== null) {
-    createMatch()
+    createMatch();
   }
-}
+};
 
 const createMatch = () => {
   if (selectedLeftIndex.value !== null && selectedRightIndex.value !== null) {
     // Kiểm tra xem match đã tồn tại chưa
-    const existingMatch = matches.value.find(match =>
-      match.leftIndex === selectedLeftIndex.value ||
-      match.rightIndex === selectedRightIndex.value
-    )
+    const existingMatch = matches.value.find(
+      match =>
+        match.leftIndex === selectedLeftIndex.value ||
+        match.rightIndex === selectedRightIndex.value
+    );
 
     if (!existingMatch) {
-      const matchColor = generateRandomColor()
+      const matchColor = generateRandomColor();
       const match = {
         left: leftItems.value[selectedLeftIndex.value],
         right: rightItems.value[selectedRightIndex.value],
         leftIndex: selectedLeftIndex.value,
         rightIndex: selectedRightIndex.value,
-        color: matchColor
-      }
+        color: matchColor,
+      };
 
-      matches.value.push(match)
+      matches.value.push(match);
     }
 
-    selectedLeftIndex.value = null
-    selectedRightIndex.value = null
+    selectedLeftIndex.value = null;
+    selectedRightIndex.value = null;
 
-    emit('answer', props.question.id, matches.value)
+    emit('answer', props.question.id, matches.value);
   }
-}
+};
 
-const removeMatch = (index) => {
-  matches.value.splice(index, 1)
-  emit('answer', props.question.id, matches.value)
-}
+const removeMatch = index => {
+  matches.value.splice(index, 1);
+  emit('answer', props.question.id, matches.value);
+};
 
 // Watch for external changes to userAnswer
-watch(() => props.userAnswer, (newValue) => {
-  matches.value = newValue || []
-})
+watch(
+  () => props.userAnswer,
+  newValue => {
+    matches.value = newValue || [];
+  }
+);
 
 // Watch for question changes to reset colors
-watch(() => props.question, () => {
-  matches.value = []
-  matchColors.value = []
-}, { deep: true })
+watch(
+  () => props.question,
+  () => {
+    matches.value = [];
+    matchColors.value = [];
+  },
+  { deep: true }
+);
 </script>
 
 <style scoped>

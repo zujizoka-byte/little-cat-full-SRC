@@ -1,5 +1,9 @@
 <template>
-  <form @submit.prevent="submitForm" class="space-y-6" enctype="multipart/form-data">
+  <form
+    @submit.prevent="submitForm"
+    class="space-y-6"
+    enctype="multipart/form-data"
+  >
     <!-- Basic Information -->
     <div class="bg-white rounded-lg border border-gray-200 p-4 sm:p-6">
       <h2 class="text-lg font-semibold text-gray-900 mb-4">Thông tin cơ bản</h2>
@@ -38,7 +42,11 @@
         <div v-else class="lg:col-span-2">
           <label class="block text-sm font-medium text-gray-700 mb-2">
             Hình ảnh câu hỏi
-            <span v-if="!form.question_text || !isImagePath(form.question_text)" class="text-red-500">*</span>
+            <span
+              v-if="!form.question_text || !isImagePath(form.question_text)"
+              class="text-red-500"
+              >*</span
+            >
           </label>
           <div class="space-y-3">
             <div class="flex items-center space-x-3">
@@ -48,8 +56,10 @@
                 @change="onQuestionImageChange"
                 ref="questionImageInput"
                 class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                :required="!form.question_text || !isImagePath(form.question_text)"
-              >
+                :required="
+                  !form.question_text || !isImagePath(form.question_text)
+                "
+              />
               <button
                 type="button"
                 @click="clearQuestionImage"
@@ -63,20 +73,47 @@
             <!-- Show image preview if exists -->
             <div v-if="questionImagePreview" class="mt-2">
               <div class="relative inline-block">
-                <img :src="questionImagePreview" alt="Question Preview" class="max-w-full h-48 object-contain rounded-lg border border-gray-200">
+                <img
+                  :src="questionImagePreview"
+                  alt="Question Preview"
+                  class="max-w-full h-48 object-contain rounded-lg border border-gray-200"
+                />
               </div>
             </div>
             <!-- Show existing image if editing -->
-            <div v-else-if="form.question_text && (isImagePath(form.question_text) || isBase64Image(form.question_text))" class="mt-2">
+            <div
+              v-else-if="
+                form.question_text &&
+                (isImagePath(form.question_text) ||
+                  isBase64Image(form.question_text))
+              "
+              class="mt-2"
+            >
               <div class="relative inline-block">
-                <img :src="isBase64Image(form.question_text) ? form.question_text : resolveImageUrl(form.question_text)" alt="Question Image" class="max-w-full h-48 object-contain rounded-lg border border-gray-200">
+                <img
+                  :src="
+                    isBase64Image(form.question_text)
+                      ? form.question_text
+                      : resolveImageUrl(form.question_text)
+                  "
+                  alt="Question Image"
+                  class="max-w-full h-48 object-contain rounded-lg border border-gray-200"
+                />
               </div>
             </div>
 
             <!-- Image requirements -->
             <div class="text-sm text-gray-500">
-              <p v-if="form.question_text && (isImagePath(form.question_text) || isBase64Image(form.question_text))" class="text-blue-600 font-medium">
-                ℹ️ Đã có ảnh hiện tại. Để thay đổi, hãy chọn ảnh mới. Để giữ ảnh hiện tại, không cần chọn ảnh mới.
+              <p
+                v-if="
+                  form.question_text &&
+                  (isImagePath(form.question_text) ||
+                    isBase64Image(form.question_text))
+                "
+                class="text-blue-600 font-medium"
+              >
+                ℹ️ Đã có ảnh hiện tại. Để thay đổi, hãy chọn ảnh mới. Để giữ ảnh
+                hiện tại, không cần chọn ảnh mới.
               </p>
               <p>• Định dạng hỗ trợ: JPG, PNG, GIF, WebP, SVG</p>
               <p>• Kích thước tối đa: 5MB</p>
@@ -109,7 +146,11 @@
             required
           >
             <option value="">Chọn môn học</option>
-            <option v-for="subject in subjects" :key="subject.id" :value="subject.id">
+            <option
+              v-for="subject in subjects"
+              :key="subject.id"
+              :value="subject.id"
+            >
               {{ subject.name }}
             </option>
           </select>
@@ -126,7 +167,11 @@
             required
           >
             <option value="">Chọn khối lớp</option>
-            <option v-for="(label, value) in gradeLevels" :key="value" :value="value">
+            <option
+              v-for="(label, value) in gradeLevels"
+              :key="value"
+              :value="value"
+            >
               {{ label }}
             </option>
           </select>
@@ -143,7 +188,11 @@
             required
           >
             <option value="">Chọn loại câu hỏi</option>
-            <option v-for="(label, value) in questionTypes" :key="value" :value="value">
+            <option
+              v-for="(label, value) in questionTypes"
+              :key="value"
+              :value="value"
+            >
               {{ label }}
             </option>
           </select>
@@ -160,7 +209,11 @@
             required
           >
             <option value="">Chọn độ khó</option>
-            <option v-for="(label, value) in levels" :key="value" :value="value">
+            <option
+              v-for="(label, value) in levels"
+              :key="value"
+              :value="value"
+            >
               {{ label }}
             </option>
           </select>
@@ -178,7 +231,7 @@
             max="100"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             required
-          >
+          />
         </div>
       </div>
     </div>
@@ -281,9 +334,25 @@
         :disabled="isSubmitting"
         class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors flex items-center space-x-2"
       >
-        <svg v-if="isSubmitting" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        <svg
+          v-if="isSubmitting"
+          class="animate-spin w-4 h-4"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <circle
+            class="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            stroke-width="4"
+          ></circle>
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          ></path>
         </svg>
         <span>{{ isSubmitting ? submitText : buttonText }}</span>
       </button>
@@ -292,199 +361,224 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch } from 'vue'
-import { Link, router } from '@inertiajs/vue3'
-import { route } from 'ziggy-js'
+import { ref, reactive, watch } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
 
 // Import form components
-import MultipleChoiceForm from '@/Components/Admin/QuestionForms/MultipleChoiceForm.vue'
-import TrueFalseForm from '@/Components/Admin/QuestionForms/TrueFalseForm.vue'
-import FillBlankForm from '@/Components/Admin/QuestionForms/FillBlankForm.vue'
-import MatchingForm from '@/Components/Admin/QuestionForms/MatchingForm.vue'
-import SelectNumberForm from '@/Components/Admin/QuestionForms/SelectNumberForm.vue'
-import SortNumbersForm from '@/Components/Admin/QuestionForms/SortNumbersForm.vue'
-import ComparisonForm from '@/Components/Admin/QuestionForms/ComparisonForm.vue'
-import FillSequenceForm from '@/Components/Admin/QuestionForms/FillSequenceForm.vue'
-import DragDropForm from '@/Components/Admin/QuestionForms/DragDropForm.vue'
-import ImageSelectionForm from '@/Components/Admin/QuestionForms/ImageSelectionForm.vue'
-import ClockInteractiveForm from '@/Components/Admin/QuestionForms/ClockInteractiveForm.vue'
-import OrderingForm from '@/Components/Admin/QuestionForms/OrderingForm.vue'
-import CalculationForm from '@/Components/Admin/QuestionForms/CalculationForm.vue'
-import WordProblemForm from '@/Components/Admin/QuestionForms/WordProblemForm.vue'
-import InteractiveColoringForm from '@/Components/Admin/QuestionForms/InteractiveColoringForm.vue'
+import MultipleChoiceForm from '@/Components/Admin/QuestionForms/MultipleChoiceForm.vue';
+import TrueFalseForm from '@/Components/Admin/QuestionForms/TrueFalseForm.vue';
+import FillBlankForm from '@/Components/Admin/QuestionForms/FillBlankForm.vue';
+import MatchingForm from '@/Components/Admin/QuestionForms/MatchingForm.vue';
+import SelectNumberForm from '@/Components/Admin/QuestionForms/SelectNumberForm.vue';
+import SortNumbersForm from '@/Components/Admin/QuestionForms/SortNumbersForm.vue';
+import ComparisonForm from '@/Components/Admin/QuestionForms/ComparisonForm.vue';
+import FillSequenceForm from '@/Components/Admin/QuestionForms/FillSequenceForm.vue';
+import DragDropForm from '@/Components/Admin/QuestionForms/DragDropForm.vue';
+import ImageSelectionForm from '@/Components/Admin/QuestionForms/ImageSelectionForm.vue';
+import ClockInteractiveForm from '@/Components/Admin/QuestionForms/ClockInteractiveForm.vue';
+import OrderingForm from '@/Components/Admin/QuestionForms/OrderingForm.vue';
+import CalculationForm from '@/Components/Admin/QuestionForms/CalculationForm.vue';
+import WordProblemForm from '@/Components/Admin/QuestionForms/WordProblemForm.vue';
+import InteractiveColoringForm from '@/Components/Admin/QuestionForms/InteractiveColoringForm.vue';
 
 const props = defineProps({
   subjects: {
     type: Array,
-    default: () => []
+    default: () => [],
   },
   questionTypes: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   gradeLevels: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   levels: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   initialForm: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   isEdit: {
     type: Boolean,
-    default: false
+    default: false,
   },
   questionId: {
     type: [String, Number],
-    default: null
+    default: null,
   },
   buttonText: {
     type: String,
-    default: 'Tạo câu hỏi'
+    default: 'Tạo câu hỏi',
   },
   submitText: {
     type: String,
-    default: 'Đang tạo...'
-  }
-})
+    default: 'Đang tạo...',
+  },
+});
 
-const emit = defineEmits(['submit'])
+const emit = defineEmits(['submit']);
 
 // Helper functions
-const isImagePath = (content) => {
-  if (!content) return false
-  const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg']
-  return imageExtensions.some(ext => content.toLowerCase().includes(ext))
-}
+const isImagePath = content => {
+  if (!content) return false;
+  const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg'];
+  return imageExtensions.some(ext => content.toLowerCase().includes(ext));
+};
 
-const isBase64Image = (content) => {
-  if (!content) return false
-  return content.startsWith('data:image/')
-}
+const isBase64Image = content => {
+  if (!content) return false;
+  return content.startsWith('data:image/');
+};
 
-const resolveImageUrl = (path) => {
-  if (!path) return ''
+const resolveImageUrl = path => {
+  if (!path) return '';
   if (path.startsWith('http://') || path.startsWith('https://')) {
-    return path
+    return path;
   }
-  return `/storage/${path}`
-}
+  return `/storage/${path}`;
+};
 
 // Form data
 const form = reactive({
   question_text: props.initialForm.question_text || '',
   instruction: props.initialForm.instruction || '',
-  subject_id: props.initialForm.subject_id || (props.subjects && props.subjects.length > 0 ? props.subjects[0].id : ''),
+  subject_id:
+    props.initialForm.subject_id ||
+    (props.subjects && props.subjects.length > 0 ? props.subjects[0].id : ''),
   grade_level: props.initialForm.grade_level || 'grade_1',
   question_type: props.initialForm.question_type || '',
-  content_type: props.initialForm.content_type || (props.initialForm.question_text && isImagePath(props.initialForm.question_text) ? 'image' : 'text'),
+  content_type:
+    props.initialForm.content_type ||
+    (props.initialForm.question_text &&
+    isImagePath(props.initialForm.question_text)
+      ? 'image'
+      : 'text'),
   level: props.initialForm.level || 'easy',
   points: props.initialForm.points || 1,
   question_data: props.initialForm.question_data || {},
   correct_answer: props.initialForm.correct_answer || {},
-  options: props.initialForm.options || []
-})
+  options: props.initialForm.options || [],
+});
 
-const isSubmitting = ref(false)
-const questionImagePreview = ref(null)
-const questionImageInput = ref(null)
+const isSubmitting = ref(false);
+const questionImagePreview = ref(null);
+const questionImageInput = ref(null);
 
 // Handle form updates from child components
-const onFormUpdate = (newFormData) => {
-  console.log('Form.vue received form update:', newFormData)
+const onFormUpdate = newFormData => {
+  console.log('Form.vue received form update:', newFormData);
   // Update form with new data
-  Object.assign(form, newFormData)
-  console.log('Form after update:', form)
-}
+  Object.assign(form, newFormData);
+  console.log('Form after update:', form);
+};
 
 // Handle question image upload
-const onQuestionImageChange = (event) => {
-  const file = event.target.files[0]
-  console.log('Question image file selected:', file)
+const onQuestionImageChange = event => {
+  const file = event.target.files[0];
+  console.log('Question image file selected:', file);
 
   if (file) {
     // Validate file size (5MB max)
-    const maxSize = 5 * 1024 * 1024 // 5MB
+    const maxSize = 5 * 1024 * 1024; // 5MB
     if (file.size > maxSize) {
-      alert('Kích thước file quá lớn. Vui lòng chọn file nhỏ hơn 5MB.')
-      event.target.value = '' // Clear the input
-      return
+      alert('Kích thước file quá lớn. Vui lòng chọn file nhỏ hơn 5MB.');
+      event.target.value = ''; // Clear the input
+      return;
     }
 
     // Validate file type
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml']
+    const allowedTypes = [
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'image/gif',
+      'image/webp',
+      'image/svg+xml',
+    ];
     if (!allowedTypes.includes(file.type)) {
-      alert('Định dạng file không được hỗ trợ. Vui lòng chọn file JPG, PNG, GIF, WebP hoặc SVG.')
-      event.target.value = '' // Clear the input
-      return
+      alert(
+        'Định dạng file không được hỗ trợ. Vui lòng chọn file JPG, PNG, GIF, WebP hoặc SVG.'
+      );
+      event.target.value = ''; // Clear the input
+      return;
     }
 
     // Create preview URL
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      const base64Data = e.target.result
-      console.log('Question image base64 created, length:', base64Data.length)
-      questionImagePreview.value = base64Data
-      form.question_text = base64Data // Store base64 data
-      console.log('Form question_text updated with base64')
-    }
+    const reader = new FileReader();
+    reader.onload = e => {
+      const base64Data = e.target.result;
+      console.log('Question image base64 created, length:', base64Data.length);
+      questionImagePreview.value = base64Data;
+      form.question_text = base64Data; // Store base64 data
+      console.log('Form question_text updated with base64');
+    };
     reader.onerror = () => {
-      alert('Lỗi khi đọc file. Vui lòng thử lại.')
-      event.target.value = '' // Clear the input
-    }
-    reader.readAsDataURL(file)
+      alert('Lỗi khi đọc file. Vui lòng thử lại.');
+      event.target.value = ''; // Clear the input
+    };
+    reader.readAsDataURL(file);
   }
-}
+};
 
 // Clear question image
 const clearQuestionImage = () => {
-  form.question_text = ''
-  questionImagePreview.value = null
+  form.question_text = '';
+  questionImagePreview.value = null;
   if (questionImageInput.value) {
-    questionImageInput.value.value = ''
+    questionImageInput.value.value = '';
   }
-}
+};
 
 // Submit form
 const submitForm = () => {
   // Validate required fields based on content type
   if (form.content_type === 'image') {
     // For image content type, check if there's either a new image or existing image
-    const hasNewImage = questionImagePreview.value
-    const hasExistingImage = form.question_text && (isImagePath(form.question_text) || isBase64Image(form.question_text))
+    const hasNewImage = questionImagePreview.value;
+    const hasExistingImage =
+      form.question_text &&
+      (isImagePath(form.question_text) || isBase64Image(form.question_text));
 
     if (!hasNewImage && !hasExistingImage) {
-      alert('Vui lòng chọn hình ảnh cho câu hỏi.')
-      return
+      alert('Vui lòng chọn hình ảnh cho câu hỏi.');
+      return;
     }
   }
 
   if (form.content_type === 'text' && !form.question_text.trim()) {
-    alert('Vui lòng nhập nội dung câu hỏi.')
-    return
+    alert('Vui lòng nhập nội dung câu hỏi.');
+    return;
   }
 
-  isSubmitting.value = true
+  isSubmitting.value = true;
 
   // Use regular object - base64 data is handled as string
   const formData = {
     ...form,
-    correct_answer: Array.isArray(form.correct_answer) ? form.correct_answer : (form.correct_answer ? [form.correct_answer] : []),
-    question_data: Array.isArray(form.question_data) ? form.question_data : (form.question_data ? [form.question_data] : {})
-  }
+    correct_answer: Array.isArray(form.correct_answer)
+      ? form.correct_answer
+      : form.correct_answer
+        ? [form.correct_answer]
+        : [],
+    question_data: Array.isArray(form.question_data)
+      ? form.question_data
+      : form.question_data
+        ? [form.question_data]
+        : {},
+  };
 
   console.log('Submitting form data:', {
     content_type: formData.content_type,
     question_text_length: formData.question_text?.length,
-    question_text_preview: formData.question_text?.substring(0, 50) + '...'
-  })
+    question_text_preview: formData.question_text?.substring(0, 50) + '...',
+  });
 
   // Emit the submit event with form data
-  emit('submit', formData, isSubmitting)
-}
+  emit('submit', formData, isSubmitting.value);
+};
 </script>
-

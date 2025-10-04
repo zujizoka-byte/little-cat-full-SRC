@@ -17,12 +17,11 @@
               'w-12 h-12 rounded-full border-2 transition-all duration-200',
               selectedColor?.name === color.name
                 ? 'border-gray-800 scale-110 shadow-lg'
-                : 'border-gray-300 hover:scale-105'
+                : 'border-gray-300 hover:scale-105',
             ]"
             :style="{ backgroundColor: color.value }"
             :title="color.name"
-          >
-          </button>
+          ></button>
         </div>
 
         <!-- Coloring Area -->
@@ -35,7 +34,7 @@
               'w-20 h-20 rounded-lg border-2 cursor-pointer transition-all duration-200 flex items-center justify-center text-2xl',
               item.color
                 ? 'border-gray-400'
-                : 'border-gray-300 hover:border-pink-300'
+                : 'border-gray-300 hover:border-pink-300',
             ]"
             :style="{ backgroundColor: item.color || '#f3f4f6' }"
           >
@@ -45,8 +44,8 @@
       </div>
 
       <!-- Answer Display -->
-        <div v-if="coloredItems.length > 0" class="mt-6">
-          <div class="text-lg text-gray-700">
+      <div v-if="coloredItems.length > 0" class="mt-6">
+        <div class="text-lg text-gray-700">
           Bạn đã tô màu {{ coloredItems.length }} hình
         </div>
         <button
@@ -61,40 +60,42 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch } from 'vue';
 
 const props = defineProps({
   question: Object,
-  userAnswer: [Array, null]
-})
+  userAnswer: [Array, null],
+});
 
-const emit = defineEmits(['answer'])
+const emit = defineEmits(['answer']);
 
-const selectedColor = ref(null)
-const coloringItems = ref(props.userAnswer || [])
+const selectedColor = ref(null);
+const coloringItems = ref(props.userAnswer || []);
 
 const questionData = computed(() => {
-  return props.question.question_data ? props.question.question_data : {}
-})
+  return props.question.question_data ? props.question.question_data : {};
+});
 
 const instruction = computed(() => {
-  return questionData.value.instruction || 'Hãy tô màu các hình theo yêu cầu'
-})
+  return questionData.value.instruction || 'Hãy tô màu các hình theo yêu cầu';
+});
 
 const colors = computed(() => {
-  return questionData.value.colors || [
-    { name: 'Đỏ', value: '#ef4444' },
-    { name: 'Xanh lá', value: '#22c55e' },
-    { name: 'Xanh dương', value: '#3b82f6' },
-    { name: 'Vàng', value: '#eab308' },
-    { name: 'Tím', value: '#a855f7' },
-    { name: 'Cam', value: '#f97316' }
-  ]
-})
+  return (
+    questionData.value.colors || [
+      { name: 'Đỏ', value: '#ef4444' },
+      { name: 'Xanh lá', value: '#22c55e' },
+      { name: 'Xanh dương', value: '#3b82f6' },
+      { name: 'Vàng', value: '#eab308' },
+      { name: 'Tím', value: '#a855f7' },
+      { name: 'Cam', value: '#f97316' },
+    ]
+  );
+});
 
 const coloredItems = computed(() => {
-  return coloringItems.value.filter(item => item.color !== null)
-})
+  return coloringItems.value.filter(item => item.color !== null);
+});
 
 const initializeItems = () => {
   if (coloringItems.value.length === 0) {
@@ -102,39 +103,42 @@ const initializeItems = () => {
       { text: '1', color: null },
       { text: '2', color: null },
       { text: '3', color: null },
-      { text: '4', color: null }
-    ]
+      { text: '4', color: null },
+    ];
   }
-}
+};
 
-const selectColor = (color) => {
-  selectedColor.value = color
-}
+const selectColor = color => {
+  selectedColor.value = color;
+};
 
-const colorItem = (index) => {
+const colorItem = index => {
   if (selectedColor.value) {
-    coloringItems.value[index].color = selectedColor.value.value
-    emit('answer', props.question.id, coloringItems.value)
+    coloringItems.value[index].color = selectedColor.value.value;
+    emit('answer', props.question.id, coloringItems.value);
   }
-}
+};
 
 const clearColoring = () => {
   coloringItems.value.forEach(item => {
-    item.color = null
-  })
-  emit('answer', props.question.id, coloringItems.value)
-}
+    item.color = null;
+  });
+  emit('answer', props.question.id, coloringItems.value);
+};
 
 // Watch for external changes to userAnswer
-watch(() => props.userAnswer, (newValue) => {
-  coloringItems.value = newValue || []
-})
+watch(
+  () => props.userAnswer,
+  newValue => {
+    coloringItems.value = newValue || [];
+  }
+);
 
 // Initialize on mount
-import { onMounted } from 'vue'
+import { onMounted } from 'vue';
 onMounted(() => {
-  initializeItems()
-})
+  initializeItems();
+});
 </script>
 
 <style scoped>
