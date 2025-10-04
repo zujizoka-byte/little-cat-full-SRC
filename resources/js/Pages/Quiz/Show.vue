@@ -1,178 +1,193 @@
 <template>
-  <MasterLayout>
+  <div class="min-h-screen bg-gray-50">
+    <!-- Quiz Header -->
+    <QuizHeader :quiz="quiz" />
+
     <!-- Main Content -->
-    <main class="py-8">
-      <!-- Quiz Info -->
-      <div class="text-center mb-8">
-        <h1 class="text-4xl font-display text-default-color mb-2">
-          {{ quiz.title }}
-        </h1>
-        <p class="text-lg text-gray-600">{{ quiz.subject?.name }}</p>
-      </div>
-
-      <!-- Two Column Layout -->
-      <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
-        <!-- Left: Question Container -->
-        <div class="lg:col-span-3">
-          <div class="bg-white rounded-xl shadow-lg">
-            <div class="p-6">
-              <div v-if="currentQuestion" class="question-container">
-                <!-- Question Number and Type -->
-                <div class="flex justify-between items-center mb-6">
-                  <h2 class="text-2xl text-default-color underline">
-                    Câu hỏi {{ currentQuestionIndex + 1 }}:
-                  </h2>
-                  <span
-                    class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm"
-                  >
-                    {{ getQuestionTypeLabel(currentQuestion.question_type) }}
-                  </span>
-                </div>
-
-                <!-- Dynamic Question Component -->
-                <component
-                  :is="getQuestionComponent(currentQuestion.question_type)"
-                  :question="currentQuestion"
-                  :user-answer="userAnswers[currentQuestion.id]"
-                  @answer="handleAnswer"
-                />
-              </div>
-            </div>
-
-            <!-- Footer Navigation Buttons -->
-            <div
-              class="border-t px-4 py-3 rounded-b-xl flex items-center gap-4"
-            >
-              <button
-                @click="previousQuestion"
-                :disabled="currentQuestionIndex === 0"
-                :class="[
-                  'px-6 py-3 transition-all duration-200',
-                  currentQuestionIndex === 0
-                    ? 'text-gray-300 cursor-not-allowed'
-                    : 'quiz-button-secondary hover:scale-105 active:scale-95',
-                ]"
-              >
-                <span class="inline-flex items-center">
-                  <ion-icon
-                    name="chevron-back-outline"
-                    class="text-xl mr-2"
-                  ></ion-icon>
-                  Câu trước
-                </span>
-              </button>
-
-              <!-- Progress Bar between buttons -->
-              <div class="flex-1">
-                <div class="w-full bg-gray-200 rounded-full h-3">
+    <main class="py-4 sm:py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Two Column Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-8 items-start">
+          <!-- Left: Question Container -->
+          <div class="lg:col-span-3">
+            <div class="bg-white rounded-xl shadow-lg">
+              <div class="p-4 sm:p-6">
+                <div v-if="currentQuestion" class="question-container">
+                  <!-- Question Number and Type -->
                   <div
-                    class="h-3 rounded-full bg-primary-bg-color transition-all duration-300"
-                    :style="{
-                      width: progressPercentage + '%',
-                    }"
-                  ></div>
+                    class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 sm:gap-0 mb-4 sm:mb-6"
+                  >
+                    <h2
+                      class="text-lg sm:text-2xl text-default-color underline"
+                    >
+                      Câu hỏi {{ currentQuestionIndex + 1 }}:
+                    </h2>
+                    <span
+                      class="px-2 sm:px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs sm:text-sm self-start sm:self-auto"
+                    >
+                      {{ getQuestionTypeLabel(currentQuestion.question_type) }}
+                    </span>
+                  </div>
+
+                  <!-- Dynamic Question Component -->
+                  <component
+                    :is="getQuestionComponent(currentQuestion.question_type)"
+                    :question="currentQuestion"
+                    :user-answer="userAnswers[currentQuestion.id]"
+                    @answer="handleAnswer"
+                  />
                 </div>
               </div>
 
-              <button
-                @click="nextQuestion"
-                :disabled="currentQuestionIndex === questions.length - 1"
-                :class="[
-                  'px-6 py-3 transition-all duration-200',
-                  currentQuestionIndex === questions.length - 1
-                    ? 'text-gray-300 cursor-not-allowed'
-                    : ' hover:scale-105 active:scale-95',
-                ]"
-              >
-                <span class="inline-flex items-center">
-                  Câu tiếp theo
-                  <ion-icon
-                    name="chevron-forward-outline"
-                    class="text-xl ml-2"
-                  ></ion-icon>
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right: Sidebar with Question List and Timer -->
-        <div class="lg:col-span-1">
-          <div class="bg-white rounded-xl shadow-lg p-6 sticky top-6">
-            <h3 class="text-lg font-semibold text-gray-800 mb-4">
-              Danh sách câu hỏi
-            </h3>
-            <div
-              class="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-4 xl:grid-cols-5 gap-2"
-            >
-              <button
-                v-for="(question, index) in questions"
-                :key="question.id"
-                @click="goToQuestion(index)"
-                :class="[
-                  'w-9 h-9 rounded-full text-sm font-semibold transition-all duration-200',
-                  index === currentQuestionIndex
-                    ? 'bg-purple-500 text-white scale-110'
-                    : userAnswers[question.id]
-                      ? 'bg-primary-bg-color'
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300',
-                ]"
-              >
-                {{ index + 1 }}
-              </button>
-            </div>
-
-            <!-- Countdown Timer -->
-            <div
-              class="mt-6 p-4 rounded-lg border border-gray-200 bg-gray-50 text-center"
-            >
-              <div class="text-sm text-gray-600 mb-1">Thời gian còn lại</div>
+              <!-- Footer Navigation Buttons -->
               <div
-                class="text-3xl font-bold"
-                :class="timerSeconds <= 60 ? 'text-red-600' : 'text-gray-800'"
+                class="border-t px-2 sm:px-4 py-3 rounded-b-xl flex flex-col sm:flex-row items-center gap-2 sm:gap-4"
               >
-                {{ formattedTime }}
-              </div>
-            </div>
-
-            <!-- Submit Button -->
-            <div class="mt-4 text-center">
-              <div class="relative group">
                 <button
-                  @click="submitQuiz"
-                  :disabled="!isAllAnswered"
+                  @click="previousQuestion"
+                  :disabled="currentQuestionIndex === 0"
                   :class="[
-                    'w-full flex items-center justify-center gap-2',
-                    isAllAnswered
-                      ? 'btn-primary-custom'
-                      : 'rounded-lg px-4 py-2 bg-gray-300 text-gray-500 cursor-not-allowed',
+                    'px-3 sm:px-6 py-2 sm:py-3 transition-all duration-200 text-sm sm:text-base',
+                    currentQuestionIndex === 0
+                      ? 'text-gray-300 cursor-not-allowed'
+                      : 'quiz-button-secondary hover:scale-105 active:scale-95',
                   ]"
                 >
-                  <svg
-                    class="w-5 h-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                  Nộp bài ngay
+                  <span class="inline-flex items-center">
+                    <ion-icon
+                      name="chevron-back-outline"
+                      class="text-lg sm:text-xl mr-1 sm:mr-2"
+                    ></ion-icon>
+                    <span class="hidden sm:inline">Câu trước</span>
+                    <span class="sm:hidden">Trước</span>
+                  </span>
                 </button>
 
-                <!-- Tooltip -->
-                <div
-                  v-if="!isAllAnswered"
-                  class="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 px-3 py-2 bg-gray-800 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-10 max-w-sm"
+                <!-- Progress Bar between buttons -->
+                <div class="flex-1 w-full sm:w-auto">
+                  <div class="w-full bg-gray-200 rounded-full h-2 sm:h-3">
+                    <div
+                      class="h-2 sm:h-3 rounded-full bg-primary-bg-color transition-all duration-300"
+                      :style="{
+                        width: progressPercentage + '%',
+                      }"
+                    ></div>
+                  </div>
+                </div>
+
+                <button
+                  @click="nextQuestion"
+                  :disabled="currentQuestionIndex === questions.length - 1"
+                  :class="[
+                    'px-3 sm:px-6 py-2 sm:py-3 transition-all duration-200 text-sm sm:text-base',
+                    currentQuestionIndex === questions.length - 1
+                      ? 'text-gray-300 cursor-not-allowed'
+                      : ' hover:scale-105 active:scale-95',
+                  ]"
                 >
-                  Vui lòng trả lời hết tất cả các câu hỏi để nộp bài!
+                  <span class="inline-flex items-center">
+                    <span class="hidden sm:inline">Câu tiếp theo</span>
+                    <span class="sm:hidden">Tiếp</span>
+                    <ion-icon
+                      name="chevron-forward-outline"
+                      class="text-lg sm:text-xl ml-1 sm:ml-2"
+                    ></ion-icon>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Sidebar with Question List and Timer -->
+          <div class="lg:col-span-1">
+            <div
+              class="bg-white rounded-xl shadow-lg p-4 sm:p-6 sticky top-4 sm:top-6"
+            >
+              <h3
+                class="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4"
+              >
+                Danh sách câu hỏi ({{ currentQuestionIndex + 1 }}/{{
+                  questions.length
+                }})
+              </h3>
+              <div
+                class="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-4 xl:grid-cols-5 gap-1 sm:gap-2"
+              >
+                <button
+                  v-for="(question, index) in questions"
+                  :key="question.id"
+                  @click="goToQuestion(index)"
+                  :class="[
+                    'w-7 h-7 sm:w-9 sm:h-9 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200',
+                    index === currentQuestionIndex
+                      ? 'bg-purple-500 text-white scale-110'
+                      : userAnswers[question.id]
+                        ? 'bg-primary-bg-color'
+                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300',
+                  ]"
+                >
+                  {{ index + 1 }}
+                </button>
+              </div>
+
+              <!-- Countdown Timer -->
+              <div
+                class="mt-4 sm:mt-6 p-3 sm:p-4 rounded-lg border border-gray-200 bg-gray-50 text-center"
+              >
+                <div class="text-xs sm:text-sm text-gray-600 mb-1">
+                  Thời gian còn lại
+                </div>
+                <div
+                  class="text-xl sm:text-3xl font-bold"
+                  :class="timerSeconds <= 60 ? 'text-red-600' : 'text-gray-800'"
+                >
+                  {{ formattedTime }}
+                </div>
+              </div>
+
+              <!-- Submit Button -->
+              <div class="mt-3 sm:mt-4 text-center">
+                <div class="relative group">
+                  <button
+                    @click="submitQuiz"
+                    :disabled="!isAllAnswered"
+                    :class="[
+                      'w-full flex items-center justify-center gap-1 sm:gap-2 text-sm sm:text-base',
+                      isAllAnswered
+                        ? 'btn-primary-custom'
+                        : 'rounded-lg px-3 sm:px-4 py-2 bg-gray-300 text-gray-500 cursor-not-allowed',
+                    ]"
+                  >
+                    <svg
+                      class="w-4 h-4 sm:w-5 sm:h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                    <span class="hidden sm:inline">Nộp bài ngay</span>
+                    <span class="sm:hidden">Nộp bài</span>
+                  </button>
+
+                  <!-- Tooltip -->
                   <div
-                    class="absolute bottom-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-b-4 border-transparent border-b-gray-800"
-                  ></div>
+                    v-if="!isAllAnswered"
+                    class="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 px-2 sm:px-3 py-1 sm:py-2 bg-gray-800 text-white text-xs sm:text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-10 max-w-xs sm:max-w-sm"
+                  >
+                    <span class="hidden sm:inline"
+                      >Vui lòng trả lời hết tất cả các câu hỏi để nộp bài!</span
+                    >
+                    <span class="sm:hidden">Trả lời hết câu hỏi!</span>
+                    <div
+                      class="absolute bottom-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-b-4 border-transparent border-b-gray-800"
+                    ></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -193,14 +208,14 @@
       @cancel="cancelSubmit"
       @close="cancelSubmit"
     />
-  </MasterLayout>
+  </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
-import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
+import QuizHeader from '@/Components/Layouts/QuizHeader.vue';
 
 // Import question components
 import FillSequenceQuestion from '@/Components/Questions/FillSequenceQuestion.vue';

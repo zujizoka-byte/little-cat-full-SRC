@@ -10,6 +10,9 @@ export default {
         colors: {
           'primary-bg-color': '#ffa165',
           'default-color': '#374151',
+        },
+        screens: {
+          'xs': '475px',
         }
       },
     },

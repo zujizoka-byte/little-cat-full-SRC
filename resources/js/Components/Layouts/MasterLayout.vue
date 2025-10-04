@@ -1,6 +1,7 @@
 <template>
   <div class="min-h-screen bg-gray-50">
-    <Header />
+    <!-- Conditional Header -->
+    <Header v-if="!isQuizPage" />
     <div class="flex">
       <!-- Sidebar - Only show if not on home page -->
       <div v-if="showSidebar" class="w-64 bg-white shadow-lg min-h-screen">
@@ -124,6 +125,13 @@ const closeDropdown = event => {
 const logout = () => {
   router.post(route('logout'));
 };
+
+// Check if current page is a quiz page
+const isQuizPage = computed(() => {
+  return (
+    currentRoute.startsWith('/quizzes/') && currentRoute.includes('/start')
+  );
+});
 
 // Show sidebar for all pages except home and quiz pages
 const showSidebar = computed(() => {
