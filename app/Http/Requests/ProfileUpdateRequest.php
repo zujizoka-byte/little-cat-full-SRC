@@ -29,7 +29,7 @@ class ProfileUpdateRequest extends FormRequest
             'address' => ['nullable', 'string', 'max:255'],
             'province_id' => ['nullable', 'integer', 'exists:provinces,id'],
             'ward_id' => ['nullable', 'integer', 'exists:wards,id'],
-            'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
+            'avatar' => ['nullable', 'string', 'regex:/^data:image\/(jpeg|png|jpg|gif|webp);base64,/'],
         ];
     }
 
@@ -51,9 +51,7 @@ class ProfileUpdateRequest extends FormRequest
             'address.max' => 'Địa chỉ không được vượt quá 255 ký tự.',
             'province_id.exists' => 'Tỉnh/thành phố không tồn tại.',
             'ward_id.exists' => 'Phường/xã không tồn tại.',
-            'avatar.image' => 'File phải là hình ảnh.',
-            'avatar.mimes' => 'Hình ảnh phải có định dạng: jpeg, png, jpg, gif.',
-            'avatar.max' => 'Kích thước hình ảnh không được vượt quá 2MB.',
+            'avatar.regex' => 'Avatar phải là hình ảnh hợp lệ (jpeg, png, jpg, gif, webp).',
         ];
     }
 }

@@ -16,7 +16,6 @@ return Application::configure(basePath: dirname(__DIR__))
                ]);
 
                $middleware->alias([
-                   'demo.auth' => \App\Http\Middleware\DemoAuth::class,
                    'admin' => \App\Http\Middleware\AdminMiddleware::class,
                ]);
            })

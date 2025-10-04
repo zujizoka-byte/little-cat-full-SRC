@@ -130,12 +130,12 @@
               class="flex items-center space-x-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
             >
               <span>{{ user.name }}</span>
-              <div
-                class="h-8 w-8 rounded-full bg-gray-300 flex items-center justify-center"
-              >
-                <span class="text-gray-600 font-medium text-sm">{{
-                  user.name.charAt(0).toUpperCase()
-                }}</span>
+              <div class="h-8 w-8 rounded-full overflow-hidden">
+                <img
+                  :src="userAvatar"
+                  :alt="user.name"
+                  class="h-8 w-8 object-contain"
+                />
               </div>
             </button>
 
@@ -190,14 +190,23 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import logoImage from '@/assets/img/logo.png';
+import avatarDefault from '@/assets/img/avatar-default.png';
 
 // Get auth data from Inertia
 const page = usePage();
 const user = page.props.auth?.user || null;
+
+// Computed property for user avatar
+const userAvatar = computed(() => {
+  if (user?.avatar) {
+    return user.avatar;
+  }
+  return avatarDefault;
+});
 
 // Profile dropdown state
 const showProfileDropdown = ref(false);

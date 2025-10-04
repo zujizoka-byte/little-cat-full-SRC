@@ -40,16 +40,18 @@ class ProfileController extends Controller
             $user = Auth::user();
             $data = $request->validated();
 
-            // Handle avatar upload
-            if ($request->hasFile('avatar')) {
+            // Handle base64 avatar upload
+            if ($request->has('avatar') && $request->avatar) {
                 // Delete old avatar if exists
                 if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
                     Storage::disk('public')->delete($user->avatar);
                 }
 
-                // Store new avatar
-                $avatarPath = $request->file('avatar')->store('avatars', 'public');
-                $data['avatar'] = $avatarPath;
+                // Process base64 image
+                $avatarPath = $this->saveBase64Image($request->avatar, $user->id);
+                if ($avatarPath) {
+                    $data['avatar'] = $avatarPath;
+                }
             }
 
             // Update user profile
@@ -70,6 +72,39 @@ class ProfileController extends Controller
 
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Có lỗi xảy ra khi cập nhật thông tin. Vui lòng thử lại.']);
+        }
+    }
+
+    /**
+     * Save base64 image to storage
+     */
+    private function saveBase64Image($base64String, $userId)
+    {
+        try {
+            // Check if it's a valid base64 image
+            if (preg_match('/^data:image\/(\w+);base64,/', $base64String, $type)) {
+                $data = substr($base64String, strpos($base64String, ',') + 1);
+                $data = base64_decode($data);
+                $type = strtolower($type[1]);
+
+                // Validate image type
+                if (!in_array($type, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
+                    return null;
+                }
+
+                // Generate unique filename
+                $filename = 'avatar_' . $userId . '_' . time() . '.' . $type;
+                $path = 'avatars/' . $filename;
+
+                // Save to storage
+                if (Storage::disk('public')->put($path, $data)) {
+                    return $path;
+                }
+            }
+
+            return null;
+        } catch (\Exception $e) {
+            return null;
         }
     }
 }

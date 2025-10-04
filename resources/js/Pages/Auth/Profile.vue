@@ -356,7 +356,7 @@ const avatarSrc = computed(() => {
     return avatarPreview.value;
   }
   if (props.user.avatar) {
-    return `/storage/${props.user.avatar}`;
+    return props.user.avatar;
   }
   return avatarDefault;
 });
@@ -386,12 +386,12 @@ const loadWards = () => {
 const handleAvatarChange = event => {
   const file = event.target.files[0];
   if (file) {
-    form.avatar = file;
-
     // Create preview
     const reader = new FileReader();
     reader.onload = e => {
       avatarPreview.value = e.target.result;
+      // Store base64 data for form submission
+      form.avatar = e.target.result;
     };
     reader.readAsDataURL(file);
   }
