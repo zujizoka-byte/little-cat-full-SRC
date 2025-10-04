@@ -1,6 +1,6 @@
 <template>
   <div class="multiple-choice-question">
-    <div class="text-center mb-8">
+    <div class="mb-8">
       <!-- Display image if content_type is image -->
       <div v-if="question.content_type === 'image'" class="mb-8">
         <img
@@ -10,7 +10,10 @@
         />
       </div>
       <!-- Display text if content_type is not image -->
-      <div v-else class="text-2xl text-gray-800 mb-8">
+      <div
+        v-else
+        class="text-2xl text-default-color mb-8 bg-gray-50 p-3 rounded-lg"
+      >
         {{ question.question_text }}
       </div>
 
@@ -23,16 +26,16 @@
           :class="[
             'p-5 rounded-lg border border-gray-200 border-dashed transition-colors duration-200 text-left',
             selectedOptionId === option.id
-              ? 'border border-purple-800 text-purple-700'
+              ? 'border border-primary-bg-color'
               : 'border border-gray-200 border-dashed hover:border-purple-700',
           ]"
         >
           <div class="flex items-center">
             <div
-              class="w-8 h-8 rounded-full border-2 mr-4 flex items-center justify-center flex-shrink-0 mt-1"
+              class="w-8 h-8 rounded-full mr-4 flex items-center justify-center flex-shrink-0 mt-1"
               :class="
                 selectedOptionId === option.id
-                  ? 'border-purple-500 bg-purple-500 text-white'
+                  ? 'bg-primary-bg-color'
                   : 'border-gray-300'
               "
             >

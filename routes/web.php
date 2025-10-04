@@ -35,4 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/quiz-results/{attempt}', [QuizResultController::class, 'show'])->name('quiz.results.show');
     Route::get('/quiz-statistics', [QuizResultController::class, 'statistics'])->name('quiz.statistics');
     Route::get('/quiz-results/{attempt}/detailed', [QuizResultController::class, 'detailedResults'])->name('quiz.results.detailed');
+
+    // Profile report routes
+    Route::get('/profile-report', [App\Http\Controllers\Reports\ProfileReportController::class, 'index'])->name('profile.report');
 });

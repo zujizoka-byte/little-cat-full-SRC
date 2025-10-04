@@ -4,7 +4,7 @@
     <main class="py-8">
       <!-- Quiz Info -->
       <div class="text-center mb-8">
-        <h1 class="text-4xl font-display text-gray-800 mb-2">
+        <h1 class="text-4xl font-display text-default-color mb-2">
           {{ quiz.title }}
         </h1>
         <p class="text-lg text-gray-600">{{ quiz.subject?.name }}</p>
@@ -15,15 +15,15 @@
         <!-- Left: Question Container -->
         <div class="lg:col-span-3">
           <div class="bg-white rounded-xl shadow-lg">
-            <div class="p-8">
+            <div class="p-6">
               <div v-if="currentQuestion" class="question-container">
                 <!-- Question Number and Type -->
                 <div class="flex justify-between items-center mb-6">
-                  <h2 class="text-2xl text-purple-700">
-                    Câu hỏi {{ currentQuestionIndex + 1 }}
+                  <h2 class="text-2xl text-default-color underline">
+                    Câu hỏi {{ currentQuestionIndex + 1 }}:
                   </h2>
                   <span
-                    class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold"
+                    class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm"
                   >
                     {{ getQuestionTypeLabel(currentQuestion.question_type) }}
                   </span>
@@ -47,9 +47,9 @@
                 @click="previousQuestion"
                 :disabled="currentQuestionIndex === 0"
                 :class="[
-                  'px-6 py-3 rounded-lg font-semibold transition-all duration-200',
+                  'px-6 py-3 transition-all duration-200',
                   currentQuestionIndex === 0
-                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    ? 'text-gray-300 cursor-not-allowed'
                     : 'quiz-button-secondary hover:scale-105 active:scale-95',
                 ]"
               >
@@ -66,8 +66,7 @@
               <div class="flex-1">
                 <div class="w-full bg-gray-200 rounded-full h-3">
                   <div
-                    class="h-3 rounded-full transition-all duration-300"
-                    style="background-color: #ffe066"
+                    class="h-3 rounded-full bg-primary-bg-color transition-all duration-300"
                     :style="{
                       width: progressPercentage + '%',
                     }"
@@ -79,10 +78,10 @@
                 @click="nextQuestion"
                 :disabled="currentQuestionIndex === questions.length - 1"
                 :class="[
-                  'px-6 py-3 rounded-lg font-semibold transition-all duration-200',
+                  'px-6 py-3 transition-all duration-200',
                   currentQuestionIndex === questions.length - 1
-                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    : 'quiz-button-primary hover:scale-105 active:scale-95',
+                    ? 'text-gray-300 cursor-not-allowed'
+                    : ' hover:scale-105 active:scale-95',
                 ]"
               >
                 <span class="inline-flex items-center">
@@ -94,16 +93,6 @@
                 </span>
               </button>
             </div>
-          </div>
-
-          <!-- Submit Button -->
-          <div v-if="isAllAnswered" class="text-center mt-8">
-            <button
-              @click="submitQuiz"
-              class="quiz-button-success text-xl px-8 py-4"
-            >
-              🎉 Hoàn thành bài quiz!
-            </button>
           </div>
         </div>
 
@@ -125,7 +114,7 @@
                   index === currentQuestionIndex
                     ? 'bg-purple-500 text-white scale-110'
                     : userAnswers[question.id]
-                      ? 'bg-green-500 text-white'
+                      ? 'bg-primary-bg-color'
                       : 'bg-gray-200 text-gray-700 hover:bg-gray-300',
                 ]"
               >
@@ -144,13 +133,47 @@
               >
                 {{ formattedTime }}
               </div>
-              <div class="mt-3">
+            </div>
+
+            <!-- Submit Button -->
+            <div class="mt-4 text-center">
+              <div class="relative group">
                 <button
                   @click="submitQuiz"
-                  class="quiz-button-primary px-4 py-2"
+                  :disabled="!isAllAnswered"
+                  :class="[
+                    'w-full flex items-center justify-center gap-2',
+                    isAllAnswered
+                      ? 'btn-primary-custom'
+                      : 'rounded-lg px-4 py-2 bg-gray-300 text-gray-500 cursor-not-allowed',
+                  ]"
                 >
+                  <svg
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
                   Nộp bài ngay
                 </button>
+
+                <!-- Tooltip -->
+                <div
+                  v-if="!isAllAnswered"
+                  class="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 px-3 py-2 bg-gray-800 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-10 max-w-sm"
+                >
+                  Vui lòng trả lời hết tất cả các câu hỏi để nộp bài!
+                  <div
+                    class="absolute bottom-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-b-4 border-transparent border-b-gray-800"
+                  ></div>
+                </div>
               </div>
             </div>
           </div>
@@ -162,7 +185,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 
