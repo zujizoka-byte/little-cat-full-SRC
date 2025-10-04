@@ -180,6 +180,19 @@
         </div>
       </div>
     </main>
+
+    <!-- Submit Confirmation Modal -->
+    <Modal
+      :is-open="showSubmitModal"
+      title="Xác nhận nộp bài"
+      message="Bạn có chắc chắn muốn nộp bài? Bạn sẽ không thể thay đổi câu trả lời sau khi nộp."
+      confirm-text="Nộp bài"
+      cancel-text="Hủy"
+      icon="warning"
+      @confirm="confirmSubmit"
+      @cancel="cancelSubmit"
+      @close="cancelSubmit"
+    />
   </MasterLayout>
 </template>
 
@@ -211,6 +224,7 @@ const props = defineProps({
 const currentQuestionIndex = ref(0);
 const userAnswers = ref({});
 const timerSeconds = ref(quizDurationSeconds());
+const showSubmitModal = ref(false);
 let timerIntervalId = null;
 
 const currentQuestion = computed(() => {
@@ -280,16 +294,19 @@ const goToQuestion = index => {
 };
 
 const submitQuiz = () => {
-  if (
-    confirm(
-      'Bạn có chắc chắn muốn nộp bài? Bạn sẽ không thể thay đổi câu trả lời sau khi nộp.'
-    )
-  ) {
-    // Submit answers directly - the controller will create attempt
-    router.post(route('quizzes.submit', props.quiz.id), {
-      answers: userAnswers.value,
-    });
-  }
+  showSubmitModal.value = true;
+};
+
+const confirmSubmit = () => {
+  showSubmitModal.value = false;
+  // Submit answers directly - the controller will create attempt
+  router.post(route('quizzes.submit', props.quiz.id), {
+    answers: userAnswers.value,
+  });
+};
+
+const cancelSubmit = () => {
+  showSubmitModal.value = false;
 };
 
 onMounted(() => {
