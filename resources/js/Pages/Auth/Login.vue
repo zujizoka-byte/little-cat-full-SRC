@@ -106,12 +106,12 @@
             </a>
             <div>
               <span class="text-sm text-gray-600">Chưa có tài khoản? </span>
-              <a
-                href="#"
+              <Link
+                :href="route('register')"
                 class="text-sm text-default-color hover:text-primary-500 font-medium"
               >
                 Đăng ký ngay
-              </a>
+              </Link>
             </div>
           </div>
         </div>

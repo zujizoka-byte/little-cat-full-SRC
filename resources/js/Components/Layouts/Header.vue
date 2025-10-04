@@ -22,7 +22,8 @@
         <nav class="hidden md:flex items-center space-x-8">
           <a
             href="/"
-            class="flex items-center text-gray-700 hover:text-blue-600 font-medium transition-colors"
+            title="Luyện thi"
+            class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
           >
             <svg
               class="w-4 h-4 mr-2"
@@ -41,7 +42,8 @@
           </a>
           <a
             href="/quizzes"
-            class="flex items-center text-gray-700 hover:text-blue-600 font-medium transition-colors"
+            title="Tài liệu"
+            class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
           >
             <svg
               class="w-4 h-4 mr-2"
@@ -60,7 +62,8 @@
           </a>
           <a
             href="/subjects"
-            class="flex items-center text-gray-700 hover:text-blue-600 font-medium transition-colors"
+            title="Môn học"
+            class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
           >
             <svg
               class="w-4 h-4 mr-2"
@@ -79,7 +82,8 @@
           </a>
           <a
             href="/about"
-            class="flex items-center text-gray-700 hover:text-blue-600 font-medium transition-colors"
+            title="Bảng xếp hạng"
+            class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
           >
             <svg
               class="w-4 h-4 mr-2"
@@ -98,7 +102,8 @@
           </a>
           <a
             href="/contact"
-            class="flex items-center text-gray-700 hover:text-blue-600 font-medium transition-colors"
+            title="Góc học tập"
+            class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
           >
             <svg
               class="w-4 h-4 mr-2"
