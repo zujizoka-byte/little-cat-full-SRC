@@ -1,6 +1,5 @@
 /* Custom styles for Math Quiz App */
 @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -136,38 +135,11 @@ h1, h2, h3, h4, h5, h6, p, span, div, a, button, input, textarea, select {
     will-change: transform, opacity, box-shadow;
 }
 
-/* Quiz Components */
-.quiz-button-primary {
-    background-color: #ffe066;
-    color: #000000;
-    @apply rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95;
+/* Custom Primary Button */
+.btn-primary-custom {
+    @apply bg-primary-bg-color text-default-color px-4 py-2 rounded-lg;
 }
 
-.quiz-button-primary:hover {
-    background-color: #ffd43b;
-}
-
-/* Make all variant buttons the same yellow theme */
-.quiz-button-secondary,
-.quiz-button-success {
-    background-color: #ffe066;
-    color: #000000;
-    @apply rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95;
-}
-
-.quiz-button-secondary:hover,
-.quiz-button-success:hover {
-    background-color: #ffd43b;
-}
-
-.quiz-card {
-    @apply bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border border-primary-100 hover:scale-105;
-}
-
-/* Line clamp utility */
-.line-clamp-3 {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+.btn-primary-custom:hover {
+    @apply bg-orange-300 text-gray-800;
 }
