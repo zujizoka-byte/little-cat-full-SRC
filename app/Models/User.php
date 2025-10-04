@@ -28,6 +28,7 @@ class User extends Authenticatable
         'password',
         'avatar',
         'phone',
+        'address',
         'type',
         'province_id',
         'ward_id',

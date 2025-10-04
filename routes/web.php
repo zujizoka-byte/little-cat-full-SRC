@@ -4,7 +4,6 @@ use App\Http\Controllers\Auth\RegisterPageController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuizResultController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/auth.php';
@@ -18,9 +17,9 @@ Route::get('/register', [RegisterPageController::class, 'show'])->name('register
 Route::post('/register', [RegisterPageController::class, 'register'])->name('register.submit');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    // Profile routes
+    Route::get('/profile', [App\Http\Controllers\Auth\ProfileController::class, 'show'])->name('profile.show');
+    Route::post('/profile/update', [App\Http\Controllers\Auth\ProfileController::class, 'updateProfile'])->name('profile.updateProfile');
 
     // Quiz routes
     Route::get('/quizzes/{quiz}', [QuizController::class, 'show'])->name('quizzes.show');

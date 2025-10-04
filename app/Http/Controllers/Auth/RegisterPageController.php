@@ -4,9 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
-use App\Models\Province;
 use App\Models\User;
-use App\Models\Ward;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -20,13 +18,7 @@ class RegisterPageController extends Controller
      */
     public function show(): Response
     {
-        $provinces = Province::select('id', 'name', 'short_name', 'province_code')->get();
-        $wards = Ward::select('id', 'ward_code', 'name', 'province_code')->get();
-
-        return Inertia::render('Auth/Register', [
-            'provinces' => $provinces,
-            'wards' => $wards
-        ]);
+        return Inertia::render('Auth/Register');
     }
 
     /**
@@ -39,8 +31,6 @@ class RegisterPageController extends Controller
                 'name' => $request->name,
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
-                'province_id' => $request->province_id,
-                'ward_id' => $request->ward_id,
                 'type' => 1, // Default to member
             ]);
 

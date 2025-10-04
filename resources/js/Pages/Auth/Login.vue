@@ -20,7 +20,7 @@
           <div>
             <label
               for="email"
-              class="block text-sm font-medium text-default-colormb-2"
+              class="block text-sm font-medium text-default-color mb-2"
             >
               Email
             </label>
@@ -29,9 +29,17 @@
               v-model="form.email"
               type="email"
               required
-              class="w-full px-3 py-2 border border-primary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
+              :class="[
+                'w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent',
+                errors.email
+                  ? 'border-red-500 focus:ring-red-500'
+                  : 'border-primary-300 focus:ring-secondary-500',
+              ]"
               placeholder="Nhập email của bạn"
             />
+            <div v-if="errors.email" class="mt-1 text-sm text-red-600">
+              {{ errors.email }}
+            </div>
           </div>
 
           <div>
@@ -41,14 +49,64 @@
             >
               Mật khẩu
             </label>
-            <input
-              id="password"
-              v-model="form.password"
-              type="password"
-              required
-              class="w-full px-3 py-2 border border-primary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
-              placeholder="Nhập mật khẩu"
-            />
+            <div class="relative">
+              <input
+                id="password"
+                v-model="form.password"
+                :type="showPassword ? 'text' : 'password'"
+                required
+                :class="[
+                  'w-full px-3 py-2 pr-10 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent',
+                  errors.password
+                    ? 'border-red-500 focus:ring-red-500'
+                    : 'border-primary-300 focus:ring-secondary-500',
+                ]"
+                placeholder="Nhập mật khẩu"
+              />
+              <button
+                type="button"
+                @click="showPassword = !showPassword"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+              >
+                <svg
+                  v-if="!showPassword"
+                  class="h-5 w-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                  />
+                </svg>
+                <svg
+                  v-else
+                  class="h-5 w-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div v-if="errors.password" class="mt-1 text-sm text-red-600">
+              {{ errors.password }}
+            </div>
           </div>
 
           <button
@@ -59,6 +117,14 @@
             {{ isLoading ? 'Đang đăng nhập...' : 'Đăng nhập' }}
           </button>
         </form>
+
+        <!-- General error message -->
+        <div
+          v-if="errors.general"
+          class="mt-4 bg-red-50 border border-red-200 rounded-lg p-4"
+        >
+          <div class="text-sm text-red-600">{{ errors.general }}</div>
+        </div>
 
         <div class="mt-4">
           <div class="relative">
@@ -126,31 +192,58 @@ import { Link, router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 
 const form = ref({
-  email: 'test@example.com',
-  password: 'password',
+  email: '',
+  password: '',
 });
 
 const isLoading = ref(false);
+const showPassword = ref(false);
+const errors = ref({
+  email: '',
+  password: '',
+  general: '',
+});
 
 const login = async () => {
   isLoading.value = true;
 
-  try {
-    router.post(
-      route('login'),
-      {
-        email: form.value.email,
-        password: form.value.password,
+  // Clear previous errors
+  errors.value = {
+    email: '',
+    password: '',
+    general: '',
+  };
+
+  router.post(
+    route('login'),
+    {
+      email: form.value.email,
+      password: form.value.password,
+    },
+    {
+      onFinish: () => {
+        isLoading.value = false;
       },
-      {
-        onFinish: () => {
-          isLoading.value = false;
-        },
-      }
-    );
-  } catch (error) {
-    console.error('Login error:', error);
-    isLoading.value = false;
-  }
+      onError: errorData => {
+        // Handle validation errors
+        if (errorData && typeof errorData === 'object') {
+          errors.value.email = errorData.email || '';
+          errors.value.password = errorData.password || '';
+          errors.value.general = errorData.general || '';
+        } else {
+          // Handle general login failure
+          errors.value.general = 'Email hoặc mật khẩu không đúng.';
+        }
+      },
+      onSuccess: () => {
+        // Clear errors on successful login
+        errors.value = {
+          email: '',
+          password: '',
+          general: '',
+        };
+      },
+    }
+  );
 };
 </script>

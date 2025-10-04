@@ -23,11 +23,9 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'min:5', 'max:255', 'regex:/^[a-zA-ZÀ-ỹ\s]+$/u'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', Password::defaults()],
-            'province_id' => ['required', 'integer', 'exists:provinces,id'],
-            'ward_id' => ['required', 'integer', 'exists:wards,id'],
         ];
     }
 
@@ -38,15 +36,13 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name.required' => 'Họ và tên là bắt buộc.',
+            'name.min' => 'Họ và tên phải có ít nhất 5 ký tự.',
             'name.max' => 'Họ và tên không được vượt quá 255 ký tự.',
+            'name.regex' => 'Họ và tên không được chứa ký tự đặc biệt.',
             'email.required' => 'Email là bắt buộc.',
             'email.email' => 'Email không đúng định dạng.',
             'email.unique' => 'Email này đã được sử dụng.',
             'password.required' => 'Mật khẩu là bắt buộc.',
-            'province_id.required' => 'Vui lòng chọn tỉnh/thành phố.',
-            'province_id.exists' => 'Tỉnh/thành phố không tồn tại.',
-            'ward_id.required' => 'Vui lòng chọn phường/xã.',
-            'ward_id.exists' => 'Phường/xã không tồn tại.',
         ];
     }
 }

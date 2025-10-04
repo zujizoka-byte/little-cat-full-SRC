@@ -30,7 +30,12 @@
               v-model="form.name"
               type="text"
               required
-              class="w-full px-3 py-2 border border-primary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
+              :class="[
+                'w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent',
+                errors.name
+                  ? 'border-red-500 focus:ring-red-500'
+                  : 'border-primary-300 focus:ring-secondary-500',
+              ]"
               placeholder="Nhập họ và tên"
             />
             <div v-if="errors.name" class="mt-1 text-sm text-red-600">
@@ -51,7 +56,12 @@
               v-model="form.email"
               type="email"
               required
-              class="w-full px-3 py-2 border border-primary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
+              :class="[
+                'w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent',
+                errors.email
+                  ? 'border-red-500 focus:ring-red-500'
+                  : 'border-primary-300 focus:ring-secondary-500',
+              ]"
               placeholder="Nhập email"
             />
             <div v-if="errors.email" class="mt-1 text-sm text-red-600">
@@ -67,74 +77,63 @@
             >
               Mật khẩu
             </label>
-            <input
-              id="password"
-              v-model="form.password"
-              type="password"
-              required
-              class="w-full px-3 py-2 border border-primary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
-              placeholder="Nhập mật khẩu"
-            />
+            <div class="relative">
+              <input
+                id="password"
+                v-model="form.password"
+                :type="showPassword ? 'text' : 'password'"
+                required
+                :class="[
+                  'w-full px-3 py-2 pr-10 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent',
+                  errors.password
+                    ? 'border-red-500 focus:ring-red-500'
+                    : 'border-primary-300 focus:ring-secondary-500',
+                ]"
+                placeholder="Nhập mật khẩu"
+              />
+              <button
+                type="button"
+                @click="showPassword = !showPassword"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+              >
+                <svg
+                  v-if="!showPassword"
+                  class="h-5 w-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                  />
+                </svg>
+                <svg
+                  v-else
+                  class="h-5 w-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
+                  />
+                </svg>
+              </button>
+            </div>
             <div v-if="errors.password" class="mt-1 text-sm text-red-600">
               {{ errors.password }}
-            </div>
-          </div>
-
-          <!-- Province -->
-          <div>
-            <label
-              for="province"
-              class="block text-sm font-medium text-default-color mb-2"
-            >
-              Tỉnh/Thành phố
-            </label>
-            <select
-              id="province"
-              v-model="form.province_id"
-              @change="loadWards"
-              required
-              class="w-full px-3 py-2 border border-primary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-500 focus:border-transparent"
-            >
-              <option value="">Chọn tỉnh/thành phố</option>
-              <option
-                v-for="province in provinces"
-                :key="province.id"
-                :value="province.id"
-              >
-                {{ province.short_name }}
-              </option>
-            </select>
-            <div v-if="errors.province_id" class="mt-1 text-sm text-red-600">
-              {{ errors.province_id }}
-            </div>
-          </div>
-
-          <!-- Ward -->
-          <div>
-            <label
-              for="ward"
-              class="block text-sm font-medium text-default-color mb-2"
-            >
-              Phường/Xã
-            </label>
-            <select
-              id="ward"
-              v-model="form.ward_id"
-              :disabled="!form.province_id || filteredWards.length === 0"
-              required
-              class="w-full px-3 py-2 border border-primary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-500 focus:border-transparent disabled:bg-gray-100"
-            >
-              <option value="">Chọn phường/xã</option>
-              <option
-                v-for="ward in filteredWards"
-                :key="ward.id"
-                :value="ward.id"
-              >
-                {{ ward.name }}
-              </option>
-            </select>
-            <div v-if="errors.ward_id" class="mt-1 text-sm text-red-600">
-              {{ errors.ward_id }}
             </div>
           </div>
 
@@ -191,11 +190,8 @@
 import { ref } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
-import { useWards } from '@/composables/useWards';
 
 const props = defineProps({
-  provinces: Array,
-  wards: Array,
   errors: Object,
   success: String,
   auth: Object,
@@ -204,25 +200,13 @@ const props = defineProps({
 // Form state
 const isSubmitting = ref(false);
 const successMessage = ref(props.success);
+const showPassword = ref(false);
 
 const form = useForm({
   name: '',
   email: '',
   password: '',
-  province_id: '',
-  ward_id: '',
 });
-
-// Use wards composable
-const { filteredWards, loadWards: loadWardsFromComposable } = useWards(
-  props.provinces,
-  props.wards
-);
-
-// Load wards when province is selected
-const loadWards = () => {
-  form.ward_id = loadWardsFromComposable(form.province_id);
-};
 
 // Handle form submission
 const handleSubmit = () => {
