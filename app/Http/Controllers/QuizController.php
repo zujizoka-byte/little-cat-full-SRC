@@ -11,39 +11,6 @@ use Inertia\Inertia;
 
 class QuizController extends Controller
 {
-    public function index(Request $request)
-    {
-        $gradeLevel = $request->get('grade_level');
-        $subjectId = $request->get('subject_id');
-        $week = $request->get('week', 1);
-
-        $query = Quiz::where('is_active', true);
-
-        // Filter by grade level if provided
-        if ($gradeLevel) {
-            $query->whereHas('questions', function ($q) use ($gradeLevel) {
-                $q->where('grade_level', $gradeLevel);
-            });
-        }
-
-        // Filter by subject if provided
-        if ($subjectId) {
-            $query->whereHas('questions', function ($q) use ($subjectId) {
-                $q->where('subject_id', $subjectId);
-            });
-        }
-
-        $quizzes = $query->with(['questions' => function ($query) {
-                $query->inRandomOrder();
-            }])
-            ->get();
-
-        return Inertia::render('Quiz/Index', [
-            'quizzes' => $quizzes,
-            'selectedGrade' => $gradeLevel,
-            'selectedSubject' => $subjectId,
-        ]);
-    }
 
     public function show(Quiz $quiz)
     {
