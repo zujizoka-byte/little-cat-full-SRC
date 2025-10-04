@@ -20,6 +20,9 @@ module.exports = {
         'no-debugger': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
         'no-unused-vars': 'warn',
         'vue/no-unused-vars': 'warn',
+        'indent': ['error', 2],
+        'vue/html-indent': ['error', 2],
+        'vue/script-indent': ['error', 2],
     },
     globals: {
         route: 'readonly',
