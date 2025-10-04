@@ -21,6 +21,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [App\Http\Controllers\Auth\ProfileController::class, 'show'])->name('profile.show');
     Route::post('/profile/update', [App\Http\Controllers\Auth\ProfileController::class, 'updateProfile'])->name('profile.updateProfile');
 
+    // Password setting routes
+    Route::get('/password-setting', [App\Http\Controllers\Auth\PasswordSettingController::class, 'show'])->name('password.setting.show');
+    Route::post('/password-setting/update', [App\Http\Controllers\Auth\PasswordSettingController::class, 'updatePassword'])->name('password.setting.update');
+
     // Quiz routes
     Route::get('/quizzes/{quiz}', [QuizController::class, 'show'])->name('quizzes.show');
     Route::get('/quizzes/{quiz}/start', [QuizController::class, 'start'])->name('quizzes.start');

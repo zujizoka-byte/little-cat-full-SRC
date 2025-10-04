@@ -7,8 +7,27 @@
       </h3>
       <nav class="space-y-1 sm:space-y-2">
         <Link
+          href="#"
+          class="flex items-center px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-colors"
+        >
+          <svg
+            class="w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
+            />
+          </svg>
+          Thống kê
+        </Link>
+        <Link
           :href="route('profile.show')"
-          class="flex items-center px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-blue-600 bg-blue-50 rounded-lg"
+          :class="getMenuClasses('profile.show')"
         >
           <svg
             class="w-5 h-5 mr-3"
@@ -23,11 +42,11 @@
               d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
             />
           </svg>
-          Thông tin cá nhân
+          Thông tin của bạn
         </Link>
-        <a
-          href="#"
-          class="flex items-center px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-colors"
+        <Link
+          :href="route('password.setting.show')"
+          :class="getMenuClasses('password.setting.show')"
         >
           <svg
             class="w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3"
@@ -43,7 +62,7 @@
             />
           </svg>
           Đổi mật khẩu
-        </a>
+        </Link>
         <a
           href="#"
           class="flex items-center px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-colors"
@@ -77,10 +96,10 @@
               stroke-linecap="round"
               stroke-linejoin="round"
               stroke-width="2"
-              d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+              d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
             />
           </svg>
-          Lịch sử thanh toán
+          Lịch sử tải tài liệu
         </a>
         <div class="border-t border-gray-200 pt-4 mt-4">
           <button
@@ -109,8 +128,39 @@
 </template>
 
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
+
+const page = usePage();
+
+// Determine if a menu item is active based on current route
+const isActive = routeName => {
+  const currentRoute = page.url;
+
+  if (routeName === 'profile.show') {
+    return (
+      currentRoute.includes('/profile') &&
+      !currentRoute.includes('/password-setting')
+    );
+  }
+
+  if (routeName === 'password.setting.show') {
+    return currentRoute.includes('/password-setting');
+  }
+
+  return false;
+};
+
+// Get active classes for menu items
+const getMenuClasses = routeName => {
+  const active = isActive(routeName);
+
+  if (active) {
+    return 'flex items-center px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-blue-600 bg-blue-50 rounded-lg';
+  }
+
+  return 'flex items-center px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-colors';
+};
 
 // Handle logout
 const handleLogout = () => {

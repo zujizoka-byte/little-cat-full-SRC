@@ -154,8 +154,8 @@
                 ></ion-icon>
                 Thông tin cá nhân
               </Link>
-              <a
-                href="#"
+              <Link
+                :href="route('password.setting.show')"
                 class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
               >
                 <ion-icon
@@ -163,7 +163,7 @@
                   class="mr-3 h-4 w-4"
                 ></ion-icon>
                 Đổi mật khẩu
-              </a>
+              </Link>
               <hr class="my-1" />
               <a
                 href="#"

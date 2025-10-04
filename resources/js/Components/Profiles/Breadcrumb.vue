@@ -55,7 +55,7 @@
               </svg>
               <span
                 class="ml-2 sm:ml-4 text-xs sm:text-sm font-medium text-gray-900"
-                >Thông tin của bạn</span
+                >{{ currentPageTitle }}</span
               >
             </div>
           </li>
@@ -66,6 +66,25 @@
 </template>
 
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
+
+const page = usePage();
+
+// Determine current page title based on route
+const currentPageTitle = computed(() => {
+  const currentRoute = page.url;
+
+  if (currentRoute.includes('/password-setting')) {
+    return 'Đổi mật khẩu';
+  }
+
+  if (currentRoute.includes('/profile')) {
+    return 'Thông tin của bạn';
+  }
+
+  // Default fallback
+  return 'Thông tin của bạn';
+});
 </script>
