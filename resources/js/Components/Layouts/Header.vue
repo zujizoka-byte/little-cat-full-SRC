@@ -168,7 +168,7 @@
               <a
                 href="#"
                 @click.prevent="logout"
-                class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                class="flex items-center px-4 py-2 text-sm text-gray-500 hover:text-gray-600 hover:bg-gray-50"
               >
                 <ion-icon
                   name="log-out-outline"
