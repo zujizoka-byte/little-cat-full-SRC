@@ -12,10 +12,6 @@ require __DIR__.'/admin.php';
 
 Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-// Registration routes
-Route::get('/register', [RegisterPageController::class, 'show'])->name('register');
-Route::post('/register', [RegisterPageController::class, 'register'])->name('register.submit');
-
 Route::middleware('auth')->group(function () {
     // Profile routes
     Route::get('/profile', [App\Http\Controllers\Auth\ProfileController::class, 'show'])->name('profile.show');

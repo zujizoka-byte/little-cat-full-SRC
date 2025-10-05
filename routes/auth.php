@@ -1,10 +1,14 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterPageController;
 use Illuminate\Support\Facades\Route;
 
 // Auth routes
-Route::get('login', [LoginController::class, 'show'])->name('login');
-Route::post('login', [LoginController::class, 'login']);
+Route::get('login', [LoginController::class, 'show'])->name('login')->middleware('guest');
+Route::post('login', [LoginController::class, 'login'])->name('login.submit');
 Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 
+// Register routes
+Route::get('register', [RegisterPageController::class, 'show'])->name('register')->middleware('guest');
+Route::post('register', [RegisterPageController::class, 'register'])->name('register.submit');

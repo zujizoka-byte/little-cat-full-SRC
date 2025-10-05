@@ -41,7 +41,7 @@
       class="bg-white rounded-lg border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6"
     >
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="sm:col-span-2">
+        <div class="sm:col-span-1">
           <label class="block text-sm font-medium text-gray-700 mb-2"
             >Tìm kiếm</label
           >
