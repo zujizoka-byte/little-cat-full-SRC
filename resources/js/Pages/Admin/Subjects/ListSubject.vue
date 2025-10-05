@@ -410,11 +410,14 @@ import { ref, computed, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AdminLayout from '@/Components/Layouts/Admin/AdminLayout.vue';
+import { useAlert } from '@/composables/useAlert';
 
 const props = defineProps({
   subjects: Object,
   filters: Object,
 });
+
+const { confirm, notice, error } = useAlert();
 
 const filtersLocal = ref({ ...props.filters });
 const selectedSubjects = ref([]);
@@ -467,15 +470,32 @@ const duplicateSubject = subjectId => {
     {},
     {
       onSuccess: () => {
-        // Success message will be shown via flash message
+        notice('Thành công', 'Môn học đã được sao chép thành công!');
+      },
+      onError: () => {
+        error('Lỗi', 'Không thể sao chép môn học. Vui lòng thử lại.');
       },
     }
   );
 };
 
-const deleteSubject = subjectId => {
-  if (confirm('Bạn có chắc chắn muốn xóa môn học này?')) {
-    router.delete(route('admin.subjects.destroy', subjectId));
+const deleteSubject = async subjectId => {
+  const confirmed = await confirm(
+    'Xác nhận xóa',
+    'Bạn có chắc chắn muốn xóa môn học này?',
+    'Xóa',
+    'Hủy'
+  );
+
+  if (confirmed) {
+    router.delete(route('admin.subjects.destroy', subjectId), {
+      onSuccess: () => {
+        notice('Thành công', 'Môn học đã được xóa thành công!');
+      },
+      onError: () => {
+        error('Lỗi', 'Không thể xóa môn học. Vui lòng thử lại.');
+      },
+    });
   }
 };
 
@@ -489,6 +509,13 @@ const confirmBulkDelete = () => {
       onSuccess: () => {
         selectedSubjects.value = [];
         showBulkDeleteModal.value = false;
+        notice(
+          'Thành công',
+          `${selectedSubjects.value.length} môn học đã được xóa thành công!`
+        );
+      },
+      onError: () => {
+        error('Lỗi', 'Không thể xóa các môn học đã chọn. Vui lòng thử lại.');
       },
     }
   );
