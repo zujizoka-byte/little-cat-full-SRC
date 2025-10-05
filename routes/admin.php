@@ -22,6 +22,12 @@ use App\Http\Controllers\Admin\Quizs\UpdateQuizController as QuizUpdateControlle
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminQuizAttemptController;
 use App\Http\Controllers\Admin\AdminSettingController;
+use App\Http\Controllers\Admin\Topics\ListTopicController;
+use App\Http\Controllers\Admin\Topics\CreateTopicController;
+use App\Http\Controllers\Admin\Topics\StoreTopicController;
+use App\Http\Controllers\Admin\Topics\EditTopicController as TopicEditController;
+use App\Http\Controllers\Admin\Topics\UpdateTopicController as TopicUpdateController;
+use App\Http\Controllers\Admin\Topics\AdminTopicController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -61,6 +67,19 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::delete('subjects/{subject}', [AdminSubjectController::class, 'destroy'])->name('subjects.destroy');
     Route::post('subjects/bulk-delete', [ListSubjectController::class, 'bulkDelete'])->name('subjects.bulk-delete');
     Route::post('subjects/{subject}/duplicate', [ListSubjectController::class, 'duplicate'])->name('subjects.duplicate');
+
+    // Topic Management
+    // Custom controllers for list/create/edit/update
+    Route::get('topics', [ListTopicController::class, 'index'])->name('topics.index');
+    Route::get('topics/create', [CreateTopicController::class, 'create'])->name('topics.create');
+    Route::post('topics', [StoreTopicController::class, 'store'])->name('topics.store');
+    Route::get('topics/{topic}/edit', [TopicEditController::class, 'edit'])->name('topics.edit');
+    Route::put('topics/{topic}', [TopicUpdateController::class, 'update'])->name('topics.update');
+    // Keep show/destroy/duplicate on AdminTopicController
+    Route::get('topics/{topic}', [AdminTopicController::class, 'show'])->name('topics.show');
+    Route::delete('topics/{topic}', [AdminTopicController::class, 'destroy'])->name('topics.destroy');
+    Route::post('topics/bulk-delete', [ListTopicController::class, 'bulkDelete'])->name('topics.bulk-delete');
+    Route::post('topics/{topic}/duplicate', [ListTopicController::class, 'duplicate'])->name('topics.duplicate');
 
     // Quiz Management
     // Custom controllers for list/create/edit/update

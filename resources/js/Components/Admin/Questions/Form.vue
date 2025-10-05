@@ -233,6 +233,22 @@
             required
           />
         </div>
+
+        <!-- Quiz Selection -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            Bài thi
+          </label>
+          <select
+            v-model="form.quiz_id"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="">Chọn bài thi (tùy chọn)</option>
+            <option v-for="quiz in quizzes" :key="quiz.id" :value="quiz.id">
+              {{ quiz.title }}
+            </option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -387,6 +403,10 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  quizzes: {
+    type: Array,
+    default: () => [],
+  },
   questionTypes: {
     type: Object,
     default: () => ({}),
@@ -460,6 +480,7 @@ const form = reactive({
       : 'text'),
   level: props.initialForm.level || 'easy',
   points: props.initialForm.points || 1,
+  quiz_id: props.initialForm.quiz_id || '',
   question_data: props.initialForm.question_data || {},
   correct_answer: props.initialForm.correct_answer || {},
   options: props.initialForm.options || [],

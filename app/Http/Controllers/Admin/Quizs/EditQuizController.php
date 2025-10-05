@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Quizs;
 use App\Http\Controllers\Controller;
 use App\Models\Quiz;
 use App\Models\Subject;
+use App\Models\Topic;
 use Inertia\Inertia;
 
 class EditQuizController extends Controller
@@ -14,9 +15,10 @@ class EditQuizController extends Controller
      */
     public function edit(Quiz $quiz)
     {
-        $quiz->load('subject');
+        $quiz->load(['subject', 'topic']);
 
         $subjects = Subject::orderBy('name')->get();
+        $topics = Topic::orderBy('name')->get();
 
         $gradeLevels = [
             'kindergarten' => 'Mầm non',
@@ -43,6 +45,7 @@ class EditQuizController extends Controller
         return Inertia::render('Admin/Quizs/Edit', [
             'quiz' => $quiz,
             'subjects' => $subjects,
+            'topics' => $topics,
             'gradeLevels' => $gradeLevels,
             'difficulties' => $difficulties,
         ]);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Quizs;
 
 use App\Http\Controllers\Controller;
 use App\Models\Subject;
+use App\Models\Topic;
 use Inertia\Inertia;
 
 class CreateQuizController extends Controller
@@ -14,6 +15,7 @@ class CreateQuizController extends Controller
     public function create()
     {
         $subjects = Subject::orderBy('name')->get();
+        $topics = Topic::orderBy('name')->get();
 
         $gradeLevels = [
             'kindergarten' => 'Mầm non',
@@ -39,6 +41,7 @@ class CreateQuizController extends Controller
 
         return Inertia::render('Admin/Quizs/Create', [
             'subjects' => $subjects,
+            'topics' => $topics,
             'gradeLevels' => $gradeLevels,
             'difficulties' => $difficulties,
         ]);

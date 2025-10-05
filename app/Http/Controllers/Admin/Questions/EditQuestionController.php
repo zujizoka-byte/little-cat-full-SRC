@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Questions;
 use App\Http\Controllers\Controller;
 use App\Models\Question;
 use App\Models\Subject;
+use App\Models\Quiz;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -15,8 +16,9 @@ class EditQuestionController extends Controller
      */
     public function edit(Question $question)
     {
-        $question->load(['subject', 'options']);
+        $question->load(['subject', 'options', 'quiz']);
         $subjects = Subject::orderBy('name')->get();
+        $quizzes = Quiz::orderBy('title')->get();
 
         // Get available question types
         $questionTypes = [
@@ -64,6 +66,7 @@ class EditQuestionController extends Controller
         return Inertia::render('Admin/Questions/Edit', [
             'question' => $question,
             'subjects' => $subjects,
+            'quizzes' => $quizzes,
             'questionTypes' => $questionTypes,
             'gradeLevels' => $gradeLevels,
             'levels' => $levels

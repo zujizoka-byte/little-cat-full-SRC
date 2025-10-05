@@ -19,7 +19,7 @@ class QuizController extends Controller
         $questions = Question::where('quiz_id', $quiz->id)
             ->with('options')
             ->inRandomOrder()
-            ->limit(10)
+            ->limit(30)
             ->get();
 
         return Inertia::render('Quiz/Show', [

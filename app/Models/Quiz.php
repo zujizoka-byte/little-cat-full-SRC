@@ -14,7 +14,7 @@ class Quiz extends Model
         'title',
         'description',
         'feature_image',
-        'topic',
+        'topic_id',
         'subject_id',
         'grade_level',
         'difficulty',
@@ -28,6 +28,10 @@ class Quiz extends Model
         'time_limit' => 'integer',
         'total_questions' => 'integer',
         'difficulty' => 'integer',
+    ];
+
+    protected $appends = [
+        'time_limit_label',
     ];
 
     public function questions()
@@ -45,8 +49,18 @@ class Quiz extends Model
         return $this->belongsTo(Subject::class);
     }
 
+    public function topic()
+    {
+        return $this->belongsTo(Topic::class);
+    }
+
     public function getFeatureImageAttribute($value)
     {
         return $value ? Storage::url($value) : null;
+    }
+
+    public function getTimeLimitLabelAttribute()
+    {
+        return $this->time_limit ? $this->time_limit . ' phút' : 'Tự do';
     }
 }

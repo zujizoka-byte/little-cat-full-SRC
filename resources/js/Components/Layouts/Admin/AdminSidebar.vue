@@ -28,6 +28,14 @@
 
           <div class="space-y-1">
             <SidebarItem
+              :href="route('admin.topics.index')"
+              :active="route().current('admin.topics.*')"
+              label="Quản lý chủ đề"
+              :badge="topicCount"
+              :icon="TagIcon"
+            />
+
+            <SidebarItem
               :href="route('admin.subjects.index')"
               :active="route().current('admin.subjects.*')"
               label="Quản lý môn học"
@@ -129,6 +137,7 @@ import {
   ChartBarIcon,
   CogIcon,
   ClockIcon,
+  TagIcon,
 } from '@heroicons/vue/24/outline';
 
 // Props for counts (would come from backend)
@@ -146,6 +155,10 @@ defineProps({
     default: null,
   },
   userCount: {
+    type: [Number, String],
+    default: null,
+  },
+  topicCount: {
     type: [Number, String],
     default: null,
   },

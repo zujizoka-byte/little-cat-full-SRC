@@ -12,6 +12,7 @@
     <div class="bg-white rounded-lg border border-gray-200 p-6">
       <FormQuiz
         :subjects="subjects"
+        :topics="topics"
         :grade-levels="gradeLevels"
         :difficulties="difficulties"
         :processing="processing"
@@ -24,31 +25,30 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { router } from '@inertiajs/vue3'
-import { route } from 'ziggy-js'
-import AdminLayout from '@/Components/Layouts/Admin/AdminLayout.vue'
-import FormQuiz from '@/Components/Admin/Quizs/FormQuiz.vue'
+import { ref } from 'vue';
+import { router } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
+import AdminLayout from '@/Components/Layouts/Admin/AdminLayout.vue';
+import FormQuiz from '@/Components/Admin/Quizs/FormQuiz.vue';
 
 const props = defineProps({
   subjects: { type: Array, default: () => [] },
+  topics: { type: Array, default: () => [] },
   gradeLevels: { type: Object, default: () => ({}) },
-  difficulties: { type: Object, default: () => ({}) }
-})
+  difficulties: { type: Object, default: () => ({}) },
+});
 
-const processing = ref(false)
+const processing = ref(false);
 
 function onSubmit(payload) {
-  processing.value = true
+  processing.value = true;
   router.post(route('admin.quizzes.store'), payload, {
     forceFormData: true,
-    onFinish: () => (processing.value = false)
-  })
+    onFinish: () => (processing.value = false),
+  });
 }
 
 function onCancel() {
-  router.get(route('admin.quizzes.index'))
+  router.get(route('admin.quizzes.index'));
 }
 </script>
-
-
