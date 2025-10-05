@@ -8,6 +8,11 @@ use App\Http\Controllers\Admin\Questions\StoreQuestionController;
 use App\Http\Controllers\Admin\Questions\EditQuestionController;
 use App\Http\Controllers\Admin\Questions\UpdateQuestionController;
 use App\Http\Controllers\Admin\AdminSubjectController;
+use App\Http\Controllers\Admin\Subjects\ListSubjectController;
+use App\Http\Controllers\Admin\Subjects\CreateSubjectController;
+use App\Http\Controllers\Admin\Subjects\StoreSubjectController;
+use App\Http\Controllers\Admin\Subjects\EditSubjectController as SubjectEditController;
+use App\Http\Controllers\Admin\Subjects\UpdateSubjectController as SubjectUpdateController;
 use App\Http\Controllers\Admin\AdminQuizController;
 use App\Http\Controllers\Admin\Quizs\ListQuizController;
 use App\Http\Controllers\Admin\Quizs\CreateQuizController;
@@ -45,8 +50,17 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('questions/{question}/duplicate', [ListQuestionController::class, 'duplicate'])->name('questions.duplicate');
 
     // Subject Management
-    Route::resource('subjects', AdminSubjectController::class);
-    Route::post('subjects/bulk-delete', [AdminSubjectController::class, 'bulkDelete'])->name('subjects.bulk-delete');
+    // Custom controllers for list/create/edit/update
+    Route::get('subjects', [ListSubjectController::class, 'index'])->name('subjects.index');
+    Route::get('subjects/create', [CreateSubjectController::class, 'create'])->name('subjects.create');
+    Route::post('subjects', [StoreSubjectController::class, 'store'])->name('subjects.store');
+    Route::get('subjects/{subject}/edit', [SubjectEditController::class, 'edit'])->name('subjects.edit');
+    Route::put('subjects/{subject}', [SubjectUpdateController::class, 'update'])->name('subjects.update');
+    // Keep show/destroy/duplicate on AdminSubjectController
+    Route::get('subjects/{subject}', [AdminSubjectController::class, 'show'])->name('subjects.show');
+    Route::delete('subjects/{subject}', [AdminSubjectController::class, 'destroy'])->name('subjects.destroy');
+    Route::post('subjects/bulk-delete', [ListSubjectController::class, 'bulkDelete'])->name('subjects.bulk-delete');
+    Route::post('subjects/{subject}/duplicate', [ListSubjectController::class, 'duplicate'])->name('subjects.duplicate');
 
     // Quiz Management
     // Custom controllers for list/create/edit/update

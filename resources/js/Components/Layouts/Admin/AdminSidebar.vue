@@ -4,10 +4,9 @@
       'w-72 bg-white shadow-lg border-r border-gray-200 transition-transform duration-300 z-30 min-h-screen',
       'fixed lg:static',
       { '-translate-x-full lg:translate-x-0': !isSidebarOpen },
-      { 'translate-x-0': isSidebarOpen }
+      { 'translate-x-0': isSidebarOpen },
     ]"
   >
-
     <div class="flex flex-col h-full sidebar_inner">
       <!-- Navigation Menu -->
       <nav class="flex-1 px-6 py-6 space-y-2 overflow-y-auto mt-3">
@@ -16,27 +15,24 @@
           :href="route('admin.dashboard')"
           :active="route().current('admin.dashboard')"
           label="Tổng quan"
+          :icon="HomeIcon"
         />
 
         <!-- Content Management Section -->
         <div class="pt-6">
-          <h3 class="px-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
+          <h3
+            class="px-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3"
+          >
             Quản lý nội dung
           </h3>
 
           <div class="space-y-1">
             <SidebarItem
-              :href="route('admin.questions.index')"
-              :active="route().current('admin.questions.*')"
-              label="Quản lý câu hỏi"
-              :badge="questionCount"
-            />
-
-            <SidebarItem
               :href="route('admin.subjects.index')"
               :active="route().current('admin.subjects.*')"
               label="Quản lý môn học"
               :badge="subjectCount"
+              :icon="BookOpenIcon"
             />
 
             <SidebarItem
@@ -44,13 +40,24 @@
               :active="route().current('admin.quizzes.*')"
               label="Quản lý bài thi"
               :badge="quizCount"
+              :icon="AcademicCapIcon"
+            />
+
+            <SidebarItem
+              :href="route('admin.questions.index')"
+              :active="route().current('admin.questions.*')"
+              label="Quản lý câu hỏi"
+              :badge="questionCount"
+              :icon="QuestionMarkCircleIcon"
             />
           </div>
         </div>
 
         <!-- User Management Section -->
         <div class="pt-6">
-          <h3 class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
+          <h3
+            class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3"
+          >
             Quản lý người dùng
           </h3>
 
@@ -60,19 +67,23 @@
               :active="route().current('admin.users.*')"
               label="Quản lý người dùng"
               :badge="userCount"
+              :icon="UsersIcon"
             />
 
             <SidebarItem
               :href="route('admin.quiz-attempts.index')"
               :active="route().current('admin.quiz-attempts.*')"
               label="Kết quả thi"
+              :icon="ChartBarIcon"
             />
           </div>
         </div>
 
         <!-- System Section -->
         <div class="pt-6">
-          <h3 class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
+          <h3
+            class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3"
+          >
             Hệ thống
           </h3>
 
@@ -81,12 +92,14 @@
               :href="route('admin.settings')"
               :active="route().current('admin.settings')"
               label="Cài đặt"
+              :icon="CogIcon"
             />
 
             <SidebarItem
               :href="route('admin.logs')"
               :active="route().current('admin.logs')"
               label="Nhật ký hệ thống"
+              :icon="ClockIcon"
             />
           </div>
         </div>
@@ -104,51 +117,42 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
-import { route } from 'ziggy-js'
-import SidebarItem from '../SidebarItem.vue'
+import { ref, onMounted, onUnmounted } from 'vue';
+import { route } from 'ziggy-js';
+import SidebarItem from '../SidebarItem.vue';
+import {
+  HomeIcon,
+  BookOpenIcon,
+  AcademicCapIcon,
+  QuestionMarkCircleIcon,
+  UsersIcon,
+  ChartBarIcon,
+  CogIcon,
+  ClockIcon,
+} from '@heroicons/vue/24/outline';
 
 // Props for counts (would come from backend)
-const props = defineProps({
+defineProps({
   questionCount: {
     type: [Number, String],
-    default: null
+    default: null,
   },
   subjectCount: {
     type: [Number, String],
-    default: null
+    default: null,
   },
   quizCount: {
     type: [Number, String],
-    default: null
+    default: null,
   },
   userCount: {
     type: [Number, String],
-    default: null
-  }
-})
+    default: null,
+  },
+});
 
 // Sidebar state
-const isSidebarOpen = ref(false)
-
-// Toggle sidebar
-const toggleSidebar = () => {
-  isSidebarOpen.value = !isSidebarOpen.value
-}
-
-// Close sidebar
-const closeSidebar = () => {
-  isSidebarOpen.value = false
-}
-
-// Listen for sidebar toggle events
-onMounted(() => {
-  window.addEventListener('toggle-admin-sidebar', toggleSidebar)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('toggle-admin-sidebar', toggleSidebar)
-})
+const isSidebarOpen = ref(false);
 </script>
 
 <style scoped>
