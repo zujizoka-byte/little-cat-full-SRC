@@ -53,10 +53,10 @@
         </div>
 
         <input
-          type="radio"
+          type="checkbox"
           :name="`correct_option_${index}`"
           :checked="option.is_correct"
-          @change="setCorrectOption(index)"
+          @change="toggleCorrectOption(index)"
           class="w-6 h-6 text-blue-500 focus:ring-blue-200 cursor-pointer"
         />
 
@@ -108,7 +108,7 @@
 </template>
 
 <script setup>
-import { ref, watch, computed } from 'vue';
+import { ref, watch } from 'vue';
 
 const props = defineProps({
   modelValue: {
@@ -177,13 +177,9 @@ const removeOption = index => {
   }
 };
 
-const setCorrectOption = index => {
-  // Uncheck all options first
-  localOptions.value.forEach(option => {
-    option.is_correct = false;
-  });
-  // Set the selected option as correct
-  localOptions.value[index].is_correct = true;
+const toggleCorrectOption = index => {
+  // Toggle the selected option's correct status
+  localOptions.value[index].is_correct = !localOptions.value[index].is_correct;
 };
 
 // Handle file upload for image options
