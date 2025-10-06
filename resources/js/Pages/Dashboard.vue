@@ -36,7 +36,7 @@
             </div>
             <div class="p-4">
               <h3
-                class="font-semibold text-gray-900 text-lg mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors duration-200"
+                class="text-gray-900 text-xl mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors duration-200"
               >
                 {{ quiz.title }}
               </h3>
@@ -96,7 +96,7 @@
 
               <div class="flex items-center justify-end mt-3">
                 <div
-                  class="flex items-center text-default-color font-medium group-hover:text-blue-700"
+                  class="flex items-center text-default-color group-hover:text-blue-700"
                 >
                   Làm bài ngày
                   <svg
