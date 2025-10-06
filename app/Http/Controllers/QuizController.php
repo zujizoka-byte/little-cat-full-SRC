@@ -38,7 +38,7 @@ class QuizController extends Controller
 
         // Create a new attempt
         $attempt = QuizAttempt::create([
-            'user_id' => auth()->id(),
+            'user_id' => auth()->user()->id,
             'quiz_id' => $quiz->id,
             'total_questions' => $questions->count(),
             'started_at' => now(),
@@ -55,7 +55,7 @@ class QuizController extends Controller
     {
         // Create a new quiz attempt
         $attempt = QuizAttempt::create([
-            'user_id' => auth()->id(),
+            'user_id' => auth()->user()->id,
             'quiz_id' => $quiz->id,
             'total_questions' => count($request->answers),
             'started_at' => now(),
@@ -116,7 +116,28 @@ class QuizController extends Controller
         switch ($question->question_type) {
             case 'multiple_choice':
             case 'image_selection':
-                return $userAnswer === $correctAnswer['value'];
+                // Handle both single choice and multi choice
+                if (is_array($userAnswer)) {
+                    // Multi choice: userAnswer is array of option IDs
+                    $userOptionIds = $userAnswer;
+                    $correctOptionIds = $question->options()
+                        ->where('is_correct', true)
+                        ->pluck('id')
+                        ->toArray();
+
+                    // Sort both arrays for comparison
+                    sort($userOptionIds);
+                    sort($correctOptionIds);
+
+                    return $userOptionIds === $correctOptionIds;
+                } else {
+                    // Single choice: userAnswer is single option ID
+                    $correctOption = $question->options()
+                        ->where('is_correct', true)
+                        ->first();
+
+                    return $userAnswer === $correctOption?->id;
+                }
 
             case 'fill_blank':
                 return (int)$userAnswer === (int)$correctAnswer['value'];
@@ -181,6 +202,23 @@ class QuizController extends Controller
         switch ($question->question_type) {
             case 'multiple_choice':
             case 'image_selection':
+                // Handle both single choice and multi choice
+                if (is_array($userAnswer)) {
+                    // Multi choice: userAnswer is array of option IDs
+                    $selectedOptions = $question->options()
+                        ->whereIn('id', $userAnswer)
+                        ->get();
+
+                    $answerText = $selectedOptions->pluck('content')->implode(', ');
+                    $answerData = $userAnswer; // Store as JSON for detailed analysis
+                } else {
+                    // Single choice: userAnswer is single option ID
+                    $option = $question->options()->find($userAnswer);
+                    $questionOptionId = $option?->id;
+                    $answerText = $option?->content;
+                }
+                break;
+
             case 'true_false':
             case 'comparison':
                 // Tìm question_option_id nếu có
@@ -227,7 +265,7 @@ class QuizController extends Controller
         // Lưu vào bảng quiz_attempt_answers
         QuizAttemptAnswer::create([
             'quiz_attempt_id' => $attempt->id,
-            'user_id' => auth()->id(),
+            'user_id' => auth()->user()->id,
             'quiz_id' => $attempt->quiz_id,
             'question_id' => $question->id,
             'question_option_id' => $questionOptionId,

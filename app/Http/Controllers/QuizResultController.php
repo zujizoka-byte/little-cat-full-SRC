@@ -14,7 +14,7 @@ class QuizResultController extends Controller
     {
         $attempts = QuizAttempt::where('user_id', auth()->id())
             ->where('is_completed', true)
-            ->with(['quiz', 'userAnswers.question'])
+            ->with(['quiz.subject', 'quiz.topic', 'userAnswers.question'])
             ->orderBy('completed_at', 'desc')
             ->get();
 
@@ -39,7 +39,7 @@ class QuizResultController extends Controller
             abort(404, 'Quiz attempt not completed yet');
         }
 
-        $attempt->load(['quiz', 'userAnswers.question']);
+        $attempt->load(['quiz.subject', 'quiz.topic', 'userAnswers.question.options']);
 
         return Inertia::render('Quiz/Results/Show', [
             'attempt' => $attempt,

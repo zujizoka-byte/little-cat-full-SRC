@@ -34,6 +34,7 @@ class Quiz extends Model
 
     protected $appends = [
         'time_limit_label',
+        'grade_level_label',
     ];
 
     public function questions()
@@ -64,5 +65,26 @@ class Quiz extends Model
     public function getTimeLimitLabelAttribute()
     {
         return $this->time_limit ? $this->time_limit . ' phút' : 'Tự do';
+    }
+
+    public function getGradeLevelLabelAttribute()
+    {
+        $gradeLevels = [
+            'kindergarten' => 'Mầm non',
+            'grade_1' => 'Lớp 1',
+            'grade_2' => 'Lớp 2',
+            'grade_3' => 'Lớp 3',
+            'grade_4' => 'Lớp 4',
+            'grade_5' => 'Lớp 5',
+            'grade_6' => 'Lớp 6',
+            'grade_7' => 'Lớp 7',
+            'grade_8' => 'Lớp 8',
+            'grade_9' => 'Lớp 9',
+            'grade_10' => 'Lớp 10',
+            'grade_11' => 'Lớp 11',
+            'grade_12' => 'Lớp 12',
+        ];
+
+        return $gradeLevels[$this->grade_level] ?? 'Không xác định';
     }
 }
