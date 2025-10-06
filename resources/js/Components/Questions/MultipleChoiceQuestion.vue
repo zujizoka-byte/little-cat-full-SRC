@@ -8,6 +8,13 @@
           :alt="'Question image'"
           class="max-w-full h-auto max-h-96 mx-auto rounded-lg shadow-lg"
         />
+        <!-- Display instruction below image if available -->
+        <div
+          v-if="question.instruction"
+          class="mt-4 text-lg text-gray-700 bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400"
+        >
+          {{ question.instruction }}
+        </div>
       </div>
       <!-- Display text if content_type is not image -->
       <div
