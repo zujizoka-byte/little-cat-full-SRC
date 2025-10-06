@@ -28,6 +28,8 @@ use App\Http\Controllers\Admin\Topics\StoreTopicController;
 use App\Http\Controllers\Admin\Topics\EditTopicController as TopicEditController;
 use App\Http\Controllers\Admin\Topics\UpdateTopicController as TopicUpdateController;
 use App\Http\Controllers\Admin\Topics\AdminTopicController;
+use App\Http\Controllers\Admin\Settings\PageSettingController;
+use App\Http\Controllers\Admin\Settings\UpdateSettingController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -106,8 +108,8 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::delete('quiz-attempts/{attempt}', [AdminQuizAttemptController::class, 'destroy'])->name('quiz-attempts.destroy');
 
     // System Settings
-    Route::get('settings', [AdminSettingController::class, 'index'])->name('settings');
-    Route::post('settings', [AdminSettingController::class, 'update'])->name('settings.update');
+    Route::get('settings', [PageSettingController::class, 'index'])->name('settings.index');
+    Route::post('settings', [UpdateSettingController::class, 'update'])->name('settings.update');
 
     // System Logs
     Route::get('logs', [AdminSettingController::class, 'logs'])->name('logs');

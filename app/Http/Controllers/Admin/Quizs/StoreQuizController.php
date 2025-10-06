@@ -18,7 +18,9 @@ class StoreQuizController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string|max:2000',
             'feature_image' => 'nullable|image|max:2048',
-            'topic' => 'nullable|string|max:255',
+            'seo_title' => 'nullable|string|max:255',
+            'seo_description' => 'nullable|string|max:500',
+            'topic_id' => 'nullable|exists:topics,id',
             'subject_id' => 'nullable|exists:subjects,id',
             'grade_level' => 'nullable|in:kindergarten,grade_1,grade_2,grade_3,grade_4,grade_5,grade_6,grade_7,grade_8,grade_9,grade_10,grade_11,grade_12',
             'difficulty' => 'nullable|integer|in:1,2,3',
@@ -27,7 +29,6 @@ class StoreQuizController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        dd($request->hasFile('feature_image'));
         if ($request->hasFile('feature_image')) {
             $path = $request->file('feature_image')->store('quizzes', 'public');
             $validated['feature_image'] = $path;

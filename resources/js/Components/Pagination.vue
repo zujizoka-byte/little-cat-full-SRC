@@ -93,35 +93,28 @@ const props = defineProps({
     type: Array,
     required: true,
   },
+  pagination: {
+    type: Object,
+    default: () => ({
+      from: 0,
+      to: 0,
+      total: 0,
+      current_page: 1,
+      per_page: 15,
+    }),
+  },
 });
 
 // Computed properties for pagination info
 const from = computed(() => {
-  const currentPage = props.links.find(link => link.active);
-  if (!currentPage) return 0;
-
-  const currentIndex = props.links.findIndex(link => link.active);
-  const perPage = 15; // Default per page, you might want to make this dynamic
-
-  return (currentIndex - 1) * perPage + 1;
+  return props.pagination.from || 0;
 });
 
 const to = computed(() => {
-  const currentPage = props.links.find(link => link.active);
-  if (!currentPage) return 0;
-
-  const currentIndex = props.links.findIndex(link => link.active);
-  const perPage = 15; // Default per page, you might want to make this dynamic
-  const total = props.links[0]?.label
-    ? parseInt(props.links[0].label.split(' ')[0])
-    : 0;
-
-  return Math.min(currentIndex * perPage, total);
+  return props.pagination.to || 0;
 });
 
 const total = computed(() => {
-  return props.links[0]?.label
-    ? parseInt(props.links[0].label.split(' ')[0])
-    : 0;
+  return props.pagination.total || 0;
 });
 </script>

@@ -135,6 +135,45 @@
       />
     </div>
 
+    <!-- SEO Settings -->
+    <div class="bg-gray-50 rounded-lg p-4">
+      <h3 class="text-lg font-medium text-gray-900 mb-4">Cài đặt SEO</h3>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            SEO Title
+          </label>
+          <input
+            v-model="form.seo_title"
+            type="text"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            placeholder="Nhập tiêu đề SEO"
+          />
+          <p class="mt-1 text-sm text-gray-500">
+            Tiêu đề SEO giúp tối ưu hóa kết quả tìm kiếm. Độ dài khuyến nghị:
+            50-60 ký tự.
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            SEO Description
+          </label>
+          <textarea
+            v-model="form.seo_description"
+            rows="3"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            placeholder="Nhập mô tả SEO"
+          />
+          <p class="mt-1 text-sm text-gray-500">
+            Mô tả SEO hiển thị trong kết quả tìm kiếm. Độ dài khuyến nghị:
+            150-160 ký tự.
+          </p>
+        </div>
+      </div>
+    </div>
+
     <div>
       <label class="block text-sm font-medium text-gray-700 mb-1"
         >Ảnh đại diện</label
@@ -187,6 +226,8 @@ const form = reactive({
   title: '',
   description: '',
   feature_image: null,
+  seo_title: '',
+  seo_description: '',
   topic_id: null,
   subject_id: null,
   grade_level: null,
@@ -210,6 +251,8 @@ watch(
         title: val.title ?? '',
         description: val.description ?? '',
         feature_image: null,
+        seo_title: val.seo_title ?? '',
+        seo_description: val.seo_description ?? '',
         topic_id: val.topic_id ?? null,
         subject_id: val.subject_id ?? null,
         grade_level: val.grade_level ?? null,

@@ -14,6 +14,8 @@ class Quiz extends Model
         'title',
         'description',
         'feature_image',
+        'seo_title',
+        'seo_description',
         'topic_id',
         'subject_id',
         'grade_level',

@@ -97,8 +97,8 @@
 
           <div class="space-y-1">
             <SidebarItem
-              :href="route('admin.settings')"
-              :active="route().current('admin.settings')"
+              :href="route('admin.settings.index')"
+              :active="route().current('admin.settings.index')"
               label="Cài đặt"
               :icon="CogIcon"
             />

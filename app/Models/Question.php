@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Question extends Model
 {
@@ -31,6 +32,10 @@ class Question extends Model
         'order_index' => 'integer',
     ];
 
+    protected $appends = [
+        'feature_image',
+    ];
+
     public function quiz()
     {
         return $this->belongsTo(Quiz::class);
@@ -49,5 +54,15 @@ class Question extends Model
     public function subject()
     {
         return $this->belongsTo(Subject::class);
+    }
+
+    public function getFeatureImageAttribute($value)
+    {
+        // Only return image URL if content_type is 'image' and value exists
+        if ($this->content_type === 'image') {
+            return Storage::url($this->question_text);
+        }
+
+        return null;
     }
 }

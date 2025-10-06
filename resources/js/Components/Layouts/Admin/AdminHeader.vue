@@ -139,7 +139,7 @@
               </Link>
 
               <Link
-                :href="route('admin.settings')"
+                :href="route('admin.settings.index')"
                 class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
               >
                 <svg
