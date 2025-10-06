@@ -46,16 +46,26 @@ class UpdateQuestionController extends Controller
         // Custom validation for multiple choice questions
         if ($validated['question_type'] === 'multiple_choice' && $request->has('options')) {
             $hasCorrectAnswer = false;
+            $allCorrect = true;
+            $totalOptions = count($request->options);
+
             foreach ($request->options as $option) {
                 if (isset($option['is_correct']) && $option['is_correct'] === true) {
                     $hasCorrectAnswer = true;
-                    break;
+                } else {
+                    $allCorrect = false;
                 }
             }
 
             if (!$hasCorrectAnswer) {
                 $validator = Validator::make($request->all(), []);
                 $validator->errors()->add('options', 'Phải có ít nhất 1 câu trả lời đúng');
+                throw new \Illuminate\Validation\ValidationException($validator);
+            }
+
+            if ($allCorrect && $totalOptions > 1) {
+                $validator = Validator::make($request->all(), []);
+                $validator->errors()->add('options', 'Không được chọn tất cả đáp án đều đúng. Phải có ít nhất 1 đáp án sai');
                 throw new \Illuminate\Validation\ValidationException($validator);
             }
         }
