@@ -43,11 +43,11 @@
         <!-- Left: Back Button -->
         <button
           @click="goBack"
-          class="flex items-center px-2 py-1 text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors"
+          class="flex items-center p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors"
           title="Quay lại"
         >
           <svg
-            class="w-4 h-4 mr-1"
+            class="w-5 h-5"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -56,10 +56,9 @@
               stroke-linecap="round"
               stroke-linejoin="round"
               stroke-width="2"
-              d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              d="M15 19l-7-7 7-7"
             />
           </svg>
-          <span class="hidden xs:inline">Quay lại</span>
         </button>
 
         <!-- Center: Quiz Title -->
@@ -136,11 +135,11 @@
             <!-- Back Button -->
             <button
               @click="goBack"
-              class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+              class="flex items-center p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
               title="Quay lại"
             >
               <svg
-                class="w-5 h-5 mr-2"
+                class="w-5 h-5"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -149,14 +148,10 @@
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-width="2"
-                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                  d="M15 19l-7-7 7-7"
                 />
               </svg>
-              Quay lại
             </button>
-
-            <!-- Divider -->
-            <div class="h-6 w-px bg-gray-300"></div>
 
             <!-- Quiz Info -->
             <div class="flex items-center space-x-3">

@@ -13,7 +13,7 @@
     >
       <!-- Modal Header -->
       <div
-        class="flex items-center justify-between p-6 border-b border-gray-200"
+        class="flex items-center justify-between px-6 py-3 border-b border-gray-200"
       >
         <h3 class="text-lg font-semibold text-gray-900">
           {{ title }}
@@ -120,7 +120,7 @@
 
       <!-- Modal Footer -->
       <div
-        class="flex items-center justify-end gap-3 p-6 border-t border-gray-200"
+        class="flex items-center justify-end gap-3 px-6 py-3 border-t border-gray-200"
       >
         <button
           v-if="showCancel"
