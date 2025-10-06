@@ -49,33 +49,62 @@ class StoreQuestionController extends Controller
                 Log::info('StoreQuestion - Processing base64 image for question');
                 try {
                     // Create a temporary question to get an ID for image naming
-                    $tempQuestion = new Question();
-                    $tempQuestion->save();
+                    $tempQuestion = Question::create([
+                        'question_text' => 'temp', // Temporary text to satisfy database constraints
+                        'subject_id' => $validated['subject_id'],
+                        'grade_level' => $validated['grade_level'],
+                        'question_type' => $validated['question_type'],
+                        'content_type' => $validated['content_type'],
+                        'level' => $validated['level'],
+                        'points' => $validated['points'],
+                        'quiz_id' => $validated['quiz_id'] ?? null,
+                        'question_data' => $validated['question_data'] ?? null,
+                        'correct_answer' => $validated['correct_answer']
+                    ]);
                     $questionText = $this->saveBase64Image($questionText, $tempQuestion->id, 'question');
                     Log::info('StoreQuestion - Saved image path: ' . $questionText);
+
+                    // Update the question with the actual image path
+                    $tempQuestion->update(['question_text' => $questionText]);
+                    $question = $tempQuestion;
                 } catch (\Exception $e) {
                     Log::error('StoreQuestion - Error saving image: ' . $e->getMessage());
                     return redirect()->back()
                         ->withErrors(['question_text' => 'Lỗi khi lưu hình ảnh: ' . $e->getMessage()])
                         ->withInput();
                 }
+            } else {
+                // For image content type but not base64, create question normally
+                $question = Question::create([
+                    'question_text' => $questionText,
+                    'instruction' => $validated['instruction'],
+                    'subject_id' => $validated['subject_id'],
+                    'grade_level' => $validated['grade_level'],
+                    'question_type' => $validated['question_type'],
+                    'content_type' => $validated['content_type'],
+                    'level' => $validated['level'],
+                    'points' => $validated['points'],
+                    'quiz_id' => $validated['quiz_id'] ?? null,
+                    'question_data' => $validated['question_data'] ?? null,
+                    'correct_answer' => $validated['correct_answer']
+                ]);
             }
+        } else {
+            // Create the question (for non-image content type)
+            $question = Question::create([
+                'question_text' => $questionText,
+                'instruction' => $validated['instruction'],
+                'subject_id' => $validated['subject_id'],
+                'grade_level' => $validated['grade_level'],
+                'question_type' => $validated['question_type'],
+                'content_type' => $validated['content_type'],
+                'level' => $validated['level'],
+                'points' => $validated['points'],
+                'quiz_id' => $validated['quiz_id'] ?? null,
+                'question_data' => $validated['question_data'] ?? null,
+                'correct_answer' => $validated['correct_answer']
+            ]);
         }
-
-        // Create the question
-        $question = Question::create([
-            'question_text' => $questionText,
-            'instruction' => $validated['instruction'],
-            'subject_id' => $validated['subject_id'],
-            'grade_level' => $validated['grade_level'],
-            'question_type' => $validated['question_type'],
-            'content_type' => $validated['content_type'],
-            'level' => $validated['level'],
-            'points' => $validated['points'],
-            'quiz_id' => $validated['quiz_id'] ?? null,
-            'question_data' => $validated['question_data'] ?? null,
-            'correct_answer' => $validated['correct_answer']
-        ]);
 
         // Handle question options if provided
         if ($request->has('options') && is_array($request->options)) {
