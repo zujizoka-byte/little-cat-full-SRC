@@ -3,7 +3,7 @@
     <div class="pb-12">
       <!-- Quiz Result Report -->
       <QuizResultReport
-        v-if="auth.user"
+        v-if="auth.user && reportData"
         :total-attempts="reportData.totalAttempts"
         :completed-quizzes="reportData.completedQuizzes"
         :average-score="reportData.averageScore"
@@ -150,14 +150,7 @@ import QuizResultReport from '@/Components/QuizResultReport.vue';
 const props = defineProps({
   auth: Object,
   quizzes: Array,
-});
-
-// Report data - trong thực tế sẽ được load từ API
-const reportData = ref({
-  totalAttempts: 24,
-  completedQuizzes: 8,
-  averageScore: 85,
-  currentRank: 12,
+  reportData: Object,
 });
 
 // Computed property for filtered quizzes (simplified for demo)

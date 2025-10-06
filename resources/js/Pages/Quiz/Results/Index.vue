@@ -7,10 +7,10 @@
       <!-- Page Header -->
       <div class="text-center mb-8">
         <h1 class="text-4xl font-display text-gray-800 mb-2">
-          📊 Kết quả làm bài
+          📊 Lịch sử làm bài
         </h1>
         <p class="text-lg text-gray-600">
-          Xem lại tất cả các lần làm bài quiz của bạn
+          Xem lại tất cả các lần làm bài của bạn
         </p>
       </div>
 

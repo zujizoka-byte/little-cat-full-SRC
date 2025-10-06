@@ -3,7 +3,7 @@
     <div class="flex items-center justify-between mb-6">
       <h2 class="text-xl font-semibold text-gray-900">Báo cáo học tập</h2>
       <Link
-        :href="route('profile.report')"
+        :href="route('quiz.results.index')"
         class="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center"
       >
         Xem thêm
@@ -88,7 +88,7 @@
           <div>
             <p class="text-sm font-medium text-purple-600">Điểm trung bình</p>
             <p class="text-2xl font-bold text-purple-900">
-              {{ averageScore }}%
+              {{ averageScore }}
             </p>
           </div>
           <div
