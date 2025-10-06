@@ -13,7 +13,7 @@ class DashboardController extends Controller
         $quizzes = Quiz::where('is_active', true)
             ->with(['questions' => function ($query) {
                 $query->inRandomOrder();
-            }])
+            }, 'topic', 'subject'])
             ->get();
 
         return Inertia::render('Dashboard', [

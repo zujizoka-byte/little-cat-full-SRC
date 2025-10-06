@@ -40,6 +40,7 @@
               >
                 {{ quiz.title }}
               </h3>
+
               <div
                 class="flex items-center gap-3 text-sm text-gray-600 mb-3 flex-wrap"
               >
@@ -92,11 +93,12 @@
                   Lớp {{ quiz.grade || '1' }}
                 </span>
               </div>
-              <div class="flex items-center justify-between">
+
+              <div class="flex items-center justify-end mt-3">
                 <div
-                  class="flex items-center text-blue-600 text-sm font-medium group-hover:text-blue-700"
+                  class="flex items-center text-default-color font-medium group-hover:text-blue-700"
                 >
-                  Vào thi
+                  Làm bài ngày
                   <svg
                     class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform duration-200"
                     fill="currentColor"
@@ -131,43 +133,6 @@
             Hãy quay lại sau để xem các bài quiz mới nhé!
           </p>
         </div>
-      </div>
-
-      <!-- Pagination -->
-      <div v-if="filteredQuizzes.length > 0" class="flex justify-center mt-12">
-        <nav class="flex items-center space-x-1">
-          <button
-            class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-l-lg hover:bg-gray-50 hover:text-gray-700 transition-colors duration-200"
-          >
-            Trước
-          </button>
-          <button
-            class="px-3 py-2 text-sm font-medium text-white bg-blue-600 border border-blue-600 rounded"
-          >
-            1
-          </button>
-          <button
-            class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50 hover:text-gray-700 transition-colors duration-200"
-          >
-            2
-          </button>
-          <button
-            class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50 hover:text-gray-700 transition-colors duration-200"
-          >
-            3
-          </button>
-          <span class="px-3 py-2 text-sm text-gray-500">...</span>
-          <button
-            class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50 hover:text-gray-700 transition-colors duration-200"
-          >
-            12
-          </button>
-          <button
-            class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-r-lg hover:bg-gray-50 hover:text-gray-700 transition-colors duration-200"
-          >
-            Sau
-          </button>
-        </nav>
       </div>
     </div>
   </MasterLayout>
