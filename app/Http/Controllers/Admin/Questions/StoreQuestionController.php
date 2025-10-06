@@ -7,6 +7,7 @@ use App\Models\Question;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 
 class StoreQuestionController extends Controller
 {
@@ -26,7 +27,11 @@ class StoreQuestionController extends Controller
             'points' => 'required|integer|min:1|max:100',
             'quiz_id' => 'nullable|exists:quizzes,id',
             'question_data' => 'nullable|array',
-            'correct_answer' => 'nullable|array'
+            'correct_answer' => 'nullable|array',
+            'options' => 'nullable|array',
+            'options.*.content' => 'required|string',
+            'options.*.option_type' => 'required|string|in:text,image',
+            'options.*.is_correct' => 'boolean'
         ];
 
         // Add question_text validation based on content_type
@@ -38,11 +43,25 @@ class StoreQuestionController extends Controller
 
         $validated = $request->validate($validationRules);
 
+        // Custom validation for multiple choice questions
+        if ($validated['question_type'] === 'multiple_choice' && $request->has('options')) {
+            $hasCorrectAnswer = false;
+            foreach ($request->options as $option) {
+                if (isset($option['is_correct']) && $option['is_correct'] === true) {
+                    $hasCorrectAnswer = true;
+                    break;
+                }
+            }
+
+            if (!$hasCorrectAnswer) {
+                $validator = Validator::make($request->all(), []);
+                $validator->errors()->add('options', 'Phải có ít nhất 1 câu trả lời đúng');
+                throw new \Illuminate\Validation\ValidationException($validator);
+            }
+        }
+
         // Handle question_text based on content_type
         $questionText = $validated['question_text'];
-        Log::info('StoreQuestion - Content type: ' . $validated['content_type']);
-        Log::info('StoreQuestion - Question text length: ' . strlen($questionText));
-        Log::info('StoreQuestion - Is base64 image: ' . ($this->isBase64Image($questionText) ? 'true' : 'false'));
 
         if ($validated['content_type'] === 'image') {
             if ($this->isBase64Image($questionText)) {
@@ -68,7 +87,6 @@ class StoreQuestionController extends Controller
                     $tempQuestion->update(['question_text' => $questionText]);
                     $question = $tempQuestion;
                 } catch (\Exception $e) {
-                    Log::error('StoreQuestion - Error saving image: ' . $e->getMessage());
                     return redirect()->back()
                         ->withErrors(['question_text' => 'Lỗi khi lưu hình ảnh: ' . $e->getMessage()])
                         ->withInput();

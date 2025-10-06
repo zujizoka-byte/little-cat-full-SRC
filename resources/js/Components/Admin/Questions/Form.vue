@@ -17,11 +17,14 @@
           <select
             v-model="form.content_type"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
+            :class="{ 'border-red-500': errors.content_type }"
           >
             <option value="text">Văn bản</option>
             <option value="image">Hình ảnh</option>
           </select>
+          <p v-if="errors.content_type" class="mt-1 text-sm text-red-600">
+            {{ errors.content_type }}
+          </p>
         </div>
 
         <!-- Question Text (Text) -->
@@ -33,9 +36,12 @@
             v-model="form.question_text"
             rows="4"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            :class="{ 'border-red-500': errors.question_text }"
             placeholder="Nhập nội dung câu hỏi..."
-            required
           ></textarea>
+          <p v-if="errors.question_text" class="mt-1 text-sm text-red-600">
+            {{ errors.question_text }}
+          </p>
         </div>
 
         <!-- Question Image (Image) -->
@@ -143,7 +149,7 @@
           <select
             v-model="form.subject_id"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
+            :class="{ 'border-red-500': errors.subject_id }"
           >
             <option value="">Chọn môn học</option>
             <option
@@ -154,6 +160,9 @@
               {{ subject.name }}
             </option>
           </select>
+          <p v-if="errors.subject_id" class="mt-1 text-sm text-red-600">
+            {{ errors.subject_id }}
+          </p>
         </div>
 
         <!-- Grade Level -->
@@ -164,7 +173,7 @@
           <select
             v-model="form.grade_level"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
+            :class="{ 'border-red-500': errors.grade_level }"
           >
             <option value="">Chọn khối lớp</option>
             <option
@@ -175,6 +184,9 @@
               {{ label }}
             </option>
           </select>
+          <p v-if="errors.grade_level" class="mt-1 text-sm text-red-600">
+            {{ errors.grade_level }}
+          </p>
         </div>
 
         <!-- Question Type -->
@@ -185,7 +197,7 @@
           <select
             v-model="form.question_type"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
+            :class="{ 'border-red-500': errors.question_type }"
           >
             <option value="">Chọn loại câu hỏi</option>
             <option
@@ -196,6 +208,9 @@
               {{ label }}
             </option>
           </select>
+          <p v-if="errors.question_type" class="mt-1 text-sm text-red-600">
+            {{ errors.question_type }}
+          </p>
         </div>
 
         <!-- Level -->
@@ -206,7 +221,7 @@
           <select
             v-model="form.level"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
+            :class="{ 'border-red-500': errors.level }"
           >
             <option value="">Chọn độ khó</option>
             <option
@@ -217,6 +232,9 @@
               {{ label }}
             </option>
           </select>
+          <p v-if="errors.level" class="mt-1 text-sm text-red-600">
+            {{ errors.level }}
+          </p>
         </div>
 
         <!-- Points -->
@@ -230,8 +248,11 @@
             min="1"
             max="100"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
+            :class="{ 'border-red-500': errors.points }"
           />
+          <p v-if="errors.points" class="mt-1 text-sm text-red-600">
+            {{ errors.points }}
+          </p>
         </div>
 
         <!-- Quiz Selection -->
@@ -259,6 +280,9 @@
       <!-- Multiple Choice -->
       <div v-if="form.question_type === 'multiple_choice'">
         <MultipleChoiceForm v-model="form" @update:modelValue="onFormUpdate" />
+        <p v-if="errors.options" class="mt-2 text-sm text-red-600">
+          {{ errors.options }}
+        </p>
       </div>
 
       <!-- True/False -->
@@ -377,8 +401,8 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { ref, reactive } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 
 // Import form components
@@ -439,6 +463,14 @@ const props = defineProps({
     type: String,
     default: 'Đang tạo...',
   },
+  errors: {
+    type: Object,
+    default: () => ({}),
+  },
+  isSubmitting: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits(['submit']);
@@ -486,7 +518,6 @@ const form = reactive({
   options: props.initialForm.options || [],
 });
 
-const isSubmitting = ref(false);
 const questionImagePreview = ref(null);
 const questionImageInput = ref(null);
 
@@ -576,8 +607,6 @@ const submitForm = () => {
     return;
   }
 
-  isSubmitting.value = true;
-
   // Use regular object - base64 data is handled as string
   const formData = {
     ...form,
@@ -593,13 +622,7 @@ const submitForm = () => {
         : {},
   };
 
-  console.log('Submitting form data:', {
-    content_type: formData.content_type,
-    question_text_length: formData.question_text?.length,
-    question_text_preview: formData.question_text?.substring(0, 50) + '...',
-  });
-
   // Emit the submit event with form data
-  emit('submit', formData, isSubmitting.value);
+  emit('submit', formData);
 };
 </script>

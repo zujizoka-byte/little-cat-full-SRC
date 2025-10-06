@@ -36,14 +36,15 @@ export function useAlert() {
    * @param {string} text - The text content of the notice
    * @param {number} timer - Auto close timer in milliseconds (default: 3000)
    */
-  const notice = (title, text = '', timer = 3000) => {
+  const notice = (text = '', timer = 2000) => {
     Swal.fire({
-      title: title,
       text: text,
       icon: 'success',
       timer: timer,
       showConfirmButton: false,
       timerProgressBar: true,
+      position: 'top-end',
+      toast: true,
     });
   };
 
@@ -53,24 +54,42 @@ export function useAlert() {
    * @param {string} text - The text content of the alert
    * @param {string} icon - The icon type ('success', 'error', 'warning', 'info', 'question')
    * @param {string} confirmButtonText - Text for confirm button (default: 'OK')
+   * @param {boolean} asToast - Show as toast notification (default: false)
    */
-  const alert = (title, text = '', icon = 'info', confirmButtonText = 'OK') => {
-    Swal.fire({
+  const alert = (
+    title,
+    text = '',
+    icon = 'info',
+    confirmButtonText = 'OK',
+    asToast = false
+  ) => {
+    const config = {
       title: title,
       text: text,
       icon: icon,
       confirmButtonText: confirmButtonText,
       confirmButtonColor: '#3085d6',
-    });
+    };
+
+    if (asToast) {
+      config.position = 'top-end';
+      config.toast = true;
+      config.showConfirmButton = false;
+      config.timer = 5000;
+      config.timerProgressBar = true;
+    }
+
+    Swal.fire(config);
   };
 
   /**
    * Show an error alert
    * @param {string} title - The title of the error
    * @param {string} text - The text content of the error
+   * @param {boolean} asToast - Show as toast notification (default: false)
    */
-  const error = (title, text = '') => {
-    alert(title, text, 'error', 'Đóng');
+  const error = (title, text = '', asToast = false) => {
+    alert(title, text, 'error', 'Đóng', asToast);
   };
 
   /**

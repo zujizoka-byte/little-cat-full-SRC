@@ -46,6 +46,8 @@
       :levels="levels"
       :initial-form="initialForm"
       :is-edit="false"
+      :errors="errors"
+      :is-submitting="isSubmitting"
       button-text="Tạo câu hỏi"
       submit-text="Đang tạo..."
       @submit="handleSubmit"
@@ -54,11 +56,12 @@
 </template>
 
 <script setup>
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AdminLayout from '@/Components/Layouts/Admin/AdminLayout.vue';
 import QuestionForm from '@/Components/Admin/Questions/Form.vue';
+import { useAlert } from '@/composables/useAlert.js';
 
 const props = defineProps({
   subjects: {
@@ -100,28 +103,35 @@ const initialForm = reactive({
   options: [],
 });
 
-// Handle form submission
-const handleSubmit = (formData, isSubmitting) => {
-  console.log('Create.vue - Submitting form data:', formData);
+// Error state
+const errors = ref({});
+const isSubmitting = ref(false);
 
+// Initialize alert
+const { error: showError, notice } = useAlert();
+
+// Handle form submission
+const handleSubmit = formData => {
   router.post(route('admin.questions.store'), formData, {
+    onStart: () => {
+      isSubmitting.value = true;
+    },
+    onSuccess: () => {
+      notice('Câu hỏi đã được tạo thành công');
+    },
     onFinish: () => {
       isSubmitting.value = false;
     },
-    onError: errors => {
-      console.error('Validation errors:', errors);
+    onError: validationErrors => {
+      errors.value = validationErrors;
       isSubmitting.value = false;
 
-      // Show user-friendly error messages
-      if (errors.question_text) {
-        alert('Lỗi: ' + errors.question_text);
-      } else if (errors.content_type) {
-        alert('Lỗi: ' + errors.content_type);
-      } else {
-        alert(
-          'Có lỗi xảy ra khi tạo câu hỏi. Vui lòng kiểm tra lại thông tin.'
-        );
-      }
+      // Show error alert
+      let message = '';
+      Object.values(validationErrors).forEach(value => {
+        message += `• ${value}\n`;
+      });
+      showError('Lỗi validation', message, true);
     },
   });
 };
