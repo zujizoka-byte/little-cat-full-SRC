@@ -1,11 +1,13 @@
 <template>
   <MasterLayout>
     <div class="pb-12">
-      <!-- Filter Section -->
-      <FilterForm
-        v-model:filters="filters"
-        @apply-filters="applyFilters"
-        @clear-filters="clearFilters"
+      <!-- Quiz Result Report -->
+      <QuizResultReport
+        v-if="auth.user"
+        :total-attempts="reportData.totalAttempts"
+        :completed-quizzes="reportData.completedQuizzes"
+        :average-score="reportData.averageScore"
+        :current-rank="reportData.currentRank"
       />
 
       <!-- Quiz list -->
@@ -143,67 +145,28 @@ import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
-import FilterForm from '@/Components/FilterForm.vue';
+import QuizResultReport from '@/Components/QuizResultReport.vue';
 
 const props = defineProps({
   auth: Object,
   quizzes: Array,
 });
 
-// Filter state
-const filters = ref({
-  classLevel: '',
-  subject: '',
-  examType: '',
-  keyword: '',
+// Report data - trong thực tế sẽ được load từ API
+const reportData = ref({
+  totalAttempts: 24,
+  completedQuizzes: 8,
+  averageScore: 85,
+  currentRank: 12,
 });
 
-// Computed property for filtered quizzes
+// Computed property for filtered quizzes (simplified for demo)
 const filteredQuizzes = computed(() => {
-  let result = props.quizzes;
-
-  if (filters.value.classLevel) {
-    result = result.filter(
-      quiz => quiz.class_level === filters.value.classLevel
-    );
-  }
-
-  if (filters.value.subject) {
-    result = result.filter(quiz => quiz.subject === filters.value.subject);
-  }
-
-  if (filters.value.examType) {
-    result = result.filter(quiz => quiz.exam_type === filters.value.examType);
-  }
-
-  if (filters.value.keyword) {
-    const keyword = filters.value.keyword.toLowerCase();
-    result = result.filter(
-      quiz =>
-        quiz.title.toLowerCase().includes(keyword) ||
-        quiz.description?.toLowerCase().includes(keyword)
-    );
-  }
-
-  return result;
+  return props.quizzes;
 });
 
 const startQuiz = quiz => {
   router.visit(route('quizzes.show', quiz.id));
-};
-
-const applyFilters = () => {
-  // Filter logic is handled by computed property
-  console.log('Filters applied:', filters.value);
-};
-
-const clearFilters = () => {
-  filters.value = {
-    classLevel: '',
-    subject: '',
-    examType: '',
-    keyword: '',
-  };
 };
 </script>
 
