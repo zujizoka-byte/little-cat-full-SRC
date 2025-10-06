@@ -6,7 +6,7 @@
         <div class="flex items-center">
           <!-- Logo -->
           <div class="flex-shrink-0">
-            <a href="/" class="flex items-center">
+            <Link href="/" class="flex items-center">
               <div class="h-10 flex items-center justify-center">
                 <img
                   :src="logoImage"
@@ -14,13 +14,13 @@
                   class="h-10 w-auto"
                 />
               </div>
-            </a>
+            </Link>
           </div>
         </div>
 
         <!-- Navigation Menu -->
         <nav class="hidden md:flex items-center space-x-8">
-          <a
+          <Link
             href="/"
             title="Luyện thi"
             class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
@@ -39,9 +39,9 @@
               />
             </svg>
             Luyện thi
-          </a>
-          <a
-            href="/quizzes"
+          </Link>
+          <Link
+            href="/"
             title="Tài liệu"
             class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
           >
@@ -59,9 +59,9 @@
               />
             </svg>
             Tài liệu
-          </a>
-          <a
-            href="/subjects"
+          </Link>
+          <Link
+            href="/"
             title="Môn học"
             class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
           >
@@ -79,9 +79,9 @@
               />
             </svg>
             Môn học
-          </a>
-          <a
-            href="/about"
+          </Link>
+          <Link
+            href="/"
             title="Bảng xếp hạng"
             class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
           >
@@ -99,7 +99,7 @@
               />
             </svg>
             Bảng xếp hạng
-          </a>
+          </Link>
           <Link
             :href="route('profile.report')"
             title="Quản lý học tập"

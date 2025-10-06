@@ -98,7 +98,7 @@
                 <div
                   class="flex items-center text-default-color group-hover:text-blue-700"
                 >
-                  Làm bài ngày
+                  Làm bài ngay
                   <svg
                     class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform duration-200"
                     fill="currentColor"
