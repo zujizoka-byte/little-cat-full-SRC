@@ -77,7 +77,7 @@ class DashboardController extends Controller
             ->get();
 
         // Find current user's rank
-        $rank = 1;
+        $rank = 0;
         foreach ($userScores as $userScore) {
             if ($userScore->user_id == $userId) {
                 return $rank;
