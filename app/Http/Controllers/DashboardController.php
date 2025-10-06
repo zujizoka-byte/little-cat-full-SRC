@@ -69,6 +69,16 @@ class DashboardController extends Controller
 
     private function calculateUserRank($userId)
     {
+        // Check if user has any completed quiz attempts
+        $userCompletedAttempts = QuizAttempt::where('user_id', $userId)
+            ->where('is_completed', true)
+            ->count();
+
+        // If user has never completed any quiz, return "không xác định"
+        if ($userCompletedAttempts == 0) {
+            return 'không xác định';
+        }
+
         // Get all users with their average scores
         $userScores = QuizAttempt::where('is_completed', true)
             ->selectRaw('user_id, AVG(score) as avg_score')
@@ -77,7 +87,7 @@ class DashboardController extends Controller
             ->get();
 
         // Find current user's rank
-        $rank = 0;
+        $rank = 1;
         foreach ($userScores as $userScore) {
             if ($userScore->user_id == $userId) {
                 return $rank;

@@ -148,7 +148,7 @@ import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 
 // Props để nhận dữ liệu từ component cha
-const props = defineProps({
+defineProps({
   totalAttempts: {
     type: Number,
     default: 0,
@@ -162,8 +162,8 @@ const props = defineProps({
     default: 0,
   },
   currentRank: {
-    type: Number,
-    default: 0,
+    type: [Number, String],
+    default: 'không xác định',
   },
 });
 </script>
