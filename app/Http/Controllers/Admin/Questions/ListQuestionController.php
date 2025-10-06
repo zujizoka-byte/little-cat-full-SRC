@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Questions;
 
 use App\Http\Controllers\Controller;
 use App\Models\Question;
+use App\Models\Quiz;
 use App\Models\Subject;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -24,6 +25,11 @@ class ListQuestionController extends Controller
                 $q->where('question_text', 'like', "%{$search}%")
                   ->orWhere('instruction', 'like', "%{$search}%");
             });
+        }
+
+        // Apply quiz filter
+        if ($request->filled('quiz_id')) {
+            $query->where('quiz_id', $request->get('quiz_id'));
         }
 
         // Apply subject filter
@@ -55,6 +61,9 @@ class ListQuestionController extends Controller
         // Get subjects for filter dropdown
         $subjects = Subject::orderBy('name')->get();
 
+        // Get quizzes for filter dropdown
+        $quizzes = Quiz::orderBy('title')->get();
+
         // Get available grade levels
         $grades = Question::distinct('grade_level')
             ->whereNotNull('grade_level')
@@ -83,10 +92,11 @@ class ListQuestionController extends Controller
         return Inertia::render('Admin/Questions/Index', [
             'questions' => $questions,
             'subjects' => $subjects,
+            'quizzes' => $quizzes,
             'grades' => $grades,
             'questionTypes' => $questionTypes,
             'levels' => $levels,
-            'filters' => $request->only(['search', 'subject_id', 'grade_level', 'type', 'level'])
+            'filters' => $request->only(['search', 'quiz_id', 'subject_id', 'grade_level', 'type', 'level'])
         ]);
     }
 

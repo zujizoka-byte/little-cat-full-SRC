@@ -42,7 +42,7 @@
     <div
       class="bg-white rounded-lg border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6"
     >
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <!-- Search -->
         <div class="sm:col-span-2">
           <label class="block text-sm font-medium text-gray-700 mb-2"
@@ -55,6 +55,23 @@
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             @input="handleSearch"
           />
+        </div>
+
+        <!-- Quiz Filter -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2"
+            >Đề thi</label
+          >
+          <select
+            v-model="filters.quiz_id"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            @change="handleFilter"
+          >
+            <option value="">Tất cả đề thi</option>
+            <option v-for="quiz in quizzes" :key="quiz.id" :value="quiz.id">
+              {{ quiz.title }}
+            </option>
+          </select>
         </div>
 
         <!-- Subject Filter -->
@@ -306,6 +323,10 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  quizzes: {
+    type: Array,
+    default: () => [],
+  },
   grades: {
     type: Array,
     default: () => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
@@ -319,6 +340,7 @@ const props = defineProps({
 // Reactive data
 const filters = ref({
   search: props.filters.search || '',
+  quiz_id: props.filters.quiz_id || '',
   subject_id: props.filters.subject_id || '',
   grade_level: props.filters.grade_level || '',
 });
