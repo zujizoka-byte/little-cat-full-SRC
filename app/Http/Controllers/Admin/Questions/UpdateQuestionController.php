@@ -24,6 +24,7 @@ class UpdateQuestionController extends Controller
             'content_type' => 'required|string|in:text,image',
             'level' => 'required|string|in:easy,medium,hard',
             'points' => 'required|integer|min:1|max:100',
+            'quiz_id' => 'nullable|exists:quizzes,id',
             'question_data' => 'nullable|array',
             'correct_answer' => 'nullable|array'
         ];
@@ -72,6 +73,7 @@ class UpdateQuestionController extends Controller
             'content_type' => $validated['content_type'],
             'level' => $validated['level'],
             'points' => $validated['points'],
+            'quiz_id' => $validated['quiz_id'] ?? null,
             'question_data' => $validated['question_data'] ?? null,
             'correct_answer' => $validated['correct_answer']
         ]);
