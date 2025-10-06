@@ -103,10 +103,7 @@ class QuizController extends Controller
             'completed_at' => now(),
         ]);
 
-        return Inertia::render('Quiz/Result', [
-            'quiz' => $quiz,
-            'attempt' => $attempt->load('attemptAnswers.question'),
-        ]);
+        return redirect()->route('quiz.results.show', $attempt->id);
     }
 
     private function checkAnswer($question, $userAnswer)

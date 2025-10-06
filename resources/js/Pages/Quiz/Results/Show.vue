@@ -15,8 +15,7 @@
           {{ getResultTitle() }}
         </h1>
         <p class="text-xl text-gray-600">
-          Hoàn thành đề thi:
-          <span class="font-bold">{{ attempt.quiz.title }}</span>
+          Đề thi: <span class="font-bold">{{ attempt.quiz.title }}</span>
         </p>
 
         <!-- Quiz Information -->
