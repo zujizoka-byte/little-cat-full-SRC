@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Questions;
 
 use App\Http\Controllers\Controller;
+use App\Models\Quiz;
 use App\Models\Subject;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,6 +16,7 @@ class CreateQuestionController extends Controller
     public function create()
     {
         $subjects = Subject::orderBy('name')->get();
+        $quizzes = Quiz::orderBy('title')->get();
 
         // Get available question types
         $questionTypes = [
@@ -61,6 +63,7 @@ class CreateQuestionController extends Controller
 
         return Inertia::render('Admin/Questions/Create', [
             'subjects' => $subjects,
+            'quizzes' => $quizzes,
             'questionTypes' => $questionTypes,
             'gradeLevels' => $gradeLevels,
             'levels' => $levels
