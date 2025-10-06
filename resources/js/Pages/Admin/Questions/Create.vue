@@ -94,6 +94,7 @@ const initialForm = reactive({
   content_type: 'text',
   level: 'easy',
   points: 1,
+  quiz_id: '',
   question_data: {},
   correct_answer: {},
   options: [],
