@@ -155,10 +155,10 @@ class UpdateQuestionController extends Controller
 
         // Generate unique filename based on type
         if ($type === 'question') {
-            $filename = "question_{$questionId}_" . time() . ".{$imageType}";
+            $filename = "question_{$questionId}_" . microtime(true) . ".{$imageType}";
             $path = "questions/{$filename}";
         } else {
-            $filename = "question_{$questionId}_option_{$optionIndex}_" . time() . ".{$imageType}";
+            $filename = "question_{$questionId}_option_{$optionIndex}_" . microtime(true) . ".{$imageType}";
             $path = "question_options/{$filename}";
         }
 

@@ -39,7 +39,7 @@
             <img
               :src="option.previewUrl"
               :alt="`Preview ${index + 1}`"
-              class="w-40 h-40 object-cover"
+              class="w-12 object-contain"
             />
           </div>
           <!-- Show existing image if editing -->
@@ -47,7 +47,7 @@
             <img
               :src="resolveImageUrl(option.content)"
               :alt="`Option ${index + 1}`"
-              class="w-40 h-40 object-cover"
+              class="w-12 object-contain"
             />
           </div>
         </div>
