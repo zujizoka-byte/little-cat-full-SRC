@@ -336,9 +336,8 @@ onMounted(() => {
 
 // Helpers for timer
 function quizDurationSeconds() {
-  // Prefer server-provided duration if available; fallback to 20 minutes
-  const minutes =
-    (props.quiz && (props.quiz.duration_minutes || props.quiz.duration)) || 20;
+  // Use quiz time_limit in minutes, fallback to 20 minutes if not set
+  const minutes = props.quiz?.time_limit || 20;
   return Math.max(1, Number(minutes) * 60);
 }
 

@@ -4,7 +4,8 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title inertia>{{ config('app.name', 'Math Quiz App') }}</title>
+        <title inertia>{{ config('app.name', 'Little Cat') }}</title>
+        <link rel="icon" href="{{ asset('favicon.png') }}">
 
         @if (!request()->routeIs('admin.*'))
             <!-- Tailwind CSS -->
