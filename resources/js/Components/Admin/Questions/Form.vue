@@ -16,6 +16,7 @@
           </label>
           <select
             v-model="form.content_type"
+            @change="onContentTypeChange($event)"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             :class="{ 'border-red-500': errors.content_type }"
           >
@@ -48,7 +49,7 @@
           <label class="block text-sm font-medium text-gray-700 mb-2">
             Hình ảnh câu hỏi
             <span
-              v-if="!form.question_text || !isImagePath(form.question_text)"
+              v-if="!form.question_text || !isImageContent(form.question_text)"
               class="text-red-500"
               >*</span
             >
@@ -62,7 +63,7 @@
                 ref="questionImageInput"
                 class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 :required="
-                  !form.question_text || !isImagePath(form.question_text)
+                  !form.question_text || !isImageContent(form.question_text)
                 "
               />
               <button
@@ -88,9 +89,7 @@
             <!-- Show existing image if editing -->
             <div
               v-else-if="
-                form.question_text &&
-                (isImagePath(form.question_text) ||
-                  isBase64Image(form.question_text))
+                form.question_text && isImageContent(form.question_text)
               "
               class="mt-2"
             >
@@ -110,11 +109,7 @@
             <!-- Image requirements -->
             <div class="text-sm text-gray-500">
               <p
-                v-if="
-                  form.question_text &&
-                  (isImagePath(form.question_text) ||
-                    isBase64Image(form.question_text))
-                "
+                v-if="form.question_text && isImageContent(form.question_text)"
                 class="text-blue-600 font-medium"
               >
                 ℹ️ Đã có ảnh hiện tại. Để thay đổi, hãy chọn ảnh mới. Để giữ ảnh
@@ -426,7 +421,7 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue';
+import { ref, reactive, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 
@@ -516,6 +511,11 @@ const isBase64Image = content => {
   return content.startsWith('data:image/');
 };
 
+// Check if content is an image (either path or base64)
+const isImageContent = content => {
+  return isImagePath(content) || isBase64Image(content);
+};
+
 const resolveImageUrl = path => {
   if (!path) return '';
   if (path.startsWith('http://') || path.startsWith('https://')) {
@@ -553,16 +553,20 @@ const questionImageInput = ref(null);
 
 // Handle form updates from child components
 const onFormUpdate = newFormData => {
-  console.log('Form.vue received form update:', newFormData);
   // Update form with new data
   Object.assign(form, newFormData);
-  console.log('Form after update:', form);
+};
+
+// Handle content type change
+const onContentTypeChange = event => {
+  const contentType = event.target.value;
+  // Update the form content type
+  form.content_type = contentType;
 };
 
 // Handle question image upload
 const onQuestionImageChange = event => {
   const file = event.target.files[0];
-  console.log('Question image file selected:', file);
 
   if (file) {
     // Validate file size (5MB max)
@@ -594,10 +598,8 @@ const onQuestionImageChange = event => {
     const reader = new FileReader();
     reader.onload = e => {
       const base64Data = e.target.result;
-      console.log('Question image base64 created, length:', base64Data.length);
       questionImagePreview.value = base64Data;
       form.question_text = base64Data; // Store base64 data
-      console.log('Form question_text updated with base64');
     };
     reader.onerror = () => {
       alert('Lỗi khi đọc file. Vui lòng thử lại.');
@@ -637,8 +639,7 @@ const submitForm = () => {
     // For image content type, check if there's either a new image or existing image
     const hasNewImage = questionImagePreview.value;
     const hasExistingImage =
-      form.question_text &&
-      (isImagePath(form.question_text) || isBase64Image(form.question_text));
+      form.question_text && isImageContent(form.question_text);
 
     if (!hasNewImage && !hasExistingImage) {
       alert('Vui lòng chọn hình ảnh cho câu hỏi.');
