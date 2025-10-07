@@ -330,6 +330,21 @@ onMounted(() => {
     userAnswers.value[question.id] = null;
   });
 
+  // Handle param_question_id from URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const paramQuestionId = urlParams.get('param_question_id');
+
+  if (paramQuestionId) {
+    // Find the index of the question with the specified ID
+    const questionIndex = props.questions.findIndex(
+      question => question.id == paramQuestionId
+    );
+
+    if (questionIndex !== -1) {
+      currentQuestionIndex.value = questionIndex;
+    }
+  }
+
   // Start countdown timer
   startTimer();
 });
