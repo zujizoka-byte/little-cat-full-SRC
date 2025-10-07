@@ -92,7 +92,6 @@ class StoreQuestionController extends Controller
                         'correct_answer' => $validated['correct_answer']
                     ]);
                     $questionText = $this->saveBase64Image($questionText, $tempQuestion->id, 'question');
-                    Log::info('StoreQuestion - Saved image path: ' . $questionText);
 
                     // Update the question with the actual image path
                     $tempQuestion->update(['question_text' => $questionText]);

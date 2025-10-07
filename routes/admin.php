@@ -116,4 +116,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     // System Logs
     Route::get('logs', [AdminSettingController::class, 'logs'])->name('logs');
     Route::post('logs/clear', [AdminSettingController::class, 'clearLogs'])->name('logs.clear');
+
+    // Media Upload
+    Route::post('media/upload-image', [\App\Http\Controllers\Admin\Media\UploadController::class, 'uploadImage'])->name('media.upload-image');
 });
