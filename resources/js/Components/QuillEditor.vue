@@ -39,13 +39,9 @@ const quillOptions = {
   readOnly: props.readOnly,
   placeholder: props.placeholder,
   modules: {
-    toolbar: [
-      ['bold', 'italic', 'underline'],
-      [{ list: 'ordered' }, { list: 'bullet' }],
-      ['clean'],
-    ],
+    toolbar: [['bold', 'italic', 'underline']],
   },
-  formats: ['bold', 'italic', 'underline', 'list', 'bullet'],
+  formats: ['bold', 'italic', 'underline'],
 };
 
 onMounted(async () => {
