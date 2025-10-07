@@ -189,9 +189,8 @@
                       <p
                         class="text-sm font-medium text-gray-900"
                         v-if="question.content_type !== 'image'"
-                      >
-                        {{ question.question_text }}
-                      </p>
+                        v-html="question.question_text"
+                      ></p>
                       <div
                         class="sm:hidden text-xs text-gray-500 space-y-1 mt-1"
                       >

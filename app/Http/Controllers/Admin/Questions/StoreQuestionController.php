@@ -80,6 +80,7 @@ class StoreQuestionController extends Controller
                     // Create a temporary question to get an ID for image naming
                     $tempQuestion = Question::create([
                         'question_text' => 'temp', // Temporary text to satisfy database constraints
+                        'instruction' => $validated['instruction'],
                         'subject_id' => $validated['subject_id'],
                         'grade_level' => $validated['grade_level'],
                         'question_type' => $validated['question_type'],

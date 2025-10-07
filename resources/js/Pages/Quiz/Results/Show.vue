@@ -179,14 +179,15 @@
                   <div
                     v-if="userAnswer.question.instruction"
                     class="mt-4 text-lg text-gray-700 bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400"
-                  >
-                    {{ userAnswer.question.instruction }}
-                  </div>
+                    v-html="userAnswer.question.instruction"
+                  ></div>
                 </div>
                 <!-- Display text if content_type is not image -->
-                <div v-else class="text-gray-700 mb-2">
-                  {{ userAnswer.question.question_text }}
-                </div>
+                <div
+                  v-else
+                  class="text-gray-700 mb-2"
+                  v-html="userAnswer.question.question_text"
+                ></div>
 
                 <div class="text-sm">
                   <span class="text-gray-600">Câu trả lời của bạn: </span>
@@ -217,9 +218,8 @@
                         <div
                           v-else
                           class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm"
-                        >
-                          {{ content.content }}
-                        </div>
+                          v-html="content.content"
+                        ></div>
                       </div>
                     </div>
                     <div v-else class="text-gray-500 italic">
