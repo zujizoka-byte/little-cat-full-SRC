@@ -111,8 +111,14 @@ watch(
 );
 </script>
 
+<style>
+.fill-blank-question img {
+  height: 150px !important;
+  margin: auto;
+}
+</style>
+
 <style scoped>
-/* Ẩn spinner cho number input */
 input[type='number']::-webkit-outer-spin-button,
 input[type='number']::-webkit-inner-spin-button {
   -webkit-appearance: none;
