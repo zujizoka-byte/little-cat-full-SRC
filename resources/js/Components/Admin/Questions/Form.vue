@@ -285,7 +285,7 @@
 
       <!-- Fill Blank -->
       <div v-else-if="form.question_type === 'fill_blank'">
-        <FillBlankForm v-model="form" />
+        <FillBlankForm v-model="form" @update:modelValue="onFormUpdate" />
       </div>
 
       <!-- Matching -->
@@ -421,7 +421,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch } from 'vue';
+import { ref, reactive } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 
@@ -553,6 +553,7 @@ const questionImageInput = ref(null);
 
 // Handle form updates from child components
 const onFormUpdate = newFormData => {
+  console.log('Form.vue onFormUpdate received:', newFormData);
   // Update form with new data
   Object.assign(form, newFormData);
 };
@@ -671,6 +672,13 @@ const submitForm = () => {
         ? [form.question_data]
         : {},
   };
+
+  console.log('Form.vue submitForm - final formData:', formData);
+  console.log('Form.vue submitForm - options:', formData.options);
+  console.log(
+    'Form.vue submitForm - removed_option_ids:',
+    formData.removed_option_ids
+  );
 
   // Emit the submit event with form data
   emit('submit', formData);

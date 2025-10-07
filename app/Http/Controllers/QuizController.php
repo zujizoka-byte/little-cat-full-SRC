@@ -137,7 +137,26 @@ class QuizController extends Controller
                 }
 
             case 'fill_blank':
-                return (int)$userAnswer === (int)$correctAnswer['value'];
+                // Sử dụng question_options để kiểm tra từng vị trí input
+                if (is_array($userAnswer)) {
+                    // Multiple blanks: kiểm tra từng câu trả lời với options tương ứng
+                    $options = $question->options()->orderBy('order_index')->get();
+
+                    if (count($userAnswer) !== $options->count()) {
+                        return false;
+                    }
+
+                    foreach ($userAnswer as $index => $answer) {
+                        $option = $options->get($index);
+                        if (!$option || trim($answer) !== trim($option->content)) {
+                            return false;
+                        }
+                    }
+                    return true;
+                } else {
+                    // Single answer: giữ nguyên logic cũ
+                    return (int)$userAnswer === (int)$correctAnswer['value'];
+                }
 
             case 'drag_drop':
             case 'ordering':
@@ -229,6 +248,18 @@ class QuizController extends Controller
                 break;
 
             case 'fill_blank':
+                if (is_array($userAnswer)) {
+                    // Multiple blanks: lưu dưới dạng text và data
+                    $answerText = implode(', ', array_filter($userAnswer, function($answer) {
+                        return !empty(trim($answer));
+                    }));
+                    $answerData = $userAnswer;
+                } else {
+                    // Single answer: giữ nguyên logic cũ
+                    $answerText = $userAnswer;
+                }
+                break;
+
             case 'calculation':
                 $answerText = $userAnswer;
                 break;

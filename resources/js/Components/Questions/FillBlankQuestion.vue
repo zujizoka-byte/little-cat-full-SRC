@@ -1,56 +1,23 @@
 <template>
   <div class="fill-blank-question">
+    <p
+      v-if="question.instruction"
+      class="mt-5 mb-5 text-left text-2xl text-gray-700 bg-blue-50 p-3 rounded-lg border-l-4 border-blue-400"
+      v-html="question.instruction"
+    ></p>
     <div class="text-center mb-8">
-      <h3
-        class="text-2xl text-gray-800 mb-4"
-        v-html="question.question_text"
-      ></h3>
-      <p
-        v-if="question.instruction"
-        class="text-lg text-gray-600 mb-6"
-        v-html="question.instruction"
-      ></p>
-
-      <!-- Math Expression with Blank -->
-      <div class="bg-green-50 rounded-xl p-8 mb-6">
-        <div class="text-4xl text-green-700 mb-4">
-          <!-- Input trước toán tử -->
+      <div class="text-2xl text-gray-800 mb-6 question-content">
+        <span v-for="(part, index) in questionParts" :key="index">
+          <span v-if="part.type === 'text'" v-html="part.content"></span>
           <input
-            v-if="inputPosition === 'before_operator'"
-            v-model="userAnswer"
-            type="number"
-            class="w-20 h-12 text-center text-3xl border-2 border-green-300 rounded-lg focus:border-green-500 focus:outline-none mx-2"
-            :placeholder="placeholder"
-            @input="handleInput"
+            v-else-if="part.type === 'input'"
+            v-model="userAnswers[part.index]"
+            type="text"
+            @input="handleInput(part.index)"
+            class="fill-blank-input"
+            placeholder="?"
           />
-          <span v-else>{{ leftNumber }}</span>
-
-          {{ operator }}
-
-          <!-- Input sau toán tử -->
-          <input
-            v-if="inputPosition === 'after_operator'"
-            v-model="userAnswer"
-            type="number"
-            class="w-20 h-12 text-center text-3xl border-2 border-green-300 rounded-lg focus:border-green-500 focus:outline-none mx-2"
-            :placeholder="placeholder"
-            @input="handleInput"
-          />
-          <span v-else>{{ rightNumber }}</span>
-
-          =
-
-          <!-- Input sau dấu bằng -->
-          <input
-            v-if="inputPosition === 'after_equals'"
-            v-model="userAnswer"
-            type="number"
-            class="w-20 h-12 text-center text-3xl border-2 border-green-300 rounded-lg focus:border-green-500 focus:outline-none mx-2"
-            :placeholder="placeholder"
-            @input="handleInput"
-          />
-          <span v-else>{{ result }}</span>
-        </div>
+        </span>
       </div>
     </div>
   </div>
@@ -61,115 +28,91 @@ import { ref, computed, watch } from 'vue';
 
 const props = defineProps({
   question: Object,
-  userAnswer: [String, Number, null],
+  userAnswer: [String, Number, Array, null],
 });
 
 const emit = defineEmits(['answer']);
 
-const userAnswer = ref(props.userAnswer || null);
+// Khởi tạo userAnswers là array để lưu nhiều câu trả lời
+const userAnswers = ref([]);
 
-// Lấy thông tin từ question_options thay vì question_data
-const questionOption = computed(() => {
-  if (props.question.options && props.question.options.length > 0) {
-    return props.question.options[0]; // Fill blank chỉ có 1 option
+// Khởi tạo từ userAnswer hiện tại
+if (props.userAnswer) {
+  if (Array.isArray(props.userAnswer)) {
+    userAnswers.value = [...props.userAnswer];
+  } else {
+    userAnswers.value = [props.userAnswer];
   }
-  return null;
-});
+} else {
+  const optionsCount = props.question.options
+    ? props.question.options.length
+    : 0;
+  userAnswers.value = new Array(optionsCount).fill('');
+}
 
-const inputPosition = computed(() => {
-  if (questionOption.value && questionOption.value.option_data) {
-    return questionOption.value.option_data.input_position || 'after_equals';
-  }
-  return 'after_equals';
-});
+// Tạo questionParts với input fields thay thế cho ___
+const questionParts = computed(() => {
+  if (!props.question.question_text) return [];
 
-const placeholder = computed(() => {
-  return '?';
-});
-
-// Parse question_text để lấy các số và toán tử
-const parsedQuestion = computed(() => {
   const text = props.question.question_text;
+  const parts = [];
+  let inputIndex = 0;
 
-  // Pattern cho các dạng câu hỏi
-  const patterns = [
-    // ___ + 3 = 7
-    { regex: /^___\s*([+\-×÷])\s*(\d+)\s*=\s*(\d+)$/, type: 'before_operator' },
-    // 3 + ___ = 7
-    { regex: /^(\d+)\s*([+\-×÷])\s*___\s*=\s*(\d+)$/, type: 'after_operator' },
-    // 3 + 4 = ___
-    { regex: /^(\d+)\s*([+\-×÷])\s*(\d+)\s*=\s*___$/, type: 'after_equals' },
-  ];
+  // Tách text thành các phần
+  const segments = text.split(/___/);
 
-  for (const pattern of patterns) {
-    const match = text.match(pattern.regex);
-    if (match) {
-      if (pattern.type === 'before_operator') {
-        // ___ + 3 = 7
-        return {
-          leftNumber: null,
-          operator: match[1],
-          rightNumber: parseInt(match[2]),
-          result: parseInt(match[3]),
-        };
-      } else if (pattern.type === 'after_operator') {
-        // 3 + ___ = 7
-        return {
-          leftNumber: parseInt(match[1]),
-          operator: match[2],
-          rightNumber: null,
-          result: parseInt(match[3]),
-        };
-      } else if (pattern.type === 'after_equals') {
-        // 3 + 4 = ___
-        return {
-          leftNumber: parseInt(match[1]),
-          operator: match[2],
-          rightNumber: parseInt(match[3]),
-          result: null,
-        };
-      }
+  for (let i = 0; i < segments.length; i++) {
+    // Thêm phần text
+    if (segments[i]) {
+      parts.push({
+        type: 'text',
+        content: segments[i],
+      });
+    }
+
+    // Thêm input field (trừ phần cuối nếu không có ___ ở cuối)
+    if (i < segments.length - 1) {
+      parts.push({
+        type: 'input',
+        index: inputIndex,
+      });
+      inputIndex++;
     }
   }
 
-  return {
-    leftNumber: null,
-    operator: '+',
-    rightNumber: null,
-    result: null,
-  };
+  return parts;
 });
 
-const leftNumber = computed(() => {
-  return parsedQuestion.value.leftNumber;
-});
+// Xử lý input cho từng chỗ trống
+const handleInput = index => {
+  // Đảm bảo userAnswers có đủ phần tử
+  while (userAnswers.value.length <= index) {
+    userAnswers.value.push('');
+  }
 
-const rightNumber = computed(() => {
-  return parsedQuestion.value.rightNumber;
-});
-
-const operator = computed(() => {
-  return parsedQuestion.value.operator;
-});
-
-const result = computed(() => {
-  return parsedQuestion.value.result;
-});
-
-const handleInput = () => {
-  emit('answer', props.question.id, userAnswer.value);
+  // Emit câu trả lời dưới dạng array
+  emit('answer', props.question.id, userAnswers.value);
 };
 
 // Watch for external changes to userAnswer
 watch(
   () => props.userAnswer,
   newValue => {
-    userAnswer.value = newValue;
+    if (newValue) {
+      if (Array.isArray(newValue)) {
+        userAnswers.value = [...newValue];
+      } else {
+        userAnswers.value = [newValue];
+      }
+    } else {
+      userAnswers.value = [];
+    }
   }
 );
 </script>
 
 <style scoped>
+/* Ẩn spinner cho number input */
 input[type='number']::-webkit-outer-spin-button,
 input[type='number']::-webkit-inner-spin-button {
   -webkit-appearance: none;
@@ -179,5 +122,46 @@ input[type='number']::-webkit-inner-spin-button {
 input[type='number'] {
   -moz-appearance: textfield;
   appearance: textfield;
+}
+
+/* Container cho câu hỏi - đảm bảo tất cả elements đều inline */
+.question-content {
+  display: inline;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.question-content * {
+  display: inline !important;
+  vertical-align: middle;
+}
+
+/* Style cho input trong fill blank */
+.fill-blank-input {
+  border: 1px solid #d1d5db;
+  border-radius: 0px;
+  padding: 2px 4px 2px 4px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  line-height: 1.2;
+  background-color: white;
+  transition: border-color 0.2s ease;
+  min-width: 60px;
+  max-width: 120px;
+  width: auto;
+  margin: 0 4px;
+  text-align: left;
+  vertical-align: middle;
+  display: inline-block !important;
+}
+
+.fill-blank-input:focus {
+  border-color: #3b82f6;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+}
+
+.fill-blank-input:hover {
+  border-color: #9ca3af;
 }
 </style>

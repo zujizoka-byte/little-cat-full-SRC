@@ -119,5 +119,21 @@ class SaveQuestionRequest extends FormRequest
                 $validator->errors()->add('options', 'Không được chọn tất cả đáp án đều đúng. Phải có ít nhất 1 đáp án sai');
             }
         }
+
+        // Validate fill_blank question options
+        if ($this->question_type === 'fill_blank' && $this->has('options')) {
+            $totalOptions = count($this->options);
+
+            if ($totalOptions < 1) {
+                $validator->errors()->add('options', 'Câu hỏi điền chỗ trống phải có ít nhất 1 đáp án');
+            }
+
+            // Check if all options have content
+            foreach ($this->options as $index => $option) {
+                if (empty($option['content']) || trim($option['content']) === '') {
+                    $validator->errors()->add('options', "Đáp án số " . ($index + 1) . " không được để trống");
+                }
+            }
+        }
     }
 }
