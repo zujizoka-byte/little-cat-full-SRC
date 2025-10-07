@@ -64,7 +64,6 @@
           type="button"
           @click="removeOption(index)"
           class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-          :disabled="localOptions.length <= 2"
         >
           <svg
             class="w-4 h-4"
@@ -121,6 +120,7 @@ const emit = defineEmits(['update:modelValue']);
 
 const localOptions = ref([
   {
+    id: null,
     content: '',
     option_type: 'text',
     is_correct: false,
@@ -128,6 +128,7 @@ const localOptions = ref([
     previewUrl: null,
   },
   {
+    id: null,
     content: '',
     option_type: 'text',
     is_correct: false,
@@ -136,9 +137,13 @@ const localOptions = ref([
   },
 ]);
 
+// Track removed option IDs
+const removedOptionIds = ref([]);
+
 // Initialize with existing options
 if (props.modelValue.options && props.modelValue.options.length > 0) {
   localOptions.value = props.modelValue.options.map(option => ({
+    id: option.id || null,
     content: option.content || '',
     option_type: option.option_type || 'text',
     is_correct: option.is_correct || false,
@@ -149,11 +154,12 @@ if (props.modelValue.options && props.modelValue.options.length > 0) {
 
 // Watch for changes and emit
 watch(
-  localOptions,
-  newOptions => {
+  [localOptions, removedOptionIds],
+  ([newOptions, removedIds]) => {
     emit('update:modelValue', {
       ...props.modelValue,
       options: newOptions,
+      removed_option_ids: removedIds,
     });
   },
   { deep: true }
@@ -162,6 +168,7 @@ watch(
 const addOption = () => {
   if (localOptions.value.length < 6) {
     localOptions.value.push({
+      id: null,
       content: '',
       option_type: 'text',
       is_correct: false,
@@ -172,9 +179,13 @@ const addOption = () => {
 };
 
 const removeOption = index => {
-  if (localOptions.value.length > 2) {
-    localOptions.value.splice(index, 1);
+  const optionToRemove = localOptions.value[index];
+  // If the option has an ID (existing option), add it to removed list
+  if (optionToRemove.id) {
+    removedOptionIds.value.push(optionToRemove.id);
   }
+
+  localOptions.value.splice(index, 1);
 };
 
 const toggleCorrectOption = index => {

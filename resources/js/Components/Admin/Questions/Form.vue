@@ -187,27 +187,21 @@
           </p>
         </div>
 
-        <!-- Question Type -->
+        <!-- Points -->
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-2">
-            Loại câu hỏi <span class="text-red-500">*</span>
+            Điểm số <span class="text-red-500">*</span>
           </label>
-          <select
-            v-model="form.question_type"
+          <input
+            v-model.number="form.points"
+            type="number"
+            min="1"
+            max="100"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            :class="{ 'border-red-500': errors.question_type }"
-          >
-            <option value="">Chọn loại câu hỏi</option>
-            <option
-              v-for="(label, value) in questionTypes"
-              :key="value"
-              :value="value"
-            >
-              {{ label }}
-            </option>
-          </select>
-          <p v-if="errors.question_type" class="mt-1 text-sm text-red-600">
-            {{ errors.question_type }}
+            :class="{ 'border-red-500': errors.points }"
+          />
+          <p v-if="errors.points" class="mt-1 text-sm text-red-600">
+            {{ errors.points }}
           </p>
         </div>
 
@@ -235,21 +229,27 @@
           </p>
         </div>
 
-        <!-- Points -->
+        <!-- Question Type -->
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-2">
-            Điểm số <span class="text-red-500">*</span>
+            Loại câu hỏi <span class="text-red-500">*</span>
           </label>
-          <input
-            v-model.number="form.points"
-            type="number"
-            min="1"
-            max="100"
+          <select
+            v-model="form.question_type"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            :class="{ 'border-red-500': errors.points }"
-          />
-          <p v-if="errors.points" class="mt-1 text-sm text-red-600">
-            {{ errors.points }}
+            :class="{ 'border-red-500': errors.question_type }"
+          >
+            <option value="">Chọn loại câu hỏi</option>
+            <option
+              v-for="(label, value) in questionTypes"
+              :key="value"
+              :value="value"
+            >
+              {{ label }}
+            </option>
+          </select>
+          <p v-if="errors.question_type" class="mt-1 text-sm text-red-600">
+            {{ errors.question_type }}
           </p>
         </div>
 
@@ -542,6 +542,7 @@ const form = reactive({
   question_data: props.initialForm.question_data || {},
   correct_answer: props.initialForm.correct_answer || {},
   options: props.initialForm.options || [],
+  removed_option_ids: [],
 });
 
 const questionImagePreview = ref(null);
