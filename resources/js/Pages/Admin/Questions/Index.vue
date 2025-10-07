@@ -313,6 +313,7 @@ import { Link, router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AdminLayout from '@/Components/Layouts/Admin/AdminLayout.vue';
 import Pagination from '@/Components/Pagination.vue';
+import { useAlert } from '@/composables/useAlert';
 
 const props = defineProps({
   questions: {
@@ -344,6 +345,9 @@ const filters = ref({
   subject_id: props.filters.subject_id || '',
   grade_level: props.filters.grade_level || '',
 });
+
+// Initialize useAlert
+const { confirm } = useAlert();
 
 // Methods
 
@@ -386,10 +390,15 @@ const formatDate = dateString => {
   return new Date(dateString).toLocaleDateString('vi-VN');
 };
 
-const confirmDelete = question => {
-  if (
-    confirm(`Bạn có chắc chắn muốn xóa câu hỏi "${question.question_text}"?`)
-  ) {
+const confirmDelete = async question => {
+  const confirmed = await confirm(
+    'Xác nhận xóa câu hỏi',
+    `Bạn có chắc chắn muốn xóa câu hỏi "${question.question_text}"?`,
+    'Xóa',
+    'Hủy'
+  );
+
+  if (confirmed) {
     router.delete(route('admin.questions.destroy', question.id));
   }
 };

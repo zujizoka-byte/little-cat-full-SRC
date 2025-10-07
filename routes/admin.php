@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\Questions\CreateQuestionController;
 use App\Http\Controllers\Admin\Questions\StoreQuestionController;
 use App\Http\Controllers\Admin\Questions\EditQuestionController;
 use App\Http\Controllers\Admin\Questions\UpdateQuestionController;
+use App\Http\Controllers\Admin\Questions\DeleteQuestionController;
 use App\Http\Controllers\Admin\AdminSubjectController;
 use App\Http\Controllers\Admin\Subjects\ListSubjectController;
 use App\Http\Controllers\Admin\Subjects\CreateSubjectController;
@@ -54,7 +55,8 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('questions', [StoreQuestionController::class, 'store'])->name('questions.store');
     Route::get('questions/{question}/edit', [EditQuestionController::class, 'edit'])->name('questions.edit');
     Route::put('questions/{question}', [UpdateQuestionController::class, 'update'])->name('questions.update');
-    Route::post('questions/bulk-delete', [ListQuestionController::class, 'bulkDelete'])->name('questions.bulk-delete');
+    Route::delete('questions/{question}', [DeleteQuestionController::class, 'destroy'])->name('questions.destroy');
+    Route::post('questions/bulk-delete', [DeleteQuestionController::class, 'bulkDelete'])->name('questions.bulk-delete');
     Route::post('questions/{question}/duplicate', [ListQuestionController::class, 'duplicate'])->name('questions.duplicate');
 
     // Subject Management
