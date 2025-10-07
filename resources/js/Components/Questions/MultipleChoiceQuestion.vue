@@ -14,17 +14,15 @@
         v-else
         class="text-2xl text-default-color mb-4 p-3 rounded-lg"
         v-bind:class="{ 'bg-gray-50': !question.instruction }"
-      >
-        {{ question.question_text }}
-      </div>
+        v-html="question.question_text"
+      ></div>
 
       <!-- Display instruction for both content types -->
       <div
         v-if="question.instruction"
         class="mt-4 mb-4 text-2xl text-gray-700 bg-blue-50 p-3 rounded-lg border-l-4 border-blue-400"
-      >
-        {{ question.instruction }}
-      </div>
+        v-html="question.instruction"
+      ></div>
 
       <!-- Options Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">

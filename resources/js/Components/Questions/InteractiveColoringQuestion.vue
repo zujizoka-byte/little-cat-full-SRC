@@ -1,11 +1,14 @@
 <template>
   <div class="interactive-coloring-question">
     <div class="text-center mb-8">
-      <h3 class="text-2xl text-gray-800 mb-6">{{ question.question_text }}</h3>
+      <h3
+        class="text-2xl text-gray-800 mb-6"
+        v-html="question.question_text"
+      ></h3>
 
       <!-- Coloring Instructions -->
       <div class="bg-pink-50 rounded-xl p-8 mb-6">
-        <div class="text-lg text-gray-700 mb-6">{{ instruction }}</div>
+        <div class="text-lg text-gray-700 mb-6" v-html="instruction"></div>
 
         <!-- Color Palette -->
         <div class="flex justify-center gap-4 mb-6">

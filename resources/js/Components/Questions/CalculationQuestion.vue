@@ -1,7 +1,10 @@
 <template>
   <div class="calculation-question">
     <div class="text-center mb-8">
-      <h3 class="text-2xl text-gray-800 mb-6">{{ question.question_text }}</h3>
+      <h3
+        class="text-2xl text-gray-800 mb-6"
+        v-html="question.question_text"
+      ></h3>
 
       <!-- Math Expression Display -->
       <div class="bg-blue-50 rounded-xl p-8 mb-6">

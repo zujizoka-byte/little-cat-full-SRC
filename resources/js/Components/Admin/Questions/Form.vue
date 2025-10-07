@@ -32,13 +32,12 @@
           <label class="block text-sm font-medium text-gray-700 mb-2">
             Nội dung câu hỏi <span class="text-red-500">*</span>
           </label>
-          <textarea
+          <QuillEditor
             v-model="form.question_text"
-            rows="4"
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            :class="{ 'border-red-500': errors.question_text }"
             placeholder="Nhập nội dung câu hỏi..."
-          ></textarea>
+            height="200px"
+            :class="{ 'border-red-500': errors.question_text }"
+          />
           <p v-if="errors.question_text" class="mt-1 text-sm text-red-600">
             {{ errors.question_text }}
           </p>
@@ -133,12 +132,11 @@
           <label class="block text-sm font-medium text-gray-700 mb-2">
             Hướng dẫn
           </label>
-          <textarea
+          <QuillEditor
             v-model="form.instruction"
-            rows="2"
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Nhập hướng dẫn cho câu hỏi..."
-          ></textarea>
+            height="120px"
+          />
         </div>
 
         <!-- Subject -->
@@ -421,6 +419,7 @@ import OrderingForm from '@/Components/Admin/QuestionForms/OrderingForm.vue';
 import CalculationForm from '@/Components/Admin/QuestionForms/CalculationForm.vue';
 import WordProblemForm from '@/Components/Admin/QuestionForms/WordProblemForm.vue';
 import InteractiveColoringForm from '@/Components/Admin/QuestionForms/InteractiveColoringForm.vue';
+import QuillEditor from '@/Components/QuillEditor.vue';
 
 const props = defineProps({
   subjects: {
@@ -602,7 +601,12 @@ const submitForm = () => {
     }
   }
 
-  if (form.content_type === 'text' && !form.question_text.trim()) {
+  if (
+    form.content_type === 'text' &&
+    (!form.question_text ||
+      form.question_text.trim() === '' ||
+      form.question_text === '<p><br></p>')
+  ) {
     alert('Vui lòng nhập nội dung câu hỏi.');
     return;
   }

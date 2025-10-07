@@ -1,7 +1,10 @@
 <template>
   <div class="true-false-question">
     <div class="text-center mb-8">
-      <h3 class="text-2xl text-gray-800 mb-6">{{ question.question_text }}</h3>
+      <h3
+        class="text-2xl text-gray-800 mb-6"
+        v-html="question.question_text"
+      ></h3>
 
       <!-- Statement Display -->
       <div class="bg-indigo-50 rounded-xl p-8 mb-6">
@@ -15,7 +18,7 @@
               'px-8 py-4 rounded-xl border-2 text-2xl transition-all duration-200',
               selectedAnswer === true
                 ? 'border-green-500 bg-green-500 text-white scale-110 shadow-lg'
-                : 'border-gray-300 bg-white hover:border-green-300 hover:scale-105'
+                : 'border-gray-300 bg-white hover:border-green-300 hover:scale-105',
             ]"
           >
             ✅ Đúng
@@ -27,7 +30,7 @@
               'px-8 py-4 rounded-xl border-2 text-2xl transition-all duration-200',
               selectedAnswer === false
                 ? 'border-red-500 bg-red-500 text-white scale-110 shadow-lg'
-                : 'border-gray-300 bg-white hover:border-red-300 hover:scale-105'
+                : 'border-gray-300 bg-white hover:border-red-300 hover:scale-105',
             ]"
           >
             ❌ Sai
@@ -49,34 +52,37 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch } from 'vue';
 
 const props = defineProps({
   question: Object,
-  userAnswer: [Boolean, null]
-})
+  userAnswer: [Boolean, null],
+});
 
-const emit = defineEmits(['answer'])
+const emit = defineEmits(['answer']);
 
-const selectedAnswer = ref(props.userAnswer)
+const selectedAnswer = ref(props.userAnswer);
 
 const questionData = computed(() => {
-  return props.question.question_data ? props.question.question_data : {}
-})
+  return props.question.question_data ? props.question.question_data : {};
+});
 
 const statement = computed(() => {
-  return questionData.value.statement || '2 + 2 = 4'
-})
+  return questionData.value.statement || '2 + 2 = 4';
+});
 
-const selectAnswer = (answer) => {
-  selectedAnswer.value = answer
-  emit('answer', props.question.id, answer)
-}
+const selectAnswer = answer => {
+  selectedAnswer.value = answer;
+  emit('answer', props.question.id, answer);
+};
 
 // Watch for external changes to userAnswer
-watch(() => props.userAnswer, (newValue) => {
-  selectedAnswer.value = newValue
-})
+watch(
+  () => props.userAnswer,
+  newValue => {
+    selectedAnswer.value = newValue;
+  }
+);
 </script>
 
 <style scoped>

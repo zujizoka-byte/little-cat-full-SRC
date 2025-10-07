@@ -1,7 +1,10 @@
 <template>
   <div class="matching-question">
     <div class="text-center mb-8">
-      <h3 class="text-2xl text-gray-800 mb-6">{{ question.question_text }}</h3>
+      <h3
+        class="text-2xl text-gray-800 mb-6"
+        v-html="question.question_text"
+      ></h3>
 
       <!-- Matching Pairs -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
