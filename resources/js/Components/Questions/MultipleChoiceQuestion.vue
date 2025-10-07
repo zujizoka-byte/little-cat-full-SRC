@@ -8,20 +8,22 @@
           :alt="'Question image'"
           class="max-w-full h-auto max-h-96 mx-auto rounded-lg shadow-lg"
         />
-        <!-- Display instruction below image if available -->
-        <div
-          v-if="question.instruction"
-          class="mt-4 text-lg text-gray-700 bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400"
-        >
-          {{ question.instruction }}
-        </div>
       </div>
       <!-- Display text if content_type is not image -->
       <div
         v-else
-        class="text-2xl text-default-color mb-8 bg-gray-50 p-3 rounded-lg"
+        class="text-2xl text-default-color mb-4 p-3 rounded-lg"
+        v-bind:class="{ 'bg-gray-50': !question.instruction }"
       >
         {{ question.question_text }}
+      </div>
+
+      <!-- Display instruction for both content types -->
+      <div
+        v-if="question.instruction"
+        class="mt-4 mb-4 text-2xl text-gray-700 bg-blue-50 p-3 rounded-lg border-l-4 border-blue-400"
+      >
+        {{ question.instruction }}
       </div>
 
       <!-- Options Grid -->
