@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-4">
-    <h3 class="text-md font-medium text-gray-900">Tùy chọn trả lời</h3>
+    <h3 class="text-md font-medium text-gray-900">Danh sách câu trả lời</h3>
 
     <div class="space-y-3">
       <div
@@ -101,7 +101,7 @@
           d="M12 6v6m0 0v6m0-6h6m-6 0H6"
         ></path>
       </svg>
-      <span>Thêm tùy chọn</span>
+      <span>Thêm câu trả lời</span>
     </button>
   </div>
 </template>

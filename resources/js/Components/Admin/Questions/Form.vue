@@ -447,6 +447,9 @@ import CalculationForm from '@/Components/Admin/QuestionForms/CalculationForm.vu
 import WordProblemForm from '@/Components/Admin/QuestionForms/WordProblemForm.vue';
 import InteractiveColoringForm from '@/Components/Admin/QuestionForms/InteractiveColoringForm.vue';
 import QuillEditor from '@/Components/QuillEditor.vue';
+import { useAlert } from '@/composables/useAlert.js';
+
+const { error } = useAlert();
 
 const props = defineProps({
   subjects: {
@@ -615,6 +618,11 @@ const clearQuestionImage = () => {
 
 // Preview question
 const previewQuestion = () => {
+  if (!form.quiz_id) {
+    error('Vui lòng chọn bài thi để xem trước câu hỏi.');
+    return;
+  }
+
   const questionId = props.questionId || 'preview';
   // Redirect to quiz show with param_question_id
   const previewUrl =
