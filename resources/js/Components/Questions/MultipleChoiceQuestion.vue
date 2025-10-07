@@ -6,7 +6,7 @@
         <img
           :src="resolveQuestionImageUrl(question.question_text)"
           :alt="'Question image'"
-          class="max-w-full h-auto max-h-96 mx-auto rounded-lg shadow-lg"
+          class="max-w-full h-auto max-h-64 mx-auto"
         />
       </div>
       <!-- Display text if content_type is not image -->
