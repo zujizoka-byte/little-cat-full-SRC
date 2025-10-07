@@ -166,16 +166,14 @@ watch(
 );
 
 const addOption = () => {
-  if (localOptions.value.length < 6) {
-    localOptions.value.push({
-      id: null,
-      content: '',
-      option_type: 'text',
-      is_correct: false,
-      file: null,
-      previewUrl: null,
-    });
-  }
+  localOptions.value.push({
+    id: null,
+    content: '',
+    option_type: 'text',
+    is_correct: false,
+    file: null,
+    previewUrl: null,
+  });
 };
 
 const removeOption = index => {

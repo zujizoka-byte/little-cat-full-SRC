@@ -72,7 +72,7 @@ class QuestionService
     private function saveQuestionOptions($request, Question $question)
     {
         // Handle removed options first
-        if ($request->has('removed_option_ids') && is_array($request->removed_option_ids) && !empty($request->removed_option_ids)) {
+        if ($request->has('removed_option_ids') && !empty($request->removed_option_ids)) {
             $question->options()
                 ->whereIn('id', $request->removed_option_ids)
                 ->delete();

@@ -34,7 +34,8 @@ class SaveQuestionRequest extends FormRequest
             'options' => 'nullable|array',
             'options.*.content' => 'required|string',
             'options.*.option_type' => 'required|string|in:text,image',
-            'options.*.is_correct' => 'boolean'
+            'options.*.is_correct' => 'boolean',
+            'removed_option_ids' => 'nullable|array',
         ];
 
         // Add question_text validation based on content_type
