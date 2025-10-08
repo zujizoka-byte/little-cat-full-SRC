@@ -3,17 +3,8 @@
   <header class="sticky top-0 z-40 bg-white shadow-sm border-b border-gray-200">
     <!-- Mobile Layout (sm and below) -->
     <div class="block sm:hidden">
-      <!-- Top row: Logo and User -->
-      <div class="flex items-center justify-between h-12 px-4">
-        <!-- Logo -->
-        <div class="flex items-center">
-          <img
-            :src="logoImage"
-            alt="Little Cat | Nền tảng thi trực tuyến"
-            class="h-6 w-auto"
-          />
-        </div>
-
+      <!-- Top row: User -->
+      <div class="flex items-center justify-end h-12 px-4">
         <!-- User Info -->
         <div v-if="user" class="flex items-center space-x-2">
           <div class="h-6 w-6 rounded-full overflow-hidden">
@@ -117,17 +108,6 @@
 
     <!-- Desktop Layout (sm and above) -->
     <div class="hidden sm:block">
-      <!-- Logo - Outside container, aligned to left edge -->
-      <div class="absolute left-0 top-0 h-16 flex items-center pl-4">
-        <div class="h-8 flex items-center justify-center">
-          <img
-            :src="logoImage"
-            alt="Little Cat | Nền tảng thi trực tuyến"
-            class="h-8 w-auto ml-4"
-          />
-        </div>
-      </div>
-
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
           <!-- Left: Back Button and Quiz Info -->
@@ -268,7 +248,6 @@
 import { computed, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
-import logoImage from '@/assets/img/logo.png';
 import avatarDefault from '@/assets/img/avatar-default.png';
 import Modal from '@/Components/Common/Modal.vue';
 
