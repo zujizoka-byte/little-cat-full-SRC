@@ -153,10 +153,10 @@ input[type='number'] {
   background-color: white;
   transition: border-color 0.2s ease;
   min-width: 60px;
-  max-width: 120px;
+  max-width: 100px;
   width: auto;
   margin: 0 4px;
-  text-align: left;
+  text-align: center;
   vertical-align: middle;
   display: inline-block !important;
 }
