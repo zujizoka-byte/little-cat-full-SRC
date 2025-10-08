@@ -1,11 +1,6 @@
 <template>
   <div class="fill-blank-question">
-    <p
-      v-if="question.instruction"
-      class="mt-5 mb-5 text-left text-2xl text-gray-700 bg-blue-50 p-3 rounded-lg border-l-4 border-blue-400"
-      v-html="question.instruction"
-    ></p>
-    <div class="text-center mb-8">
+    <div class="text-left mb-8">
       <div class="text-2xl text-gray-800 mb-6 question-content">
         <span v-for="(part, index) in questionParts" :key="index">
           <span v-if="part.type === 'text'" v-html="part.content"></span>
@@ -20,6 +15,11 @@
         </span>
       </div>
     </div>
+    <p
+      v-if="question.instruction"
+      class="mt-5 mb-5 text-left text-2xl text-gray-700 bg-blue-50 p-3 rounded-lg border-l-4 border-blue-400"
+      v-html="question.instruction"
+    ></p>
   </div>
 </template>
 
