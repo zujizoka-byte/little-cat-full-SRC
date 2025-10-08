@@ -113,7 +113,7 @@ watch(
 
 <style>
 .fill-blank-question img {
-  height: 150px !important;
+  max-width: 500px !important;
   margin: auto;
 }
 </style>

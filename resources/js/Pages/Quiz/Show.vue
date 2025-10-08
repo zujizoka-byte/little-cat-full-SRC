@@ -261,7 +261,7 @@ const getQuestionTypeLabel = type => {
     comparison: 'So sánh',
     sort_numbers: 'Sắp xếp',
     calculation: 'Tính toán',
-    fill_blank: 'Điền số',
+    fill_blank: 'Điền vào chỗ trống',
     word_problem: 'Bài toán',
     matching: 'Nối cặp',
     select_number: 'Chọn số',
