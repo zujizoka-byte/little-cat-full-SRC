@@ -14,26 +14,91 @@
           </p>
         </div>
         <div class="flex space-x-2">
-          <Link
-            :href="route('admin.questions.create')"
-            class="px-3 py-2 sm:px-4 sm:py-2 bg-blue-600 text-white text-sm sm:text-base rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
-          >
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+          <!-- Dropdown for Create Question -->
+          <div class="relative" ref="dropdownRef">
+            <button
+              @click="toggleDropdown"
+              class="px-3 py-2 sm:px-4 sm:py-2 bg-blue-600 text-white text-sm sm:text-base rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
             >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-              ></path>
-            </svg>
-            <span class="hidden sm:block">Tạo câu hỏi mới</span>
-            <span class="sm:hidden">Tạo mới</span>
-          </Link>
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                ></path>
+              </svg>
+              <span class="hidden sm:block">Tạo câu hỏi mới</span>
+              <span class="sm:hidden">Tạo mới</span>
+              <svg
+                class="w-4 h-4 ml-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 9l-7 7-7-7"
+                ></path>
+              </svg>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div
+              v-if="showDropdown"
+              class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50"
+            >
+              <div class="py-1">
+                <Link
+                  :href="route('admin.questions.create')"
+                  class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                  @click="closeDropdown"
+                >
+                  <svg
+                    class="w-4 h-4 mr-3"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    ></path>
+                  </svg>
+                  Câu hỏi thông thường
+                </Link>
+                <Link
+                  :href="route('admin.questions.create.matched_group')"
+                  class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                  @click="closeDropdown"
+                >
+                  <svg
+                    class="w-4 h-4 mr-3"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                    ></path>
+                  </svg>
+                  Câu hỏi phân nhóm từ
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </template>
@@ -45,9 +110,9 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <!-- Search -->
         <div class="sm:col-span-2">
-          <label class="block text-sm font-medium text-gray-700 mb-2"
-            >Tìm kiếm</label
-          >
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            Tìm kiếm
+          </label>
           <input
             v-model="filters.search"
             type="text"
@@ -59,9 +124,9 @@
 
         <!-- Quiz Filter -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2"
-            >Đề thi</label
-          >
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            Đề thi
+          </label>
           <select
             v-model="filters.quiz_id"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -76,9 +141,9 @@
 
         <!-- Subject Filter -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2"
-            >Môn học</label
-          >
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            Môn học
+          </label>
           <select
             v-model="filters.subject_id"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -97,9 +162,9 @@
 
         <!-- Grade Filter -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2"
-            >Khối lớp</label
-          >
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            Khối lớp
+          </label>
           <select
             v-model="filters.grade_level"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -245,7 +310,7 @@
               >
                 <div class="flex justify-end space-x-1 sm:space-x-2">
                   <Link
-                    :href="route('admin.questions.edit', question.id)"
+                    :href="getEditRoute(question)"
                     class="text-blue-600 hover:text-blue-700 p-1.5 sm:p-1 rounded hover:bg-blue-50"
                     title="Chỉnh sửa"
                   >
@@ -307,7 +372,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AdminLayout from '@/Components/Layouts/Admin/AdminLayout.vue';
@@ -345,10 +410,30 @@ const filters = ref({
   grade_level: props.filters.grade_level || '',
 });
 
+// Dropdown state
+const showDropdown = ref(false);
+const dropdownRef = ref(null);
+
 // Initialize useAlert
 const { confirm } = useAlert();
 
 // Methods
+
+// Dropdown methods
+const toggleDropdown = () => {
+  showDropdown.value = !showDropdown.value;
+};
+
+const closeDropdown = () => {
+  showDropdown.value = false;
+};
+
+// Click outside to close dropdown
+const handleClickOutside = event => {
+  if (dropdownRef.value && !dropdownRef.value.contains(event.target)) {
+    closeDropdown();
+  }
+};
 
 const handleSearch = debounce(() => {
   router.get(route('admin.questions.index'), filters.value, {
@@ -381,8 +466,19 @@ const getQuestionTypeLabel = type => {
     calculation: 'Tính toán',
     word_problem: 'Bài toán có lời văn',
     interactive_coloring: 'Tô màu tương tác',
+    matched_group: 'Phân nhóm từ',
   };
   return labels[type] || 'Khác';
+};
+
+const getEditRoute = question => {
+  // For matched_group questions, use the specific matched group edit route
+  if (question.question_type === 'matched_group') {
+    return route('admin.questions.edit.matched_group', question.id);
+  }
+
+  // For other question types, use the generic edit route
+  return route('admin.questions.edit', question.id);
 };
 
 const formatDate = dateString => {
@@ -401,6 +497,15 @@ const confirmDelete = async question => {
     router.delete(route('admin.questions.destroy', question.id));
   }
 };
+
+// Lifecycle hooks
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside);
+});
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside);
+});
 
 // Utility function
 function debounce(func, wait) {

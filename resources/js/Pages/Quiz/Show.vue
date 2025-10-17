@@ -229,6 +229,7 @@ import MatchingQuestion from '@/Components/Questions/MatchingQuestion.vue';
 import SelectNumberQuestion from '@/Components/Questions/SelectNumberQuestion.vue';
 import TrueFalseQuestion from '@/Components/Questions/TrueFalseQuestion.vue';
 import InteractiveColoringQuestion from '@/Components/Questions/InteractiveColoringQuestion.vue';
+import MatchedGroupQuestion from '@/Components/Questions/MatchedGroupQuestion.vue';
 
 const props = defineProps({
   quiz: Object,
@@ -267,6 +268,7 @@ const getQuestionTypeLabel = type => {
     select_number: 'Chọn số',
     true_false: 'Đúng/Sai',
     interactive_coloring: 'Tô màu',
+    matched_group: 'Phân nhóm từ',
   };
   return labels[type] || type;
 };
@@ -284,6 +286,7 @@ const getQuestionComponent = type => {
     select_number: SelectNumberQuestion,
     true_false: TrueFalseQuestion,
     interactive_coloring: InteractiveColoringQuestion,
+    matched_group: MatchedGroupQuestion,
   };
   return components[type] || MultipleChoiceQuestion;
 };

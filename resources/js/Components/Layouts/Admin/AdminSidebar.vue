@@ -2,7 +2,7 @@
   <aside
     :class="[
       'w-72 bg-white shadow-lg border-r border-gray-200 transition-transform duration-300 z-30 min-h-screen',
-      'fixed top-0 left-0 h-screen',
+      'fixed top-18px left-0 h-screen',
       { '-translate-x-full lg:translate-x-0': !isSidebarOpen },
       { 'translate-x-0': isSidebarOpen },
     ]"

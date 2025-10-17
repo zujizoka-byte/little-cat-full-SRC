@@ -14,7 +14,14 @@ class QuizResultController extends Controller
     {
         $attempts = QuizAttempt::where('user_id', auth()->id())
             ->where('is_completed', true)
-            ->with(['quiz.subject', 'quiz.topic', 'userAnswers.question'])
+            ->with(['quiz.subject', 'quiz.topic', 'userAnswers.question' => function($query) {
+                $query->with(['options' => function($optionsQuery) {
+                    // Only load options for questions that have them (not matched_group)
+                    $optionsQuery->whereHas('question', function($q) {
+                        $q->where('question_type', '!=', 'matched_group');
+                    });
+                }]);
+            }])
             ->orderBy('completed_at', 'desc')
             ->get();
 
@@ -39,7 +46,14 @@ class QuizResultController extends Controller
             abort(404, 'Quiz attempt not completed yet');
         }
 
-        $attempt->load(['quiz.subject', 'quiz.topic', 'userAnswers.question.options']);
+        $attempt->load(['quiz.subject', 'quiz.topic', 'userAnswers.question' => function($query) {
+            $query->with(['options' => function($optionsQuery) {
+                // Only load options for questions that have them (not matched_group)
+                $optionsQuery->whereHas('question', function($q) {
+                    $q->where('question_type', '!=', 'matched_group');
+                });
+            }]);
+        }]);
 
         return Inertia::render('Quiz/Results/Show', [
             'attempt' => $attempt,
@@ -114,7 +128,14 @@ class QuizResultController extends Controller
             abort(403);
         }
 
-        $attempt->load(['quiz', 'userAnswers.question']);
+        $attempt->load(['quiz', 'userAnswers.question' => function($query) {
+            $query->with(['options' => function($optionsQuery) {
+                // Only load options for questions that have them (not matched_group)
+                $optionsQuery->whereHas('question', function($q) {
+                    $q->where('question_type', '!=', 'matched_group');
+                });
+            }]);
+        }]);
 
         // Group answers by question type for better analysis
         $answersByType = $attempt->userAnswers->groupBy('question.question_type');

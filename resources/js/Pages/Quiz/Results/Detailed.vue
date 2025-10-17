@@ -314,6 +314,21 @@ const formatAnswer = answer => {
 
 const formatCorrectAnswer = question => {
   const correctAnswer = JSON.parse(question.correct_answer);
+
+  // Handle matched_group questions differently
+  if (question.question_type === 'matched_group') {
+    // For matched_group, correct_answer is an object mapping words to group IDs
+    if (typeof correctAnswer === 'object' && correctAnswer !== null) {
+      const mappings = [];
+      for (const [word, groupId] of Object.entries(correctAnswer)) {
+        mappings.push(`${word} → ${groupId}`);
+      }
+      return mappings.join(', ');
+    }
+    return 'Không có đáp án';
+  }
+
+  // Handle other question types
   if (Array.isArray(correctAnswer.value)) {
     return correctAnswer.value.join(', ');
   }
@@ -333,6 +348,7 @@ const getQuestionTypeName = type => {
     select_number: 'Chọn số',
     true_false: 'Đúng/Sai',
     interactive_coloring: 'Tô màu tương tác',
+    matched_group: 'Phân nhóm từ',
   };
   return typeNames[type] || type;
 };

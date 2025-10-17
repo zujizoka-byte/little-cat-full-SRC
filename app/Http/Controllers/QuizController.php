@@ -17,7 +17,12 @@ class QuizController extends Controller
         // Load all questions randomly, limit to 10
         // Force fresh query to avoid caching
         $questions = Question::where('quiz_id', $quiz->id)
-            ->with('options')
+            ->with(['options' => function($query) {
+                // Only load options for questions that have them (not matched_group)
+                $query->whereHas('question', function($q) {
+                    $q->where('question_type', '!=', 'matched_group');
+                });
+            }])
             ->inRandomOrder()
             ->limit(30)
             ->get();
@@ -32,7 +37,12 @@ class QuizController extends Controller
     {
         // Load questions randomly with fresh query
         $questions = Question::where('quiz_id', $quiz->id)
-            ->with('options')
+            ->with(['options' => function($query) {
+                // Only load options for questions that have them (not matched_group)
+                $query->whereHas('question', function($q) {
+                    $q->where('question_type', '!=', 'matched_group');
+                });
+            }])
             ->inRandomOrder()
             ->get();
 
@@ -53,30 +63,40 @@ class QuizController extends Controller
 
     public function submit(Request $request, Quiz $quiz)
     {
+        $answers = $request->answers;
+
+        // Get the actual number of questions in the quiz
+        $totalQuestions = Question::where('quiz_id', $quiz->id)->count();
+
         // Create a new quiz attempt
         $attempt = QuizAttempt::create([
             'user_id' => auth()->user()->id,
             'quiz_id' => $quiz->id,
-            'total_questions' => count($request->answers),
+            'total_questions' => $totalQuestions,
             'started_at' => now(),
         ]);
 
-        $answers = $request->answers;
-        $score = 0;
-        $totalQuestions = count($answers);
+        $correctCount = 0;
+        $totalAnswered = 0;
 
         // Load questions for this attempt (random order) with options
         $questions = Question::whereIn('id', array_keys($answers))
-            ->with('options')
+            ->with(['options' => function($query) {
+                // Only load options for questions that have them (not matched_group)
+                $query->whereHas('question', function($q) {
+                    $q->where('question_type', '!=', 'matched_group');
+                });
+            }])
             ->inRandomOrder()
             ->get();
 
         foreach ($questions as $question) {
             $userAnswer = $answers[$question->id] ?? null;
             $isCorrect = $this->checkAnswer($question, $userAnswer);
+            $totalAnswered++;
 
             if ($isCorrect) {
-                $score += $question->points;
+                $correctCount++;
             }
 
             // Store user answer (old structure for compatibility)
@@ -84,15 +104,41 @@ class QuizController extends Controller
                 'question_id' => $question->id,
                 'answer_data' => $userAnswer,
                 'is_correct' => $isCorrect,
-                'points_earned' => $isCorrect ? $question->points : 0,
+                'points_earned' => $isCorrect ? 1 : 0, // Each correct answer = 1 point
             ]);
 
             // Store detailed answer for reporting
             $this->storeDetailedAnswer($attempt, $question, $userAnswer, $isCorrect);
         }
 
+        // Handle questions that were not answered (set as incorrect)
+        $answeredQuestionIds = array_keys($answers);
+        $allQuestionIds = Question::where('quiz_id', $quiz->id)->pluck('id')->toArray();
+        $unansweredQuestionIds = array_diff($allQuestionIds, $answeredQuestionIds);
+
+        foreach ($unansweredQuestionIds as $questionId) {
+            $question = Question::find($questionId);
+            if ($question) {
+                // Store unanswered question as incorrect
+                $attempt->userAnswers()->create([
+                    'question_id' => $question->id,
+                    'answer_data' => null,
+                    'is_correct' => false,
+                    'points_earned' => 0,
+                ]);
+
+                // Store detailed answer for reporting
+                $this->storeDetailedAnswer($attempt, $question, null, false);
+            }
+        }
+
         // Calculate time taken
         $timeTaken = $attempt->started_at ? now()->diffInSeconds($attempt->started_at) : 0;
+
+
+
+        // Calculate score as number of correct answers
+        $score = $correctCount;
 
         // Update attempt
         $attempt->update([
@@ -203,6 +249,50 @@ class QuizController extends Controller
 
                 return $userAnswers === $correctAnswers;
 
+            case 'matched_group':
+                // For matched_group, userAnswer is an object mapping words to group IDs
+                // correctAnswer can be either direct array or ['value' => array]
+                if (!is_array($userAnswer) || !is_array($correctAnswer)) {
+                    return false;
+                }
+
+                // Handle both direct array and ['value' => array] structures
+                $correctAnswerValue = isset($correctAnswer['value']) ? $correctAnswer['value'] : $correctAnswer;
+
+                if (!is_array($correctAnswerValue)) {
+                    return false;
+                }
+
+                // If user didn't drag any words, return false
+                if (empty($userAnswer)) {
+                    return false;
+                }
+
+                // Check that ALL words in correct answer are present and correct
+                // First, check that all correct words are present in user answer
+                foreach ($correctAnswerValue as $word => $correctGroupId) {
+                    if (!isset($userAnswer[$word])) {
+                        return false;
+                    }
+
+                    // Convert both values to string for comparison to handle type mismatches
+                    $userGroupId = (string) $userAnswer[$word];
+                    $correctGroupIdStr = (string) $correctGroupId;
+
+                    if ($userGroupId !== $correctGroupIdStr) {
+                        return false;
+                    }
+                }
+
+                // Also check that user didn't add extra words that aren't in correct answer
+                foreach ($userAnswer as $word => $userGroupId) {
+                    if (!isset($correctAnswerValue[$word])) {
+                        return false;
+                    }
+                }
+
+                return true;
+
             default:
                 return false;
         }
@@ -285,6 +375,22 @@ class QuizController extends Controller
                 $answerData = $userAnswer;
                 break;
 
+            case 'matched_group':
+                // For matched_group, userAnswer is an object mapping words to group IDs
+                // matched_group questions don't have question_options, so questionOptionId stays null
+                if (is_array($userAnswer)) {
+                    // Create a readable text representation
+                    $groupMappings = [];
+                    foreach ($userAnswer as $word => $groupId) {
+                        $groupMappings[] = "{$word} → {$groupId}";
+                    }
+                    $answerText = implode(', ', $groupMappings);
+                    $answerData = $userAnswer; // Store as JSON for detailed analysis
+                } else {
+                    $answerText = $userAnswer;
+                }
+                break;
+
             default:
                 $answerText = $userAnswer;
                 break;
@@ -300,8 +406,9 @@ class QuizController extends Controller
             'answer_text' => $answerText,
             'answer_data' => $answerData,
             'is_correct' => $isCorrect,
-            'points_earned' => $isCorrect ? $question->points : 0,
+            'points_earned' => $isCorrect ? 1 : 0, // Each correct answer = 1 point
             'answered_at' => now(),
         ]);
     }
 }
+

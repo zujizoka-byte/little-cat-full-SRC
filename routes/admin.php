@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\Questions\StoreQuestionController;
 use App\Http\Controllers\Admin\Questions\EditQuestionController;
 use App\Http\Controllers\Admin\Questions\UpdateQuestionController;
 use App\Http\Controllers\Admin\Questions\DeleteQuestionController;
+use App\Http\Controllers\Admin\Questions\Types\MatchedGroupQuestionController;
 use App\Http\Controllers\Admin\AdminSubjectController;
 use App\Http\Controllers\Admin\Subjects\ListSubjectController;
 use App\Http\Controllers\Admin\Subjects\CreateSubjectController;
@@ -58,6 +59,12 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::delete('questions/{question}', [DeleteQuestionController::class, 'destroy'])->name('questions.destroy');
     Route::post('questions/bulk-delete', [DeleteQuestionController::class, 'bulkDelete'])->name('questions.bulk-delete');
     Route::post('questions/{question}/duplicate', [ListQuestionController::class, 'duplicate'])->name('questions.duplicate');
+
+    // Question Type Specific Routes
+    Route::get('questions/create/matched_group', [MatchedGroupQuestionController::class, 'create'])->name('questions.create.matched_group');
+    Route::post('questions/matched_group', [MatchedGroupQuestionController::class, 'store'])->name('questions.store.matched_group');
+    Route::get('questions/{question}/edit/matched_group', [MatchedGroupQuestionController::class, 'edit'])->name('questions.edit.matched_group');
+    Route::put('questions/{question}/matched_group', [MatchedGroupQuestionController::class, 'update'])->name('questions.update.matched_group');
 
     // Subject Management
     // Custom controllers for list/create/edit/update

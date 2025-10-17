@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             MathGrade1Seeder::class,
             ProvinceSeeder::class,
             WardSeeder::class,
+            MatchedGroupTestSeeder::class,
         ]);
     }
 }
