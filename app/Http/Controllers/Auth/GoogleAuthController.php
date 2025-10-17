@@ -18,11 +18,8 @@ class GoogleAuthController extends Controller
         $cfg = config('services.google');
 
         $state = Str::random(32);
-        $codeVerifier = $this->generateCodeVerifier();
-        $codeChallenge = $this->generateCodeChallenge($codeVerifier);
 
         Session::put('google_oauth_state', $state);
-        Session::put('google_code_verifier', $codeVerifier);
 
         $query = http_build_query([
             'client_id' => $cfg['client_id'],
@@ -32,8 +29,6 @@ class GoogleAuthController extends Controller
             'access_type' => 'offline',
             'include_granted_scopes' => 'true',
             'state' => $state,
-            'code_challenge' => $codeChallenge,
-            'code_challenge_method' => 'S256',
             'prompt' => 'consent',
         ]);
 
@@ -54,14 +49,12 @@ class GoogleAuthController extends Controller
 
         $state = $request->get('state');
         $savedState = Session::pull('google_oauth_state');
-        $codeVerifier = Session::pull('google_code_verifier');
         $code = $request->get('code');
 
         Log::info('Google OAuth callback received', [
             'state' => $state,
             'saved_state' => $savedState,
             'has_code' => !empty($code),
-            'has_verifier' => !empty($codeVerifier),
             'all_params' => $request->all()
         ]);
 
@@ -73,12 +66,11 @@ class GoogleAuthController extends Controller
             abort(400, 'Invalid state');
         }
 
-        if (!$code || !$codeVerifier) {
-            Log::error('Google OAuth missing code or verifier', [
-                'has_code' => !empty($code),
-                'has_verifier' => !empty($codeVerifier)
+        if (!$code) {
+            Log::error('Google OAuth missing code', [
+                'has_code' => !empty($code)
             ]);
-            abort(400, 'Missing code or verifier');
+            abort(400, 'Missing authorization code');
         }
 
         // Exchange code for tokens
@@ -93,7 +85,6 @@ class GoogleAuthController extends Controller
             'code' => $code,
             'grant_type' => 'authorization_code',
             'redirect_uri' => $cfg['redirect'],
-            'code_verifier' => $codeVerifier,
         ]);
 
         if (!$tokenResp->ok()) {
@@ -203,23 +194,6 @@ class GoogleAuthController extends Controller
         return redirect()->intended('/');
     }
 
-    private function generateCodeVerifier(): string
-    {
-        $length = 64;
-        $chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
-        $result = '';
-        $max = strlen($chars) - 1;
-        for ($i = 0; $i < $length; $i++) {
-            $result .= $chars[random_int(0, $max)];
-        }
-        return $result;
-    }
-
-    private function generateCodeChallenge(string $codeVerifier): string
-    {
-        $hash = hash('sha256', $codeVerifier, true);
-        return rtrim(strtr(base64_encode($hash), '+/', '-_'), '=');
-    }
 }
 
 
