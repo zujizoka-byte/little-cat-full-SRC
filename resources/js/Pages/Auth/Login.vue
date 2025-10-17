@@ -170,7 +170,7 @@
             <img
               src="@/assets/img/icons8-zalo.svg"
               alt="Zalo"
-              class="w-8 h-8 mr-2"
+              class="w-6 h-6 mr-2"
             />
             Đăng nhập bằng Zalo
           </button>
