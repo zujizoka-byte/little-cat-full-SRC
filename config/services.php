@@ -51,10 +51,7 @@ return [
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID', '267928385365-i9ti4n5kghetbv427c63qu61frb48no3.apps.googleusercontent.com'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET', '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'),
-        // This MUST match the Google Console authorized redirect URI exactly
-        // We support both legacy and standard callback paths in routes.
-        'redirect' => env('GOOGLE_REDIRECT_URI', 'http://litlecat.dev.com/auth/google/callback'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', 'https://littlecat.vn/auth/google/callback'),
         'scopes' => ['openid', 'email', 'profile'],
     ],
-
 ];
