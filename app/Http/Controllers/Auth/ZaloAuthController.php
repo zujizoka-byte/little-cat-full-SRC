@@ -31,7 +31,18 @@ class ZaloAuthController extends Controller
             'code_challenge_method' => 'S256',
         ]);
 
-        return redirect($cfg['authorize_url'] . '?' . $query);
+        $authorizeUrl = $cfg['authorize_url'] . '?' . $query;
+
+        // Debug log (safe: do not log code_verifier)
+        Log::info('Zalo OAuth redirect prepared', [
+            'redirect_uri' => $cfg['redirect_uri'] ?? null,
+            'authorize_url' => $authorizeUrl,
+            'state' => $state,
+            'code_challenge' => $codeChallenge,
+            'app_id' => $cfg['app_id'] ?? null,
+        ]);
+
+        return redirect($authorizeUrl);
     }
 
     public function callback()
@@ -42,6 +53,13 @@ class ZaloAuthController extends Controller
         $savedState = Session::pull('zalo_oauth_state');
         $codeVerifier = Session::pull('zalo_code_verifier');
         $code = request('code');
+
+        Log::info('Zalo OAuth callback hit', [
+            'received_state' => $state,
+            'saved_state_exists' => (bool) $savedState,
+            'has_code' => (bool) $code,
+            'redirect_uri' => $cfg['redirect_uri'] ?? null,
+        ]);
 
         if (!$state || !$savedState || $state !== $savedState) {
             abort(400, 'Invalid state');
@@ -61,6 +79,12 @@ class ZaloAuthController extends Controller
                 'code_verifier' => $codeVerifier,
             ]);
 
+        Log::info('Zalo token response', [
+            'status' => $tokenResp->status(),
+            'ok' => $tokenResp->ok(),
+            'body' => $tokenResp->body(),
+        ]);
+
         if (!$tokenResp->ok()) {
             Log::error('Zalo token error', ['body' => $tokenResp->body()]);
             abort(400, 'Zalo token request failed');
@@ -77,6 +101,12 @@ class ZaloAuthController extends Controller
         $me = Http::get($cfg['me_url'], [
             'access_token' => $accessToken,
             'fields' => 'id,name,picture',
+        ]);
+
+        Log::info('Zalo profile response', [
+            'status' => $me->status(),
+            'ok' => $me->ok(),
+            'body' => $me->body(),
         ]);
 
         if (!$me->ok()) {
