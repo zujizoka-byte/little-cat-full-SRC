@@ -17,8 +17,8 @@ class ZaloAuthController extends Controller
         $cfg = config('services.zalo');
 
         $state = Str::random(32);
-        $codeVerifier = Str::random(64);
-        $codeChallenge = rtrim(strtr(base64_encode(hash('sha256', $codeVerifier, true)), '+/', '-_'), '=');
+        $codeVerifier = $this->generateCodeVerifier();
+        $codeChallenge = $this->generateCodeChallenge($codeVerifier);
 
         Session::put('zalo_oauth_state', $state);
         Session::put('zalo_code_verifier', $codeVerifier);
@@ -27,10 +27,8 @@ class ZaloAuthController extends Controller
             'app_id' => $cfg['app_id'],
             'redirect_uri' => $cfg['redirect_uri'],
             'state' => $state,
-            'scope' => $cfg['scope'],
             'code_challenge' => $codeChallenge,
             'code_challenge_method' => 'S256',
-            'response_type' => 'code',
         ]);
 
         return redirect($cfg['authorize_url'] . '?' . $query);
@@ -54,13 +52,14 @@ class ZaloAuthController extends Controller
         }
 
         // Exchange code for token
-        $tokenResp = Http::asForm()->post($cfg['token_url'], [
-            'app_id' => $cfg['app_id'],
-            'grant_type' => 'authorization_code',
-            'code' => $code,
-            'redirect_uri' => $cfg['redirect_uri'],
-            'code_verifier' => $codeVerifier,
-        ]);
+        $tokenResp = Http::asForm()
+            ->withHeaders(['secret_key' => $cfg['app_secret']])
+            ->post($cfg['token_url'], [
+                'code' => $code,
+                'app_id' => $cfg['app_id'],
+                'grant_type' => 'authorization_code',
+                'code_verifier' => $codeVerifier,
+            ]);
 
         if (!$tokenResp->ok()) {
             Log::error('Zalo token error', ['body' => $tokenResp->body()]);
@@ -75,7 +74,8 @@ class ZaloAuthController extends Controller
         }
 
         // Fetch user profile
-        $me = Http::withToken($accessToken)->get($cfg['me_url'], [
+        $me = Http::get($cfg['me_url'], [
+            'access_token' => $accessToken,
             'fields' => 'id,name,picture',
         ]);
 
@@ -109,6 +109,30 @@ class ZaloAuthController extends Controller
         Auth::login($user, true);
 
         return redirect()->intended('/');
+    }
+
+    /**
+     * Generate a PKCE code_verifier (RFC 7636): characters [A-Z a-z 0-9 - . _ ~], length 64.
+     */
+    private function generateCodeVerifier(): string
+    {
+        $length = 64; // between 43 and 128
+        $chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+        $result = '';
+        $max = strlen($chars) - 1;
+        for ($i = 0; $i < $length; $i++) {
+            $result .= $chars[random_int(0, $max)];
+        }
+        return $result;
+    }
+
+    /**
+     * Generate S256 code_challenge: base64url( SHA256( ASCII(code_verifier) ) ) without padding.
+     */
+    private function generateCodeChallenge(string $codeVerifier): string
+    {
+        $hash = hash('sha256', $codeVerifier, true); // binary hash of ASCII input
+        return rtrim(strtr(base64_encode($hash), '+/', '-_'), '='); // base64url without padding
     }
 
 }
