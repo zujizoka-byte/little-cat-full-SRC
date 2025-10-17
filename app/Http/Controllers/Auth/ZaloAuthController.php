@@ -33,15 +33,6 @@ class ZaloAuthController extends Controller
 
         $authorizeUrl = $cfg['authorize_url'] . '?' . $query;
 
-        // Debug log (safe: do not log code_verifier)
-        Log::info('Zalo OAuth redirect prepared', [
-            'redirect_uri' => $cfg['redirect_uri'] ?? null,
-            'authorize_url' => $authorizeUrl,
-            'state' => $state,
-            'code_challenge' => $codeChallenge,
-            'app_id' => $cfg['app_id'] ?? null,
-        ]);
-
         return redirect($authorizeUrl);
     }
 
@@ -53,13 +44,6 @@ class ZaloAuthController extends Controller
         $savedState = Session::pull('zalo_oauth_state');
         $codeVerifier = Session::pull('zalo_code_verifier');
         $code = request('code');
-
-        Log::info('Zalo OAuth callback hit', [
-            'received_state' => $state,
-            'saved_state_exists' => (bool) $savedState,
-            'has_code' => (bool) $code,
-            'redirect_uri' => $cfg['redirect_uri'] ?? null,
-        ]);
 
         if (!$state || !$savedState || $state !== $savedState) {
             abort(400, 'Invalid state');
@@ -79,12 +63,6 @@ class ZaloAuthController extends Controller
                 'code_verifier' => $codeVerifier,
             ]);
 
-        Log::info('Zalo token response', [
-            'status' => $tokenResp->status(),
-            'ok' => $tokenResp->ok(),
-            'body' => $tokenResp->body(),
-        ]);
-
         if (!$tokenResp->ok()) {
             Log::error('Zalo token error', ['body' => $tokenResp->body()]);
             abort(400, 'Zalo token request failed');
@@ -103,14 +81,7 @@ class ZaloAuthController extends Controller
             'fields' => 'id,name,picture',
         ]);
 
-        Log::info('Zalo profile response', [
-            'status' => $me->status(),
-            'ok' => $me->ok(),
-            'body' => $me->body(),
-        ]);
-
         if (!$me->ok()) {
-            Log::error('Zalo me error', ['body' => $me->body()]);
             abort(400, 'Zalo profile request failed');
         }
 
@@ -123,15 +94,14 @@ class ZaloAuthController extends Controller
             abort(400, 'Invalid Zalo profile');
         }
 
-        // Find or create user by phone/email-less using zalo id
-        // We’ll store zalo_id in users.phone if empty, otherwise just login existing
-        $user = \App\Models\User::where('phone', $zaloId)->first();
+        // Find or create user using zalo_id dedicated column
+        $user = \App\Models\User::where('zalo_id', $zaloId)->first();
         if (!$user) {
             $user = \App\Models\User::create([
+                'zalo_id' => $zaloId,
                 'name' => $name,
-                'email' => $zaloId.'@zalo.local', // synthetic email
+                'email' => $zaloId.'@from.zalo', // synthetic email
                 'password' => Str::random(32),
-                'phone' => $zaloId,
                 'avatar' => null,
             ]);
         }
@@ -164,5 +134,4 @@ class ZaloAuthController extends Controller
         $hash = hash('sha256', $codeVerifier, true); // binary hash of ASCII input
         return rtrim(strtr(base64_encode($hash), '+/', '-_'), '='); // base64url without padding
     }
-
 }
