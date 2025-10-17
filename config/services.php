@@ -38,8 +38,9 @@ return [
     'zalo' => [
         'app_id' => env('ZALO_APP_ID', '762885569696449699'),
         'app_secret' => env('ZALO_APP_SECRET', 'miNQxDHk8F37GN3LfkUS'),
-        // Do NOT call helpers in config (they may need a Request). Provide via .env.
-        'redirect_uri' => env('ZALO_REDIRECT_URI', 'https://littlecat.vn/auth/zalo-auth/callback'),
+        // Must be FULL https URL and match exactly the value whitelisted in Zalo console.
+        // Do NOT set a fallback default to avoid misconfiguration during deploy.
+        'redirect_uri' => env('ZALO_REDIRECT_URI'),
         // Fixed OAuth endpoints per Zalo v4
         'authorize_url' => 'https://oauth.zaloapp.com/v4/permission',
         'token_url' => 'https://oauth.zaloapp.com/v4/access_token',
