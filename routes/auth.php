@@ -15,5 +15,5 @@ Route::get('register', [RegisterPageController::class, 'show'])->name('register'
 Route::post('register', [RegisterPageController::class, 'register'])->name('register.submit');
 
 // Zalo auth routes
-Route::get('zalo-auth/redirect', [ZaloAuthController::class, 'redirect'])->name('zalo-auth.redirect');
-Route::get('zalo-auth/callback', [ZaloAuthController::class, 'callback'])->name('zalo-auth.callback');
+Route::get('auth/zalo-auth/redirect', [ZaloAuthController::class, 'redirect'])->name('zalo-auth.redirect');
+Route::get('auth/zalo-auth/callback', [ZaloAuthController::class, 'callback'])->name('zalo-auth.callback');
