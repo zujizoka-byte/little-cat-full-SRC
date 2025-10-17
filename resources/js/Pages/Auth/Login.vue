@@ -166,16 +166,11 @@
             @click="loginWithZalo"
             class="w-full mt-3 flex items-center justify-center px-4 py-3 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
           >
-            <svg
-              class="w-5 h-5 mr-2"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                fill="#0068FF"
-                d="M12 1.5C6.21 1.5 1.5 6.21 1.5 12S6.21 22.5 12 22.5 22.5 17.79 22.5 12 17.79 1.5 12 1.5zm3.8 12.27c-.13.36-.33.68-.6.94-.27.27-.6.47-.96.6-.38.15-.77.22-1.18.22-.41 0-.81-.07-1.18-.22-.36-.13-.68-.33-.95-.6a2.65 2.65 0 0 1-.61-.94 3.13 3.13 0 0 1-.22-1.17c0-.41.07-.81.22-1.18.13-.36.33-.68.6-.95.27-.27.6-.47.96-.6.37-.15.77-.22 1.18-.22.41 0 .8.07 1.18.22.36.13.69.33.96.6.27.27.47.6.6.96.15.37.22.77.22 1.18 0 .41-.07.8-.22 1.17z"
-              />
-            </svg>
+            <img
+              src="@/assets/img/icons8-zalo.svg"
+              alt="Zalo"
+              class="w-8 h-8 mr-2"
+            />
             Đăng nhập bằng Zalo
           </button>
         </div>
