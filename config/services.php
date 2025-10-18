@@ -51,6 +51,6 @@ return [
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID', '267928385365-i9ti4n5kghetbv427c63qu61frb48no3.apps.googleusercontent.com'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET', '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'),
-        'redirect' => env('GOOGLE_REDIRECT_URI', 'http://litlecat.dev.com/auth/google/redirect/callback'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', 'https://littlecat.vn/auth/google/redirect/callback'),
     ],
 ];
