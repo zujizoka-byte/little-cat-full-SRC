@@ -100,7 +100,7 @@ class User extends Authenticatable
     public function getAvatarAttribute($value)
     {
         // If avatar is a URL (from Google/Zalo), return as is
-        if (str_starts_with($value, 'https://'))) {
+        if (str_starts_with($value, 'https://')) {
             return $value;
         }
 
