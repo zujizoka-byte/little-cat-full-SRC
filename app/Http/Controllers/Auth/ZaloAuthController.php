@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
+use App\Models\User;
 
 class ZaloAuthController extends Controller
 {
@@ -95,16 +96,20 @@ class ZaloAuthController extends Controller
         }
 
         // Find or create user using zalo_id dedicated column
-        $user = \App\Models\User::where('zalo_id', $zaloId)->first();
+        $user = User::where('zalo_id', $zaloId)->first();
+
         if (!$user) {
-            $user = \App\Models\User::create([
+            $user = User::create([
                 'zalo_id' => $zaloId,
                 'name' => $name,
                 'email' => $zaloId.'@from.zalo', // synthetic email
                 'password' => Str::random(32),
-                'avatar' => null,
             ]);
         }
+
+        $user->update([
+            'avatar' => $avatar,
+        ]);
 
         Auth::login($user, true);
 
