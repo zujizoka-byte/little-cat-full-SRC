@@ -99,12 +99,12 @@ class User extends Authenticatable
 
     public function getAvatarAttribute($value)
     {
-        // If avatar is a URL (from Google/Zalo), return as is
-        if ($value && (str_starts_with($value, 'http://') || str_starts_with($value, 'https://'))) {
+        $isFromSocial = $this->google_id || $this->zalo_id;
+
+        if ($value && $isFromSocial) {
             return $value;
         }
 
-        // If avatar is a local file path, return with storage prefix
         return $value ? asset('storage/' . $value) : null;
     }
 }
