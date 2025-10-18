@@ -35,4 +35,22 @@ return [
         ],
     ],
 
+    'zalo' => [
+        'app_id' => env('ZALO_APP_ID', '762885569696449699'),
+        'app_secret' => env('ZALO_APP_SECRET', 'miNQxDHk8F37GN3LfkUS'),
+        // Must be FULL https URL and match exactly the value whitelisted in Zalo console.
+        // Do NOT set a fallback default to avoid misconfiguration during deploy.
+        'redirect_uri' => env('ZALO_REDIRECT_URI'),
+        // Fixed OAuth endpoints per Zalo v4
+        'authorize_url' => 'https://oauth.zaloapp.com/v4/permission',
+        'token_url' => 'https://oauth.zaloapp.com/v4/access_token',
+        'me_url' => 'https://graph.zalo.me/v2.0/me',
+        'scope' => env('ZALO_SCOPE', 'profile'),
+    ],
+
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID', '267928385365-i9ti4n5kghetbv427c63qu61frb48no3.apps.googleusercontent.com'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET', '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'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', 'https://littlecat.vn/auth/google/redirect/callback'),
+    ],
 ];
