@@ -99,9 +99,8 @@ class User extends Authenticatable
 
     public function getAvatarAttribute($value)
     {
-        $isFromSocial = $this->google_id || $this->zalo_id;
-
-        if ($value && $isFromSocial) {
+        // If avatar is a URL (from Google/Zalo), return as is
+        if (str_starts_with($value, 'https://'))) {
             return $value;
         }
 
