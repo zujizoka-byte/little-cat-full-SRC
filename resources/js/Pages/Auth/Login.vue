@@ -262,7 +262,45 @@ const login = async () => {
 };
 
 const loginWithZalo = () => {
-  window.location.href = route('zalo-auth.redirect');
+  // Check if user is on mobile device
+  const isMobile =
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+      navigator.userAgent
+    );
+
+  if (isMobile) {
+    // For mobile devices, try to open Zalo app first
+    const zaloAppUrl =
+      'zalo://oauth?app_id=762885569696449699&redirect_uri=' +
+      encodeURIComponent(window.location.origin + '/auth/zalo-auth/callback');
+
+    // Create a temporary link element to attempt opening the app
+    const link = document.createElement('a');
+    link.href = zaloAppUrl;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+
+    // Try to open the app
+    link.click();
+
+    // Set a timeout to fallback to web browser if app doesn't open
+    setTimeout(() => {
+      document.body.removeChild(link);
+      // Fallback to web browser
+      window.location.href = route('zalo-auth.redirect');
+    }, 1500);
+
+    // Also try direct window.location as backup
+    try {
+      window.location.href = zaloAppUrl;
+    } catch (e) {
+      // If direct navigation fails, fallback to web
+      window.location.href = route('zalo-auth.redirect');
+    }
+  } else {
+    // Desktop users go directly to web browser
+    window.location.href = route('zalo-auth.redirect');
+  }
 };
 
 const loginWithGoogle = () => {
