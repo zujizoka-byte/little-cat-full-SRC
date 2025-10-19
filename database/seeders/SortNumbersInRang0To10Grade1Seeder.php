@@ -20,17 +20,10 @@ class SortNumbersInRang0To10Grade1Seeder extends Seeder
         }
 
         // Tìm quiz có ID = 10 hoặc tạo mới
-        $quiz = Quiz::find(10);
+        $quiz = Quiz::find(25);
 
         if (!$quiz) {
-            $quiz = Quiz::create([
-                'title' => 'Sắp Xếp Số - Lớp 1',
-                'description' => 'Học cách sắp xếp các số theo thứ tự từ bé đến lớn hoặc từ lớn đến bé',
-                'difficulty' => 1,
-                'time_limit' => 300, // 5 phút cho 5 câu
-                'total_questions' => 5,
-                'is_active' => true,
-            ]);
+            return;
         }
 
         // Xóa TẤT CẢ các câu hỏi sort_numbers cũ của quiz này (không chỉ quiz_id = 10)
@@ -158,9 +151,6 @@ class SortNumbersInRang0To10Grade1Seeder extends Seeder
                 ]);
             }
         }
-
-        // Cập nhật total_questions
-        $quiz->update(['total_questions' => count($questions)]);
 
         // Validation cuối cùng: Kiểm tra tất cả questions
         $this->validateQuestionsConsistency($questions);
