@@ -11,7 +11,6 @@ use Inertia\Inertia;
 
 class QuizController extends Controller
 {
-
     public function show(Quiz $quiz)
     {
         // Load all questions randomly, limit to 10
@@ -65,8 +64,19 @@ class QuizController extends Controller
     {
         $answers = $request->answers;
 
-        // Get the actual number of questions in the quiz
-        $totalQuestions = Question::where('quiz_id', $quiz->id)->count();
+        // Load questions for this attempt (random order) with options
+        $questions = Question::whereIn('id', array_keys($answers))
+            ->with(['options' => function($query) {
+                // Only load options for questions that have them (not matched_group)
+                $query->whereHas('question', function($q) {
+                    $q->where('question_type', '!=', 'matched_group');
+                });
+            }])
+            ->get();
+
+        // Get all question IDs that were loaded for this attempt
+        $attemptQuestionIds = $questions->pluck('id')->toArray();
+        $totalQuestions = count($attemptQuestionIds);
 
         // Create a new quiz attempt
         $attempt = QuizAttempt::create([
@@ -78,17 +88,6 @@ class QuizController extends Controller
 
         $correctCount = 0;
         $totalAnswered = 0;
-
-        // Load questions for this attempt (random order) with options
-        $questions = Question::whereIn('id', array_keys($answers))
-            ->with(['options' => function($query) {
-                // Only load options for questions that have them (not matched_group)
-                $query->whereHas('question', function($q) {
-                    $q->where('question_type', '!=', 'matched_group');
-                });
-            }])
-            ->inRandomOrder()
-            ->get();
 
         foreach ($questions as $question) {
             $userAnswer = $answers[$question->id] ?? null;
@@ -113,8 +112,7 @@ class QuizController extends Controller
 
         // Handle questions that were not answered (set as incorrect)
         $answeredQuestionIds = array_keys($answers);
-        $allQuestionIds = Question::where('quiz_id', $quiz->id)->pluck('id')->toArray();
-        $unansweredQuestionIds = array_diff($allQuestionIds, $answeredQuestionIds);
+        $unansweredQuestionIds = array_diff($attemptQuestionIds, $answeredQuestionIds);
 
         foreach ($unansweredQuestionIds as $questionId) {
             $question = Question::find($questionId);
@@ -134,8 +132,6 @@ class QuizController extends Controller
 
         // Calculate time taken
         $timeTaken = $attempt->started_at ? now()->diffInSeconds($attempt->started_at) : 0;
-
-
 
         // Calculate score as number of correct answers
         $score = $correctCount;
