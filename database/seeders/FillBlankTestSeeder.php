@@ -17,15 +17,20 @@ class FillBlankTestSeeder extends Seeder
     {
         $questions = [];
         $questionIndex = 1;
+        $usedQuestions = []; // Track used questions to prevent duplicates
 
         // 1. Input sau dấu bằng - Phép cộng (25 câu)
         for ($i = 0; $i < 25; $i++) {
-            $leftNumber = rand(1, 10);
-            $rightNumber = rand(1, 10);
-            $result = $leftNumber + $rightNumber;
+            do {
+                $leftNumber = rand(1, 9);
+                $rightNumber = rand(1, 9);
+                $result = $leftNumber + $rightNumber;
+                $questionText = $leftNumber . ' + ' . $rightNumber . ' = ___';
+            } while (in_array($questionText, $usedQuestions) || $result > 10);
 
+            $usedQuestions[] = $questionText;
             $questions[] = [
-                'text' => $leftNumber . ' + ' . $rightNumber . ' = ___',
+                'text' => $questionText,
                 'instruction' => 'Hãy điền đáp án đúng',
                 'correct_answer' => ['value' => (string)$result],
                 'points' => 1,
@@ -36,12 +41,16 @@ class FillBlankTestSeeder extends Seeder
 
         // 2. Input sau dấu bằng - Phép trừ (25 câu)
         for ($i = 0; $i < 25; $i++) {
-            $leftNumber = rand(5, 15);
-            $rightNumber = rand(1, $leftNumber); // Đảm bảo rightNumber <= leftNumber
-            $result = $leftNumber - $rightNumber;
+            do {
+                $leftNumber = rand(1, 10);
+                $rightNumber = rand(1, $leftNumber); // Đảm bảo rightNumber <= leftNumber
+                $result = $leftNumber - $rightNumber;
+                $questionText = $leftNumber . ' - ' . $rightNumber . ' = ___';
+            } while (in_array($questionText, $usedQuestions) || $result > 10);
 
+            $usedQuestions[] = $questionText;
             $questions[] = [
-                'text' => $leftNumber . ' - ' . $rightNumber . ' = ___',
+                'text' => $questionText,
                 'instruction' => 'Hãy điền đáp án đúng',
                 'correct_answer' => ['value' => (string)$result],
                 'points' => 1,
@@ -52,12 +61,16 @@ class FillBlankTestSeeder extends Seeder
 
         // 3. Input trước phép toán - Phép cộng (15 câu)
         for ($i = 0; $i < 15; $i++) {
-            $leftNumber = rand(1, 10);
-            $rightNumber = rand(1, 10);
-            $result = $leftNumber + $rightNumber;
+            do {
+                $leftNumber = rand(1, 9);
+                $rightNumber = rand(1, 9);
+                $result = $leftNumber + $rightNumber;
+                $questionText = '___ + ' . $rightNumber . ' = ' . $result;
+            } while (in_array($questionText, $usedQuestions) || $result > 10);
 
+            $usedQuestions[] = $questionText;
             $questions[] = [
-                'text' => '___ + ' . $rightNumber . ' = ' . $result,
+                'text' => $questionText,
                 'instruction' => 'Hãy điền đáp án đúng',
                 'correct_answer' => ['value' => (string)$leftNumber],
                 'points' => 1,
@@ -68,12 +81,16 @@ class FillBlankTestSeeder extends Seeder
 
         // 4. Input trước phép toán - Phép trừ (15 câu)
         for ($i = 0; $i < 15; $i++) {
-            $rightNumber = rand(1, 10);
-            $result = rand(0, 10); // Kết quả từ 0-10
-            $leftNumber = $rightNumber + $result; // leftNumber = rightNumber + result
+            do {
+                $rightNumber = rand(1, 9);
+                $result = rand(0, 9); // Kết quả từ 0-9
+                $leftNumber = $rightNumber + $result; // leftNumber = rightNumber + result
+                $questionText = '___ - ' . $rightNumber . ' = ' . $result;
+            } while (in_array($questionText, $usedQuestions) || $leftNumber > 10);
 
+            $usedQuestions[] = $questionText;
             $questions[] = [
-                'text' => '___ - ' . $rightNumber . ' = ' . $result,
+                'text' => $questionText,
                 'instruction' => 'Hãy điền đáp án đúng',
                 'correct_answer' => ['value' => (string)$leftNumber],
                 'points' => 1,
@@ -84,12 +101,16 @@ class FillBlankTestSeeder extends Seeder
 
         // 5. Input sau phép toán - Phép cộng (10 câu)
         for ($i = 0; $i < 10; $i++) {
-            $leftNumber = rand(1, 10);
-            $rightNumber = rand(1, 10);
-            $result = $leftNumber + $rightNumber;
+            do {
+                $leftNumber = rand(1, 9);
+                $rightNumber = rand(1, 9);
+                $result = $leftNumber + $rightNumber;
+                $questionText = $leftNumber . ' + ___ = ' . $result;
+            } while (in_array($questionText, $usedQuestions) || $result > 10);
 
+            $usedQuestions[] = $questionText;
             $questions[] = [
-                'text' => $leftNumber . ' + ___ = ' . $result,
+                'text' => $questionText,
                 'instruction' => 'Hãy điền đáp án đúng',
                 'correct_answer' => ['value' => (string)$rightNumber],
                 'points' => 1,
@@ -100,12 +121,16 @@ class FillBlankTestSeeder extends Seeder
 
         // 6. Input sau phép toán - Phép trừ (10 câu)
         for ($i = 0; $i < 10; $i++) {
-            $leftNumber = rand(5, 15);
-            $result = rand(0, $leftNumber); // Kết quả từ 0 đến leftNumber
-            $rightNumber = $leftNumber - $result; // rightNumber = leftNumber - result
+            do {
+                $leftNumber = rand(1, 10);
+                $result = rand(0, $leftNumber); // Kết quả từ 0 đến leftNumber
+                $rightNumber = $leftNumber - $result; // rightNumber = leftNumber - result
+                $questionText = $leftNumber . ' - ___ = ' . $result;
+            } while (in_array($questionText, $usedQuestions) || $rightNumber > 10);
 
+            $usedQuestions[] = $questionText;
             $questions[] = [
-                'text' => $leftNumber . ' - ___ = ' . $result,
+                'text' => $questionText,
                 'instruction' => 'Hãy điền đáp án đúng',
                 'correct_answer' => ['value' => (string)$rightNumber],
                 'points' => 1,
@@ -147,7 +172,6 @@ class FillBlankTestSeeder extends Seeder
         if (!$quiz) {
             $quiz = Quiz::create([
                 'title' => 'Fill Blank Test Quiz',
-                'topic' => 'Mathematics',
                 'difficulty' => 1,
                 'time_limit' => 30,
                 'total_questions' => 100,
