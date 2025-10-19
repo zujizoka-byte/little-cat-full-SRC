@@ -145,7 +145,6 @@
                 <p
                   class="text-normal text-gray-500 truncate max-w-md lg:max-w-lg xl:max-w-xl"
                 >
-                  {{ quiz.subject?.name }}
                   {{ quiz.topic?.name ?? '' }}
                 </p>
               </div>
