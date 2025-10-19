@@ -252,7 +252,7 @@
                     <!-- Question Content -->
                     <div class="flex-1 min-w-0">
                       <p
-                        class="text-sm font-medium text-gray-900"
+                        class="text-sm font-medium text-gray-900 question_content"
                         v-if="question.content_type !== 'image'"
                         v-html="question.question_text"
                       ></p>
@@ -520,3 +520,9 @@ function debounce(func, wait) {
   };
 }
 </script>
+
+<style>
+.question_content img {
+  max-width: 90px !important;
+}
+</style>
