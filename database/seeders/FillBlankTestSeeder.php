@@ -205,7 +205,7 @@ class FillBlankTestSeeder extends Seeder
             foreach ($questionData['question_options'] as $optionData) {
                 QuestionOption::create([
                     'question_id' => $question->id,
-                    'option_type' => 'number',
+                    'option_type' => 'text',
                     'content' => $optionData['content'],
                     'option_data' => [
                         'value' => $optionData['value'],
