@@ -4,7 +4,7 @@
       <!-- Question Text -->
       <div class="text-center mb-8">
         <h3
-          class="text-2xl text-gray-800 mb-4"
+          class="text-3xl text-gray-800 mb-4"
           v-html="question.question_text"
         ></h3>
         <p
@@ -12,74 +12,32 @@
           class="text-lg text-gray-600 mb-6"
           v-html="question.instruction"
         ></p>
-        <div
-          v-if="question.level"
-          class="inline-block px-3 py-1 rounded-full text-sm mb-4"
-          :class="{
-            'bg-green-100 text-green-700': question.level === 'easy',
-            'bg-yellow-100 text-yellow-700': question.level === 'medium',
-            'bg-red-100 text-red-700': question.level === 'hard',
-          }"
-        >
-          {{ getLevelText(question.level) }}
-        </div>
       </div>
 
-      <!-- Available Numbers (to select from) -->
+      <!-- Sortable Numbers -->
       <div class="bg-blue-50 rounded-xl p-6 mb-6">
-        <h4 class="text-lg text-blue-700 mb-4 text-center">Các số có sẵn:</h4>
-        <div class="flex flex-wrap justify-center gap-3">
-          <button
-            v-for="(number, index) in availableNumbers"
-            :key="`available-${number}-${index}`"
-            @click="selectNumber(number)"
-            :disabled="selectedNumbers.includes(number)"
-            :class="[
-              'w-16 h-16 rounded-xl border-2 flex items-center justify-center text-2xl transition-all duration-200',
-              selectedNumbers.includes(number)
-                ? 'border-gray-300 bg-gray-100 text-gray-400 cursor-not-allowed opacity-50'
-                : 'border-blue-300 bg-white text-blue-700 hover:border-blue-500 hover:scale-105 cursor-pointer shadow-sm',
-            ]"
+        <VueDraggable
+          v-model="sortedNumbers"
+          class="flex flex-wrap justify-center gap-3"
+          :animation="500"
+          ghost-class="ghost-item"
+          chosen-class="chosen-item"
+          drag-class="drag-item"
+          @end="handleDragEnd"
+          @change="handleDragChange"
+        >
+          <div
+            v-for="(number, index) in sortedNumbers"
+            :key="`number-${number}-${index}`"
+            class="number-item"
           >
             {{ number }}
-          </button>
-        </div>
-      </div>
-
-      <!-- Selected Numbers (in order) -->
-      <div class="bg-green-50 rounded-xl p-6 mb-6">
-        <h4 class="text-lg text-green-700 mb-4 text-center">
-          Thứ tự bạn đã chọn:
-        </h4>
-        <div class="flex flex-wrap justify-center gap-3 min-h-[80px]">
-          <div
-            v-for="(number, index) in selectedNumbers"
-            :key="`selected-${number}-${index}`"
-            class="w-16 h-16 rounded-xl bg-green-500 text-white flex items-center justify-center text-2xl shadow-lg relative"
-          >
-            {{ number }}
-            <span
-              class="absolute -top-2 -right-2 w-6 h-6 bg-green-600 rounded-full flex items-center justify-center text-xs"
-            >
-              {{ index + 1 }}
-            </span>
           </div>
-          <div
-            v-if="selectedNumbers.length === 0"
-            class="flex items-center justify-center text-gray-400 text-lg"
-          >
-            Chưa chọn số nào
-          </div>
-        </div>
+        </VueDraggable>
 
         <!-- Clear Button -->
-        <div v-if="selectedNumbers.length > 0" class="text-center mt-4">
-          <button
-            @click="clearSelection"
-            class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm"
-          >
-            Xóa và chọn lại
-          </button>
+        <div class="text-center mt-4">
+          <button @click="resetOrder" class="reset-button">Sắp xếp lại</button>
         </div>
       </div>
     </div>
@@ -88,6 +46,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
+import { VueDraggable } from 'vue-draggable-plus';
 
 const props = defineProps({
   question: Object,
@@ -96,88 +55,69 @@ const props = defineProps({
 
 const emit = defineEmits(['answer']);
 
-const selectedNumbers = ref(props.userAnswer || []);
-const shuffledNumbers = ref([]);
-
-const questionData = computed(() => {
-  return props.question.question_data ? props.question.question_data : {};
-});
+const sortedNumbers = ref([]);
 
 const questionOptions = computed(() => {
   return props.question.options || [];
 });
 
-const availableNumbers = computed(() => {
-  return shuffledNumbers.value.filter(
-    number => !selectedNumbers.value.includes(number)
-  );
-});
-
-const getLevelText = level => {
-  const levelMap = {
-    easy: 'Dễ',
-    medium: 'Trung bình',
-    hard: 'Khó',
-  };
-  return levelMap[level] || level;
-};
-
 const initializeNumbers = () => {
-  // Sử dụng question_options thay vì question_data.numbers để đảm bảo consistency
   const numbers = questionOptions.value
     .map(option => parseInt(option.content))
     .filter(num => !isNaN(num));
 
   if (numbers.length === 0) {
-    // Fallback: sử dụng question_data.numbers nếu không có options
-    const fallbackNumbers = questionData.value.numbers || [];
-    if (fallbackNumbers.length === 0) {
-      console.warn('No numbers found in question_options or question_data');
-      return;
+    return;
+  }
+
+  // Shuffle the numbers for display
+  sortedNumbers.value = [...numbers].sort(() => Math.random() - 0.5);
+
+  // Emit initial answer
+  emit('answer', props.question.id, [...sortedNumbers.value]);
+};
+
+// VueDraggablePlus event handlers
+const handleDragEnd = () => {
+  // Emit the new order whenever drag ends
+  emit('answer', props.question.id, [...sortedNumbers.value]);
+};
+
+const handleDragChange = () => {
+  // Emit the new order whenever the order changes
+  emit('answer', props.question.id, [...sortedNumbers.value]);
+};
+
+const resetOrder = () => {
+  initializeNumbers();
+};
+
+// Watch for question changes
+watch(
+  () => props.question,
+  newQuestion => {
+    if (newQuestion) {
+      // Check if we have a saved answer for this question
+      if (props.userAnswer && Array.isArray(props.userAnswer)) {
+        // Use the saved answer
+        sortedNumbers.value = [...props.userAnswer];
+      } else {
+        // Initialize new numbers only if no saved answer
+        initializeNumbers();
+      }
     }
-    shuffledNumbers.value = [...fallbackNumbers].sort(
-      () => Math.random() - 0.5
-    );
-  } else {
-    // Shuffle the numbers for display
-    shuffledNumbers.value = [...numbers].sort(() => Math.random() - 0.5);
-  }
-};
-
-const selectNumber = number => {
-  if (selectedNumbers.value.includes(number)) {
-    // Remove if already selected
-    const index = selectedNumbers.value.indexOf(number);
-    selectedNumbers.value.splice(index, 1);
-  } else {
-    // Add to selection
-    selectedNumbers.value.push(number);
-  }
-
-  emit('answer', props.question.id, [...selectedNumbers.value]);
-};
-
-const clearSelection = () => {
-  selectedNumbers.value = [];
-  emit('answer', props.question.id, []);
-};
+  },
+  { deep: true }
+);
 
 // Watch for external changes to userAnswer
 watch(
   () => props.userAnswer,
   newValue => {
-    selectedNumbers.value = newValue || [];
+    if (newValue && Array.isArray(newValue)) {
+      sortedNumbers.value = [...newValue];
+    }
   }
-);
-
-// Watch for question changes to re-initialize numbers
-watch(
-  () => props.question,
-  () => {
-    initializeNumbers();
-    selectedNumbers.value = [];
-  },
-  { deep: true }
 );
 
 // Initialize on mount
@@ -187,5 +127,83 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Add any additional styles if needed */
+/* Number item base styles */
+.number-item {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 1rem;
+  border: 2px solid #93c5fd;
+  background-color: white;
+  color: #1d4ed8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.25rem;
+  font-weight: 600;
+  cursor: default;
+  user-select: none;
+  position: relative;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.number-item:hover {
+  border-color: #3b82f6;
+  transform: scale(1.05);
+}
+
+.reset-button {
+  padding: 0.25rem 0.75rem;
+  background-color: #6b7280;
+  color: white;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.reset-button:hover {
+  background-color: #4b5563;
+  transform: scale(1.02);
+}
+
+/* Vuedraggable states */
+.ghost-item {
+  opacity: 0.4;
+  background-color: #f3f4f6;
+  border: 2px dashed #9ca3af;
+  transform: rotate(2deg) scale(0.95);
+}
+
+.chosen-item {
+  transform: scale(1.05);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  border-color: #3b82f6;
+  background-color: #dbeafe;
+}
+
+.drag-item {
+  transform: rotate(5deg) scale(1.1);
+  opacity: 0.8;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+  border-color: #ef4444;
+  background-color: #fef2f2;
+}
+
+/* Focus states for accessibility */
+.number-item:focus {
+  outline: none;
+  box-shadow:
+    0 0 0 2px #3b82f6,
+    0 0 0 4px rgba(59, 130, 246, 0.1);
+}
+
+/* Mobile optimizations */
+@media (max-width: 640px) {
+  .number-item {
+    width: 4.5rem;
+    height: 4.5rem;
+    font-size: 1.875rem;
+  }
+}
 </style>

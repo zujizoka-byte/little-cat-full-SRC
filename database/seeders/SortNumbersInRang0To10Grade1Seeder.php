@@ -8,7 +8,7 @@ use App\Models\QuestionOption;
 use App\Models\Quiz;
 use App\Models\Subject;
 
-class SortNumbersTestSeeder extends Seeder
+class SortNumbersInRang0To10Grade1Seeder extends Seeder
 {
     public function run(): void
     {
@@ -26,17 +26,15 @@ class SortNumbersTestSeeder extends Seeder
             $quiz = Quiz::create([
                 'title' => 'Sắp Xếp Số - Lớp 1',
                 'description' => 'Học cách sắp xếp các số theo thứ tự từ bé đến lớn hoặc từ lớn đến bé',
-                'topic' => 'Sắp xếp số',
                 'difficulty' => 1,
-                'time_limit' => 1200, // 20 phút cho 100 câu
-                'total_questions' => 100,
+                'time_limit' => 300, // 5 phút cho 5 câu
+                'total_questions' => 5,
                 'is_active' => true,
             ]);
         }
 
-        // Xóa các câu hỏi sort_numbers cũ của quiz này
-        $oldQuestionIds = Question::where('quiz_id', $quiz->id)
-            ->where('question_type', 'sort_numbers')
+        // Xóa TẤT CẢ các câu hỏi sort_numbers cũ của quiz này (không chỉ quiz_id = 10)
+        $oldQuestionIds = Question::where('question_type', 'sort_numbers')
             ->pluck('id');
 
         if ($oldQuestionIds->count() > 0) {
@@ -44,24 +42,41 @@ class SortNumbersTestSeeder extends Seeder
             QuestionOption::whereIn('question_id', $oldQuestionIds)->delete();
             // Sau đó xóa questions
             Question::whereIn('id', $oldQuestionIds)->delete();
+            $this->command->info("Deleted " . $oldQuestionIds->count() . " old sort_numbers questions");
         }
 
-        // Tạo 100 câu hỏi Sort Numbers với phạm vi 1-20, không trùng lặp
+        // Tạo 150 câu hỏi Sort Numbers: 75 câu asc, 75 câu desc
         $questions = [];
-        $usedSequences = []; // Lưu trữ các dãy số đã sử dụng
+        $usedQuestionKeys = []; // Lưu trữ các câu hỏi đã sử dụng (dãy số + thứ tự sắp xếp)
 
-        $questionCount = 0;
-        $maxAttempts = 1000; // Giới hạn số lần thử để tránh vòng lặp vô hạn
+        $ascCount = 0;
+        $descCount = 0;
+        $maxAttempts = 1000; // Tăng giới hạn số lần thử
         $attempts = 0;
 
-        while ($questionCount < 100 && $attempts < $maxAttempts) {
+        while (($ascCount < 75 || $descCount < 75) && $attempts < $maxAttempts) {
             $attempts++;
 
-            // Random loại sắp xếp (50% asc, 50% desc)
-            $sortOrder = rand(0, 1) ? 'asc' : 'desc';
-            $numbers = $this->generateUniqueSequence($usedSequences, 5, 1, 20);
+            // Xác định loại sắp xếp cần tạo
+            $sortOrder = '';
+            if ($ascCount < 75 && $descCount < 75) {
+                // Nếu cả hai loại đều chưa đủ, random
+                $sortOrder = rand(0, 1) ? 'asc' : 'desc';
+            } elseif ($ascCount < 75) {
+                $sortOrder = 'asc';
+            } else {
+                $sortOrder = 'desc';
+            }
 
-            if (!$numbers) continue; // Bỏ qua nếu không tạo được dãy unique
+            $numbers = $this->generateRandomNumbers(6, 0, 10);
+
+            // Tạo key duy nhất cho câu hỏi (dãy số + thứ tự sắp xếp)
+            $questionKey = $this->createQuestionKey($numbers, $sortOrder);
+
+            // Kiểm tra xem câu hỏi đã tồn tại chưa
+            if (in_array($questionKey, $usedQuestionKeys)) {
+                continue; // Bỏ qua nếu câu hỏi đã tồn tại
+            }
 
             $sortedNumbers = $numbers;
             if ($sortOrder === 'asc') {
@@ -71,13 +86,11 @@ class SortNumbersTestSeeder extends Seeder
             }
 
             // Tạo question text
-            $questionText = "Sắp xếp các số " . implode(', ', $numbers) . " theo thứ tự " .
-                          ($sortOrder === 'asc' ? 'từ bé đến lớn' : 'từ lớn đến bé');
+            $questionText = "Sắp xếp các số sau theo thứ tự " .
+                ($sortOrder === 'asc' ? 'từ bé đến lớn' : 'từ lớn đến bé');
 
             // Tạo instruction
-            $instruction = $sortOrder === 'asc'
-                ? 'Kéo thả các số để sắp xếp từ bé đến lớn'
-                : 'Kéo thả các số để sắp xếp từ lớn đến bé';
+            $instruction = 'Nhấn giữ để kéo thả và sắp xếp';
 
             // Xác định level dựa trên độ phức tạp
             $level = 'easy';
@@ -102,12 +115,20 @@ class SortNumbersTestSeeder extends Seeder
                 ],
                 'correct_answer' => ['value' => $sortedNumbers],
                 'points' => count($numbers),
-                'order_index' => $questionCount + 1,
+                'order_index' => count($questions) + 1,
                 'level' => $level,
                 'question_options' => $questionOptions
             ];
 
-            $questionCount++;
+            // Lưu key của câu hỏi đã sử dụng
+            $usedQuestionKeys[] = $questionKey;
+
+            // Tăng counter tương ứng
+            if ($sortOrder === 'asc') {
+                $ascCount++;
+            } else {
+                $descCount++;
+            }
         }
 
         foreach ($questions as $questionData) {
@@ -143,30 +164,19 @@ class SortNumbersTestSeeder extends Seeder
 
         // Validation cuối cùng: Kiểm tra tất cả questions
         $this->validateQuestionsConsistency($questions);
+        $this->validateNoDuplicateQuestions($questions);
+        $this->validateQuestionDistribution($questions);
 
         $this->command->info("Created Sort Numbers quiz with ID {$quiz->id} and " . count($questions) . " questions");
+        $this->command->info("Distribution: {$ascCount} ascending questions, {$descCount} descending questions");
     }
 
-    private function generateUniqueSequence(&$usedSequences, $count, $min, $max)
+    private function createQuestionKey($numbers, $sortOrder)
     {
-        $maxAttempts = 1000; // Giới hạn số lần thử để tránh vòng lặp vô hạn
-        $attempts = 0;
-
-        do {
-            $numbers = $this->generateRandomNumbers($count, $min, $max);
-            $sequenceKey = implode(',', $numbers);
-            $attempts++;
-
-            if ($attempts >= $maxAttempts) {
-                // Nếu không thể tạo dãy unique sau nhiều lần thử, trả về null
-                return null;
-            }
-        } while (in_array($sequenceKey, $usedSequences));
-
-        // Lưu dãy số đã sử dụng
-        $usedSequences[] = $sequenceKey;
-
-        return $numbers;
+        // Sắp xếp dãy số để tạo key nhất quán
+        $sortedNumbers = $numbers;
+        sort($sortedNumbers);
+        return implode(',', $sortedNumbers) . '|' . $sortOrder;
     }
 
     private function generateRandomNumbers($count, $min, $max)
@@ -236,6 +246,55 @@ class SortNumbersTestSeeder extends Seeder
             $this->command->error("Found " . count($inconsistentQuestions) . " inconsistent questions: " . implode(', ', $inconsistentQuestions));
         } else {
             $this->command->info("All questions are consistent between question_data.numbers and question_options");
+        }
+    }
+
+    private function validateNoDuplicateQuestions($questions)
+    {
+        $questionKeys = [];
+        $duplicateQuestions = [];
+
+        foreach ($questions as $index => $question) {
+            $numbers = $question['question_data']['numbers'] ?? [];
+            $sortOrder = $question['question_data']['sort_order'] ?? '';
+            $questionKey = $this->createQuestionKey($numbers, $sortOrder);
+
+            if (in_array($questionKey, $questionKeys)) {
+                $duplicateQuestions[] = $index + 1;
+            } else {
+                $questionKeys[] = $questionKey;
+            }
+        }
+
+        if (!empty($duplicateQuestions)) {
+            $this->command->error("Found " . count($duplicateQuestions) . " duplicate questions: " . implode(', ', $duplicateQuestions));
+        } else {
+            $this->command->info("No duplicate questions found - all " . count($questions) . " questions are unique");
+        }
+    }
+
+    private function validateQuestionDistribution($questions)
+    {
+        $ascCount = 0;
+        $descCount = 0;
+
+        foreach ($questions as $question) {
+            $sortOrder = $question['question_data']['sort_order'] ?? '';
+            if ($sortOrder === 'asc') {
+                $ascCount++;
+            } elseif ($sortOrder === 'desc') {
+                $descCount++;
+            }
+        }
+
+        $this->command->info("Question distribution validation:");
+        $this->command->info("- Ascending (từ bé đến lớn): {$ascCount}/75");
+        $this->command->info("- Descending (từ lớn đến bé): {$descCount}/75");
+
+        if ($ascCount !== 75 || $descCount !== 75) {
+            $this->command->error("Question distribution is incorrect! Expected 75 asc + 75 desc, got {$ascCount} asc + {$descCount} desc");
+        } else {
+            $this->command->info("Question distribution is correct: 75 ascending + 75 descending");
         }
     }
 
