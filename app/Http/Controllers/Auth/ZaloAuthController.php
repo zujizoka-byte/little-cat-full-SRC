@@ -17,6 +17,15 @@ class ZaloAuthController extends Controller
     {
         $cfg = config('services.zalo');
 
+        // Log configuration for debugging
+        Log::info('Zalo OAuth redirect started', [
+            'app_id' => $cfg['app_id'],
+            'redirect_uri' => $cfg['redirect_uri'],
+            'authorize_url' => $cfg['authorize_url'],
+            'request_url' => $request->fullUrl(),
+            'user_agent' => $request->userAgent(),
+        ]);
+
         $state = Str::random(32);
         $codeVerifier = $this->generateCodeVerifier();
         $codeChallenge = $this->generateCodeChallenge($codeVerifier);
@@ -24,15 +33,22 @@ class ZaloAuthController extends Controller
         Session::put('zalo_oauth_state', $state);
         Session::put('zalo_code_verifier', $codeVerifier);
 
-        $query = http_build_query([
+        $queryParams = [
             'app_id' => $cfg['app_id'],
             'redirect_uri' => $cfg['redirect_uri'],
             'state' => $state,
             'code_challenge' => $codeChallenge,
             'code_challenge_method' => 'S256',
-        ]);
+        ];
 
+        $query = http_build_query($queryParams);
         $authorizeUrl = $cfg['authorize_url'] . '?' . $query;
+
+        // Log the final URL being redirected to
+        Log::info('Zalo OAuth redirect URL', [
+            'authorize_url' => $authorizeUrl,
+            'query_params' => $queryParams,
+        ]);
 
         return redirect($authorizeUrl);
     }
@@ -40,6 +56,18 @@ class ZaloAuthController extends Controller
     public function callback()
     {
         $cfg = config('services.zalo');
+
+        // Log all incoming parameters for debugging
+        Log::info('Zalo OAuth callback received', [
+            'all_params' => request()->all(),
+            'state' => request('state'),
+            'code' => request('code'),
+            'error' => request('error'),
+            'error_code' => request('error_code'),
+            'error_description' => request('error_description'),
+            'redirect_uri' => $cfg['redirect_uri'],
+            'request_url' => request()->fullUrl(),
+        ]);
 
         $state = request('state');
         $savedState = Session::pull('zalo_oauth_state');
@@ -55,17 +83,35 @@ class ZaloAuthController extends Controller
         }
 
         // Exchange code for token
+        $tokenRequestData = [
+            'code' => $code,
+            'app_id' => $cfg['app_id'],
+            'grant_type' => 'authorization_code',
+            'code_verifier' => $codeVerifier,
+        ];
+
+        Log::info('Zalo token request', [
+            'token_url' => $cfg['token_url'],
+            'request_data' => $tokenRequestData,
+            'app_secret_length' => strlen($cfg['app_secret']),
+        ]);
+
         $tokenResp = Http::asForm()
             ->withHeaders(['secret_key' => $cfg['app_secret']])
-            ->post($cfg['token_url'], [
-                'code' => $code,
-                'app_id' => $cfg['app_id'],
-                'grant_type' => 'authorization_code',
-                'code_verifier' => $codeVerifier,
-            ]);
+            ->post($cfg['token_url'], $tokenRequestData);
+
+        Log::info('Zalo token response', [
+            'status' => $tokenResp->status(),
+            'headers' => $tokenResp->headers(),
+            'body' => $tokenResp->body(),
+        ]);
 
         if (!$tokenResp->ok()) {
-            Log::error('Zalo token error', ['body' => $tokenResp->body()]);
+            Log::error('Zalo token error', [
+                'status' => $tokenResp->status(),
+                'body' => $tokenResp->body(),
+                'headers' => $tokenResp->headers(),
+            ]);
             abort(400, 'Zalo token request failed');
         }
 
@@ -77,12 +123,30 @@ class ZaloAuthController extends Controller
         }
 
         // Fetch user profile
-        $me = Http::get($cfg['me_url'], [
+        $profileRequestData = [
             'access_token' => $accessToken,
             'fields' => 'id,name,picture',
+        ];
+
+        Log::info('Zalo profile request', [
+            'me_url' => $cfg['me_url'],
+            'request_data' => $profileRequestData,
+        ]);
+
+        $me = Http::get($cfg['me_url'], $profileRequestData);
+
+        Log::info('Zalo profile response', [
+            'status' => $me->status(),
+            'headers' => $me->headers(),
+            'body' => $me->body(),
         ]);
 
         if (!$me->ok()) {
+            Log::error('Zalo profile error', [
+                'status' => $me->status(),
+                'body' => $me->body(),
+                'headers' => $me->headers(),
+            ]);
             abort(400, 'Zalo profile request failed');
         }
 
@@ -91,7 +155,17 @@ class ZaloAuthController extends Controller
         $name = $profile['name'] ?? 'Zalo User';
         $avatar = data_get($profile, 'picture.data.url');
 
+        Log::info('Zalo profile data', [
+            'zalo_id' => $zaloId,
+            'name' => $name,
+            'avatar' => $avatar,
+            'full_profile' => $profile,
+        ]);
+
         if (!$zaloId) {
+            Log::error('Invalid Zalo profile - missing ID', [
+                'profile' => $profile,
+            ]);
             abort(400, 'Invalid Zalo profile');
         }
 
@@ -99,11 +173,23 @@ class ZaloAuthController extends Controller
         $user = User::where('zalo_id', $zaloId)->first();
 
         if (!$user) {
+            Log::info('Creating new Zalo user', [
+                'zalo_id' => $zaloId,
+                'name' => $name,
+                'email' => $zaloId.'@from.zalo',
+            ]);
+
             $user = User::create([
                 'zalo_id' => $zaloId,
                 'name' => $name,
                 'email' => $zaloId.'@from.zalo', // synthetic email
                 'password' => Str::random(32),
+            ]);
+        } else {
+            Log::info('Found existing Zalo user', [
+                'user_id' => $user->id,
+                'zalo_id' => $zaloId,
+                'name' => $name,
             ]);
         }
 
@@ -112,6 +198,12 @@ class ZaloAuthController extends Controller
         ]);
 
         Auth::login($user, true);
+
+        Log::info('Zalo OAuth completed successfully', [
+            'user_id' => $user->id,
+            'zalo_id' => $zaloId,
+            'name' => $name,
+        ]);
 
         return redirect()->intended('/');
     }
