@@ -58,12 +58,15 @@ class MatchedGroupQuestionController extends Controller
      */
     public function store(Request $request)
     {
+        // Force content_type to 'text' for matched_group questions
+        $request->merge(['content_type' => 'text']);
+
         $validator = Validator::make($request->all(), [
             'subject_id' => 'required|exists:subjects,id',
             'quiz_id' => 'required|exists:quizzes,id',
             'question_text' => 'required|string|max:1000',
             'instruction' => 'nullable|string|max:1000',
-            'content_type' => 'required|in:text,image',
+            'content_type' => 'required|in:text',
             'words' => 'required|array|min:1',
             'words.*' => 'required|string|max:50',
             'groups' => 'required|array|min:1',
@@ -188,12 +191,15 @@ class MatchedGroupQuestionController extends Controller
             abort(404, 'Loại câu hỏi không hợp lệ');
         }
 
+        // Force content_type to 'text' for matched_group questions
+        $request->merge(['content_type' => 'text']);
+
         $validator = Validator::make($request->all(), [
             'subject_id' => 'required|exists:subjects,id',
             'quiz_id' => 'required|exists:quizzes,id',
             'question_text' => 'required|string|max:1000',
             'instruction' => 'nullable|string|max:1000',
-            'content_type' => 'required|in:text,image',
+            'content_type' => 'required|in:text',
             'words' => 'required|array|min:1',
             'words.*' => 'required|string|max:50',
             'groups' => 'required|array|min:1',
