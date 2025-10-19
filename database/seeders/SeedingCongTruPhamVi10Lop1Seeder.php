@@ -38,7 +38,7 @@ class SeedingCongTruPhamVi10Lop1Seeder extends Seeder
             $usedQuestions[] = $questionText;
             $questions[] = [
                 'text' => $questionText,
-                'instruction' => 'Hãy điền đáp án đúng',
+                'instruction' => 'Hãy điền đáp án đúng vào chỗ trống bên dưới',
                 'correct_answer' => [[]],
                 'points' => 1,
                 'order_index' => $questionIndex++,
@@ -65,7 +65,7 @@ class SeedingCongTruPhamVi10Lop1Seeder extends Seeder
             $usedQuestions[] = $questionText;
             $questions[] = [
                 'text' => $questionText,
-                'instruction' => 'Hãy điền đáp án đúng',
+                'instruction' => 'Hãy điền đáp án đúng vào chỗ trống bên dưới',
                 'correct_answer' => [[]],
                 'points' => 1,
                 'order_index' => $questionIndex++,
@@ -92,7 +92,7 @@ class SeedingCongTruPhamVi10Lop1Seeder extends Seeder
             $usedQuestions[] = $questionText;
             $questions[] = [
                 'text' => $questionText,
-                'instruction' => 'Hãy điền đáp án đúng',
+                'instruction' => 'Hãy điền đáp án đúng vào chỗ trống bên dưới',
                 'correct_answer' => [[]],
                 'points' => 1,
                 'order_index' => $questionIndex++,
@@ -119,7 +119,7 @@ class SeedingCongTruPhamVi10Lop1Seeder extends Seeder
             $usedQuestions[] = $questionText;
             $questions[] = [
                 'text' => $questionText,
-                'instruction' => 'Hãy điền đáp án đúng',
+                'instruction' => 'Hãy điền đáp án đúng vào chỗ trống bên dưới',
                 'correct_answer' => [[]],
                 'points' => 1,
                 'order_index' => $questionIndex++,
@@ -146,7 +146,7 @@ class SeedingCongTruPhamVi10Lop1Seeder extends Seeder
             $usedQuestions[] = $questionText;
             $questions[] = [
                 'text' => $questionText,
-                'instruction' => 'Hãy điền đáp án đúng',
+                'instruction' => 'Hãy điền đáp án đúng vào chỗ trống bên dưới',
                 'correct_answer' => [[]],
                 'points' => 1,
                 'order_index' => $questionIndex++,
@@ -173,7 +173,7 @@ class SeedingCongTruPhamVi10Lop1Seeder extends Seeder
             $usedQuestions[] = $questionText;
             $questions[] = [
                 'text' => $questionText,
-                'instruction' => 'Hãy điền đáp án đúng vào chỗ trống bên dưới',
+                'instruction' => 'Hãy điền đáp án đúng vào chỗ trống bên dưới vào chỗ trống bên dưới',
                 'correct_answer' => [[]],
                 'points' => 1,
                 'order_index' => $questionIndex++,
