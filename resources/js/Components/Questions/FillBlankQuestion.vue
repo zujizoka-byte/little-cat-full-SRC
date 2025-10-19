@@ -6,7 +6,7 @@
       v-html="question.instruction"
     ></p>
     <div class="text-left mb-8">
-      <div class="text-2xl text-gray-800 mb-6 question-content">
+      <div class="text-3xl text-gray-800 mb-6 question-content">
         <span v-for="(part, index) in questionParts" :key="index">
           <span v-if="part.type === 'text'" v-html="part.content"></span>
           <input
@@ -147,15 +147,16 @@ input[type='number'] {
   border: 1px solid #d1d5db;
   border-radius: 0px;
   padding: 2px 4px 2px 4px;
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   font-weight: bold;
   line-height: 1.2;
   background-color: white;
   transition: border-color 0.2s ease;
-  min-width: 60px;
-  max-width: 100px;
+  min-width: 75px;
+  max-width: 120px;
   width: auto;
   margin: 0 4px;
+  min-height: 45px;
   text-align: center;
   vertical-align: middle;
   display: inline-block !important;
