@@ -24,7 +24,18 @@ class ZaloAuthController extends Controller
             'authorize_url' => $cfg['authorize_url'],
             'request_url' => $request->fullUrl(),
             'user_agent' => $request->userAgent(),
+            'env_redirect_uri' => env('ZALO_REDIRECT_URI'),
+            'config_redirect_uri' => config('services.zalo.redirect_uri'),
         ]);
+
+        // Validate redirect_uri
+        if (empty($cfg['redirect_uri'])) {
+            Log::error('Zalo OAuth redirect_uri is empty', [
+                'config' => $cfg,
+                'env_redirect_uri' => env('ZALO_REDIRECT_URI'),
+            ]);
+            abort(500, 'Zalo redirect URI is not configured');
+        }
 
         $state = Str::random(32);
         $codeVerifier = $this->generateCodeVerifier();
