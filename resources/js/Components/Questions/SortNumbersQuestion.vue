@@ -34,11 +34,6 @@
             {{ number }}
           </div>
         </VueDraggable>
-
-        <!-- Clear Button -->
-        <div class="text-center mt-4">
-          <button @click="resetOrder" class="reset-button">Sắp xếp lại</button>
-        </div>
       </div>
     </div>
   </div>
@@ -86,10 +81,6 @@ const handleDragEnd = () => {
 const handleDragChange = () => {
   // Emit the new order whenever the order changes
   emit('answer', props.question.id, [...sortedNumbers.value]);
-};
-
-const resetOrder = () => {
-  initializeNumbers();
 };
 
 // Watch for question changes
