@@ -94,7 +94,7 @@ const selectedOptions = computed(() => {
 
   // Handle single selected option ID
   if (typeof answerData === 'string' || typeof answerData === 'number') {
-    const selectedOption = options.value.find(option => {
+    const selectedOption = options.find(option => {
       return (
         option.id == answerData ||
         String(option.id) === String(answerData) ||

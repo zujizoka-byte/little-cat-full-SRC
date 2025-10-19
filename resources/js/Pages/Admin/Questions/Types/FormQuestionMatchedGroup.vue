@@ -173,37 +173,7 @@
         </div>
       </div>
 
-      <!-- Content Type -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-2">
-          Loại nội dung <span class="text-red-500">*</span>
-        </label>
-        <div class="flex space-x-4">
-          <label class="flex items-center">
-            <input
-              v-model="form.content_type"
-              type="radio"
-              value="text"
-              class="mr-2"
-            />
-            Văn bản
-          </label>
-          <label class="flex items-center">
-            <input
-              v-model="form.content_type"
-              type="radio"
-              value="image"
-              class="mr-2"
-            />
-            Hình ảnh
-          </label>
-        </div>
-        <div v-if="errors.content_type" class="text-red-500 text-sm mt-1">
-          {{ errors.content_type }}
-        </div>
-      </div>
-
-      <!-- Question Text -->
+      <!-- Question Text with QuillEditor -->
       <div>
         <label
           for="question_text"
@@ -211,14 +181,11 @@
         >
           Nội dung câu hỏi <span class="text-red-500">*</span>
         </label>
-        <textarea
-          id="question_text"
+        <QuillEditor
           v-model="form.question_text"
-          rows="3"
-          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           placeholder="Nhập nội dung câu hỏi..."
-          required
-        ></textarea>
+          height="200px"
+        />
         <div v-if="errors.question_text" class="text-red-500 text-sm mt-1">
           {{ errors.question_text }}
         </div>
@@ -474,10 +441,11 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AdminLayout from '@/Components/Layouts/Admin/AdminLayout.vue';
+import QuillEditor from '@/Components/QuillEditor.vue';
 
 const props = defineProps({
   subjects: Array,
@@ -499,7 +467,6 @@ const form = useForm({
   quiz_id: props.question?.quiz_id || '',
   question_text: props.question?.question_text || '',
   instruction: props.question?.instruction || '',
-  content_type: props.question?.content_type || 'text',
   words: props.question?.question_data?.words || [''],
   groups: props.question?.question_data?.groups || [
     {
@@ -605,6 +572,13 @@ const submitForm = () => {
       group.id = `group_${index + 1}`;
     }
   });
+
+  // Ensure question_text is not empty
+  if (!form.question_text || form.question_text.trim() === '') {
+    alert('Vui lòng nhập nội dung câu hỏi');
+    isSubmitting.value = false;
+    return;
+  }
 
   if (props.isEdit) {
     form.put(route('admin.questions.update.matched_group', props.question.id), {

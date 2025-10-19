@@ -76,4 +76,16 @@ class Question extends Model
 
         return null;
     }
+
+    public function getInstructionAttribute($value)
+    {
+        $result = match($value) {
+            '<p><br></p>' => null,
+            '<p></p>' => null,
+            '<p> </p>' => null,
+            default => $value,
+        };
+
+        return $result;
+    }
 }

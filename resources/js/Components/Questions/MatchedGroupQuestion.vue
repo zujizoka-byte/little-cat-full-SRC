@@ -26,7 +26,16 @@
     </div>
 
     <!-- Words to drag -->
-    <div class="mb-8">
+    <div
+      class="mb-8"
+      @dragover="handleDragOver"
+      @dragleave="handleDragLeave"
+      @drop="handleDropToAvailable"
+      :class="{
+        'bg-green-50 border-2 border-dashed border-green-400 rounded-lg p-4':
+          isDragOver === 'available',
+      }"
+    >
       <div class="flex flex-wrap gap-3 justify-center">
         <div
           v-for="word in getAvailableWords()"
@@ -34,7 +43,7 @@
           :draggable="true"
           @dragstart="handleDragStart($event, word)"
           @dragend="handleDragEnd"
-          class="px-4 py-2 bg-blue-100 text-blue-800 rounded-lg cursor-move hover:bg-blue-200 transition-colors duration-200 select-none border-2 border-dashed border-blue-300"
+          class="px-3 py-1 bg-blue-100 text-blue-800 rounded-lg cursor-move hover:bg-blue-200 transition-colors duration-200 select-none border-2 border-dashed border-blue-300 text-2xl"
         >
           {{ word }}
         </div>
@@ -46,14 +55,16 @@
       <fieldset
         v-for="group in groups"
         :key="group.id"
+        :data-group-id="group.id"
         @dragover="handleDragOver"
+        @dragleave="handleDragLeave"
         @drop="handleDrop($event, group)"
         class="min-h-40 p-4 border-2 border-solid border-gray-300 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors duration-200"
         :class="{
           'border-primary-bg-color bg-blue-50': isDragOver === group.id,
         }"
       >
-        <legend class="text-xl font-medium text-gray-700 px-2">
+        <legend class="text-2xl font-medium text-gray-700 px-2">
           {{ group.name }}
         </legend>
 
@@ -62,12 +73,15 @@
           <div
             v-for="word in getWordsInGroup(group.id)"
             :key="`${group.id}-${word}`"
+            :draggable="true"
+            @dragstart="handleWordDragStart($event, word, group.id)"
+            @dragend="handleDragEnd"
             @click="removeWordFromGroup(word)"
-            class="px-4 py-2 bg-blue-100 text-blue-800 rounded-lg cursor-pointer hover:bg-blue-200 transition-colors duration-200 select-none relative group flex-shrink-0 border-2 border-dashed border-blue-300"
+            class="px-3 py-1 bg-blue-100 text-blue-800 rounded-lg cursor-move hover:bg-blue-200 transition-colors duration-200 select-none relative group flex-shrink-0 border-2 border-dashed border-blue-300 text-2xl"
           >
             {{ word }}
             <span
-              class="ml-1 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+              class="ml-1 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
               >×</span
             >
           </div>
@@ -127,6 +141,26 @@ const getWordsInGroup = groupId => {
 const handleDragStart = (event, word) => {
   event.dataTransfer.effectAllowed = 'move';
   event.dataTransfer.setData('text/plain', word);
+  event.dataTransfer.setData(
+    'application/json',
+    JSON.stringify({
+      word: word,
+      source: 'available',
+    })
+  );
+};
+
+const handleWordDragStart = (event, word, currentGroupId) => {
+  event.dataTransfer.effectAllowed = 'move';
+  event.dataTransfer.setData('text/plain', word);
+  event.dataTransfer.setData(
+    'application/json',
+    JSON.stringify({
+      word: word,
+      source: 'group',
+      currentGroupId: currentGroupId,
+    })
+  );
 };
 
 const handleDragEnd = () => {
@@ -136,23 +170,96 @@ const handleDragEnd = () => {
 const handleDragOver = event => {
   event.preventDefault();
   event.dataTransfer.dropEffect = 'move';
+
+  // Check if it's the available area
+  if (
+    event.currentTarget.classList.contains('mb-8') &&
+    !event.currentTarget.querySelector('fieldset')
+  ) {
+    isDragOver.value = 'available';
+  } else {
+    // Find the fieldset element
+    const fieldset = event.currentTarget;
+    const groupId = fieldset.getAttribute('data-group-id');
+    if (groupId) {
+      isDragOver.value = parseInt(groupId);
+    }
+  }
 };
 
-const handleDrop = (event, group) => {
+const handleDragLeave = event => {
+  // Only clear if we're leaving the fieldset entirely (not just moving between child elements)
+  if (!event.currentTarget.contains(event.relatedTarget)) {
+    isDragOver.value = null;
+  }
+};
+
+const handleDrop = (event, targetGroup) => {
   event.preventDefault();
   const word = event.dataTransfer.getData('text/plain');
+  const dragData = event.dataTransfer.getData('application/json');
 
-  if (word && availableWords.value.includes(word) && !isWordPlaced(word)) {
+  let sourceInfo = null;
+  try {
+    sourceInfo = JSON.parse(dragData);
+  } catch (e) {
+    // Fallback for old data format
+    sourceInfo = { word: word, source: 'available' };
+  }
+
+  if (word) {
     // Create new object to ensure reactivity
     const newWordToGroup = { ...wordToGroup.value };
 
-    // Add word to new group
-    newWordToGroup[word] = group.id;
+    if (
+      sourceInfo.source === 'group' &&
+      sourceInfo.currentGroupId === targetGroup.id
+    ) {
+      // Dropping on the same group, do nothing
+      isDragOver.value = null;
+      return;
+    }
+
+    if (sourceInfo.source === 'group') {
+      // Moving from one group to another
+      newWordToGroup[word] = targetGroup.id;
+    } else if (
+      sourceInfo.source === 'available' &&
+      availableWords.value.includes(word) &&
+      !isWordPlaced(word)
+    ) {
+      // Adding new word from available words
+      newWordToGroup[word] = targetGroup.id;
+    }
 
     // Update reactive data
     wordToGroup.value = newWordToGroup;
 
     // Emit answer
+    emitAnswer();
+  }
+
+  isDragOver.value = null;
+};
+
+const handleDropToAvailable = event => {
+  event.preventDefault();
+  const word = event.dataTransfer.getData('text/plain');
+  const dragData = event.dataTransfer.getData('application/json');
+
+  let sourceInfo = null;
+  try {
+    sourceInfo = JSON.parse(dragData);
+  } catch (e) {
+    // Fallback for old data format
+    sourceInfo = { word: word, source: 'available' };
+  }
+
+  if (word && sourceInfo.source === 'group') {
+    // Remove word from group (move back to available)
+    const newWordToGroup = { ...wordToGroup.value };
+    delete newWordToGroup[word];
+    wordToGroup.value = newWordToGroup;
     emitAnswer();
   }
 
