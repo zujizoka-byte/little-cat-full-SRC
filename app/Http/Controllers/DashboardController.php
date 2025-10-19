@@ -16,6 +16,7 @@ class DashboardController extends Controller
             ->with(['questions' => function ($query) {
                 $query->inRandomOrder();
             }, 'topic', 'subject'])
+            ->orderBy('id', 'desc')
             ->get();
 
         // Get statistics for the report if user is authenticated

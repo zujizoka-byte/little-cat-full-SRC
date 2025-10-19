@@ -8,7 +8,7 @@ use App\Models\Quiz;
 use App\Models\QuestionOption;
 use App\Models\Subject;
 
-class FillBlankTestSeeder extends Seeder
+class SeedingCongTruPhamVi10Lop1Seeder extends Seeder
 {
     /**
      * Generate 150 fill blank questions
@@ -173,7 +173,7 @@ class FillBlankTestSeeder extends Seeder
             $usedQuestions[] = $questionText;
             $questions[] = [
                 'text' => $questionText,
-                'instruction' => 'Hãy điền đáp án đúng',
+                'instruction' => 'Hãy điền đáp án đúng vào chỗ trống bên dưới',
                 'correct_answer' => [[]],
                 'points' => 1,
                 'order_index' => $questionIndex++,
@@ -209,16 +209,11 @@ class FillBlankTestSeeder extends Seeder
         }
 
         // Tìm quiz có ID = 2 hoặc tạo mới
-        $quiz = Quiz::find(2);
+        $quiz = Quiz::find(24);
 
         if (!$quiz) {
-            $quiz = Quiz::create([
-                'title' => 'Fill Blank Test Quiz',
-                'difficulty' => 1,
-                'time_limit' => 30,
-                'total_questions' => 150,
-                'is_active' => true,
-            ]);
+            $this->command->error('Quiz "Math Grade 1 Fill Blank Test" not found. Please run QuizSeeder first.');
+            return;
         }
 
         // Xóa các câu hỏi fill_blank cũ của quiz này
