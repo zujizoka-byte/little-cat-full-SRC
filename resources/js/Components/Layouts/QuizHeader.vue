@@ -146,7 +146,7 @@
                   class="text-normal text-gray-500 truncate max-w-md lg:max-w-lg xl:max-w-xl"
                 >
                   {{ quiz.subject?.name }}
-                  Đề thi trạng nguyên tiếng việt năm 2025 - 2026
+                  {{ quiz.topic?.name ?? '' }}
                 </p>
               </div>
             </div>

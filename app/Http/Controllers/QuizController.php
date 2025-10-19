@@ -27,7 +27,7 @@ class QuizController extends Controller
             ->get();
 
         return Inertia::render('Quiz/Show', [
-            'quiz' => $quiz,
+            'quiz' => $quiz->load('topic', 'subject'),
             'questions' => $questions,
         ]);
     }
@@ -54,7 +54,7 @@ class QuizController extends Controller
         ]);
 
         return Inertia::render('Quiz/Start', [
-            'quiz' => $quiz->load('questions'),
+            'quiz' => $quiz->load('questions', 'topic', 'subject'),
             'questions' => $questions,
             'attempt' => $attempt,
         ]);

@@ -220,8 +220,6 @@ const user = page.props.auth?.user || null;
 
 // Computed property for user avatar
 const userAvatar = computed(() => {
-  console.log('User profile', user);
-
   if (user?.avatar) {
     return user.avatar;
   }
