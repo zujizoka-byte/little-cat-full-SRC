@@ -19,7 +19,7 @@ class AdminUserSeeder extends Seeder
             [
                 'name' => 'Admin',
                 'email' => 'admin@example.com',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make('123@123a'),
                 'type' => User::TYPE_ADMIN, // 3
                 'phone' => '0123456789',
                 'province_id' => 1,
@@ -33,7 +33,7 @@ class AdminUserSeeder extends Seeder
             [
                 'name' => 'Member User',
                 'email' => 'member@example.com',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make('123@123a'),
                 'type' => User::TYPE_MEMBER, // 1
                 'phone' => '0987654321',
                 'province_id' => 1,
@@ -47,7 +47,7 @@ class AdminUserSeeder extends Seeder
             [
                 'name' => 'Parent User',
                 'email' => 'parent@example.com',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make('123@123a'),
                 'type' => User::TYPE_PARENT, // 2
                 'phone' => '0369852147',
                 'province_id' => 1,

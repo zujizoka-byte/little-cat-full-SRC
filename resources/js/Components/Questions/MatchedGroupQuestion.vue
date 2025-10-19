@@ -180,6 +180,9 @@ const emitAnswer = () => {
 const loadExistingAnswer = () => {
   if (props.userAnswer && typeof props.userAnswer === 'object') {
     wordToGroup.value = { ...props.userAnswer };
+  } else {
+    // Reset to empty object when no answer exists
+    wordToGroup.value = {};
   }
 };
 
