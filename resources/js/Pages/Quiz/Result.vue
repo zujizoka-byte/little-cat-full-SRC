@@ -63,7 +63,11 @@
             v-for="(userAnswer, index) in attempt.user_answers"
             :key="userAnswer.id"
             class="border rounded-lg p-4"
-            :class="userAnswer.is_correct ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'"
+            :class="
+              userAnswer.is_correct
+                ? 'bg-green-50 border-green-200'
+                : 'bg-red-50 border-red-200'
+            "
           >
             <div class="flex items-start justify-between">
               <div class="flex-1">
@@ -73,7 +77,11 @@
                   </span>
                   <span
                     class="px-3 py-1 rounded-full text-sm font-medium"
-                    :class="userAnswer.is_correct ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+                    :class="
+                      userAnswer.is_correct
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-red-100 text-red-800'
+                    "
                   >
                     {{ userAnswer.is_correct ? '✅ Đúng' : '❌ Sai' }}
                   </span>
@@ -83,12 +91,27 @@
                 </div>
 
                 <div class="text-gray-700 mb-2">
-                  {{ userAnswer.question.question_text }}
+                  <div
+                    v-if="userAnswer.question.question_type === 'fill_blank'"
+                    v-html="
+                      formatFillBlankQuestion(
+                        userAnswer.question,
+                        userAnswer.answer_data,
+                        userAnswer.is_correct
+                      )
+                    "
+                  ></div>
+                  <div v-else>{{ userAnswer.question.question_text }}</div>
                 </div>
 
-                <div class="text-sm">
+                <div
+                  v-if="userAnswer.question.question_type !== 'fill_blank'"
+                  class="text-sm"
+                >
                   <span class="text-gray-600">Câu trả lời của bạn: </span>
-                  <span class="font-semibold">{{ formatAnswer(userAnswer.answer_data) }}</span>
+                  <span class="font-semibold">{{
+                    formatAnswer(userAnswer.answer_data)
+                  }}</span>
                 </div>
 
                 <div v-if="!userAnswer.is_correct" class="text-sm mt-1">
@@ -133,65 +156,94 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { Link } from '@inertiajs/vue3'
-import { route } from 'ziggy-js'
-import Header from '@/Components/Layouts/Header.vue'
+import { computed } from 'vue';
+import { Link } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
+import Header from '@/Components/Layouts/Header.vue';
 
 const props = defineProps({
   quiz: Object,
   attempt: Object,
   auth: Object,
-})
+});
 
 const scorePercentage = computed(() => {
-  if (props.attempt.total_questions === 0) return 0
-  return Math.round((props.attempt.score / props.attempt.total_questions) * 100)
-})
+  if (props.attempt.total_questions === 0) return 0;
+  return Math.round(
+    (props.attempt.score / props.attempt.total_questions) * 100
+  );
+});
 
 const getResultTitle = () => {
-  const percentage = scorePercentage.value
-  if (percentage >= 90) return 'Xuất sắc! 🌟'
-  if (percentage >= 80) return 'Tuyệt vời! 🎉'
-  if (percentage >= 70) return 'Tốt lắm! 👍'
-  if (percentage >= 60) return 'Khá ổn! 😊'
-  if (percentage >= 50) return 'Cần cố gắng thêm! 💪'
-  return 'Hãy thử lại nhé! 🔄'
-}
+  const percentage = scorePercentage.value;
+  if (percentage >= 90) return 'Xuất sắc! 🌟';
+  if (percentage >= 80) return 'Tuyệt vời! 🎉';
+  if (percentage >= 70) return 'Tốt lắm! 👍';
+  if (percentage >= 60) return 'Khá ổn! 😊';
+  if (percentage >= 50) return 'Cần cố gắng thêm! 💪';
+  return 'Hãy thử lại nhé! 🔄';
+};
 
-const formatTime = (seconds) => {
-  if (!seconds) return '0:00'
-  const minutes = Math.floor(seconds / 60)
-  const remainingSeconds = seconds % 60
-  return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`
-}
+const formatTime = seconds => {
+  if (!seconds) return '0:00';
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+  return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+};
 
-const formatDateTime = (dateTime) => {
-  if (!dateTime) return ''
-  const date = new Date(dateTime)
+const formatDateTime = dateTime => {
+  if (!dateTime) return '';
+  const date = new Date(dateTime);
   return date.toLocaleString('vi-VN', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
-    minute: '2-digit'
-  })
-}
+    minute: '2-digit',
+  });
+};
 
-const formatAnswer = (answerData) => {
-  if (answerData === null || answerData === undefined) return 'Chưa trả lời'
+const formatAnswer = answerData => {
+  if (answerData === null || answerData === undefined) return 'Chưa trả lời';
   if (typeof answerData === 'object') {
-    return JSON.stringify(answerData)
+    return JSON.stringify(answerData);
   }
-  return String(answerData)
-}
+  return String(answerData);
+};
 
-const formatCorrectAnswer = (question) => {
+const formatCorrectAnswer = question => {
   if (question.correct_answer && question.correct_answer.value) {
-    return question.correct_answer.value
+    return question.correct_answer.value;
   }
-  return 'Không có đáp án'
-}
+  return 'Không có đáp án';
+};
+
+const formatFillBlankQuestion = (question, userAnswer, isCorrect) => {
+  if (!question.question_text) return '';
+
+  let questionText = question.question_text;
+
+  // Nếu userAnswer là array (multiple blanks)
+  if (Array.isArray(userAnswer)) {
+    let inputIndex = 0;
+    questionText = questionText.replace(/___/g, () => {
+      const answer = userAnswer[inputIndex] || 'Chưa trả lời';
+      const color = isCorrect ? 'rgb(34, 197, 94)' : 'red';
+      inputIndex++;
+      return `<span style="color: ${color}; font-weight: bold; background-color: rgba(0,0,0,0.1); padding: 2px 6px; border-radius: 4px; margin: 0 2px; display: inline-block;">${answer}</span>`;
+    });
+  } else {
+    // Single answer hoặc string
+    const answer = userAnswer || 'Chưa trả lời';
+    const color = isCorrect ? 'rgb(34, 197, 94)' : 'red';
+    questionText = questionText.replace(
+      /___/g,
+      `<span style="color: ${color}; font-weight: bold; background-color: rgba(0,0,0,0.1); padding: 2px 6px; border-radius: 4px; margin: 0 2px; display: inline-block;">${answer}</span>`
+    );
+  }
+
+  return questionText;
+};
 </script>
 
 <style scoped>

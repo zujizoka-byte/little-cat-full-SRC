@@ -181,6 +181,7 @@ import MatchedGroupResult from '@/Components/QuizResults/MatchedGroupResult.vue'
 import MultipleChoiceResult from '@/Components/QuizResults/MultipleChoiceResult.vue';
 import MatchingResult from '@/Components/QuizResults/MatchingResult.vue';
 import TrueFalseResult from '@/Components/QuizResults/TrueFalseResult.vue';
+import FillBlankResult from '@/Components/QuizResults/FillBlankResult.vue';
 import DefaultResult from '@/Components/QuizResults/DefaultResult.vue';
 
 const props = defineProps({
@@ -245,6 +246,7 @@ const getResultComponent = questionType => {
     multiple_choice: MultipleChoiceResult,
     matching: MatchingResult,
     true_false: TrueFalseResult,
+    fill_blank: FillBlankResult,
   };
   return components[questionType] || DefaultResult;
 };
