@@ -11,7 +11,7 @@ use App\Models\Subject;
 class FillBlankTestSeeder extends Seeder
 {
     /**
-     * Generate 100 fill blank questions
+     * Generate 150 fill blank questions
      */
     private function generateFillBlankQuestions()
     {
@@ -21,18 +21,25 @@ class FillBlankTestSeeder extends Seeder
 
         // 1. Input sau dấu bằng - Phép cộng (25 câu)
         for ($i = 0; $i < 25; $i++) {
+            $attempts = 0;
             do {
                 $leftNumber = rand(1, 9);
                 $rightNumber = rand(1, 9);
                 $result = $leftNumber + $rightNumber;
                 $questionText = $leftNumber . ' + ' . $rightNumber . ' = ___';
-            } while (in_array($questionText, $usedQuestions) || $result > 10);
+                $attempts++;
+            } while ((in_array($questionText, $usedQuestions) || $result > 10) && $attempts < 100);
+
+            if ($attempts >= 100) {
+                $this->command->warn("Could not generate unique question for addition after equals. Skipping...");
+                continue;
+            }
 
             $usedQuestions[] = $questionText;
             $questions[] = [
                 'text' => $questionText,
                 'instruction' => 'Hãy điền đáp án đúng',
-                'correct_answer' => ['value' => (string)$result],
+                'correct_answer' => [[]],
                 'points' => 1,
                 'order_index' => $questionIndex++,
                 'question_options' => $this->createFillBlankOptions($result, 'after_equals')
@@ -41,98 +48,133 @@ class FillBlankTestSeeder extends Seeder
 
         // 2. Input sau dấu bằng - Phép trừ (25 câu)
         for ($i = 0; $i < 25; $i++) {
+            $attempts = 0;
             do {
                 $leftNumber = rand(1, 10);
                 $rightNumber = rand(1, $leftNumber); // Đảm bảo rightNumber <= leftNumber
                 $result = $leftNumber - $rightNumber;
                 $questionText = $leftNumber . ' - ' . $rightNumber . ' = ___';
-            } while (in_array($questionText, $usedQuestions) || $result > 10);
+                $attempts++;
+            } while ((in_array($questionText, $usedQuestions) || $result > 10) && $attempts < 100);
+
+            if ($attempts >= 100) {
+                $this->command->warn("Could not generate unique question for subtraction after equals. Skipping...");
+                continue;
+            }
 
             $usedQuestions[] = $questionText;
             $questions[] = [
                 'text' => $questionText,
                 'instruction' => 'Hãy điền đáp án đúng',
-                'correct_answer' => ['value' => (string)$result],
+                'correct_answer' => [[]],
                 'points' => 1,
                 'order_index' => $questionIndex++,
                 'question_options' => $this->createFillBlankOptions($result, 'after_equals')
             ];
         }
 
-        // 3. Input trước phép toán - Phép cộng (15 câu)
-        for ($i = 0; $i < 15; $i++) {
+        // 3. Input trước phép toán - Phép cộng (25 câu)
+        for ($i = 0; $i < 25; $i++) {
+            $attempts = 0;
             do {
                 $leftNumber = rand(1, 9);
                 $rightNumber = rand(1, 9);
                 $result = $leftNumber + $rightNumber;
                 $questionText = '___ + ' . $rightNumber . ' = ' . $result;
-            } while (in_array($questionText, $usedQuestions) || $result > 10);
+                $attempts++;
+            } while ((in_array($questionText, $usedQuestions) || $result > 10) && $attempts < 100);
+
+            if ($attempts >= 100) {
+                $this->command->warn("Could not generate unique question for addition before operator. Skipping...");
+                continue;
+            }
 
             $usedQuestions[] = $questionText;
             $questions[] = [
                 'text' => $questionText,
                 'instruction' => 'Hãy điền đáp án đúng',
-                'correct_answer' => ['value' => (string)$leftNumber],
+                'correct_answer' => [[]],
                 'points' => 1,
                 'order_index' => $questionIndex++,
                 'question_options' => $this->createFillBlankOptions($leftNumber, 'before_operator')
             ];
         }
 
-        // 4. Input trước phép toán - Phép trừ (15 câu)
-        for ($i = 0; $i < 15; $i++) {
+        // 4. Input trước phép toán - Phép trừ (25 câu)
+        for ($i = 0; $i < 25; $i++) {
+            $attempts = 0;
             do {
                 $rightNumber = rand(1, 9);
                 $result = rand(0, 9); // Kết quả từ 0-9
                 $leftNumber = $rightNumber + $result; // leftNumber = rightNumber + result
                 $questionText = '___ - ' . $rightNumber . ' = ' . $result;
-            } while (in_array($questionText, $usedQuestions) || $leftNumber > 10);
+                $attempts++;
+            } while ((in_array($questionText, $usedQuestions) || $leftNumber > 10) && $attempts < 100);
+
+            if ($attempts >= 100) {
+                $this->command->warn("Could not generate unique question for subtraction before operator. Skipping...");
+                continue;
+            }
 
             $usedQuestions[] = $questionText;
             $questions[] = [
                 'text' => $questionText,
                 'instruction' => 'Hãy điền đáp án đúng',
-                'correct_answer' => ['value' => (string)$leftNumber],
+                'correct_answer' => [[]],
                 'points' => 1,
                 'order_index' => $questionIndex++,
                 'question_options' => $this->createFillBlankOptions($leftNumber, 'before_operator')
             ];
         }
 
-        // 5. Input sau phép toán - Phép cộng (10 câu)
-        for ($i = 0; $i < 10; $i++) {
+        // 5. Input sau phép toán - Phép cộng (25 câu)
+        for ($i = 0; $i < 25; $i++) {
+            $attempts = 0;
             do {
                 $leftNumber = rand(1, 9);
                 $rightNumber = rand(1, 9);
                 $result = $leftNumber + $rightNumber;
                 $questionText = $leftNumber . ' + ___ = ' . $result;
-            } while (in_array($questionText, $usedQuestions) || $result > 10);
+                $attempts++;
+            } while ((in_array($questionText, $usedQuestions) || $result > 10) && $attempts < 100);
+
+            if ($attempts >= 100) {
+                $this->command->warn("Could not generate unique question for addition after operator. Skipping...");
+                continue;
+            }
 
             $usedQuestions[] = $questionText;
             $questions[] = [
                 'text' => $questionText,
                 'instruction' => 'Hãy điền đáp án đúng',
-                'correct_answer' => ['value' => (string)$rightNumber],
+                'correct_answer' => [[]],
                 'points' => 1,
                 'order_index' => $questionIndex++,
                 'question_options' => $this->createFillBlankOptions($rightNumber, 'after_operator')
             ];
         }
 
-        // 6. Input sau phép toán - Phép trừ (10 câu)
-        for ($i = 0; $i < 10; $i++) {
+        // 6. Input sau phép toán - Phép trừ (25 câu)
+        for ($i = 0; $i < 25; $i++) {
+            $attempts = 0;
             do {
                 $leftNumber = rand(1, 10);
                 $result = rand(0, $leftNumber); // Kết quả từ 0 đến leftNumber
                 $rightNumber = $leftNumber - $result; // rightNumber = leftNumber - result
                 $questionText = $leftNumber . ' - ___ = ' . $result;
-            } while (in_array($questionText, $usedQuestions) || $rightNumber > 10);
+                $attempts++;
+            } while ((in_array($questionText, $usedQuestions) || $rightNumber > 10) && $attempts < 100);
+
+            if ($attempts >= 100) {
+                $this->command->warn("Could not generate unique question for subtraction after operator. Skipping...");
+                continue;
+            }
 
             $usedQuestions[] = $questionText;
             $questions[] = [
                 'text' => $questionText,
                 'instruction' => 'Hãy điền đáp án đúng',
-                'correct_answer' => ['value' => (string)$rightNumber],
+                'correct_answer' => [[]],
                 'points' => 1,
                 'order_index' => $questionIndex++,
                 'question_options' => $this->createFillBlankOptions($rightNumber, 'after_operator')
@@ -174,7 +216,7 @@ class FillBlankTestSeeder extends Seeder
                 'title' => 'Fill Blank Test Quiz',
                 'difficulty' => 1,
                 'time_limit' => 30,
-                'total_questions' => 100,
+                'total_questions' => 150,
                 'is_active' => true,
             ]);
         }
@@ -184,7 +226,7 @@ class FillBlankTestSeeder extends Seeder
             ->where('question_type', 'fill_blank')
             ->delete();
 
-        // Tạo 100 câu hỏi Fill Blank
+        // Tạo 150 câu hỏi Fill Blank
         $questions = $this->generateFillBlankQuestions();
 
         foreach ($questions as $questionData) {
@@ -193,7 +235,7 @@ class FillBlankTestSeeder extends Seeder
                 'question_text' => $questionData['text'],
                 'instruction' => $questionData['instruction'],
                 'question_type' => 'fill_blank',
-                'question_data' => null, // Set to null
+                'question_data' => [[]], // Set to [[]]
                 'correct_answer' => $questionData['correct_answer'],
                 'points' => $questionData['points'],
                 'order_index' => $questionData['order_index'],
@@ -217,6 +259,6 @@ class FillBlankTestSeeder extends Seeder
             }
         }
 
-        $this->command->info('Created 100 Fill Blank questions successfully!');
+        $this->command->info('Created ' . count($questions) . ' Fill Blank questions successfully!');
     }
 }
