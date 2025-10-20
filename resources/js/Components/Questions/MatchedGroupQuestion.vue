@@ -39,19 +39,27 @@
       <div class="flex flex-wrap gap-3 justify-center">
         <div
           v-for="word in getAvailableWords()"
-          :key="word"
+          :key="word.id"
           :draggable="true"
           @dragstart="handleDragStart($event, word)"
           @dragend="handleDragEnd"
           class="px-3 py-1 bg-blue-100 text-blue-800 rounded-lg cursor-move hover:bg-blue-200 transition-colors duration-200 select-none border-2 border-dashed border-blue-300 text-2xl"
         >
-          {{ word }}
+          <!-- Text content -->
+          <span v-if="word.type === 'text'">{{ word.content }}</span>
+          <!-- Image content -->
+          <img
+            v-else
+            :src="resolveImageUrl(word.content)"
+            :alt="`Ảnh ${word.id}`"
+            class="w-28 h-28 object-contain rounded"
+          />
         </div>
       </div>
     </div>
 
     <!-- Groups to drop words -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <fieldset
         v-for="group in groups"
         :key="group.id"
@@ -72,15 +80,30 @@
         <div class="flex flex-wrap gap-2 pt-2 items-start">
           <div
             v-for="word in getWordsInGroup(group.id)"
-            :key="`${group.id}-${word}`"
+            :key="`${group.id}-${word.id}`"
             :draggable="true"
             @dragstart="handleWordDragStart($event, word, group.id)"
             @dragend="handleDragEnd"
             @click="removeWordFromGroup(word)"
             class="px-3 py-1 bg-blue-100 text-blue-800 rounded-lg cursor-move hover:bg-blue-200 transition-colors duration-200 select-none relative group flex-shrink-0 border-2 border-dashed border-blue-300 text-2xl"
           >
-            {{ word }}
+            <!-- Text content -->
+            <span v-if="word.type === 'text'">{{ word.content }}</span>
+            <!-- Image content -->
+            <div v-else class="relative">
+              <img
+                :src="resolveImageUrl(word.content)"
+                :alt="`Ảnh ${word.id}`"
+                class="w-28 h-28 object-contain rounded"
+              />
+              <span
+                class="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs hover:bg-red-600 transition-colors cursor-pointer opacity-0 group-hover:opacity-100"
+                >×</span
+              >
+            </div>
+            <!-- Remove button for text content -->
             <span
+              v-if="word.type === 'text'"
               class="ml-1 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
               >×</span
             >
@@ -117,30 +140,68 @@ const isDragOver = ref(null);
 
 // Computed properties
 const questionData = computed(() => props.question.question_data || {});
-const availableWords = computed(() => questionData.value.words || []);
+const availableWords = computed(() => {
+  const words = questionData.value.words || [];
+  const groups = questionData.value.groups || [];
+
+  // Collect all words from words array
+  const allWords = [...words];
+
+  // Collect all words from groups.words
+  groups.forEach(group => {
+    group.words.forEach(word => {
+      if (typeof word === 'object' && word.id) {
+        allWords.push(word);
+      }
+    });
+  });
+
+  // Remove duplicates based on ID
+  const uniqueWords = [];
+  const seenIds = new Set();
+
+  allWords.forEach(word => {
+    if (!seenIds.has(word.id)) {
+      seenIds.add(word.id);
+      uniqueWords.push(word);
+    }
+  });
+
+  return uniqueWords;
+});
 const groups = computed(() => questionData.value.groups || []);
 
-// Check if a word is placed in any group
+// Check if a word is placed in any group (based on user interaction)
 const isWordPlaced = word => {
-  return wordToGroup.value[word] !== undefined;
+  return wordToGroup.value[word.id] !== undefined;
 };
 
-// Get available words (not placed in any group)
+// Get available words (not placed in any group by user)
 const getAvailableWords = () => {
-  return availableWords.value.filter(word => !isWordPlaced(word));
+  const filtered = availableWords.value.filter(word => !isWordPlaced(word));
+
+  // Debug: Log to check for duplicates
+  console.log(
+    'Available words:',
+    filtered.map(w => ({ id: w.id, content: w.content }))
+  );
+  console.log('WordToGroup:', wordToGroup.value);
+
+  return filtered;
 };
 
-// Get words in a specific group
+// Get words in a specific group (based on user interaction)
 const getWordsInGroup = groupId => {
-  return Object.keys(wordToGroup.value).filter(
-    word => wordToGroup.value[word] === groupId
+  const wordIds = Object.keys(wordToGroup.value).filter(
+    wordId => wordToGroup.value[wordId] === groupId
   );
+  return availableWords.value.filter(word => wordIds.includes(word.id));
 };
 
 // Drag and drop handlers
 const handleDragStart = (event, word) => {
   event.dataTransfer.effectAllowed = 'move';
-  event.dataTransfer.setData('text/plain', word);
+  event.dataTransfer.setData('text/plain', word.id);
   event.dataTransfer.setData(
     'application/json',
     JSON.stringify({
@@ -152,7 +213,7 @@ const handleDragStart = (event, word) => {
 
 const handleWordDragStart = (event, word, currentGroupId) => {
   event.dataTransfer.effectAllowed = 'move';
-  event.dataTransfer.setData('text/plain', word);
+  event.dataTransfer.setData('text/plain', word.id);
   event.dataTransfer.setData(
     'application/json',
     JSON.stringify({
@@ -196,7 +257,7 @@ const handleDragLeave = event => {
 
 const handleDrop = (event, targetGroup) => {
   event.preventDefault();
-  const word = event.dataTransfer.getData('text/plain');
+  const wordId = event.dataTransfer.getData('text/plain');
   const dragData = event.dataTransfer.getData('application/json');
 
   let sourceInfo = null;
@@ -204,10 +265,10 @@ const handleDrop = (event, targetGroup) => {
     sourceInfo = JSON.parse(dragData);
   } catch (e) {
     // Fallback for old data format
-    sourceInfo = { word: word, source: 'available' };
+    sourceInfo = { word: { id: wordId }, source: 'available' };
   }
 
-  if (word) {
+  if (wordId) {
     // Create new object to ensure reactivity
     const newWordToGroup = { ...wordToGroup.value };
 
@@ -222,14 +283,14 @@ const handleDrop = (event, targetGroup) => {
 
     if (sourceInfo.source === 'group') {
       // Moving from one group to another
-      newWordToGroup[word] = targetGroup.id;
+      newWordToGroup[wordId] = targetGroup.id;
     } else if (
       sourceInfo.source === 'available' &&
-      availableWords.value.includes(word) &&
-      !isWordPlaced(word)
+      availableWords.value.some(w => w.id === wordId) &&
+      !isWordPlaced(sourceInfo.word)
     ) {
       // Adding new word from available words
-      newWordToGroup[word] = targetGroup.id;
+      newWordToGroup[wordId] = targetGroup.id;
     }
 
     // Update reactive data
@@ -244,7 +305,7 @@ const handleDrop = (event, targetGroup) => {
 
 const handleDropToAvailable = event => {
   event.preventDefault();
-  const word = event.dataTransfer.getData('text/plain');
+  const wordId = event.dataTransfer.getData('text/plain');
   const dragData = event.dataTransfer.getData('application/json');
 
   let sourceInfo = null;
@@ -252,13 +313,13 @@ const handleDropToAvailable = event => {
     sourceInfo = JSON.parse(dragData);
   } catch (e) {
     // Fallback for old data format
-    sourceInfo = { word: word, source: 'available' };
+    sourceInfo = { word: { id: wordId }, source: 'available' };
   }
 
-  if (word && sourceInfo.source === 'group') {
+  if (wordId && sourceInfo.source === 'group') {
     // Remove word from group (move back to available)
     const newWordToGroup = { ...wordToGroup.value };
-    delete newWordToGroup[word];
+    delete newWordToGroup[wordId];
     wordToGroup.value = newWordToGroup;
     emitAnswer();
   }
@@ -268,7 +329,7 @@ const handleDropToAvailable = event => {
 
 // Remove word from group
 const removeWordFromGroup = word => {
-  delete wordToGroup.value[word];
+  delete wordToGroup.value[word.id];
   emitAnswer();
 };
 
@@ -288,7 +349,7 @@ const loadExistingAnswer = () => {
   if (props.userAnswer && typeof props.userAnswer === 'object') {
     wordToGroup.value = { ...props.userAnswer };
   } else {
-    // Reset to empty object when no answer exists
+    // Start with empty groups - all words should be available
     wordToGroup.value = {};
   }
 };
@@ -311,6 +372,14 @@ onMounted(() => {
 const resolveQuestionImageUrl = imagePath => {
   if (!imagePath) return '';
   if (imagePath.startsWith('http')) return imagePath;
+  return `/storage/${imagePath}`;
+};
+
+// Helper function for word image URLs
+const resolveImageUrl = imagePath => {
+  if (!imagePath) return '';
+  if (imagePath.startsWith('http')) return imagePath;
+  if (imagePath.startsWith('/storage/')) return imagePath;
   return `/storage/${imagePath}`;
 };
 </script>

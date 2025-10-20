@@ -83,7 +83,7 @@ class SortNumbersInRang0To10Grade1Seeder extends Seeder
                 ($sortOrder === 'asc' ? 'từ bé đến lớn' : 'từ lớn đến bé');
 
             // Tạo instruction
-            $instruction = 'Nhấn giữ để kéo thả và sắp xếp';
+            $instruction = 'Nhấn giữ để kéo thả để sắp xếp';
 
             // Xác định level dựa trên độ phức tạp
             $level = 'easy';

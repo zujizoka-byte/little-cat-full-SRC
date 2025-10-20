@@ -33,7 +33,7 @@
                 v-if="quiz.feature_image"
                 :src="quiz.feature_image"
                 :alt="quiz.title"
-                class="w-full h-full object-cover"
+                class="w-full h-full object-cover object-center"
               />
             </div>
             <div class="p-4">

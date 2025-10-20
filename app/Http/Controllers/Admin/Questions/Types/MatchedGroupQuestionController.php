@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\Subject;
+use App\Helpers\FileHelper;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
@@ -67,13 +68,15 @@ class MatchedGroupQuestionController extends Controller
             'question_text' => 'required|string|max:1000',
             'instruction' => 'nullable|string|max:1000',
             'content_type' => 'required|in:text',
+            'data_type' => 'required|in:text,image',
             'words' => 'required|array|min:1',
-            'words.*' => 'required|string|max:50',
+            'words.*.id' => 'required|string',
+            'words.*.type' => 'required|in:text,image',
+            'words.*.content' => 'required|string',
             'groups' => 'required|array|min:1',
             'groups.*.id' => 'required|string',
             'groups.*.name' => 'required|string|max:100',
             'groups.*.words' => 'required|array',
-            'groups.*.words.*' => 'required|string',
             'points' => 'required|integer|min:1|max:100',
             'order_index' => 'required|integer|min:1',
             'level' => 'required|in:easy,medium,hard',
@@ -86,35 +89,21 @@ class MatchedGroupQuestionController extends Controller
                 ->withInput();
         }
 
-        // Validate that all words in groups exist in the words array
-        $allWords = $request->words;
-        $groupWords = [];
-        foreach ($request->groups as $group) {
-            foreach ($group['words'] as $word) {
-                $groupWords[] = $word;
-            }
-        }
-
-        $invalidWords = array_diff($groupWords, $allWords);
-        if (!empty($invalidWords)) {
-            return redirect()->back()
-                ->withErrors(['groups' => 'Tất cả từ trong các nhóm phải có trong danh sách từ.'])
-                ->withInput();
-        }
-
-        // Create correct answer mapping
-        $correctAnswer = [];
-        foreach ($request->groups as $group) {
-            foreach ($group['words'] as $word) {
-                $correctAnswer[$word] = $group['id'];
-            }
-        }
-
-        // Create question data
+        // Create question data - save exactly as received from client
         $questionData = [
+            'data_type' => $request->data_type,
             'words' => $request->words,
             'groups' => $request->groups
         ];
+
+        // Create correct answer mapping - all words in groups are correct answers
+        $correctAnswer = [];
+        foreach ($request->groups as $group) {
+            foreach ($group['words'] as $word) {
+                $wordId = is_array($word) ? $word['id'] : $word;
+                $correctAnswer[$wordId] = $group['id'];
+            }
+        }
 
         $question = Question::create([
             'subject_id' => $request->subject_id,
@@ -200,13 +189,15 @@ class MatchedGroupQuestionController extends Controller
             'question_text' => 'required|string|max:1000',
             'instruction' => 'nullable|string|max:1000',
             'content_type' => 'required|in:text',
+            'data_type' => 'required|in:text,image',
             'words' => 'required|array|min:1',
-            'words.*' => 'required|string|max:50',
+            'words.*.id' => 'required|string',
+            'words.*.type' => 'required|in:text,image',
+            'words.*.content' => 'required|string',
             'groups' => 'required|array|min:1',
             'groups.*.id' => 'required|string',
             'groups.*.name' => 'required|string|max:100',
             'groups.*.words' => 'required|array',
-            'groups.*.words.*' => 'required|string',
             'points' => 'required|integer|min:1|max:100',
             'order_index' => 'required|integer|min:1',
             'level' => 'required|in:easy,medium,hard',
@@ -219,35 +210,21 @@ class MatchedGroupQuestionController extends Controller
                 ->withInput();
         }
 
-        // Validate that all words in groups exist in the words array
-        $allWords = $request->words;
-        $groupWords = [];
-        foreach ($request->groups as $group) {
-            foreach ($group['words'] as $word) {
-                $groupWords[] = $word;
-            }
-        }
-
-        $invalidWords = array_diff($groupWords, $allWords);
-        if (!empty($invalidWords)) {
-            return redirect()->back()
-                ->withErrors(['groups' => 'Tất cả từ trong các nhóm phải có trong danh sách từ.'])
-                ->withInput();
-        }
-
-        // Create correct answer mapping
-        $correctAnswer = [];
-        foreach ($request->groups as $group) {
-            foreach ($group['words'] as $word) {
-                $correctAnswer[$word] = $group['id'];
-            }
-        }
-
-        // Create question data
+        // Create question data - save exactly as received from client
         $questionData = [
+            'data_type' => $request->data_type,
             'words' => $request->words,
             'groups' => $request->groups
         ];
+
+        // Create correct answer mapping - all words in groups are correct answers
+        $correctAnswer = [];
+        foreach ($request->groups as $group) {
+            foreach ($group['words'] as $word) {
+                $wordId = is_array($word) ? $word['id'] : $word;
+                $correctAnswer[$wordId] = $group['id'];
+            }
+        }
 
         $question->update([
             'subject_id' => $request->subject_id,
