@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\Subject;
-use App\Helpers\FileHelper;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
@@ -69,10 +68,10 @@ class MatchedGroupQuestionController extends Controller
             'instruction' => 'nullable|string|max:1000',
             'content_type' => 'required|in:text',
             'data_type' => 'required|in:text,image',
-            'words' => 'required|array|min:1',
-            'words.*.id' => 'required|string',
-            'words.*.type' => 'required|in:text,image',
-            'words.*.content' => 'required|string',
+            'words' => 'nullable|array',
+            'words.*.id' => 'required_with:words|string',
+            'words.*.type' => 'required_with:words|in:text,image',
+            'words.*.content' => 'nullable|string',
             'groups' => 'required|array|min:1',
             'groups.*.id' => 'required|string',
             'groups.*.name' => 'required|string|max:100',
@@ -190,10 +189,10 @@ class MatchedGroupQuestionController extends Controller
             'instruction' => 'nullable|string|max:1000',
             'content_type' => 'required|in:text',
             'data_type' => 'required|in:text,image',
-            'words' => 'required|array|min:1',
-            'words.*.id' => 'required|string',
-            'words.*.type' => 'required|in:text,image',
-            'words.*.content' => 'required|string',
+            'words' => 'nullable|array',
+            'words.*.id' => 'required_with:words|string',
+            'words.*.type' => 'required_with:words|in:text,image',
+            'words.*.content' => 'nullable|string',
             'groups' => 'required|array|min:1',
             'groups.*.id' => 'required|string',
             'groups.*.name' => 'required|string|max:100',
