@@ -247,15 +247,28 @@ class QuizController extends Controller
 
             case 'matched_group':
                 // For matched_group, userAnswer is an object mapping words to group IDs
-                // correctAnswer can be either direct array or ['value' => array]
-                if (!is_array($userAnswer) || !is_array($correctAnswer)) {
+                // Correct answers are stored in question_data.groups
+                if (!is_array($userAnswer)) {
                     return false;
                 }
 
-                // Handle both direct array and ['value' => array] structures
-                $correctAnswerValue = isset($correctAnswer['value']) ? $correctAnswer['value'] : $correctAnswer;
+                // Extract correct answers from question_data.groups
+                $questionData = $question->question_data;
+                if (!is_array($questionData) || !isset($questionData['groups'])) {
+                    return false;
+                }
 
-                if (!is_array($correctAnswerValue)) {
+                $correctAnswerValue = [];
+                foreach ($questionData['groups'] as $group) {
+                    if (isset($group['words']) && is_array($group['words'])) {
+                        foreach ($group['words'] as $word) {
+                            $wordId = is_array($word) ? $word['id'] : $word;
+                            $correctAnswerValue[$wordId] = $group['id'];
+                        }
+                    }
+                }
+
+                if (empty($correctAnswerValue)) {
                     return false;
                 }
 
