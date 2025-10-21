@@ -513,26 +513,6 @@
         </div>
       </div>
 
-      <!-- Debug Panel -->
-      <div class="border-t pt-6">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">
-          Debug: Cấu trúc question_data
-        </h3>
-        <div class="bg-gray-100 p-4 rounded-lg">
-          <pre class="text-sm text-gray-700 whitespace-pre-wrap">{{
-            JSON.stringify(
-              {
-                data_type: form.data_type,
-                words: form.words,
-                groups: form.groups,
-              },
-              null,
-              2
-            )
-          }}</pre>
-        </div>
-      </div>
-
       <!-- Submit Buttons -->
       <div class="flex justify-end space-x-4 pt-6 border-t">
         <Link
@@ -561,6 +541,7 @@ import { Link, useForm } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AdminLayout from '@/Components/Layouts/Admin/AdminLayout.vue';
 import QuillEditor from '@/Components/QuillEditor.vue';
+import { useAlert } from '@/composables/useAlert.js';
 
 const props = defineProps({
   subjects: Array,
@@ -574,6 +555,40 @@ const props = defineProps({
 });
 
 const isSubmitting = ref(false);
+const { error, warning } = useAlert();
+
+// Generate unique word ID that doesn't conflict with existing words
+const generateUniqueWordId = () => {
+  let counter = 1;
+  let newId = `word_${counter}`;
+
+  // Get all existing word IDs (including those in groups)
+  const existingIds = new Set();
+
+  // Add IDs from form.words
+  form.words.forEach(word => {
+    existingIds.add(word.id);
+  });
+
+  // Add IDs from groups
+  form.groups.forEach(group => {
+    group.words.forEach(word => {
+      if (typeof word === 'string') {
+        existingIds.add(word);
+      } else {
+        existingIds.add(word.id);
+      }
+    });
+  });
+
+  // Keep generating until we find a unique ID
+  while (existingIds.has(newId)) {
+    counter++;
+    newId = `word_${counter}`;
+  }
+
+  return newId;
+};
 
 // Computed property to get words that are not in any group
 const availableWords = computed(() => {
@@ -644,7 +659,7 @@ const processSourceText = () => {
     newWords.forEach(word => {
       if (!form.words.some(existing => existing.content === word)) {
         form.words.push({
-          id: `word_${form.words.length + 1}`,
+          id: generateUniqueWordId(),
           type: 'text',
           content: word,
         });
@@ -663,7 +678,10 @@ const onSourceImageChange = async event => {
     // Validate file size (5MB max)
     const maxSize = 5 * 1024 * 1024; // 5MB
     if (file.size > maxSize) {
-      alert('Kích thước file quá lớn. Vui lòng chọn file nhỏ hơn 5MB.');
+      error(
+        'Lỗi upload',
+        'Kích thước file quá lớn. Vui lòng chọn file nhỏ hơn 5MB.'
+      );
       event.target.value = '';
       return;
     }
@@ -678,7 +696,8 @@ const onSourceImageChange = async event => {
       'image/svg+xml',
     ];
     if (!allowedTypes.includes(file.type)) {
-      alert(
+      error(
+        'Lỗi upload',
         'Định dạng file không được hỗ trợ. Vui lòng chọn file JPG, PNG, GIF, WebP hoặc SVG.'
       );
       event.target.value = '';
@@ -706,16 +725,19 @@ const onSourceImageChange = async event => {
 
         // Add word with uploaded image URL
         form.words.push({
-          id: `word_${form.words.length + 1}`,
+          id: generateUniqueWordId(),
           type: 'image',
           content: result.url, // Server URL
           previewUrl: result.url,
         });
+
+        // Reset the file input to allow uploading another image
+        event.target.value = '';
       } else {
         throw new Error('Upload failed');
       }
     } catch (error) {
-      alert('Lỗi khi upload ảnh. Vui lòng thử lại.');
+      error('Lỗi upload', 'Lỗi khi upload ảnh. Vui lòng thử lại.');
       event.target.value = '';
     }
   }
@@ -821,36 +843,54 @@ const submitForm = () => {
 
   // Ensure question_text is not empty
   if (!form.question_text || form.question_text.trim() === '') {
-    alert('Vui lòng nhập nội dung câu hỏi');
+    warning('Thiếu thông tin', 'Vui lòng nhập nội dung câu hỏi');
     isSubmitting.value = false;
     return;
   }
 
-  // Ensure at least one word exists
-  if (form.words.length === 0) {
-    alert('Vui lòng thêm dữ liệu nguồn');
+  // Check if all groups are empty (no content)
+  const allGroupsEmpty = form.groups.every(group => group.words.length === 0);
+
+  // Only validate source data when all groups are empty
+  if (allGroupsEmpty && form.words.length === 0) {
+    warning(
+      'Thiếu dữ liệu',
+      'Vui lòng thêm dữ liệu nguồn hoặc kéo nội dung vào các nhóm'
+    );
     isSubmitting.value = false;
     return;
   }
 
   // Ensure at least one group exists
   if (form.groups.length === 0) {
-    alert('Vui lòng tạo ít nhất một nhóm');
+    warning('Thiếu nhóm', 'Vui lòng tạo ít nhất một nhóm');
     isSubmitting.value = false;
     return;
   }
 
-  // Debug: Show question_data structure
-  const questionData = {
-    data_type: form.data_type,
-    words: form.words,
-    groups: form.groups,
-  };
-
-  console.log(
-    'Question Data Structure:',
-    JSON.stringify(questionData, null, 2)
+  // Check if any group has content but is missing name
+  const groupsWithContent = form.groups.filter(group => group.words.length > 0);
+  const groupsWithoutName = groupsWithContent.filter(
+    group => !group.name.trim()
   );
+
+  if (groupsWithoutName.length > 0) {
+    warning('Thiếu tên nhóm', 'Vui lòng nhập tên cho các nhóm có nội dung');
+    isSubmitting.value = false;
+    return;
+  }
+
+  // Check if any group has name but no content
+  const groupsWithName = form.groups.filter(group => group.name.trim() !== '');
+  const groupsWithNameButNoContent = groupsWithName.filter(
+    group => group.words.length === 0
+  );
+
+  if (groupsWithNameButNoContent.length > 0) {
+    warning('Thiếu nội dung nhóm', 'Vui lòng kéo nội dung vào các nhóm đã tạo');
+    isSubmitting.value = false;
+    return;
+  }
 
   if (props.isEdit) {
     form.put(route('admin.questions.update.matched_group', props.question.id), {
