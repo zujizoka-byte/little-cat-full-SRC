@@ -79,9 +79,9 @@
             />
 
             <SidebarItem
-              :href="route('admin.quiz-attempts.index')"
-              :active="route().current('admin.quiz-attempts.*')"
-              label="Kết quả thi"
+              :href="route('admin.exam-results.index')"
+              :active="route().current('admin.exam-results.*')"
+              label="Lịch sử làm bài"
               :icon="ChartBarIcon"
             />
           </div>

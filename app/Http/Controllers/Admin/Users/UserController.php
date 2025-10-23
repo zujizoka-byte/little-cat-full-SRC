@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Http\Controllers\Admin\Users;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Models\Province;
+use App\Models\Ward;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+class UserController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = User::query();
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->get('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter by type
+        if ($request->filled('type')) {
+            $query->where('type', $request->get('type'));
+        }
+
+        // Filter by status
+        if ($request->has('is_active') && $request->get('is_active') !== '') {
+            $query->where('is_active', $request->boolean('is_active'));
+        }
+
+        // Sorting
+        $sort = $request->get('sort', 'created_at_desc');
+        switch ($sort) {
+            case 'created_at_asc':
+                $query->orderBy('created_at', 'asc');
+                break;
+            case 'name_asc':
+                $query->orderBy('name', 'asc');
+                break;
+            case 'name_desc':
+                $query->orderBy('name', 'desc');
+                break;
+            case 'email_asc':
+                $query->orderBy('email', 'asc');
+                break;
+            case 'email_desc':
+                $query->orderBy('email', 'desc');
+                break;
+            default:
+                $query->orderBy('created_at', 'desc');
+        }
+
+        $users = $query->paginate(15)->withQueryString();
+
+        return Inertia::render('Admin/Users/Index', [
+            'users' => $users,
+            'filters' => $request->only(['search', 'type', 'is_active', 'sort'])
+        ]);
+    }
+
+    public function create()
+    {
+        $provinces = Province::orderBy('name')->get();
+        $wards = Ward::orderBy('name')->get();
+
+        return Inertia::render('Admin/Users/Create', [
+            'provinces' => $provinces,
+            'wards' => $wards
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'phone' => 'nullable|string|max:20',
+            'password' => 'required|string|min:8|confirmed',
+            'type' => 'required|integer|in:1,2,3',
+            'address' => 'nullable|string|max:500',
+            'province_id' => 'nullable|exists:provinces,id',
+            'ward_id' => 'nullable|exists:wards,id'
+        ]);
+
+        $validated['password'] = bcrypt($validated['password']);
+        $validated['is_active'] = true;
+
+        User::create($validated);
+
+        return redirect()->route('admin.users.index')
+            ->with('success', 'Người dùng đã được tạo thành công.');
+    }
+
+    public function show(User $user)
+    {
+        return Inertia::render('Admin/Users/Show', compact('user'));
+    }
+
+    public function edit(User $user)
+    {
+        $provinces = Province::orderBy('name')->get();
+        $wards = Ward::orderBy('name')->get();
+
+        return Inertia::render('Admin/Users/Edit', [
+            'user' => $user,
+            'provinces' => $provinces,
+            'wards' => $wards
+        ]);
+    }
+
+    public function update(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'phone' => 'nullable|string|max:20',
+            'password' => 'nullable|string|min:8',
+            'type' => 'required|integer|in:1,2,3',
+            'address' => 'nullable|string|max:500',
+            'province_id' => 'nullable|exists:provinces,id',
+            'ward_id' => 'nullable|exists:wards,id',
+            'is_active' => 'boolean'
+        ]);
+
+        if ($request->filled('password')) {
+            $validated['password'] = bcrypt($request->password);
+        } else {
+            unset($validated['password']);
+        }
+
+        $user->update($validated);
+
+        return redirect()->route('admin.users.index')
+            ->with('success', 'Người dùng đã được cập nhật thành công.');
+    }
+
+    public function destroy(User $user)
+    {
+        $user->delete();
+
+        return redirect()->route('admin.users.index')
+            ->with('success', 'Người dùng đã được xóa thành công.');
+    }
+
+    public function toggleStatus(User $user)
+    {
+        $user->update(['is_active' => !$user->is_active]);
+
+        $status = $user->is_active ? 'kích hoạt' : 'vô hiệu hóa';
+        return redirect()->route('admin.users.index')
+            ->with('success', "Người dùng đã được {$status}.");
+    }
+
+    public function resetPassword(User $user)
+    {
+        $newPassword = 'password123'; // In production, generate a secure random password
+        $user->update(['password' => bcrypt($newPassword)]);
+
+        return redirect()->route('admin.users.index')
+            ->with('success', "Mật khẩu đã được đặt lại thành: {$newPassword}");
+    }
+}

@@ -21,7 +21,8 @@ use App\Http\Controllers\Admin\Quizs\CreateQuizController;
 use App\Http\Controllers\Admin\Quizs\StoreQuizController;
 use App\Http\Controllers\Admin\Quizs\EditQuizController as QuizEditController;
 use App\Http\Controllers\Admin\Quizs\UpdateQuizController as QuizUpdateController;
-use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\Users\UserController;
+use App\Http\Controllers\Admin\Histories\HistoryOfExamController;
 use App\Http\Controllers\Admin\AdminQuizAttemptController;
 use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\Topics\ListTopicController;
@@ -107,14 +108,21 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('quizzes/{quiz}/unpublish', [AdminQuizController::class, 'unpublish'])->name('quizzes.unpublish');
 
     // User Management
-    Route::resource('users', AdminUserController::class);
-    Route::post('users/{user}/toggle-status', [AdminUserController::class, 'toggleStatus'])->name('users.toggle-status');
-    Route::post('users/{user}/reset-password', [AdminUserController::class, 'resetPassword'])->name('users.reset-password');
+    Route::resource('users', UserController::class);
+    Route::post('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+    Route::post('users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
 
-    // Quiz Attempts & Results
-    Route::get('quiz-attempts', [AdminQuizAttemptController::class, 'index'])->name('quiz-attempts.index');
-    Route::get('quiz-attempts/{attempt}', [AdminQuizAttemptController::class, 'show'])->name('quiz-attempts.show');
-    Route::delete('quiz-attempts/{attempt}', [AdminQuizAttemptController::class, 'destroy'])->name('quiz-attempts.destroy');
+    // Exam Results Management
+    Route::get('exam-results', [HistoryOfExamController::class, 'index'])->name('exam-results.index');
+    Route::get('exam-results/{attempt}', [HistoryOfExamController::class, 'show'])->name('exam-results.show');
+    Route::delete('exam-results/{attempt}', [HistoryOfExamController::class, 'destroy'])->name('exam-results.destroy');
+    Route::post('exam-results/bulk-delete', [HistoryOfExamController::class, 'bulkDelete'])->name('exam-results.bulk-delete');
+    Route::post('exam-results/export', [HistoryOfExamController::class, 'export'])->name('exam-results.export');
+
+    // Quiz Attempts & Results (Legacy - redirect to exam-results)
+    Route::get('quiz-attempts', [HistoryOfExamController::class, 'index'])->name('quiz-attempts.index');
+    Route::get('quiz-attempts/{attempt}', [HistoryOfExamController::class, 'show'])->name('quiz-attempts.show');
+    Route::delete('quiz-attempts/{attempt}', [HistoryOfExamController::class, 'destroy'])->name('quiz-attempts.destroy');
 
     // System Settings
     Route::get('settings', [PageSettingController::class, 'index'])->name('settings.index');

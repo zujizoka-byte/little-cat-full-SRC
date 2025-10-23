@@ -15,14 +15,14 @@ class AdminQuizAttemptController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(15);
 
-        return Inertia::render('Admin/QuizAttempts/Index', compact('attempts'));
+        return Inertia::render('Admin/ExamResults/Index', compact('attempts'));
     }
 
     public function show(QuizAttempt $quizAttempt)
     {
         $quizAttempt->load(['user', 'quiz', 'answers']);
 
-        return Inertia::render('Admin/QuizAttempts/Show', [
+        return Inertia::render('Admin/ExamResults/Show', [
             'attempt' => $quizAttempt
         ]);
     }
@@ -31,7 +31,7 @@ class AdminQuizAttemptController extends Controller
     {
         $quizAttempt->delete();
 
-        return redirect()->route('admin.quiz-attempts.index')
-            ->with('success', 'Kết quả thi đã được xóa thành công.');
+        return redirect()->route('admin.exam-results.index')
+            ->with('success', 'Lịch sử làm bài đã được xóa thành công.');
     }
 }
