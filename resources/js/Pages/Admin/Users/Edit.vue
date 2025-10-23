@@ -78,16 +78,6 @@
                 >
                   {{ getUserTypeLabel(user.type) }}
                 </span>
-                <span
-                  :class="
-                    user.is_active
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-red-100 text-red-800'
-                  "
-                  class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                >
-                  {{ user.is_active ? 'Hoạt động' : 'Ngừng hoạt động' }}
-                </span>
               </div>
             </div>
           </div>

@@ -319,19 +319,6 @@
             </p>
           </div>
         </div>
-
-        <div v-if="isEdit" class="flex items-center">
-          <input
-            id="is_active"
-            :checked="form.is_active"
-            @change="updateForm('is_active', $event.target.checked)"
-            type="checkbox"
-            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-          />
-          <label for="is_active" class="ml-2 block text-sm text-gray-900">
-            Tài khoản đang hoạt động
-          </label>
-        </div>
       </div>
     </div>
   </div>

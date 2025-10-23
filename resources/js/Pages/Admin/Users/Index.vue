@@ -136,12 +136,7 @@
               <th
                 class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell"
               >
-                Trạng thái
-              </th>
-              <th
-                class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell"
-              >
-                Ngày tạo
+                Ngày tham gia
               </th>
               <th
                 class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -217,20 +212,6 @@
                   class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
                 >
                   {{ getUserTypeLabel(user.type) }}
-                </span>
-              </td>
-              <td
-                class="px-3 sm:px-6 py-4 whitespace-nowrap hidden lg:table-cell text-sm text-gray-900"
-              >
-                <span
-                  :class="
-                    user.is_active
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-red-100 text-red-800'
-                  "
-                  class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                >
-                  {{ user.is_active ? 'Hoạt động' : 'Ngừng hoạt động' }}
                 </span>
               </td>
               <td
