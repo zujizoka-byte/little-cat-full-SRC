@@ -102,13 +102,6 @@
               label="Cài đặt"
               :icon="CogIcon"
             />
-
-            <SidebarItem
-              :href="route('admin.logs')"
-              :active="route().current('admin.logs')"
-              label="Nhật ký hệ thống"
-              :icon="ClockIcon"
-            />
           </div>
         </div>
       </nav>
