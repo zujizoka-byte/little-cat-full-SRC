@@ -32,4 +32,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/quiz-statistics', [QuizResultController::class, 'statistics'])->name('quiz.statistics');
     // Profile report routes
     Route::get('/profile-report', [App\Http\Controllers\Reports\ProfileReportController::class, 'index'])->name('profile.report');
+
+    // Bank question
+    Route::get('/bank-questions/create', [App\Http\Controllers\Community\CreateQuestionController::class, 'create'])->name('bank-questions.create');
+
 });
