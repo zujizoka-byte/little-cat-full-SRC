@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin\Media;
 
 use App\Http\Controllers\Controller;
+use App\Models\Media;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Validator;
 
@@ -36,21 +36,23 @@ class UploadController extends Controller
             // Generate unique filename
             $filename = Str::uuid() . '.' . $extension;
 
-            // Create directory if not exists in public storage
-            $directory = 'questions';
-            if (!Storage::disk('public')->exists($directory)) {
-                Storage::disk('public')->makeDirectory($directory);
-            }
-
             // Store the file in public storage
-            $path = $file->storeAs($directory, $filename, 'public');
+            $path = $file->storeAs('', $filename, 'public');
 
-            // Get the public URL
-            $url = Storage::disk('public')->url($path);
+            // Save media information to database
+            $media = Media::create([
+                'path' => $path,
+                'filename' => $filename,
+                'original_name' => $originalName,
+                'mime_type' => $file->getMimeType(),
+                'size' => $file->getSize(),
+                'disk' => 'public',
+            ]);
 
             return response()->json([
                 'success' => true,
-                'url' => $url,
+                'id' => $media->id,
+                'url' => $media->url,
                 'path' => $path,
                 'filename' => $filename,
                 'original_name' => $originalName,

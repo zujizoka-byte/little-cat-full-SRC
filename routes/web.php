@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Route;
 require __DIR__.'/auth.php';
 // Admin routes
 require __DIR__.'/admin.php';
+// Media routes
+require __DIR__.'/media.php';
 
 Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
