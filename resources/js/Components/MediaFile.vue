@@ -10,7 +10,7 @@
     <!-- Modal -->
     <div class="flex min-h-full items-center justify-center p-4">
       <div
-        class="relative transform overflow-hidden rounded-lg bg-white shadow-xl transition-all w-full max-w-6xl max-h-[95vh] flex flex-col"
+        class="relative transform overflow-hidden rounded-lg bg-white shadow-xl transition-all w-full max-w-5xl max-h-[95vh] flex flex-col"
         @click.stop
       >
         <!-- Header -->
@@ -101,7 +101,7 @@
           <!-- Images Grid -->
           <div
             v-else
-            class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"
+            class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2"
           >
             <div
               v-for="(image, index) in images"
@@ -111,10 +111,10 @@
             >
               <!-- Image -->
               <div
-                class="relative aspect-square overflow-hidden rounded-lg border-2 transition-all"
+                class="relative aspect-square overflow-hidden rounded-md border-2 transition-all"
                 :class="
                   isImageSelected(image.id)
-                    ? 'border-blue-500 ring-2 ring-blue-300'
+                    ? 'border-blue-500 ring-1 ring-blue-300'
                     : 'border-gray-200 hover:border-gray-300'
                 "
               >
@@ -133,10 +133,10 @@
                 <!-- Checkbox icon - bottom right -->
                 <div
                   v-if="isImageSelected(image.id)"
-                  class="absolute bottom-2 right-2 rounded-full p-1.5 shadow-lg bg-blue-500"
+                  class="absolute bottom-1 right-1 rounded-full p-1 shadow-md bg-blue-500"
                 >
                   <svg
-                    class="w-4 h-4 text-white"
+                    class="w-3 h-3 text-white"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -144,7 +144,7 @@
                     <path
                       stroke-linecap="round"
                       stroke-linejoin="round"
-                      stroke-width="2"
+                      stroke-width="2.5"
                       d="M5 13l4 4L19 7"
                     />
                   </svg>

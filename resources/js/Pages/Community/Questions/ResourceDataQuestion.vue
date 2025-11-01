@@ -7,7 +7,7 @@
     <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
       <!-- Header Resource Data Question -->
       <div
-        class="text-gray-600 bg-gray-200 px-2 pt-2 pb-2 text-lg flex items-center"
+        class="text-gray-600 bg-gray-200 px-2 pt-2 pb-2 text-lg flex items-center justify-between"
       >
         <!-- Type Selector Icons -->
         <div class="flex gap-2">
@@ -34,7 +34,7 @@
 
           <!-- Text Icon -->
           <button
-            @click="updateSelectedType('text')"
+            @click="openTextModal"
             :class="getTypeButtonClass('text')"
             title="Văn bản"
           >
@@ -95,6 +95,16 @@
             </svg>
           </button>
         </div>
+
+        <!-- Reset Button -->
+        <button
+          @click="resetResources"
+          :disabled="isEmpty"
+          class="px-3 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
+          title="Làm lại"
+        >
+          Làm lại
+        </button>
       </div>
 
       <!-- Resource Items Container -->
@@ -102,6 +112,7 @@
         <div v-if="isEmpty" class="text-center py-8 text-gray-500">
           Chưa có dữ liệu cho câu hỏi
         </div>
+
         <VueDraggable
           v-else
           v-model="resourceItems"
@@ -186,11 +197,87 @@
 
     <!-- MediaFile Modal -->
     <MediaFile v-model:show="showImageModal" @select="handleImageSelection" />
+
+    <!-- Text Input Modal -->
+    <div
+      v-if="showTextModal"
+      class="fixed inset-0 z-50 overflow-y-auto"
+      @click.self="closeTextModal"
+    >
+      <!-- Backdrop -->
+      <div
+        class="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+      ></div>
+
+      <!-- Modal -->
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div
+          class="relative transform overflow-hidden rounded-lg bg-white shadow-xl transition-all w-full max-w-2xl"
+          @click.stop
+        >
+          <!-- Header -->
+          <div
+            class="flex items-center justify-between px-6 py-4 border-b border-gray-200"
+          >
+            <h3 class="text-lg font-semibold text-gray-900">Thêm văn bản</h3>
+            <button
+              @click="closeTextModal"
+              class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Content -->
+          <div class="px-6 py-4">
+            <textarea
+              ref="textAreaRef"
+              v-model="textInput"
+              placeholder="Nhập nội dung văn bản..."
+              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"
+              rows="6"
+              @keydown.ctrl.enter="handleTextSubmit"
+              @keydown.meta.enter="handleTextSubmit"
+            ></textarea>
+          </div>
+
+          <!-- Footer -->
+          <div
+            class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200"
+          >
+            <button
+              @click="closeTextModal"
+              class="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+            >
+              Đóng lại
+            </button>
+            <button
+              @click="handleTextSubmit"
+              class="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+            >
+              Thêm nội dung
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
 import MediaFile from '@/Components/MediaFile.vue';
 
@@ -206,6 +293,9 @@ const emit = defineEmits(['update:modelValue']);
 // Selected resource type for header icons
 const selectedResourceType = ref(null);
 const showImageModal = ref(false);
+const showTextModal = ref(false);
+const textInput = ref('');
+const textAreaRef = ref(null);
 const nextResourceId = ref(1);
 
 // Internal state for when v-model is not provided
@@ -259,6 +349,52 @@ const openImageModal = () => {
   showImageModal.value = true;
 };
 
+const openTextModal = async () => {
+  updateSelectedType('text');
+  textInput.value = '';
+  showTextModal.value = true;
+  // Auto focus textarea when modal opens
+  await nextTick();
+  if (textAreaRef.value) {
+    textAreaRef.value.focus();
+  }
+};
+
+const closeTextModal = () => {
+  showTextModal.value = false;
+  textInput.value = '';
+};
+
+const handleTextSubmit = () => {
+  const trimmedText = textInput.value.trim();
+  if (!trimmedText) {
+    return;
+  }
+
+  // Check if text contains "/" separator
+  let textItems = [];
+  if (trimmedText.includes('/')) {
+    // Split by "/" and trim each part, filter out empty strings
+    textItems = trimmedText
+      .split('/')
+      .map(item => item.trim())
+      .filter(item => item.length > 0);
+  } else {
+    // If no "/", treat as single item
+    textItems = [trimmedText];
+  }
+
+  // Create resource items for each text
+  const newResources = textItems.map(text => ({
+    id: generateResourceId(),
+    type: 'text',
+    content: text,
+  }));
+
+  resourceItems.value = [...resourceItems.value, ...newResources];
+  closeTextModal();
+};
+
 const handleImageSelection = selectedImages => {
   if (!Array.isArray(selectedImages) || selectedImages.length === 0) {
     return;
@@ -282,10 +418,23 @@ const removeResource = resourceId => {
   resourceItems.value = resourceItems.value.filter(r => r.id !== resourceId);
 };
 
+const resetResources = () => {
+  resourceItems.value = [];
+};
+
 // Handle image load error
 const handleImageError = event => {
   event.target.src =
     'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="128" height="128"%3E%3Crect fill="%23f3f4f6" width="128" height="128"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%239ca3af" font-family="sans-serif" font-size="12"%3ELỗi tải ảnh%3C/text%3E%3C/svg%3E';
+};
+
+// Handle keyboard shortcuts
+const handleKeydown = event => {
+  if (!showTextModal.value) return;
+
+  if (event.key === 'Escape') {
+    closeTextModal();
+  }
 };
 
 // Sync modelValue changes to internal state when using v-model
@@ -299,6 +448,20 @@ watch(
   },
   { deep: true }
 );
+
+// Watch text modal to add/remove keyboard listener
+watch(showTextModal, isOpen => {
+  if (isOpen) {
+    document.addEventListener('keydown', handleKeydown);
+  } else {
+    document.removeEventListener('keydown', handleKeydown);
+  }
+});
+
+// Cleanup
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', handleKeydown);
+});
 </script>
 
 <style scoped>
