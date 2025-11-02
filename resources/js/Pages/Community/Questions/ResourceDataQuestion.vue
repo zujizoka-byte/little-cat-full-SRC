@@ -132,15 +132,7 @@
           Thả vào đây để trả về dữ liệu nguồn
         </div>
 
-        <VueDraggable
-          v-else
-          v-model="resourceItems"
-          class="flex gap-3 overflow-x-auto pb-2"
-          :animation="200"
-          ghost-class="ghost-resource-item"
-          chosen-class="chosen-resource-item"
-          item-key="id"
-        >
+        <div v-else class="flex gap-3 overflow-x-auto pb-2">
           <div
             v-for="resource in resourceItems"
             :key="resource.id"
@@ -212,7 +204,7 @@
               </button>
             </div>
           </div>
-        </VueDraggable>
+        </div>
       </div>
     </div>
 
@@ -299,7 +291,6 @@
 
 <script setup>
 import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue';
-import { VueDraggable } from 'vue-draggable-plus';
 import MediaFile from '@/Components/MediaFile.vue';
 
 const props = defineProps({
@@ -511,13 +502,13 @@ const handleKeydown = event => {
 // Sync modelValue changes to internal state when using v-model
 watch(
   () => props.modelValue,
-  newValue => {
-    if (hasModelValue.value && newValue !== undefined) {
-      // This ensures we react to external changes when using v-model
-      // The computed property will handle the rest
+  () => {
+    if (hasModelValue.value) {
+      // The computed property will handle reactivity automatically
+      // No need for additional handling since we're using plain HTML5 drag API now
     }
   },
-  { deep: true }
+  { deep: true, immediate: false }
 );
 
 // Watch text modal to add/remove keyboard listener

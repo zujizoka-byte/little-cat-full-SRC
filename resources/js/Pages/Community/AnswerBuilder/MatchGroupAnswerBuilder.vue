@@ -279,9 +279,11 @@ const onDrop = (event, groupIndex) => {
 
     updateModelValue();
 
-    // If item came from resourceItems, emit event to remove it
+    // If item came from resourceItems, emit event to remove it from A
+    // This is critical: item should only exist in B after drop
     if (isFromResource) {
       emit('remove-from-resource', itemData.id);
+      console.log('Emitted remove-from-resource for item:', itemData.id);
     }
   } catch (error) {
     console.error('Error parsing dropped item:', error);

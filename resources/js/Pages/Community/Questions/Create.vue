@@ -133,8 +133,15 @@ const saveQuestion = () => {
 };
 
 // Handle removing item from resourceItems when dropped into answer builder
+// This ensures item only exists in B, not in A
 const handleRemoveFromResource = itemId => {
+  const beforeLength = resourceItems.value.length;
+  // Filter creates a new array, which triggers reactivity automatically
   resourceItems.value = resourceItems.value.filter(item => item.id !== itemId);
+  const afterLength = resourceItems.value.length;
+  console.log(
+    `handleRemoveFromResource: Removed item ${itemId}, ${beforeLength} -> ${afterLength} items`
+  );
 };
 
 // Handle returning item to resourceItems when removed from group or dropped back
