@@ -1,7 +1,7 @@
 <template>
   <div class="mb-8">
-    <label class="block text-sm font-medium text-gray-700 mb-3">
-      Dữ liệu của câu hỏi
+    <label class="block text-lg text-gray-700 mb-3">
+      Dữ liệu nguồn của câu hỏi
     </label>
 
     <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
@@ -108,9 +108,28 @@
       </div>
 
       <!-- Resource Items Container -->
-      <div class="p-4">
-        <div v-if="isEmpty" class="text-center py-8 text-gray-500">
+      <div
+        class="p-4 min-h-32 transition-colors"
+        :class="{
+          'border-2 border-dashed border-blue-400 bg-blue-50':
+            isDraggingOverResource,
+        }"
+        @drop="onDropToResource"
+        @dragover.prevent
+        @dragenter.prevent="isDraggingOverResource = true"
+        @dragleave.prevent="isDraggingOverResource = false"
+      >
+        <div
+          v-if="isEmpty && !isDraggingOverResource"
+          class="text-center py-8 text-gray-500"
+        >
           Chưa có dữ liệu cho câu hỏi
+        </div>
+        <div
+          v-else-if="isEmpty && isDraggingOverResource"
+          class="text-center py-8 text-blue-600 font-medium"
+        >
+          Thả vào đây để trả về dữ liệu nguồn
         </div>
 
         <VueDraggable
@@ -126,6 +145,8 @@
             v-for="resource in resourceItems"
             :key="resource.id"
             class="relative flex-shrink-0 group cursor-move"
+            :draggable="true"
+            @dragstart="onDragStart($event, resource)"
           >
             <!-- Image Display -->
             <div
@@ -288,7 +309,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits(['update:modelValue', 'add-item']);
 
 // Selected resource type for header icons
 const selectedResourceType = ref(null);
@@ -297,6 +318,7 @@ const showTextModal = ref(false);
 const textInput = ref('');
 const textAreaRef = ref(null);
 const nextResourceId = ref(1);
+const isDraggingOverResource = ref(false);
 
 // Internal state for when v-model is not provided
 const internalResourceItems = ref([]);
@@ -404,6 +426,7 @@ const handleImageSelection = selectedImages => {
     id: generateResourceId(),
     type: 'image',
     content: image.url || image,
+    url: image.url || image,
     media_id: image.id,
     media_path: image.path,
     filename: image.filename,
@@ -420,6 +443,54 @@ const removeResource = resourceId => {
 
 const resetResources = () => {
   resourceItems.value = [];
+};
+
+// Handle drag start for dragging items to answer builder
+const onDragStart = (event, resource) => {
+  event.dataTransfer.setData('application/json', JSON.stringify(resource));
+  event.dataTransfer.setData('text/plain', 'from-resource');
+  event.dataTransfer.effectAllowed = 'move';
+};
+
+// Handle drop from answer builder back to resource
+const onDropToResource = event => {
+  event.preventDefault();
+  isDraggingOverResource.value = false;
+
+  try {
+    const source = event.dataTransfer.getData('text/plain');
+
+    // Only handle drops from group (not from resource itself)
+    if (source === 'from-group') {
+      const itemData = JSON.parse(
+        event.dataTransfer.getData('application/json')
+      );
+
+      // Get group and item index for removal
+      const groupIndex = event.dataTransfer.getData('group-index');
+      const itemIndex = event.dataTransfer.getData('item-index');
+
+      // Check if item already exists in resourceItems
+      const existingItem = resourceItems.value.find(
+        item => item.id === itemData.id
+      );
+
+      if (!existingItem) {
+        // Add item to resourceItems
+        resourceItems.value = [...resourceItems.value, itemData];
+
+        // Emit event to notify parent to remove item from group
+        // Pass group index and item index so parent can remove it directly
+        emit('add-item', {
+          item: itemData,
+          groupIndex: groupIndex ? parseInt(groupIndex) : null,
+          itemIndex: itemIndex ? parseInt(itemIndex) : null,
+        });
+      }
+    }
+  } catch (error) {
+    console.error('Error parsing dropped item:', error);
+  }
 };
 
 // Handle image load error

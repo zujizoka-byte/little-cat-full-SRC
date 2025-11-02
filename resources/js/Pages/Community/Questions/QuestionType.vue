@@ -35,6 +35,7 @@ defineProps({
 defineEmits(['update:modelValue']);
 
 const options = [
+  { value: 'matched_group', label: 'Phân nhóm' },
   { value: 'multiple_choice', label: 'Multiple Choice' },
   { value: 'fill_blank', label: 'Fill Blank' },
   { value: 'drag_drop', label: 'Drag Drop' },

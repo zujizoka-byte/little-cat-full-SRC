@@ -29,29 +29,10 @@
 
           <!-- Right side -->
           <div class="flex items-center space-x-3">
-            <select
-              v-model="points"
-              class="bg-gray-100 px-3 py-1 rounded-lg text-sm border-none outline-none"
-            >
-              <option value="1">✓ 1 point</option>
-              <option value="2">✓ 2 points</option>
-              <option value="3">✓ 3 points</option>
-              <option value="5">✓ 5 points</option>
-            </select>
-            <select
-              v-model="timeLimit"
-              class="bg-gray-100 px-3 py-1 rounded-lg text-sm border-none outline-none"
-            >
-              <option value="1.5">🕒 1.5 minutes</option>
-              <option value="2">🕒 2 minutes</option>
-              <option value="3">🕒 3 minutes</option>
-              <option value="5">🕒 5 minutes</option>
-            </select>
-            <button
-              class="bg-gray-100 px-3 py-1 rounded-lg text-sm hover:bg-gray-200"
-            >
-              💬 Tag topics
-            </button>
+            <QuestionSetting
+              v-model:points="points"
+              v-model:timeLimit="timeLimit"
+            />
             <button
               @click="saveQuestion"
               class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium"
@@ -66,15 +47,23 @@
     <!-- Main Content -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div class="rounded-2xl">
-        <div class="mb-8">
-          <RichTextEditor
-            v-model="questionText"
-            placeholder="Nội dung yêu cầu"
-          />
-        </div>
+        <RichTextEditor v-model="questionText" placeholder="Nội dung yêu cầu" />
 
         <!-- Resource Data Question -->
-        <ResourceDataQuestion />
+        <ResourceDataQuestion
+          v-model="resourceItems"
+          @add-item="handleAddItemToResource"
+        />
+
+        <!-- Answer builder -->
+        <component
+          v-if="answerBuilderComponent"
+          :is="answerBuilderComponent"
+          v-model="answerBuilderData"
+          :resource-items="resourceItems"
+          @remove-from-resource="handleRemoveFromResource"
+          @return-to-resource="handleReturnToResource"
+        />
       </div>
     </div>
 
@@ -102,10 +91,12 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed, markRaw } from 'vue';
 import QuestionType from './QuestionType.vue';
+import QuestionSetting from './QuestionSetting.vue';
 import RichTextEditor from '@/Components/RichTextEditor.vue';
 import ResourceDataQuestion from './ResourceDataQuestion.vue';
+import MatchGroupAnswerBuilder from '../AnswerBuilder/MatchGroupAnswerBuilder.vue';
 
 // Reactive data
 const questionType = ref('');
@@ -113,17 +104,22 @@ const points = ref(1);
 const timeLimit = ref(1.5);
 const questionText = ref('');
 const orderType = ref('ascending');
+const resourceItems = ref([]);
+const answerBuilderData = ref([]);
 
-const answerOptions = ref([
-  { text: 'Same' },
-  { text: '' },
-  { text: '' },
-  { text: '' },
-  { text: '' },
-]);
+// Answer builder component mapping
+const answerBuilderComponents = {
+  matched_group: markRaw(MatchGroupAnswerBuilder),
+};
+
+// Get the appropriate answer builder component based on question type
+const answerBuilderComponent = computed(() => {
+  return answerBuilderComponents[questionType.value] || null;
+});
+
+const answerOptions = ref([]);
 
 const saveQuestion = () => {
-  // TODO: Implement save functionality
   console.log('Saving question:', {
     questionType: questionType.value,
     points: points.value,
@@ -131,7 +127,48 @@ const saveQuestion = () => {
     questionText: questionText.value,
     answerOptions: answerOptions.value,
     orderType: orderType.value,
+    resourceItems: resourceItems.value,
+    answerBuilderData: answerBuilderData.value,
   });
+};
+
+// Handle removing item from resourceItems when dropped into answer builder
+const handleRemoveFromResource = itemId => {
+  resourceItems.value = resourceItems.value.filter(item => item.id !== itemId);
+};
+
+// Handle returning item to resourceItems when removed from group or dropped back
+const handleReturnToResource = item => {
+  // Check if item already exists in resourceItems
+  const existingItem = resourceItems.value.find(r => r.id === item.id);
+  if (!existingItem) {
+    resourceItems.value = [...resourceItems.value, item];
+  }
+};
+
+// Handle adding item to resourceItems when dropped from group
+// This also removes the item from the group
+const handleAddItemToResource = data => {
+  // Item is already added to resourceItems by ResourceDataQuestion component
+  // We need to remove it from the group in answerBuilderData
+  if (answerBuilderData.value && Array.isArray(answerBuilderData.value)) {
+    // If groupIndex and itemIndex are provided, remove directly
+    if (
+      data.groupIndex !== null &&
+      data.itemIndex !== null &&
+      answerBuilderData.value[data.groupIndex]
+    ) {
+      answerBuilderData.value[data.groupIndex].items.splice(data.itemIndex, 1);
+      // Update to trigger reactivity
+      answerBuilderData.value = [...answerBuilderData.value];
+    } else {
+      // Fallback: remove by item id from all groups
+      answerBuilderData.value = answerBuilderData.value.map(group => ({
+        ...group,
+        items: group.items.filter(groupItem => groupItem.id !== data.item.id),
+      }));
+    }
+  }
 };
 </script>
 
