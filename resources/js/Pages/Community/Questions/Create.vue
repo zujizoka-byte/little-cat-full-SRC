@@ -68,6 +68,10 @@
           @remove-from-resource="handleRemoveFromResource"
           @return-to-resource="handleReturnToResource"
         />
+
+        <pre>
+          {{ questionForm }}
+        </pre>
       </div>
     </div>
 
@@ -95,12 +99,13 @@
 </template>
 
 <script setup>
-import { ref, computed, markRaw } from 'vue';
+import { ref, computed, markRaw, watch } from 'vue';
 import QuestionType from './QuestionType.vue';
 import QuestionSetting from './QuestionSetting.vue';
 import RichTextEditor from '@/Components/RichTextEditor.vue';
 import ResourceDataQuestion from './ResourceDataQuestion.vue';
 import MatchGroupAnswerBuilder from '../AnswerBuilder/MatchGroupAnswerBuilder.vue';
+import { useQuestionSerializer } from '@/composables/useQuestionSerializer.js';
 
 const questionForm = ref({
   question_type: '',
@@ -130,8 +135,80 @@ const answerBuilderComponent = computed(() => {
   return answerBuilderComponents[questionForm.value.question_type] || null;
 });
 
+// Initialize question serializer
+const questionSerializer = useQuestionSerializer(
+  computed(() => questionForm.value.question_type)
+);
+
+// Watch question_type changes và init structure
+watch(
+  () => questionForm.value.question_type,
+  (newType, oldType) => {
+    // Chỉ init khi chọn question type mới (không phải lúc mount với empty)
+    if (newType && newType !== oldType) {
+      const initialStructure = questionSerializer.getInitialStructure();
+      if (initialStructure) {
+        questionForm.value.question_data = initialStructure.question_data;
+        questionForm.value.correct_answer = initialStructure.correct_answer;
+
+        // Reset resourceItems và answerBuilderData khi đổi question type
+        resourceItems.value = [];
+        answerBuilderData.value = [];
+      }
+    }
+  }
+);
+
+// Watch resourceItems để sync vào question_data.words
+// Logic sync được handle bởi serializer của từng question type
+watch(
+  resourceItems,
+  newItems => {
+    if (
+      questionForm.value.question_type &&
+      questionForm.value.question_data &&
+      typeof questionForm.value.question_data === 'object' &&
+      questionSerializer.hasSerializer.value
+    ) {
+      // Gọi serializer để sync resourceItems
+      questionSerializer.syncResourceItems(
+        newItems,
+        questionForm.value.question_data
+      );
+    }
+  },
+  { deep: true }
+);
+
+// Logic sync được handle bởi serializer của từng question type
+watch(
+  answerBuilderData,
+  newGroups => {
+    // Chỉ sync khi đã có question type và structure đã được init
+    if (
+      questionForm.value.question_type &&
+      questionForm.value.question_data &&
+      typeof questionForm.value.question_data === 'object' &&
+      questionForm.value.correct_answer &&
+      typeof questionForm.value.correct_answer === 'object' &&
+      questionSerializer.hasSerializer.value
+    ) {
+      // Gọi serializer để sync answerBuilderData (groups)
+      questionSerializer.syncAnswerBuilderData(
+        newGroups,
+        questionForm.value.question_data,
+        questionForm.value.correct_answer,
+        resourceItems.value
+      );
+    }
+  },
+  { deep: true }
+);
+
 const saveQuestion = () => {
-  // Save question logic here
+  // TODO: Gửi data lên server để lưu
+  console.log('Question Form Data:', questionForm.value);
+  // Ví dụ: axios.post('/api/questions', questionForm.value)
 };
 
 // Handle removing item from resourceItems when dropped into answer builder

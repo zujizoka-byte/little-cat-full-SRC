@@ -275,9 +275,6 @@ const onDrop = (event, groupIndex) => {
       acceptedSources: [SOURCE_TYPES.RESOURCE, SOURCE_TYPES.GROUP],
     }
   );
-
-  // The composable will handle emitting remove-from-resource via onItemMoved callback
-  // If drop failed (duplicate, invalid source, etc.), handleDrop returns null silently
 };
 
 // Remove item from group
