@@ -292,6 +292,7 @@
 <script setup>
 import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue';
 import MediaFile from '@/Components/MediaFile.vue';
+import { useItemTransfer } from '@/composables/useItemTransfer';
 
 const props = defineProps({
   modelValue: {
@@ -301,6 +302,12 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['update:modelValue', 'add-item']);
+
+// Use ItemTransfer composable
+const { startDrag, addItemToTarget, parseDragData, SOURCE_TYPES } =
+  useItemTransfer({
+    enableLogging: false,
+  });
 
 // Selected resource type for header icons
 const selectedResourceType = ref(null);
@@ -438,9 +445,7 @@ const resetResources = () => {
 
 // Handle drag start for dragging items to answer builder
 const onDragStart = (event, resource) => {
-  event.dataTransfer.setData('application/json', JSON.stringify(resource));
-  event.dataTransfer.setData('text/plain', 'from-resource');
-  event.dataTransfer.effectAllowed = 'move';
+  startDrag(event, resource, SOURCE_TYPES.RESOURCE);
 };
 
 // Handle drop from answer builder back to resource
@@ -448,39 +453,23 @@ const onDropToResource = event => {
   event.preventDefault();
   isDraggingOverResource.value = false;
 
-  try {
-    const source = event.dataTransfer.getData('text/plain');
+  // Parse data first before handleDropToList (dataTransfer can only be read once)
+  const parsedData = parseDragData(event);
 
-    // Only handle drops from group (not from resource itself)
-    if (source === 'from-group') {
-      const itemData = JSON.parse(
-        event.dataTransfer.getData('application/json')
-      );
+  if (!parsedData || parsedData.sourceType !== SOURCE_TYPES.GROUP) {
+    return;
+  }
 
-      // Get group and item index for removal
-      const groupIndex = event.dataTransfer.getData('group-index');
-      const itemIndex = event.dataTransfer.getData('item-index');
+  // Add item to resourceItems if not exists
+  const result = addItemToTarget(resourceItems, parsedData.item, true);
 
-      // Check if item already exists in resourceItems
-      const existingItem = resourceItems.value.find(
-        item => item.id === itemData.id
-      );
-
-      if (!existingItem) {
-        // Add item to resourceItems
-        resourceItems.value = [...resourceItems.value, itemData];
-
-        // Emit event to notify parent to remove item from group
-        // Pass group index and item index so parent can remove it directly
-        emit('add-item', {
-          item: itemData,
-          groupIndex: groupIndex ? parseInt(groupIndex) : null,
-          itemIndex: itemIndex ? parseInt(itemIndex) : null,
-        });
-      }
-    }
-  } catch (error) {
-    console.error('Error parsing dropped item:', error);
+  if (result) {
+    // Emit event to notify parent to remove item from group
+    emit('add-item', {
+      item: parsedData.item,
+      groupIndex: parsedData.groupIndex,
+      itemIndex: parsedData.itemIndex,
+    });
   }
 };
 

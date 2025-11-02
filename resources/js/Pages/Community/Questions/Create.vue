@@ -103,7 +103,6 @@ const questionType = ref('');
 const points = ref(1);
 const timeLimit = ref(1.5);
 const questionText = ref('');
-const orderType = ref('ascending');
 const resourceItems = ref([]);
 const answerBuilderData = ref([]);
 
@@ -120,28 +119,14 @@ const answerBuilderComponent = computed(() => {
 const answerOptions = ref([]);
 
 const saveQuestion = () => {
-  console.log('Saving question:', {
-    questionType: questionType.value,
-    points: points.value,
-    timeLimit: timeLimit.value,
-    questionText: questionText.value,
-    answerOptions: answerOptions.value,
-    orderType: orderType.value,
-    resourceItems: resourceItems.value,
-    answerBuilderData: answerBuilderData.value,
-  });
+  // Save question logic here
 };
 
 // Handle removing item from resourceItems when dropped into answer builder
 // This ensures item only exists in B, not in A
 const handleRemoveFromResource = itemId => {
-  const beforeLength = resourceItems.value.length;
   // Filter creates a new array, which triggers reactivity automatically
   resourceItems.value = resourceItems.value.filter(item => item.id !== itemId);
-  const afterLength = resourceItems.value.length;
-  console.log(
-    `handleRemoveFromResource: Removed item ${itemId}, ${beforeLength} -> ${afterLength} items`
-  );
 };
 
 // Handle returning item to resourceItems when removed from group or dropped back

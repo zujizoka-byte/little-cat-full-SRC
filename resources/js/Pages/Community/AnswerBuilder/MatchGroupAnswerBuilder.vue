@@ -16,34 +16,39 @@
         <div
           v-for="(group, groupIndex) in groups"
           :key="groupIndex"
-          class="border border-gray-300 rounded-lg p-4"
+          class="border border-gray-300 rounded-lg p-4 relative"
         >
-          <div class="flex items-center justify-between mb-3">
-            <h4 class="font-medium text-gray-900">Nhóm {{ groupIndex + 1 }}</h4>
-            <button
-              type="button"
-              @click="removeGroup(groupIndex)"
-              :disabled="groups.length === 1"
-              class="p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Xóa nhóm"
-            >
-              <svg
-                class="w-3 h-3"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"
-                ></path>
-              </svg>
-            </button>
+          <!-- Tag ở góc trên bên trái -->
+          <div
+            class="absolute top-0 left-0 bg-blue-600 text-white px-3 py-1 rounded-br-lg rounded-tl-lg text-sm font-semibold shadow-md z-10"
+          >
+            #{{ groupIndex + 1 }}
           </div>
 
-          <div class="space-y-3">
+          <!-- Delete button ở góc trên bên phải -->
+          <button
+            type="button"
+            @click="removeGroup(groupIndex)"
+            :disabled="groups.length === 1"
+            class="absolute top-0 right-0 p-1.5 bg-red-500 text-white rounded-bl-lg rounded-tr-lg hover:bg-red-600 transition-colors flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed z-10"
+            title="Xóa nhóm"
+          >
+            <svg
+              class="w-3 h-3"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
+            </svg>
+          </button>
+
+          <div class="space-y-3 pt-8">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">
                 Tên nhóm <span class="text-red-500">*</span>
@@ -155,6 +160,7 @@
 
 <script setup>
 import { ref, watch } from 'vue';
+import { useItemTransfer } from '@/composables/useItemTransfer';
 
 const props = defineProps({
   modelValue: {
@@ -174,6 +180,17 @@ const emit = defineEmits([
 ]);
 
 const isDraggingOver = ref(null);
+
+// Use ItemTransfer composable
+const { startDrag, handleDrop, SOURCE_TYPES } = useItemTransfer({
+  enableLogging: false,
+  onItemMoved: (item, metadata) => {
+    // When item is moved from resource, emit event to remove it from source
+    if (metadata.sourceType === SOURCE_TYPES.RESOURCE) {
+      emit('remove-from-resource', item.id);
+    }
+  },
+});
 
 // Initialize groups from modelValue or create empty array
 const groups = ref(
@@ -228,66 +245,39 @@ const onDrop = (event, groupIndex) => {
   event.preventDefault();
   isDraggingOver.value = null;
 
-  try {
-    const itemData = JSON.parse(event.dataTransfer.getData('application/json'));
-
-    // Check if this is coming from resourceItems or from another group
-    const source = event.dataTransfer.getData('text/plain');
-    const isFromResource = source === 'from-resource';
-    const isFromGroup = source === 'from-group';
-
-    // Get source group/index if coming from another group
-    const sourceGroupIndex = isFromGroup
-      ? parseInt(event.dataTransfer.getData('group-index'))
-      : null;
-    const sourceItemIndex = isFromGroup
-      ? parseInt(event.dataTransfer.getData('item-index'))
-      : null;
-
-    // Check if item already exists in this group
-    const existingItem = groups.value[groupIndex].items.find(
-      item => item.id === itemData.id
-    );
-
-    // If item already exists in target group, do nothing
-    if (existingItem) {
-      return;
+  handleDrop(
+    event,
+    { groupIndex, groups },
+    {
+      getItemList: state => state.groups.value[state.groupIndex].items,
+      addItem: (state, item) => {
+        // Map item properties to ensure consistency
+        state.groups.value[state.groupIndex].items.push({
+          id: item.id,
+          type: item.type,
+          content: item.content,
+          url: item.url || item.content,
+          original_name: item.original_name,
+          media_id: item.media_id,
+          media_path: item.media_path,
+          filename: item.filename,
+        });
+        updateModelValue();
+      },
+      checkDuplicate: (list, item) => list.find(i => i.id === item.id),
+      removeFromSource: (sourceGroupIndex, sourceItemIndex) => {
+        // Only remove if dropping in a different group
+        if (sourceGroupIndex !== groupIndex && sourceGroupIndex !== null) {
+          groups.value[sourceGroupIndex].items.splice(sourceItemIndex, 1);
+          updateModelValue();
+        }
+      },
+      acceptedSources: [SOURCE_TYPES.RESOURCE, SOURCE_TYPES.GROUP],
     }
+  );
 
-    // Remove item from source group if dragging from another group
-    if (isFromGroup && sourceGroupIndex !== null && sourceItemIndex !== null) {
-      // Only remove if dropping in a different group
-      if (sourceGroupIndex !== groupIndex) {
-        groups.value[sourceGroupIndex].items.splice(sourceItemIndex, 1);
-      } else {
-        // If dropping in the same group, do nothing
-        return;
-      }
-    }
-
-    // Add item to target group
-    groups.value[groupIndex].items.push({
-      id: itemData.id,
-      type: itemData.type,
-      content: itemData.content,
-      url: itemData.url || itemData.content,
-      original_name: itemData.original_name,
-      media_id: itemData.media_id,
-      media_path: itemData.media_path,
-      filename: itemData.filename,
-    });
-
-    updateModelValue();
-
-    // If item came from resourceItems, emit event to remove it from A
-    // This is critical: item should only exist in B after drop
-    if (isFromResource) {
-      emit('remove-from-resource', itemData.id);
-      console.log('Emitted remove-from-resource for item:', itemData.id);
-    }
-  } catch (error) {
-    console.error('Error parsing dropped item:', error);
-  }
+  // The composable will handle emitting remove-from-resource via onItemMoved callback
+  // If drop failed (duplicate, invalid source, etc.), handleDrop returns null silently
 };
 
 // Remove item from group
@@ -302,13 +292,10 @@ const removeItemFromGroup = (groupIndex, itemIndex) => {
 
 // Handle drag start from group item
 const onDragStartFromGroup = (event, item, groupIndex, itemIndex) => {
-  // Mark that this is coming from group, not from resource
-  event.dataTransfer.setData('application/json', JSON.stringify(item));
-  event.dataTransfer.setData('text/plain', 'from-group');
-  event.dataTransfer.effectAllowed = 'move';
-  // Store the group and item index for removal when dropped back to resource
-  event.dataTransfer.setData('group-index', groupIndex.toString());
-  event.dataTransfer.setData('item-index', itemIndex.toString());
+  startDrag(event, item, SOURCE_TYPES.GROUP, {
+    groupIndex,
+    itemIndex,
+  });
 };
 
 // Handle image load error
