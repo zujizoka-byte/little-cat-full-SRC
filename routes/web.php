@@ -37,5 +37,5 @@ Route::middleware('auth')->group(function () {
 
     // Bank question
     Route::get('/bank-questions/create', [App\Http\Controllers\Community\CreateQuestionController::class, 'create'])->name('bank-questions.create');
-
+    Route::get('/bank-questions/{question}/edit', [App\Http\Controllers\Community\CreateQuestionController::class, 'edit'])->name('bank-questions.edit');
 });

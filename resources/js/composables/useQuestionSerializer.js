@@ -102,11 +102,56 @@ export function useQuestionSerializer(questionType) {
     );
   };
 
+  /**
+   * Deserialize dữ liệu từ database format sang component format
+   * @param {Object} questionData - question_data từ database
+   * @param {Object} correctAnswer - correct_answer từ database (optional)
+   * @returns {Object|null} - { resourceItems, answerBuilderData } hoặc null nếu không có serializer
+   */
+  const deserialize = (questionData = {}, correctAnswer = {}) => {
+    const serializer = serializers[questionType.value];
+
+    if (!serializer || !serializer.deserialize) {
+      console.warn(
+        `No deserializer found for question type: ${questionType.value}`
+      );
+      return null;
+    }
+
+    return serializer.deserialize(questionData, correctAnswer);
+  };
+
+  /**
+   * Initialize component data from question data (for edit mode)
+   * Kiểm tra và deserialize nếu có đủ dữ liệu và serializer hỗ trợ
+   * @param {Object} questionData - question_data từ database
+   * @param {Object} correctAnswer - correct_answer từ database (optional)
+   * @returns {Object|null} - { resourceItems, answerBuilderData } hoặc null nếu không thể initialize
+   */
+  const initializeFromQuestionData = (
+    questionData = {},
+    correctAnswer = {}
+  ) => {
+    // Kiểm tra có đủ dữ liệu và serializer hỗ trợ không
+    if (
+      !questionType.value ||
+      !questionData ||
+      typeof questionData !== 'object' ||
+      !hasSerializer.value
+    ) {
+      return null;
+    }
+
+    return deserialize(questionData, correctAnswer);
+  };
+
   return {
     serialize,
     hasSerializer,
     getInitialStructure,
     syncResourceItems,
     syncAnswerBuilderData,
+    deserialize,
+    initializeFromQuestionData,
   };
 }

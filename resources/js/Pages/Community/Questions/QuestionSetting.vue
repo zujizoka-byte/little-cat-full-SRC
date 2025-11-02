@@ -9,15 +9,6 @@
       <option value="3">✓ 3 points</option>
       <option value="5">✓ 5 points</option>
     </select>
-    <select
-      v-model="localTimeLimit"
-      class="bg-gray-100 px-3 py-1 rounded-lg text-sm border-none outline-none"
-    >
-      <option value="1.5">🕒 1.5 minutes</option>
-      <option value="2">🕒 2 minutes</option>
-      <option value="3">🕒 3 minutes</option>
-      <option value="5">🕒 5 minutes</option>
-    </select>
     <button class="bg-gray-100 px-3 py-1 rounded-lg text-sm hover:bg-gray-200">
       💬 Tag topics
     </button>
@@ -31,10 +22,6 @@ const props = defineProps({
   points: {
     type: [String, Number],
     default: 1,
-  },
-  timeLimit: {
-    type: [String, Number],
-    default: 1.5,
   },
 });
 

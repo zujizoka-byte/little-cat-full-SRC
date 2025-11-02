@@ -233,10 +233,109 @@ export function useMatchedGroupSerializer() {
     }
   };
 
+  /**
+   * Deserialize dữ liệu từ database format (question_data, correct_answer) sang component format
+   * Reverse của transform function
+   *
+   * @param {Object} questionData - question_data từ database
+   * @param {Object} correctAnswer - correct_answer từ database (optional)
+   * @returns {Object} - { resourceItems, answerBuilderData }
+   */
+  const deserialize = (questionData = {}, correctAnswer = {}) => {
+    const resourceItems = [];
+    const answerBuilderData = [];
+
+    if (!questionData || typeof questionData !== 'object') {
+      return { resourceItems: [], answerBuilderData: [] };
+    }
+
+    // 1. Deserialize words (items chưa phân nhóm) thành resourceItems
+    if (questionData.words && Array.isArray(questionData.words)) {
+      questionData.words.forEach(word => {
+        // Normalize word object
+        const normalizedWord = {
+          id: word.id,
+          type: word.type || 'text',
+          content: word.content || '',
+          ...(word.url && { url: word.url }),
+          ...(word.media_id && { media_id: word.media_id }),
+          ...(word.media_path && { media_path: word.media_path }),
+          ...(word.filename && { filename: word.filename }),
+          ...(word.original_name && { original_name: word.original_name }),
+        };
+
+        // If type is image but no url/content, try to construct from media_path
+        if (
+          normalizedWord.type === 'image' &&
+          !normalizedWord.url &&
+          !normalizedWord.content &&
+          normalizedWord.media_path
+        ) {
+          normalizedWord.url = normalizedWord.media_path;
+          normalizedWord.content = normalizedWord.media_path;
+        }
+
+        resourceItems.push(normalizedWord);
+      });
+    }
+
+    // 2. Deserialize groups thành answerBuilderData format
+    if (questionData.groups && Array.isArray(questionData.groups)) {
+      questionData.groups.forEach(group => {
+        if (!group || !group.id) {
+          return;
+        }
+
+        // Transform group.words (array of word objects) thành group.items
+        const items = [];
+        if (group.words && Array.isArray(group.words)) {
+          group.words.forEach(word => {
+            const normalizedWord = {
+              id: word.id,
+              type: word.type || 'text',
+              content: word.content || '',
+              ...(word.url && { url: word.url }),
+              ...(word.media_id && { media_id: word.media_id }),
+              ...(word.media_path && { media_path: word.media_path }),
+              ...(word.filename && { filename: word.filename }),
+              ...(word.original_name && { original_name: word.original_name }),
+            };
+
+            // If type is image but no url/content, try to construct from media_path
+            if (
+              normalizedWord.type === 'image' &&
+              !normalizedWord.url &&
+              !normalizedWord.content &&
+              normalizedWord.media_path
+            ) {
+              normalizedWord.url = normalizedWord.media_path;
+              normalizedWord.content = normalizedWord.media_path;
+            }
+
+            items.push(normalizedWord);
+          });
+        }
+
+        // Add group to answerBuilderData (format: { id, name, items })
+        answerBuilderData.push({
+          id: group.id,
+          name: group.name || '',
+          items: items,
+        });
+      });
+    }
+
+    return {
+      resourceItems,
+      answerBuilderData,
+    };
+  };
+
   return {
     transform,
     getInitialStructure,
     syncResourceItemsToQuestionData,
     syncAnswerBuilderDataToQuestionData,
+    deserialize,
   };
 }

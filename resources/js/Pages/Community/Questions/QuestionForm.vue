@@ -29,10 +29,7 @@
 
           <!-- Right side -->
           <div class="flex items-center space-x-3">
-            <QuestionSetting
-              v-model:points="questionForm.points"
-              v-model:timeLimit="timeLimit"
-            />
+            <QuestionSetting v-model:points="questionForm.points" />
             <button
               @click="saveQuestion"
               class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium"
@@ -59,7 +56,7 @@
           @add-item="handleAddItemToResource"
         />
 
-        <!-- Answer builder -->
+        <!-- Question Type Builder -->
         <component
           v-if="answerBuilderComponent"
           :is="answerBuilderComponent"
@@ -99,30 +96,37 @@
 </template>
 
 <script setup>
-import { ref, computed, markRaw, watch } from 'vue';
+import { ref, computed, markRaw, watch, onMounted } from 'vue';
 import QuestionType from './QuestionType.vue';
 import QuestionSetting from './QuestionSetting.vue';
 import RichTextEditor from '@/Components/RichTextEditor.vue';
 import ResourceDataQuestion from './ResourceDataQuestion.vue';
-import MatchGroupAnswerBuilder from '../AnswerBuilder/MatchGroupAnswerBuilder.vue';
+import MatchGroupAnswerBuilder from '../QuestionTypeBuilder/MatchGroupAnswerBuilder.vue';
 import { useQuestionSerializer } from '@/composables/useQuestionSerializer.js';
 
-const questionForm = ref({
-  question_type: '',
-  question_text: '',
-  instruction: '',
-  content_type: '',
-  level: 'easy',
-  grade_level: 'grade_1',
-  points: null,
-  question_data: {},
-  correct_answer: {},
-  removed_option_ids: [],
+const props = defineProps({
+  question: {
+    type: Object,
+    default: () => ({
+      question_type: '',
+      question_text: '',
+      instruction: '',
+      content_type: '',
+      level: 'easy',
+      grade_level: 'grade_1',
+      points: null,
+      question_data: {},
+      correct_answer: {},
+      removed_option_ids: [],
+    }),
+  },
 });
+
+const questionForm = ref(props.question);
 
 // Reactive data
 const timeLimit = ref(1.5);
-const resourceItems = ref([]);
+const resourceItems = ref(props.question.resource_items || []);
 const answerBuilderData = ref([]);
 
 // Answer builder component mapping
@@ -138,6 +142,59 @@ const answerBuilderComponent = computed(() => {
 // Initialize question serializer
 const questionSerializer = useQuestionSerializer(
   computed(() => questionForm.value.question_type)
+);
+
+// Initialize data when editing (when question prop has existing data)
+const initializeFromQuestionData = () => {
+  const questionData = questionForm.value.question_data;
+  const correctAnswer = questionForm.value.correct_answer;
+
+  // Sử dụng serializer để initialize data
+  const deserialized = questionSerializer.initializeFromQuestionData(
+    questionData,
+    correctAnswer || {}
+  );
+
+  if (deserialized) {
+    // Initialize resourceItems and answerBuilderData from deserialized data
+    resourceItems.value = deserialized.resourceItems || [];
+    answerBuilderData.value = deserialized.answerBuilderData || [];
+  }
+};
+
+// Initialize on mount if editing
+onMounted(() => {
+  initializeFromQuestionData();
+});
+
+// Also watch for changes in question prop (when navigating to edit page)
+watch(
+  () => [
+    props.question?.question_type,
+    props.question?.question_data,
+    props.question?.correct_answer,
+  ],
+  ([questionType, questionData, correctAnswer]) => {
+    // Update questionForm if props changed
+    if (questionType && questionType !== questionForm.value.question_type) {
+      questionForm.value.question_type = questionType;
+    }
+    if (questionData && questionData !== questionForm.value.question_data) {
+      questionForm.value.question_data = questionData;
+    }
+    if (correctAnswer && correctAnswer !== questionForm.value.correct_answer) {
+      questionForm.value.correct_answer = correctAnswer;
+    }
+
+    // Re-initialize if we have all required data
+    if (questionType && questionData) {
+      // Use setTimeout to ensure questionSerializer is ready
+      setTimeout(() => {
+        initializeFromQuestionData();
+      }, 0);
+    }
+  },
+  { immediate: false, deep: true }
 );
 
 // Watch question_type changes và init structure
