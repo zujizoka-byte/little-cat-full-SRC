@@ -203,6 +203,19 @@ const groups = ref([
 ]);
 const isDraggingOver = ref(null);
 
+// Track if component has been initialized
+const isInitialized = ref(false);
+// Store the last serialized data to compare
+const lastSerializedData = ref(null);
+
+// Helper function to serialize current data for comparison
+const serializeForComparison = (questionData, correctAnswer) => {
+  return JSON.stringify({
+    question_data: questionData,
+    correct_answer: correctAnswer,
+  });
+};
+
 // Initialize from props (for edit mode)
 onMounted(() => {
   if (props.initialData?.question_data) {
@@ -220,15 +233,33 @@ onMounted(() => {
           items: [],
         },
       ];
+      isInitialized.value = true;
+      lastSerializedData.value = serializeForComparison(
+        props.initialData.question_data,
+        props.initialData.correct_answer || {}
+      );
     }
   }
 });
 
 // Watch for prop changes (when editing different questions)
+// Only reset data if the actual content of question_data or correct_answer changes
 watch(
   () => props.initialData,
   newData => {
-    if (newData?.question_data) {
+    if (!newData?.question_data) return;
+
+    // Serialize current props for comparison
+    const currentSerialized = serializeForComparison(
+      newData.question_data,
+      newData.correct_answer || {}
+    );
+
+    // Only reset if the actual content has changed (not just the object reference)
+    if (
+      !isInitialized.value ||
+      lastSerializedData.value !== currentSerialized
+    ) {
       const deserialized = serializer.deserialize(
         newData.question_data,
         newData.correct_answer || {}
@@ -243,6 +274,8 @@ watch(
             items: [],
           },
         ];
+        lastSerializedData.value = currentSerialized;
+        isInitialized.value = true;
       }
     }
   },

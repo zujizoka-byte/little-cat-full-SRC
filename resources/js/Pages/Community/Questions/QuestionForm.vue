@@ -55,10 +55,7 @@
           :is="questionTypeBuilderComponent"
           :key="questionForm.question_type"
           ref="questionTypeBuilderRef"
-          :initial-data="{
-            question_data: questionForm.question_data,
-            correct_answer: questionForm.correct_answer,
-          }"
+          :initial-data="initialDataForBuilder"
         />
       </div>
     </div>
@@ -118,6 +115,13 @@ const props = defineProps({
 const questionForm = ref(props.question);
 const questionTypeBuilderRef = ref(null);
 const { notice } = useAlert();
+
+// Computed property để giữ reference ổn định cho initialData
+// Chỉ thay đổi khi question_data hoặc correct_answer thực sự thay đổi
+const initialDataForBuilder = computed(() => ({
+  question_data: questionForm.value.question_data,
+  correct_answer: questionForm.value.correct_answer,
+}));
 
 // Question Type Builder component mapping
 const questionTypeBuilderComponents = {
