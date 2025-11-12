@@ -49,26 +49,17 @@
           placeholder="Nội dung yêu cầu"
         />
 
-        <!-- Resource Data Question -->
-        <ResourceDataQuestion
-          v-if="answerBuilderComponent"
-          v-model="resourceItems"
-          @add-item="handleAddItemToResource"
-        />
-
         <!-- Question Type Builder -->
         <component
-          v-if="answerBuilderComponent"
-          :is="answerBuilderComponent"
-          v-model="answerBuilderData"
-          :resource-items="resourceItems"
-          @remove-from-resource="handleRemoveFromResource"
-          @return-to-resource="handleReturnToResource"
+          v-if="questionTypeBuilderComponent"
+          :is="questionTypeBuilderComponent"
+          :key="questionForm.question_type"
+          ref="questionTypeBuilderRef"
+          :initial-data="{
+            question_data: questionForm.question_data,
+            correct_answer: questionForm.correct_answer,
+          }"
         />
-
-        <pre>
-          {{ questionForm }}
-        </pre>
       </div>
     </div>
 
@@ -96,22 +87,24 @@
 </template>
 
 <script setup>
-import { ref, computed, markRaw, watch, onMounted } from 'vue';
+import { ref, computed, markRaw } from 'vue';
+import { route } from 'ziggy-js';
 import QuestionType from './QuestionType.vue';
 import QuestionSetting from './QuestionSetting.vue';
 import RichTextEditor from '@/Components/RichTextEditor.vue';
-import ResourceDataQuestion from './ResourceDataQuestion.vue';
-import MatchGroupAnswerBuilder from '../QuestionTypeBuilder/MatchGroupAnswerBuilder.vue';
-import { useQuestionSerializer } from '@/composables/useQuestionSerializer.js';
+import MatchGroupQuestionBuilder from '../QuestionTypeBuilder/MatchGroupQuestionBuilder.vue';
+import { request } from '@/utils/request';
+import { useAlert } from '@/composables/useAlert';
+import { router } from '@inertiajs/vue3';
 
 const props = defineProps({
   question: {
     type: Object,
     default: () => ({
+      id: null,
       question_type: '',
       question_text: '',
       instruction: '',
-      content_type: '',
       level: 'easy',
       grade_level: 'grade_1',
       points: null,
@@ -123,186 +116,67 @@ const props = defineProps({
 });
 
 const questionForm = ref(props.question);
+const questionTypeBuilderRef = ref(null);
+const { notice } = useAlert();
 
-// Reactive data
-const timeLimit = ref(1.5);
-const resourceItems = ref(props.question.resource_items || []);
-const answerBuilderData = ref([]);
-
-// Answer builder component mapping
-const answerBuilderComponents = {
-  matched_group: markRaw(MatchGroupAnswerBuilder),
+// Question Type Builder component mapping
+const questionTypeBuilderComponents = {
+  matched_group: markRaw(MatchGroupQuestionBuilder),
 };
 
-// Get the appropriate answer builder component based on question type
-const answerBuilderComponent = computed(() => {
-  return answerBuilderComponents[questionForm.value.question_type] || null;
-});
-
-// Initialize question serializer
-const questionSerializer = useQuestionSerializer(
-  computed(() => questionForm.value.question_type)
-);
-
-// Initialize data when editing (when question prop has existing data)
-const initializeFromQuestionData = () => {
-  const questionData = questionForm.value.question_data;
-  const correctAnswer = questionForm.value.correct_answer;
-
-  // Sử dụng serializer để initialize data
-  const deserialized = questionSerializer.initializeFromQuestionData(
-    questionData,
-    correctAnswer || {}
+// Get the appropriate question type builder component
+const questionTypeBuilderComponent = computed(() => {
+  return (
+    questionTypeBuilderComponents[questionForm.value.question_type] || null
   );
-
-  if (deserialized) {
-    // Initialize resourceItems and answerBuilderData from deserialized data
-    resourceItems.value = deserialized.resourceItems || [];
-    answerBuilderData.value = deserialized.answerBuilderData || [];
-  }
-};
-
-// Initialize on mount if editing
-onMounted(() => {
-  initializeFromQuestionData();
 });
 
-// Also watch for changes in question prop (when navigating to edit page)
-watch(
-  () => [
-    props.question?.question_type,
-    props.question?.question_data,
-    props.question?.correct_answer,
-  ],
-  ([questionType, questionData, correctAnswer]) => {
-    // Update questionForm if props changed
-    if (questionType && questionType !== questionForm.value.question_type) {
-      questionForm.value.question_type = questionType;
-    }
-    if (questionData && questionData !== questionForm.value.question_data) {
-      questionForm.value.question_data = questionData;
-    }
-    if (correctAnswer && correctAnswer !== questionForm.value.correct_answer) {
-      questionForm.value.correct_answer = correctAnswer;
-    }
-
-    // Re-initialize if we have all required data
-    if (questionType && questionData) {
-      // Use setTimeout to ensure questionSerializer is ready
-      setTimeout(() => {
-        initializeFromQuestionData();
-      }, 0);
-    }
-  },
-  { immediate: false, deep: true }
-);
-
-// Watch question_type changes và init structure
-watch(
-  () => questionForm.value.question_type,
-  (newType, oldType) => {
-    // Chỉ init khi chọn question type mới (không phải lúc mount với empty)
-    if (newType && newType !== oldType) {
-      const initialStructure = questionSerializer.getInitialStructure();
-      if (initialStructure) {
-        questionForm.value.question_data = initialStructure.question_data;
-        questionForm.value.correct_answer = initialStructure.correct_answer;
-
-        // Reset resourceItems và answerBuilderData khi đổi question type
-        resourceItems.value = [];
-        answerBuilderData.value = [];
-      }
-    }
+// Save question - get formatted data from builder and submit
+const saveQuestion = async () => {
+  if (!questionTypeBuilderRef.value) {
+    console.error('Question type builder not available');
+    return;
   }
-);
 
-// Watch resourceItems để sync vào question_data.words
-// Logic sync được handle bởi serializer của từng question type
-watch(
-  resourceItems,
-  newItems => {
-    if (
-      questionForm.value.question_type &&
-      questionForm.value.question_data &&
-      typeof questionForm.value.question_data === 'object' &&
-      questionSerializer.hasSerializer.value
-    ) {
-      // Gọi serializer để sync resourceItems
-      questionSerializer.syncResourceItems(
-        newItems,
-        questionForm.value.question_data
+  // Get formatted data from question type builder
+  const formattedData = questionTypeBuilderRef.value.getFormattedData();
+
+  // Merge với các field khác từ questionForm
+  const requestData = {
+    ...formattedData,
+    question_type: questionForm.value.question_type,
+    question_text: questionForm.value.question_text,
+    instruction: questionForm.value.instruction || '',
+    level: questionForm.value.level || 'easy',
+    grade_level: questionForm.value.grade_level || 'grade_1',
+    points: questionForm.value.points || null,
+  };
+
+  try {
+    // Kiểm tra nếu có id thì update, không thì create
+    const isUpdate = questionForm.value.id;
+    let response;
+
+    if (isUpdate) {
+      // Update existing question
+      response = await request.put(
+        route('bank-questions.update', questionForm.value.id),
+        requestData
       );
-    }
-  },
-  { deep: true }
-);
-
-// Logic sync được handle bởi serializer của từng question type
-watch(
-  answerBuilderData,
-  newGroups => {
-    // Chỉ sync khi đã có question type và structure đã được init
-    if (
-      questionForm.value.question_type &&
-      questionForm.value.question_data &&
-      typeof questionForm.value.question_data === 'object' &&
-      questionForm.value.correct_answer &&
-      typeof questionForm.value.correct_answer === 'object' &&
-      questionSerializer.hasSerializer.value
-    ) {
-      // Gọi serializer để sync answerBuilderData (groups)
-      questionSerializer.syncAnswerBuilderData(
-        newGroups,
-        questionForm.value.question_data,
-        questionForm.value.correct_answer,
-        resourceItems.value
-      );
-    }
-  },
-  { deep: true }
-);
-
-const saveQuestion = () => {
-  // TODO: Gửi data lên server để lưu
-  console.log('Question Form Data:', questionForm.value);
-  // Ví dụ: axios.post('/api/questions', questionForm.value)
-};
-
-// Handle removing item from resourceItems when dropped into answer builder
-// This ensures item only exists in B, not in A
-const handleRemoveFromResource = itemId => {
-  // Filter creates a new array, which triggers reactivity automatically
-  resourceItems.value = resourceItems.value.filter(item => item.id !== itemId);
-};
-
-// Handle returning item to resourceItems when removed from group or dropped back
-const handleReturnToResource = item => {
-  // Check if item already exists in resourceItems
-  const existingItem = resourceItems.value.find(r => r.id === item.id);
-
-  if (!existingItem) {
-    resourceItems.value = [...resourceItems.value, item];
-  }
-};
-
-const handleAddItemToResource = data => {
-  if (answerBuilderData.value && Array.isArray(answerBuilderData.value)) {
-    // If groupIndex and itemIndex are provided, remove directly
-    if (
-      data.groupIndex !== null &&
-      data.itemIndex !== null &&
-      answerBuilderData.value[data.groupIndex]
-    ) {
-      answerBuilderData.value[data.groupIndex].items.splice(data.itemIndex, 1);
-      // Update to trigger reactivity
-      answerBuilderData.value = [...answerBuilderData.value];
+      notice('Câu hỏi đã được cập nhật thành công!');
     } else {
-      // Fallback: remove by item id from all groups
-      answerBuilderData.value = answerBuilderData.value.map(group => ({
-        ...group,
-        items: group.items.filter(groupItem => groupItem.id !== data.item.id),
-      }));
+      // Create new question
+      response = await request.post(route('bank-questions.store'), requestData);
+      notice('Câu hỏi đã được lưu thành công!');
+      router.visit(route('bank-questions.edit', response.data.data.id));
     }
+
+    // Update questionForm.id sau khi create thành công
+    if (!isUpdate && response?.data?.data?.id) {
+      questionForm.value.id = response.data.data.id;
+    }
+  } catch (error) {
+    console.error('Error saving question:', error);
   }
 };
 </script>

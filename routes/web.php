@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Auth\RegisterPageController;
+use App\Http\Controllers\Community\CommunityQuestionController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuizResultController;
 use App\Http\Controllers\DashboardController;
@@ -36,6 +36,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile-report', [App\Http\Controllers\Reports\ProfileReportController::class, 'index'])->name('profile.report');
 
     // Bank question
-    Route::get('/bank-questions/create', [App\Http\Controllers\Community\CreateQuestionController::class, 'create'])->name('bank-questions.create');
-    Route::get('/bank-questions/{question}/edit', [App\Http\Controllers\Community\CreateQuestionController::class, 'edit'])->name('bank-questions.edit');
+    Route::get('/bank-questions/create', [CommunityQuestionController::class, 'create'])->name('bank-questions.create');
+    Route::get('/bank-questions/{question}/edit', [CommunityQuestionController::class, 'edit'])->name('bank-questions.edit');
+    Route::post('/bank-questions', [CommunityQuestionController::class, 'store'])->name('bank-questions.store');
+    Route::put('/bank-questions/{question}', [CommunityQuestionController::class, 'update'])->name('bank-questions.update');
 });
