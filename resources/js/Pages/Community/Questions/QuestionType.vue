@@ -51,6 +51,7 @@ const options = [
   { value: 'word_problem', label: 'Word Problem' },
   { value: 'select_number', label: 'Select Number' },
   { value: 'interactive_coloring', label: 'Interactive Coloring' },
+  { value: 'unscramble_word', label: 'Sắp xếp chữ cái' },
 ];
 </script>
 

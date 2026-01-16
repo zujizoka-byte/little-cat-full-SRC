@@ -44,11 +44,6 @@
     <!-- Main Content -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div class="rounded-2xl">
-        <RichTextEditor
-          v-model="questionForm.question_text"
-          placeholder="Nội dung yêu cầu"
-        />
-
         <!-- Question Type Builder -->
         <component
           v-if="questionTypeBuilderComponent"
@@ -88,8 +83,10 @@ import { ref, computed, markRaw } from 'vue';
 import { route } from 'ziggy-js';
 import QuestionType from './QuestionType.vue';
 import QuestionSetting from './QuestionSetting.vue';
-import RichTextEditor from '@/Components/RichTextEditor.vue';
 import MatchGroupQuestionBuilder from '../QuestionTypeBuilder/MatchGroupQuestionBuilder.vue';
+import MultipleChoiceQuestionBuilder from '../QuestionTypeBuilder/MultipleChoiceQuestionBuilder.vue';
+import FillBlankQuestionBuilder from '../QuestionTypeBuilder/FillBlankQuestionBuilder.vue';
+import UnscrambleWordQuestionBuilder from '../QuestionTypeBuilder/UnscrambleWordQuestionBuilder.vue';
 import { request } from '@/utils/request';
 import { useAlert } from '@/composables/useAlert';
 import { router } from '@inertiajs/vue3';
@@ -121,11 +118,15 @@ const { notice } = useAlert();
 const initialDataForBuilder = computed(() => ({
   question_data: questionForm.value.question_data,
   correct_answer: questionForm.value.correct_answer,
+  question_text: questionForm.value.question_text,
 }));
 
 // Question Type Builder component mapping
 const questionTypeBuilderComponents = {
   matched_group: markRaw(MatchGroupQuestionBuilder),
+  multiple_choice: markRaw(MultipleChoiceQuestionBuilder),
+  fill_blank: markRaw(FillBlankQuestionBuilder),
+  unscramble_word: markRaw(UnscrambleWordQuestionBuilder),
 };
 
 // Get the appropriate question type builder component
@@ -138,18 +139,16 @@ const questionTypeBuilderComponent = computed(() => {
 // Save question - get formatted data from builder and submit
 const saveQuestion = async () => {
   if (!questionTypeBuilderRef.value) {
-    console.error('Question type builder not available');
     return;
   }
 
-  // Get formatted data from question type builder
+  // Get formatted data from question type builder (includes question_text)
   const formattedData = questionTypeBuilderRef.value.getFormattedData();
 
   // Merge với các field khác từ questionForm
   const requestData = {
     ...formattedData,
     question_type: questionForm.value.question_type,
-    question_text: questionForm.value.question_text,
     instruction: questionForm.value.instruction || '',
     level: questionForm.value.level || 'easy',
     grade_level: questionForm.value.grade_level || 'grade_1',
@@ -184,5 +183,3 @@ const saveQuestion = async () => {
   }
 };
 </script>
-
-<style scoped></style>

@@ -1,5 +1,10 @@
 <template>
   <div>
+    <!-- Question Text Editor -->
+    <div class="mb-6">
+      <RichTextEditor v-model="questionText" placeholder="Nội dung yêu cầu" />
+    </div>
+
     <!-- Resource Data Question -->
     <ResourceDataQuestion
       v-model="resourceItems"
@@ -177,6 +182,7 @@
 import { ref, watch, onMounted } from 'vue';
 import { useItemTransfer } from '@/composables/useItemTransfer';
 import ResourceDataQuestion from '@/Pages/Community/Questions/ResourceDataQuestion.vue';
+import RichTextEditor from '@/Components/RichTextEditor.vue';
 import { useMatchedGroupSerializer } from '@/composables/serializers/MatchedGroupSerializer.js';
 
 const props = defineProps({
@@ -193,6 +199,7 @@ const props = defineProps({
 const serializer = useMatchedGroupSerializer();
 
 // Internal state
+const questionText = ref('');
 const resourceItems = ref([]);
 const groups = ref([
   {
@@ -201,6 +208,7 @@ const groups = ref([
     items: [],
   },
 ]);
+
 const isDraggingOver = ref(null);
 
 // Track if component has been initialized
@@ -218,6 +226,11 @@ const serializeForComparison = (questionData, correctAnswer) => {
 
 // Initialize from props (for edit mode)
 onMounted(() => {
+  // Get question_text from initialData if available (from parent's question prop)
+  if (props.initialData?.question_text !== undefined) {
+    questionText.value = props.initialData.question_text || '';
+  }
+
   if (props.initialData?.question_data) {
     const deserialized = serializer.deserialize(
       props.initialData.question_data,
@@ -247,6 +260,11 @@ onMounted(() => {
 watch(
   () => props.initialData,
   newData => {
+    // Update question_text if available
+    if (newData?.question_text !== undefined) {
+      questionText.value = newData.question_text || '';
+    }
+
     if (!newData?.question_data) return;
 
     // Serialize current props for comparison
@@ -400,7 +418,11 @@ const handleImageError = event => {
 
 // Expose method to get formatted data for submission
 const getFormattedData = () => {
-  return serializer.transform(groups.value, resourceItems.value);
+  const data = serializer.transform(groups.value, resourceItems.value);
+  return {
+    ...data,
+    question_text: questionText.value,
+  };
 };
 
 defineExpose({

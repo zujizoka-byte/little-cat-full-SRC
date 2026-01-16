@@ -12,6 +12,7 @@ class Question extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'user_id',
         'quiz_id',
         'question_text',
         'instruction',
@@ -65,6 +66,11 @@ class Question extends Model
     public function quizzes()
     {
         return $this->belongsToMany(Quiz::class, 'quiz_questions');
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function getFeatureImageAttribute($value)

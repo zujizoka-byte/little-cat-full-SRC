@@ -17,7 +17,9 @@
         <div
           class="flex items-center justify-between px-6 py-4 border-b border-gray-200"
         >
-          <h3 class="text-lg font-semibold text-gray-900">Danh sách ảnh</h3>
+          <h3 class="text-lg font-semibold text-gray-900">
+            {{ mediaType === 'audio' ? 'Danh sách âm thanh' : 'Danh sách ảnh' }}
+          </h3>
           <div class="flex items-center gap-3">
             <!-- Upload Button -->
             <button
@@ -42,7 +44,7 @@
             <input
               ref="fileInput"
               type="file"
-              accept="image/*"
+              :accept="mediaType === 'audio' ? 'audio/*' : 'image/*'"
               multiple
               class="hidden"
               @change="handleFileUpload"
@@ -95,10 +97,14 @@
             v-else-if="images.length === 0"
             class="text-center py-12 text-gray-500"
           >
-            Chưa có ảnh nào. Hãy upload ảnh để bắt đầu.
+            {{
+              mediaType === 'audio'
+                ? 'Chưa có âm thanh nào. Hãy upload âm thanh để bắt đầu.'
+                : 'Chưa có ảnh nào. Hãy upload ảnh để bắt đầu.'
+            }}
           </div>
 
-          <!-- Images Grid -->
+          <!-- Media Grid -->
           <div
             v-else
             class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2"
@@ -111,6 +117,7 @@
             >
               <!-- Image -->
               <div
+                v-if="mediaType === 'image'"
                 class="relative aspect-square overflow-hidden rounded-md border-2 transition-all"
                 :class="
                   isImageSelected(image.id)
@@ -125,30 +132,59 @@
                   loading="lazy"
                   @error="handleImageError"
                 />
-                <!-- Checkbox overlay -->
-                <div
-                  v-if="isImageSelected(image.id)"
-                  class="absolute inset-0 bg-blue-500 bg-opacity-20"
-                ></div>
-                <!-- Checkbox icon - bottom right -->
-                <div
-                  v-if="isImageSelected(image.id)"
-                  class="absolute bottom-1 right-1 rounded-full p-1 shadow-md bg-blue-500"
+              </div>
+              <!-- Audio -->
+              <div
+                v-else
+                class="relative aspect-square overflow-hidden rounded-md border-2 transition-all flex items-center justify-center bg-gray-50"
+                :class="
+                  isImageSelected(image.id)
+                    ? 'border-blue-500 ring-1 ring-blue-300'
+                    : 'border-gray-200 hover:border-gray-300'
+                "
+              >
+                <svg
+                  class="w-12 h-12 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
                 >
-                  <svg
-                    class="w-3 h-3 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2.5"
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
+                  />
+                </svg>
+                <div
+                  class="absolute bottom-1 left-1 right-1 text-xs text-gray-600 truncate px-1"
+                >
+                  {{ image.original_name || `Audio ${index + 1}` }}
                 </div>
+              </div>
+              <!-- Checkbox overlay -->
+              <div
+                v-if="isImageSelected(image.id)"
+                class="absolute inset-0 bg-blue-500 bg-opacity-20"
+              ></div>
+              <!-- Checkbox icon - bottom right -->
+              <div
+                v-if="isImageSelected(image.id)"
+                class="absolute bottom-1 right-1 rounded-full p-1 shadow-md bg-blue-500"
+              >
+                <svg
+                  class="w-3 h-3 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2.5"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
               </div>
             </div>
           </div>
@@ -223,6 +259,11 @@ const props = defineProps({
   show: {
     type: Boolean,
     default: false,
+  },
+  mediaType: {
+    type: String,
+    default: 'image', // 'image' or 'audio'
+    validator: value => ['image', 'audio'].includes(value),
   },
 });
 
@@ -318,7 +359,9 @@ const triggerFileUpload = () => {
 
 const handleFileUpload = async event => {
   const files = Array.from(event.target.files || []).filter(file =>
-    file.type.startsWith('image/')
+    props.mediaType === 'audio'
+      ? file.type.startsWith('audio/')
+      : file.type.startsWith('image/')
   );
 
   if (files.length === 0) {
@@ -332,9 +375,18 @@ const handleFileUpload = async event => {
 
     try {
       const formData = new FormData();
-      formData.append('image', file);
+      if (props.mediaType === 'audio') {
+        formData.append('audio', file);
+      } else {
+        formData.append('image', file);
+      }
 
-      const response = await axios.post('/media-file/upload-image', formData, {
+      const endpoint =
+        props.mediaType === 'audio'
+          ? '/media-file/upload-audio'
+          : '/media-file/upload-image';
+
+      const response = await axios.post(endpoint, formData, {
         onUploadProgress: progressEvent => {
           if (progressEvent.total) {
             uploadProgress.value[fileId].progress = Math.round(

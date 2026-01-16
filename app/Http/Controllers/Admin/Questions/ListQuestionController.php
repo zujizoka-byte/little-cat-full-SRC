@@ -79,7 +79,8 @@ class ListQuestionController extends Controller
             'matching' => 'Ghép cặp',
             'select_number' => 'Chọn số',
             'sort_numbers' => 'Sắp xếp số',
-            'comparison' => 'So sánh'
+            'comparison' => 'So sánh',
+            'unscramble_word' => 'Sắp xếp chữ cái'
         ];
 
         // Get available levels

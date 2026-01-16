@@ -36,7 +36,8 @@ class EditQuestionController extends Controller
             'ordering' => 'Sắp xếp',
             'calculation' => 'Tính toán',
             'word_problem' => 'Bài toán có lời văn',
-            'interactive_coloring' => 'Tô màu tương tác'
+            'interactive_coloring' => 'Tô màu tương tác',
+            'unscramble_word' => 'Sắp xếp chữ cái'
         ];
 
         // Get available grade levels
