@@ -87,6 +87,19 @@ import MatchGroupQuestionBuilder from '../QuestionTypeBuilder/MatchGroupQuestion
 import MultipleChoiceQuestionBuilder from '../QuestionTypeBuilder/MultipleChoiceQuestionBuilder.vue';
 import FillBlankQuestionBuilder from '../QuestionTypeBuilder/FillBlankQuestionBuilder.vue';
 import UnscrambleWordQuestionBuilder from '../QuestionTypeBuilder/UnscrambleWordQuestionBuilder.vue';
+import TrueFalseQuestionBuilder from '../QuestionTypeBuilder/TrueFalseQuestionBuilder.vue';
+import SelectNumberQuestionBuilder from '../QuestionTypeBuilder/SelectNumberQuestionBuilder.vue';
+import WordProblemQuestionBuilder from '../QuestionTypeBuilder/WordProblemQuestionBuilder.vue';
+import OrderingQuestionBuilder from '../QuestionTypeBuilder/OrderingQuestionBuilder.vue';
+import SortNumbersQuestionBuilder from '../QuestionTypeBuilder/SortNumbersQuestionBuilder.vue';
+import FillSequenceQuestionBuilder from '../QuestionTypeBuilder/FillSequenceQuestionBuilder.vue';
+import MatchingQuestionBuilder from '../QuestionTypeBuilder/MatchingQuestionBuilder.vue';
+import ImageSelectionQuestionBuilder from '../QuestionTypeBuilder/ImageSelectionQuestionBuilder.vue';
+import DragDropQuestionBuilder from '../QuestionTypeBuilder/DragDropQuestionBuilder.vue';
+import CalculationQuestionBuilder from '../QuestionTypeBuilder/CalculationQuestionBuilder.vue';
+import ComparisonQuestionBuilder from '../QuestionTypeBuilder/ComparisonQuestionBuilder.vue';
+import ClockInteractiveQuestionBuilder from '../QuestionTypeBuilder/ClockInteractiveQuestionBuilder.vue';
+import InteractiveColoringQuestionBuilder from '../QuestionTypeBuilder/InteractiveColoringQuestionBuilder.vue';
 import { request } from '@/utils/request';
 import { useAlert } from '@/composables/useAlert';
 import { router } from '@inertiajs/vue3';
@@ -127,6 +140,19 @@ const questionTypeBuilderComponents = {
   multiple_choice: markRaw(MultipleChoiceQuestionBuilder),
   fill_blank: markRaw(FillBlankQuestionBuilder),
   unscramble_word: markRaw(UnscrambleWordQuestionBuilder),
+  true_false: markRaw(TrueFalseQuestionBuilder),
+  select_number: markRaw(SelectNumberQuestionBuilder),
+  word_problem: markRaw(WordProblemQuestionBuilder),
+  ordering: markRaw(OrderingQuestionBuilder),
+  sort_numbers: markRaw(SortNumbersQuestionBuilder),
+  fill_sequence: markRaw(FillSequenceQuestionBuilder),
+  matching: markRaw(MatchingQuestionBuilder),
+  image_selection: markRaw(ImageSelectionQuestionBuilder),
+  drag_drop: markRaw(DragDropQuestionBuilder),
+  calculation: markRaw(CalculationQuestionBuilder),
+  comparison: markRaw(ComparisonQuestionBuilder),
+  clock_interactive: markRaw(ClockInteractiveQuestionBuilder),
+  interactive_coloring: markRaw(InteractiveColoringQuestionBuilder),
 };
 
 // Get the appropriate question type builder component
