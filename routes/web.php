@@ -6,11 +6,11 @@ use App\Http\Controllers\QuizResultController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
 // Admin routes
-require __DIR__.'/admin.php';
+require __DIR__ . '/admin.php';
 // Media routes
-require __DIR__.'/media.php';
+require __DIR__ . '/media.php';
 
 Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -41,4 +41,5 @@ Route::middleware('auth')->group(function () {
     Route::get('/bank-questions/{question}/edit', [CommunityQuestionController::class, 'edit'])->name('bank-questions.edit');
     Route::post('/bank-questions', [CommunityQuestionController::class, 'store'])->name('bank-questions.store');
     Route::put('/bank-questions/{question}', [CommunityQuestionController::class, 'update'])->name('bank-questions.update');
+    Route::get('/test-question/{question}', [CommunityQuestionController::class, 'test'])->name('bank-questions.test');
 });

@@ -34,7 +34,7 @@ class CommunityQuestionController extends Controller
             $search = $request->get('search');
             $query->where(function ($q) use ($search) {
                 $q->where('question_text', 'like', "%{$search}%")
-                  ->orWhere('instruction', 'like', "%{$search}%");
+                    ->orWhere('instruction', 'like', "%{$search}%");
             });
         }
 
@@ -95,5 +95,11 @@ class CommunityQuestionController extends Controller
         }
 
         return redirect()->route('bank-questions.edit', $question)->with('success', 'Question updated successfully');
+    }
+    public function test(Question $question)
+    {
+        return Inertia::render('Community/Questions/PreviewQuestion', [
+            'question' => $question,
+        ]);
     }
 }

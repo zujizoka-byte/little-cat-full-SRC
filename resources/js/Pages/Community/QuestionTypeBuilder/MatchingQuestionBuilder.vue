@@ -54,7 +54,7 @@
                 <option value="image">Ảnh</option>
               </select>
 
-              <div class="flex-1">
+              <div class="flex-1 max-w-xs">
                 <input
                   v-if="pair.a_type === 'text'"
                   v-model="pair.a_content"
@@ -88,7 +88,7 @@
                   <img
                     v-if="pair.a_content"
                     :src="pair.a_content"
-                    class="mt-2 h-16 w-auto object-contain bg-white border p-1 rounded"
+                    class="mt-2 h-10 w-auto object-contain bg-white border p-1 rounded"
                   />
                 </div>
               </div>
@@ -127,7 +127,7 @@
                 <option value="image">Ảnh</option>
               </select>
 
-              <div class="flex-1">
+              <div class="flex-1 max-w-xs">
                 <input
                   v-if="pair.b_type === 'text'"
                   v-model="pair.b_content"
@@ -161,7 +161,7 @@
                   <img
                     v-if="pair.b_content"
                     :src="pair.b_content"
-                    class="mt-2 h-16 w-auto object-contain bg-white border p-1 rounded"
+                    class="mt-2 h-10 w-auto object-contain bg-white border p-1 rounded"
                   />
                 </div>
               </div>
@@ -250,7 +250,8 @@ const openMediaModal = (index, side) => {
 
 const handleMediaSelection = images => {
   if (images && images.length > 0) {
-    const url = images[0].original_url;
+    // MediaFile component trả về mảng images có field `url`
+    const url = images[0].url;
     if (activeMediaIndex.value !== null && activeMediaSide.value) {
       if (activeMediaSide.value === 'a') {
         pairs.value[activeMediaIndex.value].a_content = url;
