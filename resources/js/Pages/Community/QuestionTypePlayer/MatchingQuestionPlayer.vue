@@ -118,8 +118,8 @@ const connectionLines = ref([]);
 const pairs = computed(() => props.question.question_data?.pairs || []);
 
 const shuffle = array => {
-  let currentIndex = array.length,
-    randomIndex;
+  let currentIndex = array.length;
+  let randomIndex;
   while (currentIndex > 0) {
     randomIndex = Math.floor(Math.random() * currentIndex);
     currentIndex--;

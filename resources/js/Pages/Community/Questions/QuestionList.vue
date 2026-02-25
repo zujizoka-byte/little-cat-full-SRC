@@ -283,7 +283,7 @@ import { Link, router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import Pagination from '@/Components/Pagination.vue';
 
-const props = defineProps({
+defineProps({
   questions: {
     type: Object,
     required: true,
