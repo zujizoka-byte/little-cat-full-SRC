@@ -35,7 +35,7 @@ Route::middleware('auth')->group(function () {
     // Profile report routes
     Route::get('/profile-report', [App\Http\Controllers\Reports\ProfileReportController::class, 'index'])->name('profile.report');
 
-    // Bank question
+    // Bank question˙z≥÷≥¨∆…÷µ√/
     Route::get('/bank-questions', [CommunityQuestionController::class, 'index'])->name('bank-questions.index');
     Route::get('/bank-questions/create', [CommunityQuestionController::class, 'create'])->name('bank-questions.create');
     Route::get('/bank-questions/{question}/edit', [CommunityQuestionController::class, 'edit'])->name('bank-questions.edit');
