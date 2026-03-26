@@ -21,7 +21,7 @@
         <!-- Navigation Menu -->
         <nav class="hidden md:flex items-center space-x-8">
           <Link
-            href="/"
+            href="/exams"
             title="Luyện thi"
             class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
           >

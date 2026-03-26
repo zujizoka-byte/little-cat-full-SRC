@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Community\CommunityQuestionController;
+use App\Http\Controllers\ExamController;
+use App\Http\Controllers\HomePageController;
+use App\Http\Controllers\StoryController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuizResultController;
-use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__ . '/auth.php';
@@ -12,7 +14,11 @@ require __DIR__ . '/admin.php';
 // Media routes
 require __DIR__ . '/media.php';
 
-Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/', [HomePageController::class, 'index'])->name('home.page');
+Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
+Route::get('/stories', [StoryController::class, 'index'])->name('stories.index');
+Route::get('/stories/{course:slug}', [StoryController::class, 'show'])->name('stories.show');
+Route::get('/stories/{course:slug}/{lesson:id}', [StoryController::class, 'listening'])->name('stories.listening');
 
 Route::middleware('auth')->group(function () {
     // Profile routes
@@ -35,7 +41,6 @@ Route::middleware('auth')->group(function () {
     // Profile report routes
     Route::get('/profile-report', [App\Http\Controllers\Reports\ProfileReportController::class, 'index'])->name('profile.report');
 
-    // Bank question˙z≥÷≥¨∆…÷µ√/
     Route::get('/bank-questions', [CommunityQuestionController::class, 'index'])->name('bank-questions.index');
     Route::get('/bank-questions/create', [CommunityQuestionController::class, 'create'])->name('bank-questions.create');
     Route::get('/bank-questions/{question}/edit', [CommunityQuestionController::class, 'edit'])->name('bank-questions.edit');
