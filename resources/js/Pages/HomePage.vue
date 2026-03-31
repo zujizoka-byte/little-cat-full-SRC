@@ -22,13 +22,13 @@
               <p
                 class="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold"
               >
-                Học tiếng anh
+                Cộng đồng
               </p>
               <h1
-                class="mt-5 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight"
+                class="mt-5 text-5xl sm:text-5xl lg:text-5xl font-extrabold tracking-tight leading-tight"
               >
-                Học tiếng Anh vui vẻ,
-                <span class="text-yellow-300">giỏi thật nhanh</span>
+                Cùng nhau học tiếng anh,
+                <span class="text-yellow-300 pt-3">giỏi thật nhanh</span>
               </h1>
               <p class="mt-5 text-base sm:text-lg text-blue-100 max-w-2xl">
                 Luyện nghe • luyện đọc • luyện nói • luyện làm bài tập thực hành
@@ -42,19 +42,13 @@
                 >
                   Bắt đầu luyện tập
                 </Link>
-                <a
-                  href="#games"
-                  class="inline-flex items-center justify-center rounded-xl border border-white/30 bg-white/10 px-6 py-3.5 font-bold text-white hover:bg-white/15 transition-colors"
-                >
-                  Xem mini game
-                </a>
               </div>
 
               <div
                 class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl"
               >
                 <Link
-                  href="/exams"
+                  href="/stories"
                   class="rounded-2xl bg-white/10 border border-white/15 px-4 py-4 hover:bg-white/15 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
                 >
                   <div class="flex items-center gap-4">
@@ -82,9 +76,7 @@
                         <circle cx="19" cy="16" r="2" />
                       </svg>
                     </div>
-                    <p class="text-base text-white/95 leading-tight">
-                      Luyện nghe
-                    </p>
+                    <p class="text-base text-white/95 leading-tight">Stories</p>
                   </div>
                 </Link>
                 <Link
@@ -114,9 +106,7 @@
                         />
                       </svg>
                     </div>
-                    <p class="text-base text-white/95 leading-tight">
-                      Đọc sách
-                    </p>
+                    <p class="text-base text-white/95 leading-tight">Books</p>
                   </div>
                 </Link>
                 <Link
@@ -289,66 +279,42 @@
         </div>
       </section>
 
+      <!-- Banner: phương pháp học toàn diện -->
+      <section class="bg-white">
+        <div class="mx-auto">
+          <img
+            src="/storage/homepage/banner.png"
+            alt="Phương pháp học toàn diện — phát triển 4 kỹ năng cốt lõi"
+            class="h-auto w-full"
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+      </section>
+
       <!-- Mini games -->
       <section id="games" class="bg-gray-50">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div class="lg:col-span-5">
-              <h2
-                class="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900"
+        <div class="mx-auto py-12 sm:py-16">
+          <div
+            class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:items-stretch lg:min-h-0"
+          >
+            <div
+              class="flex min-h-0 flex-col lg:col-span-5 lg:h-full lg:min-h-0"
+            >
+              <div
+                class="flex min-h-0 flex-1 flex-col overflow-hidden bg-white shadow-sm"
               >
-                Học như chơi theo từng độ tuổi
-              </h2>
-              <p class="mt-3 text-gray-600">
-                Mỗi cấp lớp có dạng trò chơi phù hợp: thao tác đơn giản cho mầm
-                non, tăng dần độ khó lên lớp 5.
-              </p>
-              <div class="mt-6 rounded-3xl border border-gray-200 bg-white p-6">
-                <p class="text-sm font-bold text-gray-900">Gợi ý mini game</p>
-                <div
-                  class="mt-4 overflow-hidden rounded-2xl border border-gray-200 bg-gradient-to-br from-sky-50 via-white to-amber-50"
-                >
-                  <div
-                    class="aspect-[16/9] w-full flex items-center justify-center"
-                  >
-                    <div class="text-center px-6">
-                      <div
-                        class="mx-auto h-48 w-48 rounded-[2.5rem] bg-blue-700 text-white flex items-center justify-center shadow-sm"
-                      >
-                        <svg
-                          class="h-27 w-27"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          stroke-width="2"
-                        >
-                          <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M9 19V6l12-2v13"
-                          />
-                          <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M9 10l12-2"
-                          />
-                          <circle cx="7" cy="18" r="2" />
-                          <circle cx="19" cy="16" r="2" />
-                        </svg>
-                      </div>
-                      <p class="mt-4 text-lg font-extrabold text-gray-900">
-                        Mini game preview
-                      </p>
-                      <p class="mt-1 text-sm text-gray-600">
-                        Ảnh minh hoạ tạm thời (sẽ thay ảnh thật sau)
-                      </p>
-                    </div>
-                  </div>
-                </div>
+                <img
+                  src="/storage/homepage/activities.png"
+                  alt="The 4 Pillars of Learning — nghe, đọc, nói và bài tập thực hành"
+                  class="h-full w-full min-h-64 flex-1 object-cover object-center max-lg:max-h-[70vh] lg:min-h-0"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
             </div>
 
-            <div class="lg:col-span-7">
+            <div class="flex min-h-0 flex-col lg:col-span-7">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <Link
                   href="/exams"
@@ -493,7 +459,7 @@
                     </svg>
                   </div>
                   <h3 class="mt-3 text-xl font-extrabold text-gray-900">
-                    Đọc hiểu mini
+                    Đọc hiểu
                   </h3>
                   <p class="mt-2 text-gray-600">
                     Đoạn ngắn + câu hỏi nhanh để bé luyện kỹ năng đọc hiểu theo
@@ -501,33 +467,35 @@
                   </p>
                 </Link>
               </div>
+            </div>
+          </div>
 
+          <div class="mt-10 sm:mt-12">
+            <div
+              class="rounded-3xl bg-gradient-to-br from-blue-700 to-indigo-800 p-7 text-white overflow-hidden relative"
+            >
               <div
-                class="mt-8 rounded-3xl bg-gradient-to-br from-blue-700 to-indigo-800 p-7 text-white overflow-hidden relative"
-              >
-                <div
-                  class="absolute -top-10 -right-10 h-40 w-40 rounded-full bg-white/15 blur-2xl"
-                ></div>
-                <div class="relative">
-                  <h3 class="text-2xl font-extrabold">Bé sẵn sàng bắt đầu?</h3>
-                  <p class="mt-2 text-blue-100 max-w-2xl">
-                    Vào danh sách bài luyện để chọn kỹ năng, cấp lớp và chủ đề
-                    phù hợp.
-                  </p>
-                  <div class="mt-6 flex flex-col sm:flex-row gap-3">
-                    <Link
-                      href="/exams"
-                      class="inline-flex items-center justify-center rounded-xl bg-yellow-300 px-6 py-3.5 font-bold text-blue-900 hover:bg-yellow-200 transition-colors"
-                    >
-                      Chọn bài luyện theo chủ đề
-                    </Link>
-                    <a
-                      href="#games"
-                      class="inline-flex items-center justify-center rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 font-bold text-white hover:bg-white/15 transition-colors"
-                    >
-                      Xem mini game
-                    </a>
-                  </div>
+                class="absolute -top-10 -right-10 h-40 w-40 rounded-full bg-white/15 blur-2xl"
+              ></div>
+              <div class="relative">
+                <h3 class="text-2xl font-extrabold">Bé sẵn sàng bắt đầu?</h3>
+                <p class="mt-2 text-blue-100 max-w-2xl">
+                  Vào danh sách bài luyện để chọn kỹ năng, cấp lớp và chủ đề phù
+                  hợp.
+                </p>
+                <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                  <Link
+                    href="/exams"
+                    class="inline-flex items-center justify-center rounded-xl bg-yellow-300 px-6 py-3.5 font-bold text-blue-900 hover:bg-yellow-200 transition-colors"
+                  >
+                    Chọn bài luyện theo chủ đề
+                  </Link>
+                  <a
+                    href="#games"
+                    class="inline-flex items-center justify-center rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 font-bold text-white hover:bg-white/15 transition-colors"
+                  >
+                    Xem mini game
+                  </a>
                 </div>
               </div>
             </div>

@@ -1,5 +1,8 @@
 <template>
   <MasterLayout>
+    <template #sidebar>
+      <ExamsSidebar />
+    </template>
     <div class="pb-12">
       <!-- Quiz Result Report -->
       <QuizResultReport
@@ -145,6 +148,7 @@ import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
+import ExamsSidebar from '@/Components/Layouts/Sidebars/ExamsSidebar.vue';
 import QuizResultReport from '@/Components/QuizResultReport.vue';
 
 const props = defineProps({

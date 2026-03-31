@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             ProvinceSeeder::class,
             WardSeeder::class,
             MatchedGroupTestSeeder::class,
+            LittleFoxCategorySeeder::class,
         ]);
     }
 }

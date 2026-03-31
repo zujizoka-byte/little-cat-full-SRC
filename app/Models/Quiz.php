@@ -59,7 +59,7 @@ class Quiz extends Model
 
     public function getFeatureImageAttribute($value)
     {
-        return $value ? Storage::url($value) : null;
+        return $value ? Storage::disk('public')->url($value) : null;
     }
 
     public function getTimeLimitLabelAttribute()

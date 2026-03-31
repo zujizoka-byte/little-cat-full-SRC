@@ -1,5 +1,8 @@
 <template>
   <MasterLayout>
+    <template #sidebar>
+      <ExamsSidebar />
+    </template>
     <div class="max-w-4xl mx-auto px-4 py-10">
       <div class="bg-white shadow-sm rounded-xl p-6 border border-gray-200">
         <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
@@ -124,6 +127,7 @@
 import { ref } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
+import ExamsSidebar from '@/Components/Layouts/Sidebars/ExamsSidebar.vue';
 
 const pdfInput = ref(null);
 const audioInput = ref(null);

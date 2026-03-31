@@ -60,15 +60,14 @@ return [
             'report' => false,
         ],
 
-        'r2' => [
+        'vietnix' => [
             'driver' => 's3',
-            'key' => env('CLOUDFLARE_R2_ACCESS_KEY'),
-            'secret' => env('CLOUDFLARE_R2_SECRET_KEY'),
-            'region' => env('R2_REGION', 'auto'),
-            'bucket' => env('R2_BUCKET'),
-            // Optional: set a custom public base URL (recommended if you have a custom domain / public bucket)
-            'url' => env('CLOUDFLARE_R2_PUBLIC_URL'),
-            'endpoint' => env('CLOUDFLARE_R2_ENDPOINT'),
+            'key' => env('VIETNIX_S3_ACCESS_KEY'),
+            'secret' => env('VIETNIX_S3_SECRET_KEY'),
+            'region' => env('VIETNIX_S3_REGION', 'auto'),
+            'bucket' => env('VIETNIX_S3_BUCKET'),
+            'url' => env('VIETNIX_S3_PUBLIC_URL'),
+            'endpoint' => env('VIETNIX_S3_ENDPOINT', 'https://s3.vn-hcm-1.vietnix.cloud'),
             'use_path_style_endpoint' => true,
             'throw' => false,
             'report' => false,

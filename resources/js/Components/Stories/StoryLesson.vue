@@ -1,25 +1,99 @@
 <template>
-  <div class="p-4">
-    <div class="mb-4">
-      <Link
-        v-if="activeLessonId"
-        :href="route('stories.show', { course: course.slug })"
-        class="inline-block font-bold text-gray-900 leading-snug rounded hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-1"
+  <div
+    class="flex h-[calc(100vh-4.5rem)] max-h-[calc(100vh-4.5rem)] min-h-0 flex-col overflow-hidden p-4"
+  >
+    <div class="mb-4 flex min-w-0 shrink-0 items-center justify-between gap-2">
+      <div class="flex min-w-0 flex-1 items-center gap-2">
+        <Link
+          v-if="activeLessonId"
+          :href="route('stories.show', { course: course.slug })"
+          class="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-1"
+          aria-label="Về trang khóa học"
+        >
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M15 18l-6-6 6-6"
+            />
+          </svg>
+        </Link>
+        <Link
+          v-else
+          :href="route('stories.index')"
+          class="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-1"
+          aria-label="Về danh sách stories"
+        >
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M15 18l-6-6 6-6"
+            />
+          </svg>
+        </Link>
+        <p
+          v-if="activeLessonId"
+          class="min-w-0 truncate text-sm font-bold leading-snug text-gray-900"
+        >
+          {{ course?.name }}
+        </p>
+        <p
+          v-else
+          class="text-xs font-semibold uppercase tracking-wider text-gray-500"
+        >
+          Lessons
+        </p>
+      </div>
+
+      <div
+        v-if="course?.lessons?.length"
+        class="flex shrink-0 items-center gap-2"
       >
-        {{ course?.name }}
-      </Link>
-      <p
-        v-else
-        class="text-xs font-semibold text-gray-500 uppercase tracking-wider"
-      >
-        Lessons
-      </p>
+        <span class="hidden text-xs font-medium text-gray-600 sm:inline"
+          >Auto play</span
+        >
+        <button
+          type="button"
+          role="switch"
+          :aria-checked="autoplayEnabled"
+          :aria-label="
+            autoplayEnabled ? 'Tắt tự phát video' : 'Bật tự phát video'
+          "
+          class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
+          :class="autoplayEnabled ? 'bg-blue-600' : 'bg-gray-300'"
+          @click="toggleAutoplay"
+        >
+          <span
+            class="pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"
+            :class="
+              autoplayEnabled ? 'translate-x-[1.375rem]' : 'translate-x-0.5'
+            "
+          />
+        </button>
+      </div>
     </div>
 
-    <div class="space-y-2">
+    <div
+      ref="lessonListScrollEl"
+      class="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-y-contain pr-0.5 [-webkit-overflow-scrolling:touch]"
+    >
       <Link
-        v-for="lesson in course?.lessons || []"
+        v-for="(lesson, lessonIndex) in course?.lessons || []"
         :key="lesson.id"
+        :ref="el => setLessonLinkRef(el, lesson.id)"
         :href="
           route('stories.listening', { course: course.slug, lesson: lesson.id })
         "
@@ -31,25 +105,18 @@
         "
       >
         <div class="flex items-center gap-3 min-w-0">
-          <svg
-            class="w-8 h-8 flex-shrink-0"
+          <span
+            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-extrabold tabular-nums border-2 transition-colors"
             :class="
               lesson.id === activeLessonId
-                ? 'text-green-600 animate-pulse'
-                : 'text-blue-600'
+                ? 'border-blue-500 bg-blue-500 text-white shadow-sm ring-2 ring-blue-200'
+                : 'border-gray-200 bg-gray-50 text-gray-700'
             "
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
           >
-            <circle cx="12" cy="12" r="9" />
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M10 8l6 4-6 4V8z"
-            />
-          </svg>
+            {{
+              lesson.order_number > 0 ? lesson.order_number : lessonIndex + 1
+            }}
+          </span>
           <div class="text-base text-gray-900 line-clamp-2">
             {{ lesson.name }}
           </div>
@@ -67,10 +134,12 @@
 </template>
 
 <script setup>
+import { nextTick, onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
+import { useStoryVideoAutoplay } from '@/composables/useStoryVideoAutoplay';
 
-defineProps({
+const props = defineProps({
   course: {
     type: Object,
     required: true,
@@ -79,10 +148,61 @@ defineProps({
     type: String,
     default: null,
   },
-  isPlaying: {
-    type: Boolean,
-    default: false,
+});
+
+const { autoplayEnabled, toggleAutoplay } = useStoryVideoAutoplay();
+
+const lessonListScrollEl = ref(null);
+const lessonLinkRefs = new Map();
+
+function setLessonLinkRef(el, lessonId) {
+  const key = String(lessonId);
+  if (el) {
+    lessonLinkRefs.set(key, el.$el ?? el);
+  } else {
+    lessonLinkRefs.delete(key);
+  }
+}
+
+function scrollActiveLessonIntoView() {
+  if (!props.activeLessonId) {
+    return;
+  }
+  const container = lessonListScrollEl.value;
+  const el = lessonLinkRefs.get(String(props.activeLessonId));
+  if (!container || !el || !container.contains(el)) {
+    return;
+  }
+  const cr = container.getBoundingClientRect();
+  const er = el.getBoundingClientRect();
+  const topWithinContent = container.scrollTop + (er.top - cr.top);
+  const targetTop =
+    topWithinContent - container.clientHeight / 2 + er.height / 2;
+  const maxScroll = Math.max(
+    0,
+    container.scrollHeight - container.clientHeight
+  );
+  const clamped = Math.max(0, Math.min(targetTop, maxScroll));
+  container.scrollTo({ top: clamped, behavior: 'smooth' });
+}
+
+watch(
+  () => [props.activeLessonId, props.course?.lessons?.length],
+  () => {
+    nextTick(() => {
+      scrollActiveLessonIntoView();
+      requestAnimationFrame(() => {
+        scrollActiveLessonIntoView();
+      });
+    });
   },
+  { flush: 'post', immediate: true }
+);
+
+onMounted(() => {
+  nextTick(() => {
+    scrollActiveLessonIntoView();
+  });
 });
 </script>
 

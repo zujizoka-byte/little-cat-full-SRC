@@ -2,19 +2,18 @@
 
 namespace App\Models;
 
-use App\Helpers\R2StorageHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 
 class Video extends Model
 {
+    use HasUlids;
     use HasFactory;
     use SoftDeletes;
-
-    public $incrementing = false;
-    protected $keyType = 'string';
 
     protected $fillable = [
         'name',
@@ -33,11 +32,28 @@ class Video extends Model
 
     public function getPublicUrlAttribute(): ?string
     {
-        if (!$this->file_path) {
+        if (! $this->file_path) {
             return null;
         }
 
-        return R2StorageHelper::publicUrl($this->file_path);
+        return Storage::disk('vietnix')->url($this->file_path);
+    }
+
+    public static function firstOrCreateForLittlefoxImport(string $filePath, string $name, ?int $userId): self
+    {
+        $video = static::query()->firstOrCreate(
+            ['file_path' => $filePath],
+            [
+                'name' => $name,
+                'user_id' => $userId,
+            ]
+        );
+
+        if ($userId !== null && $video->user_id !== $userId) {
+            $video->user_id = $userId;
+            $video->save();
+        }
+
+        return $video;
     }
 }
-

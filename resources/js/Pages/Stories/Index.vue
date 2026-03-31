@@ -1,5 +1,8 @@
 <template>
   <MasterLayout>
+    <template #sidebar>
+      <StoriesSidebar />
+    </template>
     <div class="pb-12">
       <!-- Courses list (similar layout to Dashboard.vue) -->
       <div
@@ -9,23 +12,35 @@
           v-for="course in filteredCourses"
           :key="course.id"
           class="group cursor-pointer"
-          @click="openCourse(course)"
+          @click="openRead(course)"
         >
           <div
             class="bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 hover:border-gray-200 overflow-hidden group-hover:scale-105"
           >
             <div
-              class="relative h-48 bg-gradient-to-br from-blue-50 to-indigo-100"
+              class="relative h-48 overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-100"
             >
-              <div
-                class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition-all duration-300"
-              ></div>
               <img
                 v-if="course.image"
                 :src="resolveImageUrl(course.image)"
                 :alt="course.name"
-                class="w-full h-full object-cover object-center"
+                class="h-full w-full object-cover object-center"
               />
+              <div
+                class="pointer-events-none absolute inset-0 bg-black opacity-0 transition-opacity duration-300 group-hover:opacity-10"
+              ></div>
+              <div
+                v-if="levelTagsForCourse(course).length"
+                class="pointer-events-none absolute bottom-2 left-2 z-10 flex max-w-[calc(100%-1rem)] flex-wrap gap-1"
+              >
+                <span
+                  v-for="tag in levelTagsForCourse(course)"
+                  :key="tag.id"
+                  class="inline-flex shrink-0 items-center rounded-md bg-red-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm ring-1 ring-red-700/30 sm:text-sm"
+                >
+                  {{ tag.name }}
+                </span>
+              </div>
             </div>
             <div class="p-4">
               <h3
@@ -34,37 +49,58 @@
                 {{ course.name }}
               </h3>
 
-              <p class="text-sm text-gray-600 line-clamp-2">
-                {{ course.description }}
-              </p>
-
-              <div class="flex items-center justify-between mt-4">
-                <span
-                  v-if="course.price !== null && course.price !== undefined"
-                  class="text-sm font-semibold text-blue-700"
+              <div
+                class="mt-3 flex items-stretch justify-center gap-3 sm:gap-4"
+                @click.stop
+              >
+                <button
+                  type="button"
+                  class="inline-flex flex-1 max-w-[3rem] items-center justify-center rounded-xl border border-sky-200 bg-sky-50 p-2 text-sky-900 shadow-sm transition hover:bg-sky-100 hover:shadow-md active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
+                  :disabled="!firstLessonId(course)"
+                  :title="
+                    firstLessonId(course) ? 'Nghe bài' : 'Chưa có bài để nghe'
+                  "
+                  aria-label="Nghe"
+                  @click="openListening(course)"
                 >
+                  <ion-icon
+                    name="headset"
+                    class="h-5 w-5 text-sky-600 sm:h-6 sm:w-6"
+                  ></ion-icon>
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex flex-1 max-w-[3rem] items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 p-2 text-emerald-900 shadow-sm transition hover:bg-emerald-100 hover:shadow-md active:scale-[0.98]"
+                  title="Đọc / xem khóa học"
+                  aria-label="Đọc"
+                  @click="openRead(course)"
+                >
+                  <ion-icon
+                    name="book-outline"
+                    class="h-5 w-5 text-emerald-600 sm:h-6 sm:w-6"
+                  ></ion-icon>
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex flex-1 max-w-[3rem] items-center justify-center rounded-xl border border-violet-200 bg-violet-50 p-2 text-violet-900 shadow-sm transition hover:bg-violet-100 hover:shadow-md active:scale-[0.98]"
+                  title="Luyện tập"
+                  aria-label="Luyện tập"
+                  @click="openQuiz"
+                >
+                  <ion-icon
+                    name="help-circle-outline"
+                    class="h-5 w-5 text-violet-600 sm:h-6 sm:w-6"
+                  ></ion-icon>
+                </button>
+              </div>
+
+              <div
+                v-if="course.price !== null && course.price !== undefined"
+                class="mt-4"
+              >
+                <span class="text-sm font-semibold text-blue-700">
                   {{ formatPrice(course.price) }}
                 </span>
-                <span v-else class="text-sm font-semibold text-green-700">
-                  Miễn phí
-                </span>
-
-                <div
-                  class="flex items-center text-default-color group-hover:text-blue-700"
-                >
-                  Xem khóa học
-                  <svg
-                    class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform duration-200"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                  >
-                    <path
-                      fill-rule="evenodd"
-                      d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                      clip-rule="evenodd"
-                    ></path>
-                  </svg>
-                </div>
               </div>
             </div>
           </div>
@@ -95,6 +131,7 @@ import { computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
+import StoriesSidebar from '@/Components/Layouts/Sidebars/StoriesSidebar.vue';
 
 const props = defineProps({
   auth: Object,
@@ -103,8 +140,36 @@ const props = defineProps({
 
 const filteredCourses = computed(() => props.courses || []);
 
-const openCourse = course => {
+const firstLessonId = course => course.lessons?.[0]?.id ?? null;
+
+/** Nhãn level Little Fox (tags slug level-1 … level-5) */
+const levelTagsForCourse = course => {
+  const tags = course.tags;
+  if (!Array.isArray(tags) || tags.length === 0) {
+    return [];
+  }
+  return tags;
+};
+
+const openRead = course => {
   router.visit(route('stories.show', course.slug));
+};
+
+const openListening = course => {
+  const lessonId = firstLessonId(course);
+  if (!lessonId) {
+    return;
+  }
+  router.visit(
+    route('stories.listening', {
+      course: course.slug,
+      lesson: lessonId,
+    })
+  );
+};
+
+const openQuiz = () => {
+  router.visit(route('exams.index'));
 };
 
 const resolveImageUrl = path => {
@@ -126,10 +191,6 @@ const formatPrice = price => {
 <style scoped>
 .group:hover .group-hover\:scale-105 {
   transform: scale(1.05);
-}
-
-.group:hover .group-hover\:translate-x-1 {
-  transform: translateX(0.25rem);
 }
 
 .transition-all {

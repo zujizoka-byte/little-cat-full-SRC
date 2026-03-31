@@ -77,7 +77,7 @@ class Question extends Model
     {
         // Only return image URL if content_type is 'image' and value exists
         if ($this->content_type === 'image') {
-            return Storage::url($this->question_text);
+            return Storage::disk('public')->url($this->question_text);
         }
 
         return null;

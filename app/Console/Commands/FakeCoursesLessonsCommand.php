@@ -10,7 +10,7 @@ class FakeCoursesLessonsCommand extends Command
 {
     protected $signature = 'fake:courses-lessons
                             {--count=10 : Number of courses to create}
-                            {--bucket-prefix=The-Big-Green-Forest/ : R2 prefix for matching existing videos (optional)}
+                            {--bucket-prefix=Stories/littlefox/ : Prefix file_path (Vietnix object key) for matching existing videos (optional)}
                             {--user-id= : Set courses.user_id (optional)}
                             {--dry-run : Print actions without inserting}';
 
@@ -43,7 +43,7 @@ class FakeCoursesLessonsCommand extends Command
 
         if ($videoCount === 0) {
             $this->error('No videos found in table `videos` for the given prefix.');
-            $this->line('Hint: run `php artisan r2:sync-videos` first, or adjust --bucket-prefix.');
+            $this->line('Hint: run `php artisan vietnix:import-stories` first, or adjust --bucket-prefix.');
             return self::FAILURE;
         }
 
@@ -97,6 +97,7 @@ class FakeCoursesLessonsCommand extends Command
                         'name' => $lessonName,
                         'course_id' => $courseId,
                         'video_id' => $videoId,
+                        'order_number' => $j,
                         'seo_tittle' => null,
                         'seo_description' => null,
                         'created_at' => now(),
