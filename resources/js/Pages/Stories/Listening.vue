@@ -267,7 +267,7 @@
                 class="absolute inset-0 w-full h-full"
                 :class="isVideoLoading ? 'opacity-0' : 'opacity-100'"
                 controls
-                :autoplay="autoplayEnabled"
+                autoplay
                 :loop="repeatOneEnabled"
                 controlsList="nodownload"
                 disablePictureInPicture
@@ -325,7 +325,7 @@ import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import StoryLesson from '@/Components/Stories/StoryLesson.vue';
-import { useStoryVideoAutoplay } from '@/composables/useStoryVideoAutoplay';
+import { useStoryVideoAutoNextLesson } from '@/composables/useStoryVideoAutoNextLesson';
 import { useStoryVideoRepeatOne } from '@/composables/useStoryVideoRepeatOne';
 
 const props = defineProps({
@@ -347,13 +347,10 @@ const isPlaying = ref(false);
 const activeTab = ref('listening');
 const isVideoLoading = ref(true);
 
-const { autoplayEnabled } = useStoryVideoAutoplay();
+const { autoNextLessonEnabled } = useStoryVideoAutoNextLesson();
 const { repeatOneEnabled, toggleRepeatOne } = useStoryVideoRepeatOne();
 
 function playWhenReady() {
-  if (!autoplayEnabled.value) {
-    return;
-  }
   const el = videoRef.value;
   if (!el) {
     return;
@@ -396,7 +393,7 @@ const handleVideoEnded = () => {
   if (repeatOneEnabled.value) {
     return;
   }
-  if (!autoplayEnabled.value) {
+  if (!autoNextLessonEnabled.value) {
     return;
   }
   const lessons = props.course?.lessons ?? [];
@@ -443,10 +440,6 @@ onMounted(async () => {
   isVideoLoading.value = true;
 
   await nextTick();
-  if (!autoplayEnabled.value) {
-    isPlaying.value = false;
-    return;
-  }
   await nextTick();
   requestAnimationFrame(() => {
     playWhenReady();

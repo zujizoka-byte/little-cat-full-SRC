@@ -63,23 +63,27 @@
         class="flex shrink-0 items-center gap-2"
       >
         <span class="hidden text-xs font-medium text-gray-600 sm:inline"
-          >Auto play</span
+          >Tự sang bài</span
         >
         <button
           type="button"
           role="switch"
-          :aria-checked="autoplayEnabled"
+          :aria-checked="autoNextLessonEnabled"
           :aria-label="
-            autoplayEnabled ? 'Tắt tự phát video' : 'Bật tự phát video'
+            autoNextLessonEnabled
+              ? 'Tắt tự chuyển sang bài tiếp khi hết video'
+              : 'Bật tự chuyển sang bài tiếp khi hết video'
           "
           class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
-          :class="autoplayEnabled ? 'bg-blue-600' : 'bg-gray-300'"
-          @click="toggleAutoplay"
+          :class="autoNextLessonEnabled ? 'bg-blue-600' : 'bg-gray-300'"
+          @click="toggleAutoNextLesson"
         >
           <span
             class="pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"
             :class="
-              autoplayEnabled ? 'translate-x-[1.375rem]' : 'translate-x-0.5'
+              autoNextLessonEnabled
+                ? 'translate-x-[1.375rem]'
+                : 'translate-x-0.5'
             "
           />
         </button>
@@ -137,7 +141,7 @@
 import { nextTick, onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
-import { useStoryVideoAutoplay } from '@/composables/useStoryVideoAutoplay';
+import { useStoryVideoAutoNextLesson } from '@/composables/useStoryVideoAutoNextLesson';
 
 const props = defineProps({
   course: {
@@ -150,7 +154,8 @@ const props = defineProps({
   },
 });
 
-const { autoplayEnabled, toggleAutoplay } = useStoryVideoAutoplay();
+const { autoNextLessonEnabled, toggleAutoNextLesson } =
+  useStoryVideoAutoNextLesson();
 
 const lessonListScrollEl = ref(null);
 const lessonLinkRefs = new Map();
