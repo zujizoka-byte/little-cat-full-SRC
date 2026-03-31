@@ -63,7 +63,7 @@
         class="flex shrink-0 items-center gap-2"
       >
         <span class="hidden text-xs font-medium text-gray-600 sm:inline"
-          >Tự sang bài</span
+          >Auto next</span
         >
         <button
           type="button"
