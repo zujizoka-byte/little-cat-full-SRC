@@ -325,8 +325,15 @@ import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import StoryLesson from '@/Components/Stories/StoryLesson.vue';
+import {
+  pauseAllVideos,
+  pauseOtherVideos,
+  useStoryExclusiveVideoPlayback,
+} from '@/composables/useStoryExclusiveVideo';
 import { useStoryVideoAutoNextLesson } from '@/composables/useStoryVideoAutoNextLesson';
 import { useStoryVideoRepeatOne } from '@/composables/useStoryVideoRepeatOne';
+
+useStoryExclusiveVideoPlayback();
 
 const props = defineProps({
   course: Object,
@@ -355,7 +362,9 @@ function playWhenReady() {
   if (!el) {
     return;
   }
+  pauseOtherVideos(el);
   const run = () => {
+    pauseOtherVideos(el);
     el.play()
       .then(() => {
         isPlaying.value = true;
@@ -448,5 +457,6 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   isPlaying.value = false;
+  pauseAllVideos();
 });
 </script>
