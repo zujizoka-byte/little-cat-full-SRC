@@ -257,7 +257,7 @@
                     />
                   </svg>
                   <div class="text-white/90 text-sm font-semibold">
-                    Đang tải video...
+                    Loading...
                   </div>
                 </div>
               </div>
@@ -272,7 +272,7 @@
                 controlsList="nodownload"
                 disablePictureInPicture
                 playsinline
-                preload="metadata"
+                preload="auto"
                 :src="lesson.video.public_url"
                 @loadstart="handleLoadStart"
                 @loadeddata="handleLoaded"
@@ -350,71 +350,43 @@ const isVideoLoading = ref(true);
 const { autoplayEnabled } = useStoryVideoAutoplay();
 const { repeatOneEnabled, toggleRepeatOne } = useStoryVideoRepeatOne();
 
-const RESUME_FS_KEY = 'english_stories_listening_resume_fullscreen';
-
-function isOurVideoInFullscreen() {
-  const v = videoRef.value;
-  if (!v) {
-    return false;
+function playWhenReady() {
+  if (!autoplayEnabled.value) {
+    return;
   }
-  const fs = document.fullscreenElement || document.webkitFullscreenElement;
-  return Boolean(fs && (fs === v || fs.contains(v)));
-}
-
-function requestFullscreenOnVideo(el) {
+  const el = videoRef.value;
   if (!el) {
-    return Promise.resolve();
-  }
-  if (typeof el.requestFullscreen === 'function') {
-    return el.requestFullscreen();
-  }
-  if (typeof el.webkitRequestFullscreen === 'function') {
-    return el.webkitRequestFullscreen();
-  }
-  return Promise.resolve();
-}
-
-function tryResumeFullscreenAfterLessonChange() {
-  if (sessionStorage.getItem(RESUME_FS_KEY) !== '1') {
     return;
   }
-  const v = videoRef.value;
-  if (!v) {
-    return;
-  }
-
-  const attempt = () => {
-    if (sessionStorage.getItem(RESUME_FS_KEY) !== '1') {
-      return;
-    }
-    if (document.fullscreenElement || document.webkitFullscreenElement) {
-      sessionStorage.removeItem(RESUME_FS_KEY);
-      return;
-    }
-    requestFullscreenOnVideo(v)
+  const run = () => {
+    el.play()
       .then(() => {
-        sessionStorage.removeItem(RESUME_FS_KEY);
+        isPlaying.value = true;
       })
       .catch(() => {
-        sessionStorage.removeItem(RESUME_FS_KEY);
+        isPlaying.value = false;
       });
   };
-
-  v.addEventListener('playing', attempt, { once: true });
+  if (el.readyState >= 2) {
+    run();
+  } else {
+    el.addEventListener('canplay', run, { once: true });
+  }
 }
 
 watch(
   () => props.lesson?.id,
-  async (newId, oldId) => {
+  (newId, oldId) => {
     if (oldId === undefined) {
       return;
     }
     if (String(newId) === String(oldId)) {
       return;
     }
-    await nextTick();
-    requestAnimationFrame(() => {
-      tryResumeFullscreenAfterLessonChange();
+    nextTick(() => {
+      requestAnimationFrame(() => {
+        playWhenReady();
+      });
     });
   }
 );
@@ -447,23 +419,11 @@ const handleVideoEnded = () => {
     });
     return;
   }
-  const keepFullscreen = isOurVideoInFullscreen();
-  if (keepFullscreen) {
-    try {
-      sessionStorage.setItem(RESUME_FS_KEY, '1');
-    } catch (_) {
-      /* ignore */
-    }
-  }
   router.visit(
     route('stories.listening', {
       course: props.course.slug,
       lesson: next.id,
-    }),
-    {
-      preserveState: keepFullscreen,
-      preserveScroll: true,
-    }
+    })
   );
 };
 
@@ -480,8 +440,6 @@ const handleVideoError = () => {
 };
 
 onMounted(async () => {
-  if (!videoRef.value) return;
-
   isVideoLoading.value = true;
 
   await nextTick();
@@ -489,12 +447,10 @@ onMounted(async () => {
     isPlaying.value = false;
     return;
   }
-  try {
-    await videoRef.value.play();
-    isPlaying.value = true;
-  } catch (_) {
-    isPlaying.value = false;
-  }
+  await nextTick();
+  requestAnimationFrame(() => {
+    playWhenReady();
+  });
 });
 
 onBeforeUnmount(() => {
