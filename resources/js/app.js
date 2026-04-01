@@ -2,8 +2,10 @@ import './bootstrap';
 import '../css/app.css';
 
 import { createApp, h } from 'vue';
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+
+import { stopAndResetAllVideos } from './composables/useStoryExclusiveVideo';
 
 // Import global components
 import Modal from './Components/Common/Modal.vue';
@@ -26,4 +28,9 @@ createInertiaApp({
   progress: {
     color: '#4F46E5',
   },
+});
+
+/** Mọi lần Inertia bắt đầu visit: gỡ src video cũ để không còn phát chồng (Stories lesson, v.v.). */
+router.on('start', () => {
+  stopAndResetAllVideos();
 });

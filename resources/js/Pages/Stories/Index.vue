@@ -123,9 +123,9 @@
             <span class="text-4xl">📚</span>
           </div>
           <h3 class="text-xl font-semibold text-gray-900 mb-2">
-            Chưa có khóa học nào
+            Không tìm thấy stories nào phù hợp
           </h3>
-          <p class="text-gray-600">Hãy quay lại sau để xem khóa học mới nhé!</p>
+          <p class="text-gray-600">Hãy quay lại sau để xem stories mới nhé!</p>
         </div>
       </div>
     </div>

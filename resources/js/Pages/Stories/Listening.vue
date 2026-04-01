@@ -274,6 +274,7 @@
               </div>
 
               <video
+                :key="String(lesson.id)"
                 ref="videoRef"
                 class="absolute inset-0 w-full h-full"
                 :class="isVideoLoading ? 'opacity-0' : 'opacity-100'"
@@ -349,8 +350,8 @@ import {
   lessonMetaDescription,
 } from '@/composables/seo.js';
 import {
-  pauseAllVideos,
   pauseOtherVideos,
+  stopAndResetAllVideos,
   useStoryExclusiveVideoPlayback,
 } from '@/composables/useStoryExclusiveVideo';
 import { useStoryVideoAutoNextLesson } from '@/composables/useStoryVideoAutoNextLesson';
@@ -419,6 +420,7 @@ watch(
     if (String(newId) === String(oldId)) {
       return;
     }
+    isVideoLoading.value = true;
     nextTick(() => {
       requestAnimationFrame(() => {
         playWhenReady();
@@ -487,6 +489,6 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   isPlaying.value = false;
-  pauseAllVideos();
+  stopAndResetAllVideos();
 });
 </script>

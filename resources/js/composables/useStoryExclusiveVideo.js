@@ -1,5 +1,31 @@
 import { onBeforeUnmount, onMounted } from 'vue';
 
+/**
+ * Dừng hẳn và giải phóng media (tránh audio/video chạy nền sau Inertia SPA).
+ */
+export function stopAndResetVideoElement(v) {
+  if (typeof document === 'undefined' || !v || v.tagName !== 'VIDEO') {
+    return;
+  }
+  try {
+    v.pause();
+    v.removeAttribute('src');
+    v.src = '';
+    v.srcObject = null;
+    v.querySelectorAll?.('source').forEach(s => s.remove());
+    v.load();
+  } catch {
+    /* ignore */
+  }
+}
+
+export function stopAndResetAllVideos() {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  document.querySelectorAll('video').forEach(stopAndResetVideoElement);
+}
+
 export function pauseAllVideos() {
   if (typeof document === 'undefined') {
     return;

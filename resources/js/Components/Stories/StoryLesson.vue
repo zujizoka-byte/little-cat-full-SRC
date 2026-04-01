@@ -7,7 +7,7 @@
           :href="route('stories.show', { course: course.slug })"
           class="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-1"
           aria-label="Về trang khóa học"
-          @click="pauseAllVideos"
+          @click="stopAndResetAllVideos"
         >
           <svg
             class="h-5 w-5"
@@ -28,7 +28,7 @@
           :href="route('stories.index')"
           class="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-1"
           aria-label="Về danh sách stories"
-          @click="pauseAllVideos"
+          @click="stopAndResetAllVideos"
         >
           <svg
             class="h-5 w-5"
@@ -102,7 +102,7 @@
           route('stories.listening', { course: course.slug, lesson: lesson.id })
         "
         class="block min-h-[48px] rounded-md border px-3 py-2.5 transition-colors sm:min-h-0 sm:py-2"
-        @click="pauseAllVideos"
+        @click="stopAndResetAllVideos"
         :class="
           lesson.id === activeLessonId
             ? 'border-blue-200 bg-blue-50'
@@ -144,7 +144,7 @@
 import { nextTick, onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
-import { pauseAllVideos } from '@/composables/useStoryExclusiveVideo';
+import { stopAndResetAllVideos } from '@/composables/useStoryExclusiveVideo';
 import { useStoryVideoAutoNextLesson } from '@/composables/useStoryVideoAutoNextLesson';
 
 const props = defineProps({
