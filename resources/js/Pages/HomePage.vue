@@ -1,4 +1,8 @@
 <template>
+  <SeoHead
+    title="Trang chủ"
+    description="Học tiếng Anh vui, luyện đề và Stories — phù hợp trẻ em và người mới bắt đầu."
+  />
   <MasterLayout>
     <div class="w-full">
       <!-- Hero -->
@@ -378,62 +382,6 @@
               </div>
             </div>
           </div>
-
-          <div class="mt-10 sm:mt-12">
-            <div
-              class="rounded-3xl bg-gradient-to-br from-blue-700 to-indigo-800 p-7 text-white overflow-hidden relative"
-            >
-              <div
-                class="absolute -top-10 -right-10 h-40 w-40 rounded-full bg-white/15 blur-2xl"
-              ></div>
-              <div class="relative">
-                <h3 class="text-2xl font-extrabold">Bé sẵn sàng bắt đầu?</h3>
-                <p class="mt-2 text-blue-100 max-w-2xl">
-                  Vào danh sách bài luyện để chọn kỹ năng, cấp lớp và chủ đề phù
-                  hợp.
-                </p>
-                <div class="mt-6 flex flex-col sm:flex-row gap-3">
-                  <Link
-                    href="/exams"
-                    class="inline-flex items-center justify-center rounded-xl bg-yellow-300 px-6 py-3.5 font-bold text-blue-900 hover:bg-yellow-200 transition-colors"
-                  >
-                    Chọn bài luyện theo chủ đề
-                  </Link>
-                  <a
-                    href="#games"
-                    class="inline-flex items-center justify-center rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 font-bold text-white hover:bg-white/15 transition-colors"
-                  >
-                    Xem mini game
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Footer spacer -->
-      <section class="bg-white">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
-          <div
-            class="rounded-3xl border border-gray-200 bg-white p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4"
-          >
-            <div>
-              <p class="mt-1 text-2xl font-extrabold text-gray-900">
-                10–15 phút luyện đều, tiến bộ rõ rệt
-              </p>
-              <p class="mt-2 text-gray-600">
-                Chọn một kỹ năng + một mini game. Ngắn gọn nhưng hiệu quả cho
-                trẻ em.
-              </p>
-            </div>
-            <Link
-              href="/exams"
-              class="inline-flex items-center justify-center rounded-xl bg-blue-700 px-6 py-3.5 font-bold text-white hover:bg-blue-800 transition-colors"
-            >
-              Vào trang luyện thi
-            </Link>
-          </div>
         </div>
       </section>
     </div>
@@ -442,5 +390,6 @@
 
 <script setup>
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
+import SeoHead from '@/Components/SeoHead.vue';
 import { Link } from '@inertiajs/vue3';
 </script>

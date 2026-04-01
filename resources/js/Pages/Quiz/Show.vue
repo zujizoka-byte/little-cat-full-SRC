@@ -1,4 +1,5 @@
 <template>
+  <SeoHead :title="pageTitle" :description="metaDescription" />
   <div class="min-h-screen bg-gray-50">
     <!-- Quiz Header -->
     <QuizHeader :quiz="quiz" />
@@ -216,6 +217,8 @@ import { ref, computed, onMounted } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import QuizHeader from '@/Components/Layouts/QuizHeader.vue';
+import SeoHead from '@/Components/SeoHead.vue';
+import { quizDocumentTitle, quizMetaDescription } from '@/composables/seo.js';
 
 // Import question components
 import FillSequenceQuestion from '@/Components/Questions/FillSequenceQuestion.vue';
@@ -236,6 +239,9 @@ const props = defineProps({
   questions: Array,
   auth: Object,
 });
+
+const pageTitle = computed(() => quizDocumentTitle(props.quiz));
+const metaDescription = computed(() => quizMetaDescription(props.quiz));
 
 const currentQuestionIndex = ref(0);
 const userAnswers = ref({});

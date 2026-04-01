@@ -213,7 +213,7 @@ const handleSubmit = () => {
   isSubmitting.value = true;
   successMessage.value = '';
 
-  form.post(route('register'), {
+  form.post(route('register.submit'), {
     onFinish: () => {
       isSubmitting.value = false;
     },

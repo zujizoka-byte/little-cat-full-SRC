@@ -1,4 +1,5 @@
 <template>
+  <SeoHead :title="pageTitle" :description="metaDescription" />
   <MasterLayout>
     <template #sidebar>
       <StoryLesson :course="course" :active-lesson-id="lesson.id" />
@@ -330,11 +331,23 @@
 </template>
 
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
+import SeoHead from '@/Components/SeoHead.vue';
 import StoryLesson from '@/Components/Stories/StoryLesson.vue';
+import {
+  lessonDocumentTitle,
+  lessonMetaDescription,
+} from '@/composables/seo.js';
 import {
   pauseAllVideos,
   pauseOtherVideos,
@@ -349,6 +362,13 @@ const props = defineProps({
   course: Object,
   lesson: Object,
 });
+
+const pageTitle = computed(() =>
+  lessonDocumentTitle(props.course, props.lesson)
+);
+const metaDescription = computed(() =>
+  lessonMetaDescription(props.course, props.lesson)
+);
 
 /** Nhãn level (tags gắn khóa, cùng ý Index.vue) */
 const levelTagsForCourse = course => {

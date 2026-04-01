@@ -1,4 +1,5 @@
 <template>
+  <SeoHead :title="pageTitle" :description="metaDescription" />
   <MasterLayout hide-sidebar>
     <div class="pb-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <div>
@@ -114,10 +115,18 @@ import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
+import SeoHead from '@/Components/SeoHead.vue';
+import {
+  courseDocumentTitle,
+  courseMetaDescription,
+} from '@/composables/seo.js';
 
 const props = defineProps({
   course: Object,
 });
+
+const pageTitle = computed(() => courseDocumentTitle(props.course));
+const metaDescription = computed(() => courseMetaDescription(props.course));
 
 const lessons = computed(() => {
   const list = props.course?.lessons;
@@ -132,7 +141,6 @@ const lessonCount = computed(() => lessons.value.length);
 const courseTags = computed(() => {
   const raw = props.course?.tags;
 
-  console.log(raw);
   if (raw == null) {
     return [];
   }

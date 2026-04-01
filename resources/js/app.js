@@ -11,7 +11,7 @@ import Modal from './Components/Common/Modal.vue';
 const appName = import.meta.env.VITE_APP_NAME || 'Math Quiz App';
 
 createInertiaApp({
-  title: title => `${title} - ${appName}`,
+  title: title => (title ? `${title} - ${appName}` : appName),
   resolve: name =>
     resolvePageComponent(
       `./Pages/${name}.vue`,

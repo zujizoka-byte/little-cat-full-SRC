@@ -1,8 +1,9 @@
 <template>
-  <MasterLayout>
-    <template #sidebar>
-      <ExamsSidebar />
-    </template>
+  <SeoHead
+    title="Luyện thi"
+    description="Danh sách bài quiz trắc nghiệm — chọn đề, làm bài và theo dõi kết quả."
+  />
+  <MasterLayout hide-sidebar>
     <div class="pb-12">
       <!-- Quiz Result Report -->
       <QuizResultReport
@@ -148,7 +149,7 @@ import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
-import ExamsSidebar from '@/Components/Layouts/Sidebars/ExamsSidebar.vue';
+import SeoHead from '@/Components/SeoHead.vue';
 import QuizResultReport from '@/Components/QuizResultReport.vue';
 
 const props = defineProps({

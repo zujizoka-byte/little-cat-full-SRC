@@ -36,7 +36,7 @@ class Video extends Model
             return null;
         }
 
-        return Storage::disk('vietnix')->url($this->file_path);
+        return route('media.video', $this, absolute: true);
     }
 
     public static function firstOrCreateForLittlefoxImport(string $filePath, string $name, ?int $userId): self

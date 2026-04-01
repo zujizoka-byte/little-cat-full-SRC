@@ -3,6 +3,7 @@
 use App\Http\Controllers\Community\CommunityQuestionController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\HomePageController;
+use App\Http\Controllers\MediaRedirectController;
 use App\Http\Controllers\StoryController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuizResultController;
@@ -24,9 +25,13 @@ Route::get('/dashboard', function () {
 Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
 Route::get('/stories', [StoryController::class, 'index'])->name('stories.index');
 Route::get('/stories/{course:slug}', [StoryController::class, 'show'])->name('stories.show');
-Route::get('/stories/{course:slug}/{lesson:id}', [StoryController::class, 'listening'])->name('stories.listening');
+
+Route::get('/media/courses/{course:slug}/image', [MediaRedirectController::class, 'courseImage'])
+    ->name('media.course-image');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/stories/{course:slug}/{lesson:id}', [StoryController::class, 'listening'])->name('stories.listening');
+    Route::get('/media/videos/{video}', [MediaRedirectController::class, 'video'])->name('media.video');
     // Profile routes
     Route::get('/profile', [App\Http\Controllers\Auth\ProfileController::class, 'show'])->name('profile.show');
     Route::post('/profile/update', [App\Http\Controllers\Auth\ProfileController::class, 'updateProfile'])->name('profile.updateProfile');

@@ -47,7 +47,7 @@ class Course extends Model
             return $image;
         }
         if (str_starts_with($image, 'Stories/')) {
-            return Storage::disk('vietnix')->url($image);
+            return route('media.course-image', $this, absolute: true);
         }
 
         return Storage::disk('public')->url($image);
