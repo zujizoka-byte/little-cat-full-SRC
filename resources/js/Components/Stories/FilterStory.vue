@@ -1,88 +1,132 @@
 <template>
   <div class="rounded-xl border border-gray-200 bg-white p-3 sm:p-4">
-    <div
-      class="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start lg:gap-x-6 lg:gap-y-2"
+    <!-- Mobile: header thu gọn -->
+    <button
+      type="button"
+      class="flex w-full items-center justify-between gap-3 rounded-lg py-1 text-left lg:hidden"
+      :aria-expanded="mobileExpanded"
+      aria-controls="filter-story-panel"
+      @click="mobileExpanded = !mobileExpanded"
     >
-      <!-- Danh mục: nút xóa luôn render (invisible khi không lọc) để không giật layout -->
       <div class="min-w-0 flex-1">
-        <div class="mb-2 flex min-h-8 items-center justify-between gap-2">
-          <span
-            class="text-xs font-semibold uppercase tracking-wide text-gray-500"
-            >Danh mục</span
-          >
-          <button
-            type="button"
-            class="inline-flex h-8 min-w-[4.25rem] shrink-0 items-center justify-end gap-1 rounded-lg px-2 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-800"
-            :class="[!hasCategoryFilter ? 'pointer-events-none invisible' : '']"
-            :tabindex="hasCategoryFilter ? 0 : -1"
-            :aria-hidden="!hasCategoryFilter"
-            aria-label="Bỏ lọc danh mục"
-            title="Bỏ lọc danh mục"
-            @click="clearCategories"
-          >
-            <ion-icon name="close-circle-outline" class="h-4 w-4"></ion-icon>
-            Xóa
-          </button>
+        <div class="flex items-center gap-2">
+          <ion-icon
+            name="options-outline"
+            class="h-5 w-5 shrink-0 text-gray-600"
+          ></ion-icon>
+          <span class="text-sm font-semibold text-gray-900">Bộ lọc</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            :class="pillClass(isAllCategoriesActive)"
-            @click="clearCategories"
-          >
-            <ion-icon name="library" class="h-4 w-4 shrink-0"></ion-icon>
-            Tất cả
-          </button>
-          <button
-            v-for="cat in storyCategories"
-            :key="cat.id"
-            type="button"
-            :class="[
-              ...pillClass(isCategorySelected(cat.id)),
-              'max-w-[min(100%,14rem)]',
-            ]"
-            @click="toggleCategory(cat.id)"
-          >
-            <ion-icon name="folder-outline" class="h-4 w-4 shrink-0"></ion-icon>
-            <span class="line-clamp-1 text-left">{{ cat.name }}</span>
-          </button>
-        </div>
+        <p v-if="filterSummary" class="mt-1 truncate text-xs text-gray-600">
+          {{ filterSummary }}
+        </p>
+        <p v-else class="mt-0.5 text-xs text-gray-500">
+          Chạm để chọn danh mục &amp; cấp độ
+        </p>
       </div>
+      <ion-icon
+        :name="mobileExpanded ? 'chevron-up' : 'chevron-down'"
+        class="h-5 w-5 shrink-0 text-gray-500"
+        aria-hidden="true"
+      ></ion-icon>
+    </button>
 
-      <!-- Level -->
+    <div
+      id="filter-story-panel"
+      class="lg:block"
+      :class="mobileExpanded ? 'block' : 'hidden lg:block'"
+    >
       <div
-        class="min-w-0 shrink-0 border-t border-gray-100 pt-3 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0"
+        class="flex flex-col gap-3 pt-3 lg:flex-row lg:flex-wrap lg:items-start lg:gap-x-6 lg:gap-y-2 lg:pt-0"
       >
-        <div class="mb-2 flex min-h-8 items-center justify-between gap-2">
-          <span
-            class="text-xs font-semibold uppercase tracking-wide text-gray-500"
-            >Level</span
-          >
-          <button
-            type="button"
-            class="inline-flex h-8 min-w-[4.25rem] shrink-0 items-center justify-end gap-1 rounded-lg px-2 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-800"
-            :class="[!hasLevelFilter ? 'pointer-events-none invisible' : '']"
-            :tabindex="hasLevelFilter ? 0 : -1"
-            :aria-hidden="!hasLevelFilter"
-            aria-label="Bỏ lọc cấp độ"
-            title="Bỏ lọc cấp độ"
-            @click="clearLevels"
-          >
-            <ion-icon name="close-circle-outline" class="h-4 w-4"></ion-icon>
-            Xóa
-          </button>
+        <!-- Danh mục: nút xóa luôn render (invisible khi không lọc) để không giật layout -->
+        <div class="min-w-0 flex-1">
+          <div class="mb-2 flex min-h-8 items-center justify-between gap-2">
+            <span
+              class="text-xs font-semibold uppercase tracking-wide text-gray-500"
+              >Danh mục</span
+            >
+            <button
+              type="button"
+              class="inline-flex h-8 min-w-[4.25rem] shrink-0 items-center justify-end gap-1 rounded-lg px-2 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+              :class="[
+                !hasCategoryFilter ? 'pointer-events-none invisible' : '',
+              ]"
+              :tabindex="hasCategoryFilter ? 0 : -1"
+              :aria-hidden="!hasCategoryFilter"
+              aria-label="Bỏ lọc danh mục"
+              title="Bỏ lọc danh mục"
+              @click="clearCategories"
+            >
+              <ion-icon name="close-circle-outline" class="h-4 w-4"></ion-icon>
+              Xóa
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              :class="pillClass(isAllCategoriesActive)"
+              @click="clearCategories"
+            >
+              <ion-icon name="library" class="h-4 w-4 shrink-0"></ion-icon>
+              Tất cả
+            </button>
+            <button
+              v-for="cat in storyCategories"
+              :key="cat.id"
+              type="button"
+              :class="[
+                ...pillClass(isCategorySelected(cat.id)),
+                'max-w-[min(100%,14rem)]',
+              ]"
+              @click="toggleCategory(cat.id)"
+            >
+              <ion-icon
+                name="folder-outline"
+                class="h-4 w-4 shrink-0"
+              ></ion-icon>
+              <span class="line-clamp-1 text-left">{{ cat.name }}</span>
+            </button>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            v-for="n in 5"
-            :key="n"
-            type="button"
-            :class="pillClass(isLevelSelected(n))"
-            @click="toggleLevel(n)"
-          >
-            <ion-icon name="layers-outline" class="h-4 w-4 shrink-0"></ion-icon>
-            L{{ n }}
-          </button>
+
+        <!-- Level -->
+        <div
+          class="min-w-0 shrink-0 border-t border-gray-100 pt-3 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0"
+        >
+          <div class="mb-2 flex min-h-8 items-center justify-between gap-2">
+            <span
+              class="text-xs font-semibold uppercase tracking-wide text-gray-500"
+              >Level</span
+            >
+            <button
+              type="button"
+              class="inline-flex h-8 min-w-[4.25rem] shrink-0 items-center justify-end gap-1 rounded-lg px-2 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+              :class="[!hasLevelFilter ? 'pointer-events-none invisible' : '']"
+              :tabindex="hasLevelFilter ? 0 : -1"
+              :aria-hidden="!hasLevelFilter"
+              aria-label="Bỏ lọc cấp độ"
+              title="Bỏ lọc cấp độ"
+              @click="clearLevels"
+            >
+              <ion-icon name="close-circle-outline" class="h-4 w-4"></ion-icon>
+              Xóa
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              v-for="n in 5"
+              :key="n"
+              type="button"
+              :class="pillClass(isLevelSelected(n))"
+              @click="toggleLevel(n)"
+            >
+              <ion-icon
+                name="layers-outline"
+                class="h-4 w-4 shrink-0"
+              ></ion-icon>
+              L{{ n }}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -90,7 +134,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 
@@ -114,6 +158,46 @@ const isStoriesListPage = computed(() => {
 const hasCategoryFilter = computed(() => selectedCategories.value.length > 0);
 
 const hasLevelFilter = computed(() => selectedLevels.value.length > 0);
+
+const mobileExpanded = ref(false);
+
+/** Trên mobile: mở sẵn khi URL đã có lọc. */
+onMounted(() => {
+  if (hasCategoryFilter.value || hasLevelFilter.value) {
+    mobileExpanded.value = true;
+  }
+});
+
+watch([hasCategoryFilter, hasLevelFilter], ([cat, lev]) => {
+  if (cat || lev) {
+    mobileExpanded.value = true;
+  }
+});
+
+const filterSummary = computed(() => {
+  const parts = [];
+  if (selectedCategories.value.length > 0) {
+    const names = selectedCategories.value
+      .map(id => {
+        const c = storyCategories.value.find(x => String(x.id) === String(id));
+        return c?.name;
+      })
+      .filter(Boolean);
+    if (names.length) {
+      parts.push(`Danh mục: ${names.join(', ')}`);
+    } else {
+      parts.push(`Danh mục: ${selectedCategories.value.length} đã chọn`);
+    }
+  }
+  if (selectedLevels.value.length > 0) {
+    const lv = [...selectedLevels.value]
+      .map(Number)
+      .sort((a, b) => a - b)
+      .map(n => `L${n}`);
+    parts.push(`Cấp: ${lv.join(', ')}`);
+  }
+  return parts.length ? parts.join(' · ') : '';
+});
 
 function normalizeIdList(raw) {
   if (raw == null || raw === '') {

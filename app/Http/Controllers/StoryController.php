@@ -34,6 +34,7 @@ class StoryController extends Controller
 
         $coursesQuery = Course::query()
             ->select(['id', 'slug', 'name', 'description', 'image', 'price'])
+            ->withCount('lessons')
             ->with([
                 'lessons' => function ($query) {
                     $query->select(['id', 'course_id', 'order_number', 'created_at'])

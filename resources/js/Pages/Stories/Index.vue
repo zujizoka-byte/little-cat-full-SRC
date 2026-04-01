@@ -49,7 +49,7 @@
               <h3
                 class="text-gray-900 text-lg sm:text-xl mb-2 line-clamp-2 group-hover/card:text-blue-600 transition-colors duration-200"
               >
-                {{ course.name }}
+                {{ course.name }} ({{ lessonCount(course) }})
               </h3>
 
               <div
@@ -148,6 +148,16 @@ const props = defineProps({
 const filteredCourses = computed(() => props.courses || []);
 
 const firstLessonId = course => course.lessons?.[0]?.id ?? null;
+
+/** Tổng bài (lessons) — từ withCount trên server, fallback nếu thiếu. */
+const lessonCount = course => {
+  const n = course?.lessons_count;
+  if (typeof n === 'number' && !Number.isNaN(n)) {
+    return n;
+  }
+  const list = course?.lessons;
+  return Array.isArray(list) ? list.length : 0;
+};
 
 /** Nhãn level Little Fox (tags slug level-1 … level-5) */
 const levelTagsForCourse = course => {
