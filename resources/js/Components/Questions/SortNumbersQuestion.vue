@@ -134,7 +134,7 @@ onMounted(() => {
   cursor: default;
   user-select: none;
   position: relative;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  box-shadow: none;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -168,7 +168,7 @@ onMounted(() => {
 
 .chosen-item {
   transform: scale(1.05);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  box-shadow: none;
   border-color: #3b82f6;
   background-color: #dbeafe;
 }
@@ -176,17 +176,15 @@ onMounted(() => {
 .drag-item {
   transform: rotate(5deg) scale(1.1);
   opacity: 0.8;
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+  box-shadow: none;
   border-color: #ef4444;
   background-color: #fef2f2;
 }
 
 /* Focus states for accessibility */
 .number-item:focus {
-  outline: none;
-  box-shadow:
-    0 0 0 2px #3b82f6,
-    0 0 0 4px rgba(59, 130, 246, 0.1);
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
 }
 
 /* Mobile optimizations */

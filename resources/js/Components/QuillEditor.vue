@@ -311,6 +311,6 @@ const uploadImage = async file => {
   background: white;
   padding: 12px 16px;
   border-radius: 8px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  box-shadow: none;
 }
 </style>

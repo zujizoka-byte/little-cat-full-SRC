@@ -526,7 +526,7 @@ onBeforeUnmount(() => {
 
 .chosen-resource-item {
   transform: scale(1.02);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: none;
   border-color: #3b82f6;
 }
 

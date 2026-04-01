@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="flex h-[calc(100vh-4.5rem)] max-h-[calc(100vh-4.5rem)] min-h-0 flex-col overflow-hidden p-4"
-  >
+  <div class="mt-2 flex min-h-0 flex-1 flex-col overflow-hidden p-3 sm:p-4">
     <div class="mb-4 flex min-w-0 shrink-0 items-center justify-between gap-2">
       <div class="flex min-w-0 flex-1 items-center gap-2">
         <Link
@@ -48,7 +46,7 @@
         </Link>
         <p
           v-if="activeLessonId"
-          class="min-w-0 truncate text-sm font-bold leading-snug text-gray-900"
+          class="min-w-0 truncate text-xs font-bold leading-snug text-gray-900 sm:text-sm"
         >
           {{ course?.name }}
         </p>
@@ -103,7 +101,7 @@
         :href="
           route('stories.listening', { course: course.slug, lesson: lesson.id })
         "
-        class="block px-3 py-2 rounded-md border transition-colors"
+        class="block min-h-[48px] rounded-md border px-3 py-2.5 transition-colors sm:min-h-0 sm:py-2"
         @click="pauseAllVideos"
         :class="
           lesson.id === activeLessonId
@@ -124,7 +122,9 @@
               lesson.order_number > 0 ? lesson.order_number : lessonIndex + 1
             }}
           </span>
-          <div class="text-base text-gray-900 line-clamp-2">
+          <div
+            class="text-sm leading-snug text-gray-900 line-clamp-2 sm:text-base"
+          >
             {{ lesson.name }}
           </div>
         </div>

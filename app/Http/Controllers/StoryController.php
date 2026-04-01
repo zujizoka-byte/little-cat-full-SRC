@@ -148,6 +148,7 @@ class StoryController extends Controller
                     ->orderBy('created_at');
             },
             'lessons.video',
+            'tags',
         ]);
 
         return Inertia::render('Stories/Show', [

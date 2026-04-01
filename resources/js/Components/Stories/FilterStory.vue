@@ -1,0 +1,215 @@
+<template>
+  <div class="rounded-xl border border-gray-200 bg-white p-3 sm:p-4">
+    <div
+      class="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start lg:gap-x-6 lg:gap-y-2"
+    >
+      <!-- Danh mục: nút xóa luôn render (invisible khi không lọc) để không giật layout -->
+      <div class="min-w-0 flex-1">
+        <div class="mb-2 flex min-h-8 items-center justify-between gap-2">
+          <span
+            class="text-xs font-semibold uppercase tracking-wide text-gray-500"
+            >Danh mục</span
+          >
+          <button
+            type="button"
+            class="inline-flex h-8 min-w-[4.25rem] shrink-0 items-center justify-end gap-1 rounded-lg px-2 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+            :class="[!hasCategoryFilter ? 'pointer-events-none invisible' : '']"
+            :tabindex="hasCategoryFilter ? 0 : -1"
+            :aria-hidden="!hasCategoryFilter"
+            aria-label="Bỏ lọc danh mục"
+            title="Bỏ lọc danh mục"
+            @click="clearCategories"
+          >
+            <ion-icon name="close-circle-outline" class="h-4 w-4"></ion-icon>
+            Xóa
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            :class="pillClass(isAllCategoriesActive)"
+            @click="clearCategories"
+          >
+            <ion-icon name="library" class="h-4 w-4 shrink-0"></ion-icon>
+            Tất cả
+          </button>
+          <button
+            v-for="cat in storyCategories"
+            :key="cat.id"
+            type="button"
+            :class="[
+              ...pillClass(isCategorySelected(cat.id)),
+              'max-w-[min(100%,14rem)]',
+            ]"
+            @click="toggleCategory(cat.id)"
+          >
+            <ion-icon name="folder-outline" class="h-4 w-4 shrink-0"></ion-icon>
+            <span class="line-clamp-1 text-left">{{ cat.name }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Level -->
+      <div
+        class="min-w-0 shrink-0 border-t border-gray-100 pt-3 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0"
+      >
+        <div class="mb-2 flex min-h-8 items-center justify-between gap-2">
+          <span
+            class="text-xs font-semibold uppercase tracking-wide text-gray-500"
+            >Level</span
+          >
+          <button
+            type="button"
+            class="inline-flex h-8 min-w-[4.25rem] shrink-0 items-center justify-end gap-1 rounded-lg px-2 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+            :class="[!hasLevelFilter ? 'pointer-events-none invisible' : '']"
+            :tabindex="hasLevelFilter ? 0 : -1"
+            :aria-hidden="!hasLevelFilter"
+            aria-label="Bỏ lọc cấp độ"
+            title="Bỏ lọc cấp độ"
+            @click="clearLevels"
+          >
+            <ion-icon name="close-circle-outline" class="h-4 w-4"></ion-icon>
+            Xóa
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            v-for="n in 5"
+            :key="n"
+            type="button"
+            :class="pillClass(isLevelSelected(n))"
+            @click="toggleLevel(n)"
+          >
+            <ion-icon name="layers-outline" class="h-4 w-4 shrink-0"></ion-icon>
+            L{{ n }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed } from 'vue';
+import { router, usePage } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
+
+const page = usePage();
+
+const filters = computed(() => page.props.filters ?? {});
+
+const storyCategories = computed(() => page.props.storyCategories ?? []);
+
+const selectedCategories = computed(() =>
+  normalizeIdList(filters.value.categories)
+);
+
+const selectedLevels = computed(() => normalizeIdList(filters.value.levels));
+
+const isStoriesListPage = computed(() => {
+  const path = page.url.split('?')[0];
+  return path === '/stories' || path === '/stories/';
+});
+
+const hasCategoryFilter = computed(() => selectedCategories.value.length > 0);
+
+const hasLevelFilter = computed(() => selectedLevels.value.length > 0);
+
+function normalizeIdList(raw) {
+  if (raw == null || raw === '') {
+    return [];
+  }
+  if (Array.isArray(raw)) {
+    return raw.map(String).filter(Boolean);
+  }
+  if (typeof raw === 'string') {
+    return raw
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+function buildStoriesQuery({ categories, levels }) {
+  const q = {};
+  const cats = categories ?? selectedCategories.value;
+  const levs = levels ?? selectedLevels.value;
+  if (cats.length) {
+    q.categories = cats.join(',');
+  }
+  if (levs.length) {
+    q.levels = levs.join(',');
+  }
+  return q;
+}
+
+function visitStories(partial) {
+  router.get(route('stories.index'), buildStoriesQuery(partial), {
+    preserveScroll: true,
+  });
+}
+
+function toggleCategory(id) {
+  const key = String(id);
+  const next = new Set(selectedCategories.value);
+  if (next.has(key)) {
+    next.delete(key);
+  } else {
+    next.add(key);
+  }
+  visitStories({ categories: [...next] });
+}
+
+function toggleLevel(num) {
+  const key = String(num);
+  const next = new Set(selectedLevels.value);
+  if (next.has(key)) {
+    next.delete(key);
+  } else {
+    next.add(key);
+  }
+  visitStories({ levels: [...next] });
+}
+
+function clearCategories() {
+  visitStories({ categories: [] });
+}
+
+function clearLevels() {
+  visitStories({ levels: [] });
+}
+
+function pillClass(active) {
+  return [
+    'inline-flex max-w-full min-h-[2.25rem] items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+    active
+      ? 'bg-blue-50 text-blue-800 ring-1 ring-blue-200'
+      : 'bg-gray-100 text-gray-700 hover:bg-gray-200',
+  ];
+}
+
+const isAllCategoriesActive = computed(
+  () => isStoriesListPage.value && !hasCategoryFilter.value
+);
+
+function isCategorySelected(id) {
+  return (
+    isStoriesListPage.value && selectedCategories.value.includes(String(id))
+  );
+}
+
+function isLevelSelected(n) {
+  return isStoriesListPage.value && selectedLevels.value.includes(String(n));
+}
+</script>
+
+<style scoped>
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+</style>

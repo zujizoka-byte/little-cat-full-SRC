@@ -1,12 +1,11 @@
 <template>
-  <MasterLayout>
-    <template #sidebar>
-      <StoriesSidebar />
-    </template>
-    <div class="pb-12">
+  <MasterLayout hide-sidebar>
+    <div class="pb-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <FilterStory class="mb-5 sm:mb-6" />
+
       <!-- Courses list (similar layout to Dashboard.vue) -->
       <div
-        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+        class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4"
       >
         <div
           v-for="course in filteredCourses"
@@ -15,14 +14,14 @@
           @click="openRead(course)"
         >
           <div
-            class="bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 hover:border-gray-200 overflow-hidden group-hover:scale-105"
+            class="group/card bg-white rounded-xl border border-gray-100 transition-colors duration-300 hover:border-gray-200 overflow-hidden touch-manipulation"
           >
             <div
-              class="relative h-48 overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-100"
+              class="relative h-40 sm:h-48 overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-100"
             >
               <img
-                v-if="course.image"
-                :src="resolveImageUrl(course.image)"
+                v-if="course.image_url"
+                :src="course.image_url"
                 :alt="course.name"
                 class="h-full w-full object-cover object-center"
               />
@@ -42,20 +41,20 @@
                 </span>
               </div>
             </div>
-            <div class="p-4">
+            <div class="p-3 sm:p-4">
               <h3
-                class="text-gray-900 text-xl mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors duration-200"
+                class="text-gray-900 text-lg sm:text-xl mb-2 line-clamp-2 group-hover/card:text-blue-600 transition-colors duration-200"
               >
                 {{ course.name }}
               </h3>
 
               <div
-                class="mt-3 flex items-stretch justify-center gap-3 sm:gap-4"
+                class="mt-3 flex items-stretch justify-center gap-2 sm:gap-4"
                 @click.stop
               >
                 <button
                   type="button"
-                  class="inline-flex flex-1 max-w-[3rem] items-center justify-center rounded-xl border border-sky-200 bg-sky-50 p-2 text-sky-900 shadow-sm transition hover:bg-sky-100 hover:shadow-md active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
+                  class="inline-flex min-h-[44px] min-w-0 flex-1 max-w-[3.25rem] items-center justify-center rounded-xl border border-sky-200 bg-sky-50 p-2 text-sky-900 transition active:bg-sky-100 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 touch-manipulation"
                   :disabled="!firstLessonId(course)"
                   :title="
                     firstLessonId(course) ? 'Nghe bài' : 'Chưa có bài để nghe'
@@ -70,7 +69,7 @@
                 </button>
                 <button
                   type="button"
-                  class="inline-flex flex-1 max-w-[3rem] items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 p-2 text-emerald-900 shadow-sm transition hover:bg-emerald-100 hover:shadow-md active:scale-[0.98]"
+                  class="inline-flex min-h-[44px] min-w-0 flex-1 max-w-[3.25rem] items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 p-2 text-emerald-900 transition active:bg-emerald-100 active:scale-[0.98] touch-manipulation"
                   title="Đọc / xem khóa học"
                   aria-label="Đọc"
                   @click="openRead(course)"
@@ -82,7 +81,7 @@
                 </button>
                 <button
                   type="button"
-                  class="inline-flex flex-1 max-w-[3rem] items-center justify-center rounded-xl border border-violet-200 bg-violet-50 p-2 text-violet-900 shadow-sm transition hover:bg-violet-100 hover:shadow-md active:scale-[0.98]"
+                  class="inline-flex min-h-[44px] min-w-0 flex-1 max-w-[3.25rem] items-center justify-center rounded-xl border border-violet-200 bg-violet-50 p-2 text-violet-900 transition active:bg-violet-100 active:scale-[0.98] touch-manipulation"
                   title="Luyện tập"
                   aria-label="Luyện tập"
                   @click="openQuiz"
@@ -107,9 +106,12 @@
         </div>
       </div>
 
-      <div v-if="filteredCourses.length === 0" class="text-center py-20">
+      <div
+        v-if="filteredCourses.length === 0"
+        class="text-center py-12 sm:py-20"
+      >
         <div
-          class="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 max-w-md mx-auto"
+          class="bg-white rounded-2xl border border-gray-100 px-4 py-10 sm:p-12 max-w-md mx-auto"
         >
           <div
             class="w-24 h-24 bg-gradient-to-br from-blue-50 to-indigo-100 rounded-full flex items-center justify-center mx-auto mb-6"
@@ -131,7 +133,7 @@ import { computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
-import StoriesSidebar from '@/Components/Layouts/Sidebars/StoriesSidebar.vue';
+import FilterStory from '@/Components/Stories/FilterStory.vue';
 
 const props = defineProps({
   auth: Object,
@@ -172,12 +174,6 @@ const openQuiz = () => {
   router.visit(route('exams.index'));
 };
 
-const resolveImageUrl = path => {
-  if (!path) return '';
-  if (path.startsWith('http') || path.startsWith('data:')) return path;
-  return `/storage/${path}`;
-};
-
 const formatPrice = price => {
   const number = typeof price === 'string' ? Number(price) : price;
   if (!number || Number.isNaN(number)) return '';
@@ -189,8 +185,14 @@ const formatPrice = price => {
 </script>
 
 <style scoped>
-.group:hover .group-hover\:scale-105 {
-  transform: scale(1.05);
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .group-hover\:scale-105 {
+    transform: scale(1.05);
+  }
+
+  .group:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .transition-all {
@@ -207,23 +209,9 @@ const formatPrice = price => {
   overflow: hidden;
 }
 
-button:focus,
-a:focus {
+button:focus-visible,
+a:focus-visible {
   outline: 2px solid #3b82f6;
   outline-offset: 2px;
-}
-
-.group:hover {
-  transform: translateY(-2px);
-}
-
-.shadow-sm {
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-}
-
-.hover\:shadow-lg:hover {
-  box-shadow:
-    0 10px 15px -3px rgba(0, 0, 0, 0.1),
-    0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 </style>

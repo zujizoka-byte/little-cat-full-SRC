@@ -4,30 +4,35 @@
       <StoryLesson :course="course" :active-lesson-id="lesson.id" />
     </template>
 
-    <div class="pb-12">
-      <div class="overflow-hidden bg-white border border-gray-100 shadow-sm">
+    <div class="pb-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <div
+        class="overflow-hidden border-x-0 border-t-0 border-b border-gray-100 bg-white sm:rounded-xl sm:border sm:border-gray-100 -mx-3 sm:mx-0"
+      >
         <div
-          class="p-2 border-b border-gray-100 bg-gradient-to-r from-sky-50 via-white to-amber-50"
+          class="border-b border-gray-100 bg-gradient-to-r from-sky-50 via-white to-amber-50 p-2 sm:p-2.5"
         >
           <div
-            class="flex flex-wrap items-center justify-between gap-2 gap-y-2"
+            class="flex flex-row flex-nowrap items-center gap-2 sm:flex-wrap sm:items-center sm:justify-between sm:gap-2"
           >
-            <div class="flex flex-wrap items-center gap-3">
+            <div
+              class="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pb-0 [&::-webkit-scrollbar]:hidden"
+            >
               <button
                 type="button"
-                class="px-3 py-2 rounded-2xl text-sm sm:text-base font-extrabold border transition-all shadow-sm flex items-center gap-2"
+                aria-label="Listening"
+                class="shrink-0 rounded-2xl border px-2 py-2 text-xs font-extrabold transition-colors sm:px-3 sm:text-sm md:text-base flex items-center justify-center gap-1.5 sm:gap-2 touch-manipulation"
                 :class="
                   activeTab === 'listening'
-                    ? 'bg-sky-500 text-white border-sky-500 shadow-sky-200'
+                    ? 'bg-sky-500 text-white border-sky-500'
                     : 'bg-white text-gray-800 border-gray-200 hover:bg-sky-50 hover:border-sky-200'
                 "
                 @click="activeTab = 'listening'"
               >
                 <span
-                  class="h-9 w-9 rounded-2xl bg-white/20 flex items-center justify-center"
+                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-white/20 sm:h-9 sm:w-9"
                 >
                   <svg
-                    class="h-5 w-5"
+                    class="h-4 w-4 sm:h-5 sm:w-5"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -45,23 +50,26 @@
                     />
                   </svg>
                 </span>
-                Listening
+                <span class="hidden whitespace-nowrap sm:inline"
+                  >Listening</span
+                >
               </button>
               <button
                 type="button"
-                class="px-3 py-2 rounded-2xl text-sm sm:text-base font-extrabold border transition-all shadow-sm flex items-center gap-2"
+                aria-label="Reading"
+                class="shrink-0 rounded-2xl border px-2 py-2 text-xs font-extrabold transition-colors sm:px-3 sm:text-sm md:text-base flex items-center justify-center gap-1.5 sm:gap-2 touch-manipulation"
                 :class="
                   activeTab === 'reading'
-                    ? 'bg-emerald-500 text-white border-emerald-500 shadow-emerald-200'
+                    ? 'bg-emerald-500 text-white border-emerald-500'
                     : 'bg-white text-gray-800 border-gray-200 hover:bg-emerald-50 hover:border-emerald-200'
                 "
                 @click="activeTab = 'reading'"
               >
                 <span
-                  class="h-9 w-9 rounded-2xl bg-white/20 flex items-center justify-center"
+                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-white/20 sm:h-9 sm:w-9"
                 >
                   <svg
-                    class="h-5 w-5"
+                    class="h-4 w-4 sm:h-5 sm:w-5"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -79,23 +87,24 @@
                     />
                   </svg>
                 </span>
-                Reading
+                <span class="hidden whitespace-nowrap sm:inline">Reading</span>
               </button>
               <button
                 type="button"
-                class="px-3 py-2 rounded-2xl text-sm sm:text-base font-extrabold border transition-all shadow-sm flex items-center gap-2"
+                aria-label="Quiz"
+                class="shrink-0 rounded-2xl border px-2 py-2 text-xs font-extrabold transition-colors sm:px-3 sm:text-sm md:text-base flex items-center justify-center gap-1.5 sm:gap-2 touch-manipulation"
                 :class="
                   activeTab === 'quiz'
-                    ? 'bg-violet-500 text-white border-violet-500 shadow-violet-200'
+                    ? 'bg-violet-500 text-white border-violet-500'
                     : 'bg-white text-gray-800 border-gray-200 hover:bg-violet-50 hover:border-violet-200'
                 "
                 @click="activeTab = 'quiz'"
               >
                 <span
-                  class="h-9 w-9 rounded-2xl bg-white/20 flex items-center justify-center"
+                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-white/20 sm:h-9 sm:w-9"
                 >
                   <svg
-                    class="h-5 w-5"
+                    class="h-4 w-4 sm:h-5 sm:w-5"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -123,23 +132,24 @@
                     />
                   </svg>
                 </span>
-                Quiz
+                <span class="hidden whitespace-nowrap sm:inline">Quiz</span>
               </button>
               <button
                 type="button"
-                class="px-3 py-2 rounded-2xl text-sm sm:text-base font-extrabold border transition-all shadow-sm flex items-center gap-2"
+                aria-label="Game"
+                class="shrink-0 rounded-2xl border px-2 py-2 text-xs font-extrabold transition-colors sm:px-3 sm:text-sm md:text-base flex items-center justify-center gap-1.5 sm:gap-2 touch-manipulation"
                 :class="
                   activeTab === 'game'
-                    ? 'bg-amber-500 text-white border-amber-500 shadow-amber-200'
+                    ? 'bg-amber-500 text-white border-amber-500'
                     : 'bg-white text-gray-800 border-gray-200 hover:bg-amber-50 hover:border-amber-200'
                 "
                 @click="activeTab = 'game'"
               >
                 <span
-                  class="h-9 w-9 rounded-2xl bg-white/20 flex items-center justify-center"
+                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-white/20 sm:h-9 sm:w-9"
                 >
                   <svg
-                    class="h-5 w-5"
+                    class="h-4 w-4 sm:h-5 sm:w-5"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -167,12 +177,12 @@
                     />
                   </svg>
                 </span>
-                Game
+                <span class="hidden whitespace-nowrap sm:inline">Game</span>
               </button>
             </div>
 
             <div
-              class="ml-auto flex shrink-0 items-center pl-1"
+              class="flex shrink-0 items-center pl-0.5 sm:ml-auto sm:pl-1"
               title="Lặp lại video đang nghe (không chuyển bài)"
             >
               <button
@@ -182,7 +192,7 @@
                 :aria-label="
                   repeatOneEnabled ? 'Tắt lặp lại video' : 'Bật lặp lại video'
                 "
-                class="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-2 sm:px-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
+                class="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 sm:px-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 touch-manipulation"
                 :class="
                   repeatOneEnabled
                     ? 'border-blue-600 bg-blue-50 text-blue-600 hover:bg-blue-100'
@@ -218,7 +228,7 @@
                   </text>
                 </svg>
                 <span
-                  class="text-[11px] font-medium leading-none whitespace-nowrap sm:text-xs"
+                  class="hidden text-[11px] font-medium leading-none whitespace-nowrap sm:inline sm:text-xs"
                   >Repeat</span
                 >
               </button>
@@ -293,7 +303,7 @@
 
       <div
         v-if="lesson.video?.public_url && lesson.name"
-        class="mt-3 px-1 sm:px-0 sm:pt-1"
+        class="mt-3 px-0 sm:px-0 sm:pt-1"
       >
         <div class="flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-3">
           <div

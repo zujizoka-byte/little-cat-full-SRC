@@ -15,6 +15,12 @@ require __DIR__ . '/admin.php';
 require __DIR__ . '/media.php';
 
 Route::get('/', [HomePageController::class, 'index'])->name('home.page');
+
+/** Trang chủ người dùng sau đăng nhập (redirect, không trùng admin.dashboard). */
+Route::get('/dashboard', function () {
+    return redirect()->route('home.page');
+})->name('dashboard');
+
 Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
 Route::get('/stories', [StoryController::class, 'index'])->name('stories.index');
 Route::get('/stories/{course:slug}', [StoryController::class, 'show'])->name('stories.show');

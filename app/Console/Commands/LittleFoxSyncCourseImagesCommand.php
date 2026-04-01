@@ -52,6 +52,14 @@ class LittleFoxSyncCourseImagesCommand extends Command
         $dryRun = (bool) $this->option('dry-run');
         $force = (bool) $this->option('force');
 
+        if (! $dryRun && ! filled((string) config('filesystems.disks.vietnix.key'))) {
+            $this->error('Chưa cấu hình VIETNIX_S3_ACCESS_KEY / VIETNIX_S3_SECRET_KEY (disk vietnix).');
+
+            return self::FAILURE;
+        }
+
+        $baseKey = trim((string) config('vietnix.crawler_upload_base_key', 'Stories/littlefox'), '/');
+
         $updated = 0;
         $skipped = 0;
         $miss = 0;
@@ -83,8 +91,11 @@ class LittleFoxSyncCourseImagesCommand extends Command
 
             $this->line("«{$course->name}» → «{$lfTitle}» ({$fsId})");
 
+            $objectKey = $baseKey.'/courses/'.Str::slug($course->slug).'.jpg';
+
             if ($dryRun) {
                 $this->line('  '.$imageUrl);
+                $this->line('  → S3 key: '.$objectKey);
                 $updated++;
 
                 continue;
@@ -110,11 +121,10 @@ class LittleFoxSyncCourseImagesCommand extends Command
                 continue;
             }
 
-            $filename = 'courses/littlefox/'.Str::slug($course->slug).'.jpg';
-            Storage::disk('public')->put($filename, $bytes);
+            Storage::disk('vietnix')->put($objectKey, $bytes, ['visibility' => 'public']);
 
-            $course->update(['image' => $filename]);
-            $this->info("  Đã lưu storage: {$filename}");
+            $course->update(['image' => $objectKey]);
+            $this->info("  Đã lưu Vietnix S3: {$objectKey}");
             $updated++;
         }
 

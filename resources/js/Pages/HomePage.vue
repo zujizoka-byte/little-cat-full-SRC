@@ -2,9 +2,7 @@
   <MasterLayout>
     <div class="w-full">
       <!-- Hero -->
-      <section
-        class="relative overflow-hidden bg-gradient-to-br from-sky-600 via-blue-700 to-indigo-800"
-      >
+      <section class="relative overflow-hidden bg-[#4f67ff]">
         <div class="absolute inset-0 opacity-20">
           <div
             class="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-white/20 blur-2xl"
@@ -31,18 +29,16 @@
                 <span class="text-yellow-300 pt-3">giỏi thật nhanh</span>
               </h1>
               <p class="mt-5 text-base sm:text-lg text-blue-100 max-w-2xl">
-                Luyện nghe • luyện đọc • luyện nói • luyện làm bài tập thực hành
-                — kèm mini game theo độ tuổi để bé học đều và hứng thú mỗi ngày.
+                • Luyện nghe
+                <br />
+                • Luyện đọc
+                <br />
+                • Luyện nói
+                <br />
+                • Thực hành để ghi nhớ
+                <br />
+                • Kèm mini game tạo hứng thú mỗi ngày
               </p>
-
-              <div class="mt-8 flex flex-col sm:flex-row gap-3 sm:gap-4">
-                <Link
-                  href="/exams"
-                  class="inline-flex items-center justify-center rounded-xl bg-yellow-300 px-6 py-3.5 font-bold text-blue-900 shadow-lg shadow-yellow-300/20 hover:bg-yellow-200 transition-colors"
-                >
-                  Bắt đầu luyện tập
-                </Link>
-              </div>
 
               <div
                 class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl"
@@ -178,101 +174,14 @@
             </div>
 
             <div class="lg:col-span-5">
-              <div
-                class="rounded-3xl bg-white/10 border border-white/20 p-6 sm:p-8 backdrop-blur"
-              >
-                <div
-                  class="rounded-2xl bg-white/95 border border-white/30 overflow-hidden"
-                >
-                  <div class="px-6 py-5 border-b border-gray-100">
-                    <p class="text-sm font-semibold text-gray-500">
-                      Hôm nay bé học gì?
-                    </p>
-                    <p class="mt-1 text-xl font-extrabold text-gray-900">
-                      Chủ đề: Colors & Animals
-                    </p>
-                  </div>
-                  <div class="p-6 space-y-4">
-                    <div class="flex items-center gap-3">
-                      <div
-                        class="h-10 w-10 rounded-xl bg-sky-100 flex items-center justify-center text-sky-700 font-extrabold"
-                      >
-                        L
-                      </div>
-                      <div class="flex-1">
-                        <p class="text-sm font-bold text-gray-900">
-                          Luyện nghe
-                        </p>
-                        <p class="text-sm text-gray-600">
-                          Nghe và chọn hình đúng
-                        </p>
-                      </div>
-                      <span
-                        class="text-xs font-bold text-sky-700 bg-sky-50 border border-sky-100 px-2 py-1 rounded-full"
-                        >3 phút</span
-                      >
-                    </div>
-                    <div class="flex items-center gap-3">
-                      <div
-                        class="h-10 w-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700 font-extrabold"
-                      >
-                        R
-                      </div>
-                      <div class="flex-1">
-                        <p class="text-sm font-bold text-gray-900">Luyện đọc</p>
-                        <p class="text-sm text-gray-600">
-                          Đọc câu ngắn theo tranh
-                        </p>
-                      </div>
-                      <span
-                        class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-full"
-                        >5 phút</span
-                      >
-                    </div>
-                    <div class="flex items-center gap-3">
-                      <div
-                        class="h-10 w-10 rounded-xl bg-violet-100 flex items-center justify-center text-violet-700 font-extrabold"
-                      >
-                        S
-                      </div>
-                      <div class="flex-1">
-                        <p class="text-sm font-bold text-gray-900">Luyện nói</p>
-                        <p class="text-sm text-gray-600">
-                          Nói theo mẫu + từ khóa
-                        </p>
-                      </div>
-                      <span
-                        class="text-xs font-bold text-violet-700 bg-violet-50 border border-violet-100 px-2 py-1 rounded-full"
-                        >4 phút</span
-                      >
-                    </div>
-                    <div class="flex items-center gap-3">
-                      <div
-                        class="h-10 w-10 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700 font-extrabold"
-                      >
-                        P
-                      </div>
-                      <div class="flex-1">
-                        <p class="text-sm font-bold text-gray-900">
-                          Bài tập thực hành
-                        </p>
-                        <p class="text-sm text-gray-600">Điền từ + nối cặp</p>
-                      </div>
-                      <span
-                        class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-100 px-2 py-1 rounded-full"
-                        >6 phút</span
-                      >
-                    </div>
-                  </div>
-                  <div class="px-6 py-5 bg-gray-50 border-t border-gray-100">
-                    <Link
-                      href="/exams"
-                      class="w-full inline-flex items-center justify-center rounded-xl bg-blue-700 px-5 py-3 font-bold text-white hover:bg-blue-800 transition-colors"
-                    >
-                      Vào danh sách bài luyện
-                    </Link>
-                  </div>
-                </div>
+              <div class="overflow-hidden">
+                <img
+                  src="/storage/homepage/english-for-children-4-to-6-years-old-1.png"
+                  alt="Tiếng Anh cho trẻ 4–6 tuổi"
+                  class="h-auto w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
             </div>
           </div>

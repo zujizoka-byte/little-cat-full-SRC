@@ -164,8 +164,8 @@ input[type='number'] {
 
 .fill-blank-input:focus {
   border-color: #3b82f6;
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+  outline: 2px solid rgba(59, 130, 246, 0.45);
+  outline-offset: 0;
 }
 
 .fill-blank-input:hover {

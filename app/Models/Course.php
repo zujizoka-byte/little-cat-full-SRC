@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Course extends Model
@@ -31,6 +32,26 @@ class Course extends Model
     protected $casts = [
         'price' => 'decimal:2',
     ];
+
+    protected $appends = [
+        'image_url',
+    ];
+
+    public function getImageUrlAttribute(): ?string
+    {
+        $image = $this->image;
+        if ($image === null || $image === '') {
+            return null;
+        }
+        if (str_starts_with($image, 'http://') || str_starts_with($image, 'https://')) {
+            return $image;
+        }
+        if (str_starts_with($image, 'Stories/')) {
+            return Storage::disk('vietnix')->url($image);
+        }
+
+        return Storage::disk('public')->url($image);
+    }
 
     public function lessons(): HasMany
     {
