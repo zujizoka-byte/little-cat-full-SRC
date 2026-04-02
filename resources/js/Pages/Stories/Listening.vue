@@ -239,62 +239,22 @@
 
         <div>
           <div>
-            <div
+            <StoryVideoPlayer
               v-if="lesson.video?.public_url"
-              class="relative w-full bg-black overflow-hidden aspect-video"
+              :key="String(lesson.id)"
+              ref="playerRef"
+              :src="lesson.video.public_url"
+              :loop="repeatOneEnabled"
+              @ended="handleVideoEnded"
             >
-              <div
-                v-show="isVideoLoading"
-                class="absolute inset-0 grid place-items-center bg-black/70"
-              >
-                <div class="flex flex-col items-center gap-3">
-                  <svg
-                    class="h-12 w-12 text-white animate-spin"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                  >
-                    <circle
-                      class="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      stroke-width="4"
-                    />
-                    <path
-                      class="opacity-90"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"
-                    />
-                  </svg>
-                  <div class="text-white/90 text-sm font-semibold">
-                    Loading...
-                  </div>
-                </div>
-              </div>
-
-              <video
-                :key="String(lesson.id)"
-                ref="videoRef"
-                class="absolute inset-0 w-full h-full"
-                :class="isVideoLoading ? 'opacity-0' : 'opacity-100'"
-                controls
-                autoplay
-                :loop="repeatOneEnabled"
-                controlsList="nodownload"
-                disablePictureInPicture
-                playsinline
-                preload="auto"
-                :src="lesson.video.public_url"
-                @loadstart="handleLoadStart"
-                @loadeddata="handleLoaded"
-                @canplay="handleLoaded"
-                @error="handleVideoError"
-                @play="isPlaying = true"
-                @pause="isPlaying = false"
-                @ended="handleVideoEnded"
+              <track
+                default
+                kind="subtitles"
+                srclang="en"
+                label="English"
+                src="/storage/lv02-001_Magic%20Marker%201_Meet%20the%20Characters.vtt"
               />
-            </div>
+            </StoryVideoPlayer>
 
             <div v-else class="text-gray-500">
               Không tìm thấy link video cho lesson này.
@@ -332,25 +292,18 @@
 </template>
 
 <script setup>
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 import StoryLesson from '@/Components/Stories/StoryLesson.vue';
+import StoryVideoPlayer from '@/Components/Stories/StoryVideoPlayer.vue';
 import {
   lessonDocumentTitle,
   lessonMetaDescription,
 } from '@/composables/seo.js';
 import {
-  pauseOtherVideos,
   stopAndResetAllVideos,
   useStoryExclusiveVideoPlayback,
 } from '@/composables/useStoryExclusiveVideo';
@@ -380,57 +333,13 @@ const levelTagsForCourse = course => {
   return tags;
 };
 
-const videoRef = ref(null);
-const isPlaying = ref(false);
+const playerRef = ref(null);
 const activeTab = ref('listening');
-const isVideoLoading = ref(true);
 
 const { autoNextLessonEnabled } = useStoryVideoAutoNextLesson();
 const { repeatOneEnabled, toggleRepeatOne } = useStoryVideoRepeatOne();
 
-function playWhenReady() {
-  const el = videoRef.value;
-  if (!el) {
-    return;
-  }
-  pauseOtherVideos(el);
-  const run = () => {
-    pauseOtherVideos(el);
-    el.play()
-      .then(() => {
-        isPlaying.value = true;
-      })
-      .catch(() => {
-        isPlaying.value = false;
-      });
-  };
-  if (el.readyState >= 2) {
-    run();
-  } else {
-    el.addEventListener('canplay', run, { once: true });
-  }
-}
-
-watch(
-  () => props.lesson?.id,
-  (newId, oldId) => {
-    if (oldId === undefined) {
-      return;
-    }
-    if (String(newId) === String(oldId)) {
-      return;
-    }
-    isVideoLoading.value = true;
-    nextTick(() => {
-      requestAnimationFrame(() => {
-        playWhenReady();
-      });
-    });
-  }
-);
-
 const handleVideoEnded = () => {
-  isPlaying.value = false;
   if (repeatOneEnabled.value) {
     return;
   }
@@ -448,12 +357,12 @@ const handleVideoEnded = () => {
   const next = idx < lessons.length - 1 ? lessons[idx + 1] : lessons[0];
   if (String(next.id) === String(props.lesson.id)) {
     nextTick(() => {
-      const el = videoRef.value;
-      if (!el) {
+      const player = playerRef.value;
+      if (!player) {
         return;
       }
-      el.currentTime = 0;
-      el.play().catch(() => {});
+      player.currentTime(0);
+      player.play();
     });
     return;
   }
@@ -465,30 +374,7 @@ const handleVideoEnded = () => {
   );
 };
 
-const handleLoadStart = () => {
-  isVideoLoading.value = true;
-};
-
-const handleLoaded = () => {
-  isVideoLoading.value = false;
-};
-
-const handleVideoError = () => {
-  isVideoLoading.value = false;
-};
-
-onMounted(async () => {
-  isVideoLoading.value = true;
-
-  await nextTick();
-  await nextTick();
-  requestAnimationFrame(() => {
-    playWhenReady();
-  });
-});
-
 onBeforeUnmount(() => {
-  isPlaying.value = false;
   stopAndResetAllVideos();
 });
 </script>
