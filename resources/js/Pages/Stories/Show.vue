@@ -5,7 +5,49 @@
       <div>
         <!-- Ảnh luôn cùng hàng với khối tên + level + link (căn đỉnh) -->
         <div class="flex flex-row items-start gap-3 sm:gap-5">
+          <Link
+            v-if="firstLesson"
+            :href="
+              route('stories.listening', {
+                course: course.slug,
+                lesson: firstLesson.id,
+              })
+            "
+            class="group relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-gray-200 bg-gray-100 shadow-sm ring-offset-2 transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 sm:h-20 sm:w-20 md:h-24 md:w-24"
+            :aria-label="`Nghe story — ${course.name} (bài đầu)`"
+            @click="stopAndResetAllVideos"
+          >
+            <img
+              v-if="course.image_url"
+              :src="course.image_url"
+              :alt="course.name"
+              class="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+            />
+            <div
+              v-else
+              class="flex h-full w-full items-center justify-center text-xl font-bold text-gray-400 sm:text-2xl"
+            >
+              {{ course.name?.charAt(0) ?? '?' }}
+            </div>
+            <div
+              class="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 transition-colors duration-200 group-hover:bg-black/40 group-focus-visible:bg-black/40"
+            >
+              <span
+                class="flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-sky-600 opacity-0 shadow-lg ring-2 ring-white/80 transition-all duration-200 scale-90 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:scale-100 sm:h-10 sm:w-10"
+                aria-hidden="true"
+              >
+                <svg
+                  class="h-4 w-4 translate-x-px sm:h-5 sm:w-5"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+            </div>
+          </Link>
           <div
+            v-else
             class="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-gray-100 shadow-sm sm:h-20 sm:w-20 md:h-24 md:w-24"
           >
             <img
@@ -42,7 +84,9 @@
                 {{ tag.name }}
               </span>
             </div>
-            <div class="mt-1.5 flex justify-start">
+            <div
+              class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2 justify-start"
+            >
               <Link
                 :href="route('stories.index')"
                 class="inline-flex items-center gap-1.5 text-sm font-medium text-sky-700 underline decoration-sky-700/40 underline-offset-2 hover:text-sky-900 hover:decoration-sky-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
@@ -82,12 +126,27 @@
                   lesson: lesson.id,
                 })
               "
-              class="flex min-h-[44px] items-start bg-white px-3 py-2.5 text-left text-sm leading-snug text-gray-900 transition-colors hover:bg-sky-50/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 sm:px-3.5 sm:py-3 sm:text-[0.9375rem]"
+              class="group/row flex min-h-[44px] items-start bg-white px-3 py-2.5 text-left text-sm leading-snug text-gray-900 transition-colors hover:bg-sky-50/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 sm:px-3.5 sm:py-3 sm:text-[0.9375rem]"
+              @click="stopAndResetAllVideos"
             >
               <span class="shrink-0 tabular-nums font-medium text-gray-700">
                 {{ displayLessonNumber(lesson, idx) }}.
               </span>
-              <span class="min-w-0 pl-1.5">{{ lesson.name }}</span>
+              <span
+                class="ml-1.5 mt-0.5 inline-flex shrink-0 text-sky-500 opacity-80 transition-colors group-hover/row:text-sky-600 group-hover/row:opacity-100 sm:ml-2"
+                aria-hidden="true"
+              >
+                <svg
+                  class="h-4 w-4 sm:h-[1.125rem] sm:w-[1.125rem]"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+              <span class="min-w-0 flex-1 pl-1.5 sm:pl-2">{{
+                lesson.name
+              }}</span>
             </Link>
           </div>
         </div>
@@ -120,6 +179,7 @@ import {
   courseDocumentTitle,
   courseMetaDescription,
 } from '@/composables/seo.js';
+import { stopAndResetAllVideos } from '@/composables/useStoryExclusiveVideo';
 
 const props = defineProps({
   course: Object,
@@ -132,6 +192,8 @@ const lessons = computed(() => {
   const list = props.course?.lessons;
   return Array.isArray(list) ? list : [];
 });
+
+const firstLesson = computed(() => lessons.value[0] ?? null);
 
 const lessonCount = computed(() => lessons.value.length);
 
