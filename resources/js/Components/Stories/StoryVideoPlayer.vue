@@ -1,12 +1,18 @@
 <template>
-  <div class="relative w-full bg-black overflow-hidden aspect-video">
+  <div
+    class="relative w-full bg-black overflow-hidden aspect-video group"
+    ref="playerContainer"
+    @mousemove="handleMouseMove"
+    @mouseleave="handleMouseLeave"
+  >
+    <!-- Loading Screen -->
     <div
       v-show="isLoading"
       class="absolute inset-0 z-10 grid place-items-center bg-black/70 pointer-events-none"
     >
       <div class="flex flex-col items-center gap-3">
         <svg
-          class="h-12 w-12 text-white animate-spin"
+          class="h-10 w-10 md:h-12 md:w-12 text-white animate-spin"
           viewBox="0 0 24 24"
           fill="none"
         >
@@ -24,15 +30,17 @@
             d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"
           />
         </svg>
-        <div class="text-white/90 text-sm font-semibold">Loading...</div>
+        <div class="text-white/90 text-[10px] md:text-sm font-semibold">
+          Loading...
+        </div>
       </div>
     </div>
 
+    <!-- Video Element -->
     <video
       ref="videoRef"
-      class="absolute inset-0 w-full h-full"
+      class="absolute inset-0 w-full h-full cursor-pointer"
       :class="isLoading ? 'opacity-0' : 'opacity-100'"
-      controls
       autoplay
       :loop="loop"
       controlsList="nodownload"
@@ -41,18 +49,237 @@
       preload="auto"
       :src="src"
       @loadstart="handleLoadStart"
-      @loadeddata="handleLoaded"
+      @loadedmetadata="handleLoadedMetadata"
       @canplay="handleLoaded"
       @error="handleError"
       @ended="$emit('ended')"
+      @timeupdate="handleTimeUpdate"
+      @play="isPlaying = true"
+      @pause="isPlaying = false"
+      @click="handleVideoClick"
     >
       <slot />
     </video>
+
+    <!-- Custom Controls UI -->
+    <!-- Made the whole control bar smaller and compact -->
+    <div
+      class="absolute bottom-0 left-0 right-0 z-20 px-2 sm:px-3 pb-2 sm:pb-3 pt-12 bg-gradient-to-t from-black/80 to-transparent transition-opacity duration-300"
+      :class="showControls ? 'opacity-100' : 'opacity-0 pointer-events-none'"
+    >
+      <div
+        class="flex flex-col gap-1.5 sm:gap-2 max-w-screen-xl mx-auto backdrop-blur-[10px] bg-white/10 rounded-xl p-1.5 md:p-2 border border-white/20 shadow-lg"
+      >
+        <!-- Progress Bar -->
+        <div
+          class="group/progress relative w-full h-[3px] md:h-1 cursor-pointer bg-white/20 rounded-full overflow-hidden hover:h-1 md:hover:h-1.5 transition-all"
+          @click="seek"
+        >
+          <!-- Buffered Video -->
+          <div
+            class="absolute top-0 left-0 h-full bg-white/30 rounded-full pointer-events-none overflow-hidden"
+            :style="{ width: `${bufferedPercent}%` }"
+          ></div>
+          <!-- Current Progress -->
+          <div
+            class="absolute top-0 left-0 h-full bg-sky-500 rounded-full group-hover/progress:bg-sky-400 transition-colors pointer-events-none"
+            :style="{ width: `${progressPercent}%` }"
+          ></div>
+        </div>
+
+        <!-- Controls Row -->
+        <div class="flex items-center justify-between text-white mt-0.5">
+          <div class="flex items-center gap-1 sm:gap-3">
+            <!-- Play/Pause Button -->
+            <button
+              @click="togglePlay"
+              class="hover:bg-white/20 p-1 md:p-1.5 rounded-full transition-colors outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation"
+            >
+              <svg
+                v-if="!isPlaying"
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4 md:h-5 md:w-5 fill-current"
+                viewBox="0 0 24 24"
+              >
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <svg
+                v-else
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4 md:h-5 md:w-5 fill-current"
+                viewBox="0 0 24 24"
+              >
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+              </svg>
+            </button>
+
+            <!-- Volume/Mute Button -->
+            <div
+              class="flex items-center group/volume relative hidden sm:flex"
+              @mouseenter="showVolumeSlider = true"
+              @mouseleave="showVolumeSlider = false"
+            >
+              <button
+                @click="toggleMute"
+                class="hover:bg-white/20 p-1 md:p-1.5 rounded-full transition-colors outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation"
+              >
+                <svg
+                  v-if="isMuted || currentVolume === 0"
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4 md:h-5 md:w-5 fill-current"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"
+                  />
+                </svg>
+                <svg
+                  v-else
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4 md:h-5 md:w-5 fill-current"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"
+                  />
+                </svg>
+              </button>
+              <!-- Horizontal Slider with smooth animation -->
+              <div
+                class="w-0 overflow-hidden flex items-center transition-all duration-300 ease-out"
+                :class="showVolumeSlider ? 'w-16 sm:w-20 ml-1' : ''"
+              >
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  class="w-full h-1 rounded-full bg-white/30 appearance-none accent-sky-500 cursor-pointer"
+                  v-model.number="currentVolume"
+                  @input="handleVolumeInput"
+                  title="Volume"
+                />
+              </div>
+            </div>
+
+            <!-- Time Display -->
+            <div
+              class="text-[10px] md:text-xs font-medium tracking-wide drop-shadow-md ml-1 sm:ml-0 font-mono"
+            >
+              {{ formatTime(currentTime) }}
+              <span class="text-white/40 mx-0.5">/</span>
+              <span class="text-white/80">{{ formatTime(duration) }}</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-0.5 md:gap-1">
+            <!-- CC Toggle -->
+            <button
+              @click="toggleCC"
+              class="px-1.5 py-0.5 md:px-2 md:py-1 check-control rounded text-[9px] md:text-[10px] font-bold border transition-all outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation"
+              :class="
+                isCCEnabled
+                  ? 'bg-sky-500 border-sky-400 text-white'
+                  : 'border-white/30 hover:bg-white/20 text-white/80'
+              "
+            >
+              CC
+            </button>
+
+            <!-- Speed Menu Toggle -->
+            <div class="speed-menu-container relative">
+              <button
+                @click="showSpeedMenu = !showSpeedMenu"
+                class="px-1 sm:px-1.5 py-0.5 flex items-center gap-0.5 rounded text-[10px] md:text-xs font-semibold hover:bg-white/20 transition-colors outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation"
+              >
+                {{ playbackRate }}x
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-2.5 w-2.5 md:h-3 md:w-3"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </button>
+
+              <!-- Popover for Speed -->
+              <div
+                v-show="showSpeedMenu"
+                class="absolute bottom-full right-0 mb-2 w-20 sm:w-24 py-1 bg-black/80 backdrop-blur-xl border border-white/10 rounded-lg shadow-2xl flex flex-col transform origin-bottom overflow-hidden z-[60]"
+              >
+                <button
+                  v-for="rate in [0.5, 0.75, 1, 1.25, 1.5, 2]"
+                  :key="rate"
+                  @click="setSpeed(rate)"
+                  class="px-3 sm:px-4 py-1.5 text-[10px] sm:text-xs text-left hover:bg-white/10 transition-colors flex items-center justify-between touch-manipulation"
+                  :class="
+                    playbackRate === rate
+                      ? 'text-sky-400 font-bold'
+                      : 'text-white/90'
+                  "
+                >
+                  {{ rate }}x
+                  <svg
+                    v-if="playbackRate === rate"
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-3 w-3 sm:h-3.5 sm:w-3.5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M5 13l4 4L19 7"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Fullscreen Toggle -->
+            <button
+              @click="toggleFullscreen"
+              class="hover:bg-white/20 p-1 md:p-1.5 rounded-full transition-colors outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation ml-0.5"
+            >
+              <svg
+                v-if="!isFullscreen"
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4 md:h-5 md:w-5 fill-current"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"
+                />
+              </svg>
+              <svg
+                v-else
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4 md:h-5 md:w-5 fill-current"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick } from 'vue';
+import { ref, onMounted, onBeforeUnmount, nextTick, computed } from 'vue';
 import { pauseOtherVideos } from '@/composables/useStoryExclusiveVideo';
 
 const props = defineProps({
@@ -62,14 +289,69 @@ const props = defineProps({
 
 const emit = defineEmits(['ended']);
 
+// Refs
+const playerContainer = ref(null);
 const videoRef = ref(null);
-const isLoading = ref(true);
 
+// UI State
+const isLoading = ref(true);
+const isPlaying = ref(false);
+const duration = ref(0);
+const currentTime = ref(0);
+const buffered = ref(0);
+const isMuted = ref(false);
+const currentVolume = ref(1); // Mức volume hiện tại (0 -> 1)
+const showVolumeSlider = ref(false);
+const isFullscreen = ref(false);
+const playbackRate = ref(1);
+const showSpeedMenu = ref(false);
+const isCCEnabled = ref(false);
+
+const mouseIdleTimeout = ref(null);
+const isMouseIdle = ref(false);
+
+// Computed
+const progressPercent = computed(() => {
+  if (duration.value === 0) return 0;
+  return (currentTime.value / duration.value) * 100;
+});
+
+const bufferedPercent = computed(() => {
+  if (duration.value === 0) return 0;
+  let highestBuffered = 0;
+  if (videoRef.value && videoRef.value.buffered.length > 0) {
+    highestBuffered = videoRef.value.buffered.end(
+      videoRef.value.buffered.length - 1
+    );
+  }
+  return (highestBuffered / duration.value) * 100;
+});
+
+const showControls = computed(() => {
+  return (
+    !isPlaying.value ||
+    !isMouseIdle.value ||
+    showSpeedMenu.value ||
+    showVolumeSlider.value
+  );
+});
+
+// Format time utility
+const formatTime = seconds => {
+  if (!seconds || isNaN(seconds)) return '0:00';
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = Math.floor(seconds % 60);
+  if (h > 0) {
+    return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  }
+  return `${m}:${s.toString().padStart(2, '0')}`;
+};
+
+// Initial Setup
 function playWhenReady() {
   const el = videoRef.value;
-  if (!el) {
-    return;
-  }
+  if (!el) return;
   pauseOtherVideos(el);
   const run = () => {
     pauseOtherVideos(el);
@@ -82,12 +364,24 @@ function playWhenReady() {
   }
 }
 
+// Event Handlers
 const handleLoadStart = () => {
   isLoading.value = true;
 };
 
+const handleLoadedMetadata = () => {
+  if (videoRef.value) {
+    duration.value = videoRef.value.duration || 0;
+  }
+};
+
 const handleLoaded = () => {
   isLoading.value = false;
+  if (videoRef.value) {
+    duration.value = videoRef.value.duration || 0;
+    // Check CC mode initially
+    setupCC();
+  }
   playWhenReady();
 };
 
@@ -95,6 +389,156 @@ const handleError = () => {
   isLoading.value = false;
 };
 
+const handleTimeUpdate = () => {
+  if (videoRef.value) {
+    currentTime.value = videoRef.value.currentTime;
+  }
+};
+
+const handleVideoClick = () => {
+  // Click vào video thì tắt hết các options đang mở
+  let hasOpenMenus = false;
+  if (showSpeedMenu.value) {
+    showSpeedMenu.value = false;
+    hasOpenMenus = true;
+  }
+  if (showVolumeSlider.value) {
+    showVolumeSlider.value = false;
+    hasOpenMenus = true;
+  }
+
+  // Hành vi toggle play/pause nếu click vào video
+  // Nhưng nếu người dùng đang cố ấn đóng các options thì ta có thể không pause,
+  // nhưng thường người dùng kỳ vọng click ngoài sẽ pause video luôn.
+  togglePlay();
+};
+
+// Controls
+const togglePlay = () => {
+  const el = videoRef.value;
+  if (!el) return;
+  if (el.paused) {
+    pauseOtherVideos(el);
+    el.play().catch(() => {});
+  } else {
+    el.pause();
+  }
+};
+
+const handleVolumeInput = () => {
+  if (videoRef.value) {
+    videoRef.value.volume = currentVolume.value;
+    if (currentVolume.value > 0) {
+      videoRef.value.muted = false;
+      isMuted.value = false;
+    } else {
+      videoRef.value.muted = true;
+      isMuted.value = true;
+    }
+  }
+};
+
+const toggleMute = () => {
+  if (videoRef.value) {
+    videoRef.value.muted = !videoRef.value.muted;
+    isMuted.value = videoRef.value.muted;
+
+    // Nếu huỷ mute mà volume bằng 0 thì kéo lên 1 (100%)
+    if (!isMuted.value && currentVolume.value === 0) {
+      currentVolume.value = 1;
+      videoRef.value.volume = 1;
+    }
+  }
+};
+
+const seek = e => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const clickPos = (e.clientX - rect.left) / rect.width;
+  if (videoRef.value && duration.value) {
+    videoRef.value.currentTime = clickPos * duration.value;
+    currentTime.value = videoRef.value.currentTime;
+  }
+};
+
+// CC Subtitles
+const setupCC = () => {
+  const tracks = videoRef.value?.textTracks;
+  if (tracks && tracks.length > 0) {
+    const isShowing = Array.from(tracks).some(t => t.mode === 'showing');
+    if (!isShowing) {
+      tracks[0].mode = 'showing';
+      isCCEnabled.value = true;
+    } else {
+      isCCEnabled.value = true;
+    }
+  }
+};
+
+const toggleCC = () => {
+  const tracks = videoRef.value?.textTracks;
+  if (tracks && tracks.length > 0) {
+    if (isCCEnabled.value) {
+      for (let i = 0; i < tracks.length; i++) {
+        tracks[i].mode = 'hidden';
+      }
+      isCCEnabled.value = false;
+    } else {
+      tracks[0].mode = 'showing';
+      isCCEnabled.value = true;
+    }
+  } else {
+    console.warn('No subtitles available.');
+  }
+};
+
+// Speed control
+const setSpeed = rate => {
+  playbackRate.value = rate;
+  if (videoRef.value) {
+    videoRef.value.playbackRate = rate;
+  }
+  showSpeedMenu.value = false;
+};
+
+// Fullscreen
+const toggleFullscreen = () => {
+  if (!document.fullscreenElement) {
+    playerContainer.value?.requestFullscreen().catch(err => {
+      console.warn(`Error attempting to enable fullscreen: ${err.message}`);
+    });
+  } else {
+    document.exitFullscreen();
+  }
+};
+
+const handleFullscreenChange = () => {
+  isFullscreen.value = !!document.fullscreenElement;
+};
+
+// Mouse Inactivity for Auto-Hide
+const resetIdleTimer = () => {
+  isMouseIdle.value = false;
+  clearTimeout(mouseIdleTimeout.value);
+  if (isPlaying.value) {
+    mouseIdleTimeout.value = setTimeout(() => {
+      if (!showSpeedMenu.value && !showVolumeSlider.value) {
+        isMouseIdle.value = true;
+      }
+    }, 2500);
+  }
+};
+
+const handleMouseMove = () => {
+  resetIdleTimer();
+};
+
+const handleMouseLeave = () => {
+  if (isPlaying.value && !showSpeedMenu.value && !showVolumeSlider.value) {
+    isMouseIdle.value = true;
+  }
+};
+
+// Expose methods for parent
 defineExpose({
   play: () => videoRef.value?.play(),
   pause: () => videoRef.value?.pause(),
@@ -107,10 +551,110 @@ defineExpose({
 
 onMounted(() => {
   isLoading.value = true;
+  document.addEventListener('fullscreenchange', handleFullscreenChange);
+
+  // Close option menus when clicking outside
+  const handleClickOutsideMenu = e => {
+    // Menu Speed
+    if (showSpeedMenu.value && !e.target.closest('.speed-menu-container')) {
+      showSpeedMenu.value = false;
+    }
+  };
+  document.addEventListener('click', handleClickOutsideMenu);
+
   nextTick(() => {
     requestAnimationFrame(() => {
       playWhenReady();
     });
   });
 });
+
+onBeforeUnmount(() => {
+  document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  clearTimeout(mouseIdleTimeout.value);
+});
 </script>
+
+<style scoped>
+/* Range slider styling cho mượt hơn trên Webkit (Chrome/Safari) */
+input[type='range'] {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  background: #0ea5e9;
+  /* sky-500 */
+  cursor: pointer;
+  margin-top: -4px;
+  /* Center thumb */
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 4px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+}
+
+input[type='range']:focus::-webkit-slider-runnable-track {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* Mozilla Firefox */
+input[type='range']::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  background: #0ea5e9;
+  cursor: pointer;
+  border: none;
+}
+
+input[type='range']::-moz-range-track {
+  width: 100%;
+  height: 4px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+}
+
+/* Thể hiện subtitle với thẻ track */
+video::-webkit-media-text-track-display {
+  /* Đẩy text-track (phụ đề) gốc lên trên để không bao giờ bị đè bởi toolbar */
+  transform: translateY(-4rem) !important;
+}
+
+video::cue {
+  background-color: rgba(0, 0, 0, 0.7);
+  color: #fbbf24;
+  /* amber-400 */
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  font-size: 2rem;
+  font-weight: 600;
+  border-radius: 4px;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 640px) {
+  video::cue {
+    font-size: 1.1rem;
+  }
+}
+</style>
