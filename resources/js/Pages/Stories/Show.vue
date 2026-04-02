@@ -158,12 +158,7 @@
           Chưa có lesson nào trong khóa học này.
         </div>
 
-        <p
-          v-if="course.description"
-          class="mt-6 text-sm leading-relaxed text-gray-700 sm:mt-8 sm:text-base sm:leading-relaxed"
-        >
-          {{ course.description }}
-        </p>
+        <RelatedStoriesByLevel :courses="relatedCourses" />
       </div>
     </div>
   </MasterLayout>
@@ -174,6 +169,7 @@ import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
+import RelatedStoriesByLevel from '@/Components/Stories/RelatedStoriesByLevel.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 import {
   courseDocumentTitle,
@@ -183,6 +179,10 @@ import { stopAndResetAllVideos } from '@/composables/useStoryExclusiveVideo';
 
 const props = defineProps({
   course: Object,
+  relatedCourses: {
+    type: Array,
+    default: () => [],
+  },
 });
 
 const pageTitle = computed(() => courseDocumentTitle(props.course));

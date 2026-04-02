@@ -152,8 +152,51 @@ class StoryController extends Controller
             'tags',
         ]);
 
+        $levelTagSlugs = array_map(
+            static fn (int $n) => VietnixLittlefoxStories::levelNumberToTagSlug($n),
+            range(1, 5)
+        );
+
+        $currentLevelSlugs = $course->tags
+            ->filter(static fn ($t) => in_array((string) $t->slug, $levelTagSlugs, true))
+            ->pluck('slug')
+            ->unique()
+            ->values()
+            ->all();
+
+        $relatedCourses = collect();
+        if ($currentLevelSlugs !== []) {
+            $relatedCourses = Course::query()
+                ->select(['id', 'slug', 'name', 'image', 'order_by'])
+                ->whereKeyNot($course->getKey())
+                ->whereHas('tags', static function ($q) use ($currentLevelSlugs): void {
+                    $q->whereIn('tags.slug', $currentLevelSlugs);
+                })
+                ->withCount('lessons')
+                ->with([
+                    'lessons' => function ($query) {
+                        $query->select(['id', 'course_id', 'order_number', 'created_at'])
+                            ->orderByRaw('(order_number = 0)')
+                            ->orderBy('order_number')
+                            ->orderBy('created_at')
+                            ->limit(1);
+                    },
+                    'tags' => function ($query) use ($levelTagSlugs) {
+                        $query->select(['tags.id', 'tags.name', 'tags.slug'])
+                            ->whereIn('tags.slug', $levelTagSlugs)
+                            ->orderBy('tags.slug');
+                    },
+                ])
+                ->orderBy('courses.order_by', 'asc')
+                ->orderBy('courses.name')
+                ->limit(20)
+                ->get()
+                ->values();
+        }
+
         return Inertia::render('Stories/Show', [
             'course' => $course,
+            'relatedCourses' => $relatedCourses,
         ]);
     }
 

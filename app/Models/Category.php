@@ -12,6 +12,8 @@ class Category extends Model
 
     protected $fillable = [
         'name',
+        'slug',
+        'type',
     ];
 
     public function courses(): BelongsToMany
