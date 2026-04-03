@@ -646,7 +646,7 @@ video::cue {
     'Helvetica Neue',
     Arial,
     sans-serif;
-  font-size: 2rem;
+  font-size: 2.6rem;
   font-weight: 600;
   border-radius: 4px;
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
@@ -654,7 +654,7 @@ video::cue {
 
 @media (max-width: 640px) {
   video::cue {
-    font-size: 1.1rem;
+    font-size: 1.2rem;
   }
 }
 </style>
