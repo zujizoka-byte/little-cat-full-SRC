@@ -46,7 +46,7 @@ class MediaRedirectController extends Controller
 
     /**
      * Trả về subtitle VTT file.
-     * - Local: fetch S3 file rồi serve với CORS header để tránh mixed content
+     * - Local: đọc từ folder python (nhanh hơn fetch S3)
      * - Production: redirect trực tiếp sang S3
      */
     public function videoSubtitleVtt(Video $video)
@@ -56,25 +56,34 @@ class MediaRedirectController extends Controller
             abort(404);
         }
 
-        // Local: fetch file từ S3 rồi serve với CORS
+        // Local: đọc từ folder python
         if (app()->environment('local')) {
             // Nếu là URL ngoài → fetch nội dung
             if (str_starts_with($subtitleVtt, 'http://') || str_starts_with($subtitleVtt, 'https://')) {
-                $url = $subtitleVtt;
-            } else {
-                // Lấy URL S3 từ S3 key
-                $url = Storage::disk('vietnix')->url($subtitleVtt);
+                try {
+                    $response = Http::get($subtitleVtt);
+
+                    return response($response->body(), 200)
+                        ->header('Content-Type', 'text/vtt; charset=utf-8')
+                        ->header('Access-Control-Allow-Origin', '*');
+                } catch (\Throwable $e) {
+                    abort(404, 'Subtitle URL not found: '.$e->getMessage());
+                }
             }
 
-            try {
-                $response = Http::get($url);
+            // S3 key → lấy basename rồi đọc từ folder python cục bộ
+            $filename = basename($subtitleVtt);
+            $localPath = base_path('python/'.$filename);
 
-                return response($response->body(), 200)
-                    ->header('Content-Type', 'text/vtt; charset=utf-8')
-                    ->header('Access-Control-Allow-Origin', '*');
-            } catch (\Throwable $e) {
-                abort(404, 'Subtitle file not found: '.$e->getMessage());
+            if (!file_exists($localPath)) {
+                abort(404, 'Subtitle not found in python folder: '.$filename);
             }
+
+            $content = file_get_contents($localPath);
+
+            return response($content, 200)
+                ->header('Content-Type', 'text/vtt; charset=utf-8')
+                ->header('Access-Control-Allow-Origin', '*');
         }
 
         // Production: redirect trực tiếp sang S3
