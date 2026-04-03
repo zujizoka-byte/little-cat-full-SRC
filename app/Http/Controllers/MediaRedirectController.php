@@ -86,11 +86,29 @@ class MediaRedirectController extends Controller
                 ->header('Access-Control-Allow-Origin', '*');
         }
 
-        // Production: redirect trực tiếp sang S3
-        if (str_starts_with($subtitleVtt, 'http://') || str_starts_with($subtitleVtt, 'https://')) {
-            return redirect()->away($subtitleVtt);
-        }
+        // Production: đọc nội dung rồi trả về response VTT (không redirect)
+        try {
+            if (str_starts_with($subtitleVtt, 'http://') || str_starts_with($subtitleVtt, 'https://')) {
+                $response = Http::get($subtitleVtt);
 
-        return redirect()->away(Storage::disk('vietnix')->url($subtitleVtt));
+                if (! $response->successful()) {
+                    abort(404, 'Subtitle URL not found');
+                }
+
+                $content = $response->body();
+            } else {
+                if (! Storage::disk('vietnix')->exists($subtitleVtt)) {
+                    abort(404, 'Subtitle not found in storage');
+                }
+
+                $content = Storage::disk('vietnix')->get($subtitleVtt);
+            }
+
+            return response($content, 200)
+                ->header('Content-Type', 'text/vtt; charset=utf-8')
+                ->header('Access-Control-Allow-Origin', '*');
+        } catch (\Throwable $e) {
+            abort(404, 'Subtitle content not found: '.$e->getMessage());
+        }
     }
 }

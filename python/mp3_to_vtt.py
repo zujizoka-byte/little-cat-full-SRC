@@ -12,11 +12,12 @@ def convert_audio_to_vtt(audio_file_path):
     print("Bước 1: Đang nạp mô hình AI (Whisper 'base')...")
     # Có các mô hình: tiny, base, small, medium, large. 
     # Mô hình càng lớn nhận diện càng chuẩn nhưng chạy càng chậm. 'base' là đủ test nhanh.
-    model = whisper.load_model("medium")
+    model = whisper.load_model("small")
 
     print(f"Bước 2: Đang nghe và chuyển đổi file '{audio_file_path}' thành văn bản...")
     # Whisper sẽ tự động nhận diện ngôn ngữ và bắt đầu dịch
-    result = model.transcribe(audio_file_path)
+    # Thêm fp16=False để tắt thông báo cảnh báo lỗi vàng trên máy Mac/CPU
+    result = model.transcribe(audio_file_path, fp16=False)
 
     print("Bước 3: Đang xuất ra định dạng VTT...")
     # Lấy thư mục hiện tại làm thư mục xuất file
