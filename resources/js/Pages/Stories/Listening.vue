@@ -248,11 +248,12 @@
               @ended="handleVideoEnded"
             >
               <track
+                v-if="subtitleVttSrc"
                 default
                 kind="subtitles"
                 srclang="en"
                 label="English"
-                src="/storage/lv02-001_Magic%20Marker%201_Meet%20the%20Characters.vtt"
+                :src="subtitleVttSrc"
               />
             </StoryVideoPlayer>
 
@@ -323,6 +324,17 @@ const pageTitle = computed(() =>
 const metaDescription = computed(() =>
   lessonMetaDescription(props.course, props.lesson)
 );
+
+const subtitleVttSrc = computed(() => {
+  const raw = props.lesson?.video?.subtitle_vtt;
+  if (typeof raw !== 'string') {
+    return '';
+  }
+
+  const src = raw.trim();
+
+  return src === '' ? '' : src;
+});
 
 /** Nhãn level (tags gắn khóa, cùng ý Index.vue) */
 const levelTagsForCourse = course => {

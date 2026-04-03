@@ -39,6 +39,20 @@ class Video extends Model
         return route('media.video', $this, absolute: true);
     }
 
+    public function getSubtitleVttAttribute(?string $value): ?string
+    {
+        if ($value === null || trim($value) === '') {
+            return null;
+        }
+
+        if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
+            return $value;
+        }
+
+        // Trả về route (controller sẽ serve file với CORS header)
+        return route('media.video-subtitle-vtt', $this, absolute: true);
+    }
+
     public static function firstOrCreateForLittlefoxImport(string $filePath, string $name, ?int $userId): self
     {
         $video = static::query()->firstOrCreate(
