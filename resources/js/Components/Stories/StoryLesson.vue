@@ -60,7 +60,7 @@
 
       <div
         v-if="course?.lessons?.length"
-        class="flex shrink-0 items-center gap-2"
+        class="flex shrink-0 items-center gap-2 mr-2"
       >
         <span class="hidden text-xs font-medium text-gray-600 sm:inline"
           >Auto next</span

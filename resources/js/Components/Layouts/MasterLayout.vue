@@ -9,14 +9,48 @@
         @click="close"
       />
       <aside
-        class="fixed z-40 top-16 bottom-0 left-0 flex w-[min(22rem,88vw)] max-w-sm flex-col overflow-hidden border-r border-gray-100 bg-white transition-transform duration-300 ease-out lg:relative lg:top-auto lg:bottom-auto lg:z-0 lg:h-[calc(100dvh-4rem)] lg:min-h-0 lg:w-96 lg:max-w-none lg:shrink-0 lg:translate-x-0"
-        :class="isOpen ? 'translate-x-0' : '-translate-x-full'"
+        class="fixed z-40 top-16 bottom-0 left-0 flex flex-col overflow-hidden border-r bg-white transition-[width,transform] duration-300 ease-in-out lg:relative lg:top-auto lg:bottom-auto lg:z-0 lg:h-[calc(100dvh-4rem)] lg:min-h-0"
+        :class="[
+          isOpen
+            ? 'translate-x-0 w-[min(22rem,88vw)] max-w-sm border-gray-100'
+            : '-translate-x-full w-[min(22rem,88vw)] max-w-sm border-gray-100',
+          isDesktopOpen
+            ? 'lg:translate-x-0 lg:w-96 lg:max-w-none lg:shrink-0 lg:border-gray-100'
+            : 'lg:w-0 lg:border-transparent lg:overflow-hidden',
+        ]"
       >
-        <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div
+          class="flex min-h-0 flex-1 flex-col overflow-hidden w-[min(22rem,88vw)] lg:w-96"
+        >
           <slot name="sidebar" />
         </div>
       </aside>
-      <div class="flex min-w-0 flex-1 flex-col">
+      <div
+        class="flex min-w-0 flex-1 flex-col relative transition-all duration-300"
+      >
+        <!-- Nút toggle sidebar trên Desktop -->
+        <button
+          type="button"
+          @click="isDesktopOpen = !isDesktopOpen"
+          class="hidden lg:flex absolute top-6 z-30 items-center justify-center w-8 h-8 bg-white border border-gray-200 rounded-full shadow-sm text-gray-500 hover:text-sky-600 hover:border-sky-300 hover:bg-sky-50 transition-all duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-1"
+          :class="isDesktopOpen ? '-left-4 rotate-180' : 'left-4 rotate-0'"
+          title="Ẩn/Hiện danh sách bài học"
+        >
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 5l7 7-7 7"
+            />
+          </svg>
+        </button>
+
         <div
           class="sticky top-16 z-20 flex items-center gap-2 border-b border-gray-200 bg-gray-50/95 px-3 py-2 backdrop-blur-sm lg:hidden"
         >
@@ -58,7 +92,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, onMounted, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import Header from './Header.vue';
 import { useMobileSidebarDrawer } from '@/composables/useMobileSidebarDrawer';
@@ -75,6 +109,24 @@ const page = usePage();
 const currentRoute = page.url;
 
 const { isOpen, open, close } = useMobileSidebarDrawer();
+
+// Desktop sidebar state, stored in localStorage to remember user preference
+const isDesktopOpen = ref(true);
+
+onMounted(() => {
+  if (typeof window !== 'undefined') {
+    const stored = localStorage.getItem('desktopSidebarOpen');
+    if (stored !== null) {
+      isDesktopOpen.value = stored === 'true';
+    }
+  }
+});
+
+watch(isDesktopOpen, val => {
+  if (typeof window !== 'undefined') {
+    localStorage.setItem('desktopSidebarOpen', val);
+  }
+});
 
 const isQuizPage = computed(() => {
   return (

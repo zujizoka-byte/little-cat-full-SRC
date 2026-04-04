@@ -215,7 +215,9 @@
                 class="absolute bottom-full right-0 mb-2 w-20 sm:w-24 py-1 bg-black/80 backdrop-blur-xl border border-white/10 rounded-lg shadow-2xl flex flex-col transform origin-bottom overflow-hidden z-[60]"
               >
                 <button
-                  v-for="rate in [0.5, 0.75, 1, 1.25, 1.5, 2]"
+                  v-for="rate in [
+                    0.5, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0, 1.25, 1.5, 2,
+                  ]"
                   :key="rate"
                   @click="setSpeed(rate)"
                   class="px-3 sm:px-4 py-1.5 text-[10px] sm:text-xs text-left hover:bg-white/10 transition-colors flex items-center justify-between touch-manipulation"
@@ -225,7 +227,7 @@
                       : 'text-white/90'
                   "
                 >
-                  {{ rate }}x
+                  {{ rate }}
                   <svg
                     v-if="playbackRate === rate"
                     xmlns="http://www.w3.org/2000/svg"
