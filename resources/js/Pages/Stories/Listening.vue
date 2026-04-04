@@ -246,6 +246,7 @@
               :src="lesson.video.public_url"
               :loop="repeatOneEnabled"
               @ended="handleVideoEnded"
+              @timeupdate="handlePlayerTimeUpdate"
             >
               <track
                 v-if="subtitleVttSrc"
@@ -287,6 +288,15 @@
             {{ lesson.name }}
           </h1>
         </div>
+
+        <!-- Các bước luyện tập (Từ VTT) -->
+        <StoryVideoSteps
+          v-if="lesson.video?.video_steps?.length > 0"
+          :steps="lesson.video.video_steps"
+          :current-time-sec="currentPlayerTimeSec"
+          @seek-and-play="handleSeekAndPlay"
+          @pause="handlePause"
+        />
       </div>
     </div>
   </MasterLayout>
@@ -300,6 +310,7 @@ import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 import StoryLesson from '@/Components/Stories/StoryLesson.vue';
 import StoryVideoPlayer from '@/Components/Stories/StoryVideoPlayer.vue';
+import StoryVideoSteps from '@/Components/Stories/StoryVideoSteps.vue';
 import {
   lessonDocumentTitle,
   lessonMetaDescription,
@@ -347,6 +358,30 @@ const levelTagsForCourse = course => {
 
 const playerRef = ref(null);
 const activeTab = ref('listening');
+
+const currentPlayerTimeSec = ref(0);
+
+const handlePlayerTimeUpdate = currentTimeSec => {
+  currentPlayerTimeSec.value = currentTimeSec;
+};
+
+const handleSeekAndPlay = startSec => {
+  if (playerRef.value) {
+    if (typeof playerRef.value.playFromStep === 'function') {
+      playerRef.value.playFromStep(startSec);
+      return;
+    }
+
+    playerRef.value.currentTime(startSec);
+    playerRef.value.play();
+  }
+};
+
+const handlePause = () => {
+  if (playerRef.value) {
+    playerRef.value.pause();
+  }
+};
 
 const { autoNextLessonEnabled } = useStoryVideoAutoNextLesson();
 const { repeatOneEnabled, toggleRepeatOne } = useStoryVideoRepeatOne();

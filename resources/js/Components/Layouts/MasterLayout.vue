@@ -31,7 +31,7 @@
         <!-- Nút toggle sidebar trên Desktop -->
         <button
           type="button"
-          @click="isDesktopOpen = !isDesktopOpen"
+          @click="toggleDesktopSidebar"
           class="hidden lg:flex absolute top-6 z-30 items-center justify-center w-8 h-8 bg-white border border-gray-200 rounded-full shadow-sm text-gray-500 hover:text-sky-600 hover:border-sky-300 hover:bg-sky-50 transition-all duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-1"
           :class="isDesktopOpen ? '-left-4 rotate-180' : 'left-4 rotate-0'"
           title="Ẩn/Hiện danh sách bài học"
@@ -92,7 +92,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, watch } from 'vue';
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import Header from './Header.vue';
 import { useMobileSidebarDrawer } from '@/composables/useMobileSidebarDrawer';
@@ -112,6 +112,13 @@ const { isOpen, open, close } = useMobileSidebarDrawer();
 
 // Desktop sidebar state, stored in localStorage to remember user preference
 const isDesktopOpen = ref(true);
+const toggleDesktopSidebar = () => {
+  isDesktopOpen.value = !isDesktopOpen.value;
+};
+
+const handleTheaterModeToggle = () => {
+  toggleDesktopSidebar();
+};
 
 onMounted(() => {
   if (typeof window !== 'undefined') {
@@ -119,6 +126,20 @@ onMounted(() => {
     if (stored !== null) {
       isDesktopOpen.value = stored === 'true';
     }
+
+    window.addEventListener(
+      'app:toggle-desktop-sidebar',
+      handleTheaterModeToggle
+    );
+  }
+});
+
+onBeforeUnmount(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener(
+      'app:toggle-desktop-sidebar',
+      handleTheaterModeToggle
+    );
   }
 });
 

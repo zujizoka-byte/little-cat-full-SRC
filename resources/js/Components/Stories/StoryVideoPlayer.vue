@@ -186,66 +186,25 @@
               CC
             </button>
 
-            <!-- Speed Menu Toggle -->
-            <div class="speed-menu-container relative">
-              <button
-                @click="showSpeedMenu = !showSpeedMenu"
-                class="px-1 sm:px-1.5 py-0.5 flex items-center gap-0.5 rounded text-[10px] md:text-xs font-semibold hover:bg-white/20 transition-colors outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation"
+            <!-- Theater Mode (toggle desktop sidebar) -->
+            <button
+              @click="toggleTheaterMode"
+              class="hover:bg-white/20 p-1 md:p-1.5 rounded-full transition-colors outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation"
+              title="Theater mode"
+              aria-label="Theater mode"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4 md:h-5 md:w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
               >
-                {{ playbackRate }}x
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="h-2.5 w-2.5 md:h-3 md:w-3"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </button>
-
-              <!-- Popover for Speed -->
-              <div
-                v-show="showSpeedMenu"
-                class="absolute bottom-full right-0 mb-2 w-20 sm:w-24 py-1 bg-black/80 backdrop-blur-xl border border-white/10 rounded-lg shadow-2xl flex flex-col transform origin-bottom overflow-hidden z-[60]"
-              >
-                <button
-                  v-for="rate in [
-                    0.5, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0, 1.25, 1.5, 2,
-                  ]"
-                  :key="rate"
-                  @click="setSpeed(rate)"
-                  class="px-3 sm:px-4 py-1.5 text-[10px] sm:text-xs text-left hover:bg-white/10 transition-colors flex items-center justify-between touch-manipulation"
-                  :class="
-                    playbackRate === rate
-                      ? 'text-sky-400 font-bold'
-                      : 'text-white/90'
-                  "
-                >
-                  {{ rate }}
-                  <svg
-                    v-if="playbackRate === rate"
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-3 w-3 sm:h-3.5 sm:w-3.5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
+                <rect x="3" y="5" width="18" height="14" rx="2" ry="2" />
+                <line x1="8" y1="5" x2="8" y2="19" />
+              </svg>
+            </button>
 
             <!-- Fullscreen Toggle -->
             <button
@@ -289,7 +248,7 @@ const props = defineProps({
   loop: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['ended']);
+const emit = defineEmits(['ended', 'timeupdate']);
 
 // Refs
 const playerContainer = ref(null);
@@ -305,9 +264,8 @@ const isMuted = ref(false);
 const currentVolume = ref(1); // Mức volume hiện tại (0 -> 1)
 const showVolumeSlider = ref(false);
 const isFullscreen = ref(false);
-const playbackRate = ref(1);
-const showSpeedMenu = ref(false);
 const isCCEnabled = ref(false);
+const forceHideControls = ref(false);
 
 const mouseIdleTimeout = ref(null);
 const isMouseIdle = ref(false);
@@ -330,12 +288,11 @@ const bufferedPercent = computed(() => {
 });
 
 const showControls = computed(() => {
-  return (
-    !isPlaying.value ||
-    !isMouseIdle.value ||
-    showSpeedMenu.value ||
-    showVolumeSlider.value
-  );
+  if (forceHideControls.value && isPlaying.value) {
+    return false;
+  }
+
+  return !isPlaying.value || !isMouseIdle.value || showVolumeSlider.value;
 });
 
 // Format time utility
@@ -394,19 +351,16 @@ const handleError = () => {
 const handleTimeUpdate = () => {
   if (videoRef.value) {
     currentTime.value = videoRef.value.currentTime;
+    emit('timeupdate', currentTime.value);
   }
 };
 
 const handleVideoClick = () => {
+  forceHideControls.value = false;
+
   // Click vào video thì tắt hết các options đang mở
-  let hasOpenMenus = false;
-  if (showSpeedMenu.value) {
-    showSpeedMenu.value = false;
-    hasOpenMenus = true;
-  }
   if (showVolumeSlider.value) {
     showVolumeSlider.value = false;
-    hasOpenMenus = true;
   }
 
   // Hành vi toggle play/pause nếu click vào video
@@ -493,13 +447,11 @@ const toggleCC = () => {
   }
 };
 
-// Speed control
-const setSpeed = rate => {
-  playbackRate.value = rate;
-  if (videoRef.value) {
-    videoRef.value.playbackRate = rate;
+const toggleTheaterMode = () => {
+  if (typeof window === 'undefined') {
+    return;
   }
-  showSpeedMenu.value = false;
+  window.dispatchEvent(new CustomEvent('app:toggle-desktop-sidebar'));
 };
 
 // Fullscreen
@@ -523,7 +475,7 @@ const resetIdleTimer = () => {
   clearTimeout(mouseIdleTimeout.value);
   if (isPlaying.value) {
     mouseIdleTimeout.value = setTimeout(() => {
-      if (!showSpeedMenu.value && !showVolumeSlider.value) {
+      if (!showVolumeSlider.value) {
         isMouseIdle.value = true;
       }
     }, 2500);
@@ -531,11 +483,12 @@ const resetIdleTimer = () => {
 };
 
 const handleMouseMove = () => {
+  forceHideControls.value = false;
   resetIdleTimer();
 };
 
 const handleMouseLeave = () => {
-  if (isPlaying.value && !showSpeedMenu.value && !showVolumeSlider.value) {
+  if (isPlaying.value && !showVolumeSlider.value) {
     isMouseIdle.value = true;
   }
 };
@@ -549,20 +502,23 @@ defineExpose({
       videoRef.value.currentTime = time;
     }
   },
+  playFromStep: time => {
+    const el = videoRef.value;
+    if (!el) return;
+
+    forceHideControls.value = true;
+    isMouseIdle.value = true;
+    showVolumeSlider.value = false;
+
+    el.currentTime = time;
+    pauseOtherVideos(el);
+    el.play().catch(() => {});
+  },
 });
 
 onMounted(() => {
   isLoading.value = true;
   document.addEventListener('fullscreenchange', handleFullscreenChange);
-
-  // Close option menus when clicking outside
-  const handleClickOutsideMenu = e => {
-    // Menu Speed
-    if (showSpeedMenu.value && !e.target.closest('.speed-menu-container')) {
-      showSpeedMenu.value = false;
-    }
-  };
-  document.addEventListener('click', handleClickOutsideMenu);
 
   nextTick(() => {
     requestAnimationFrame(() => {

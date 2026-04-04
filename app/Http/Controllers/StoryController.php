@@ -214,7 +214,9 @@ class StoryController extends Controller
             'tags',
         ]);
 
-        $lesson->load('video');
+        $lesson->load(['video.videoSteps' => function ($query) {
+            $query->orderBy('step', 'asc');
+        }]);
 
         return Inertia::render('Stories/Listening', [
             'course' => $course,

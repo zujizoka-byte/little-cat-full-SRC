@@ -30,6 +30,11 @@ class Video extends Model
         return $this->hasMany(Lesson::class);
     }
 
+    public function videoSteps(): HasMany
+    {
+        return $this->hasMany(VideoStep::class);
+    }
+
     public function getPublicUrlAttribute(): ?string
     {
         if (! $this->file_path) {
@@ -69,5 +74,20 @@ class Video extends Model
         }
 
         return $video;
+    }
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Video $video) {
+            if ($video->isForceDeleting()) {
+                $video->videoSteps()->forceDelete();
+            } else {
+                $video->videoSteps()->delete();
+            }
+        });
+
+        static::restoring(function (Video $video) {
+            $video->videoSteps()->restore();
+        });
     }
 }
