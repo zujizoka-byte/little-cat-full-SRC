@@ -3,6 +3,10 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ParseVttToVideoStepsCommand extends Command
 {
@@ -12,7 +16,8 @@ class ParseVttToVideoStepsCommand extends Command
      * @var string
      */
     protected $signature = 'video:parse-vtt-steps
-                            {--folder= : Quét một thư mục chứa file .vtt (ví dụ: python) để parse}
+                            {--folder= : Quét folder local hoặc prefix trên disk (ví dụ: python hoặc Stories/littlefox/L1/L1 The Big Green Forest)}
+                            {--disk=local : Disk để quét --folder (local|s3|vietnix)}
                             {--force : Bắt buộc chuyển đổi lại kể cả khi video_steps đã tồn tại}';
 
     protected $description = 'Parse nội dung file .vtt và thêm vào bảng video_steps';
@@ -20,39 +25,70 @@ class ParseVttToVideoStepsCommand extends Command
     public function handle(): int
     {
         $folder = $this->option('folder');
+        $disk = (string) $this->option('disk');
         $force = $this->option('force');
 
         if ($folder) {
-            $folderPath = base_path($folder);
-            if (!\Illuminate\Support\Facades\File::isDirectory($folderPath)) {
-                $this->error("Thư mục không tồn tại: {$folderPath}");
-                return self::FAILURE;
-            }
-
-            $vttFiles = collect(\Illuminate\Support\Facades\File::allFiles($folderPath))
-                ->filter(fn ($f) => strtolower($f->getExtension()) === 'vtt');
-
-            if ($vttFiles->isEmpty()) {
-                $this->warn("Không tìm thấy file .vtt nào trong thư mục: {$folderPath}");
-                return self::SUCCESS;
-            }
-
-            foreach ($vttFiles as $file) {
-                $nameWithoutExt = $file->getFilenameWithoutExtension();
-                $mp4Name = $nameWithoutExt . '.mp4';
-                
-                $video = \App\Models\Video::where('file_path', 'like', "%/{$mp4Name}%")
-                              ->orWhere('name', 'like', "%{$nameWithoutExt}%")
-                              ->orWhere('subtitle_vtt', 'like', "%{$file->getFilename()}%")
-                              ->first();
-
-                if (!$video) {
-                    $this->warn("Bỏ qua file {$file->getFilename()}: Không tìm thấy video tương ứng.");
-                    continue;
+            if ($disk === 'local') {
+                $folderPath = base_path($folder);
+                if (!File::isDirectory($folderPath)) {
+                    $this->error("Thư mục không tồn tại: {$folderPath}");
+                    return self::FAILURE;
                 }
 
-                $this->line("Đang xử lý file: {$file->getFilename()} (Video ID: {$video->id})");
-                $this->parseVttContent($file->getContents(), $video, $force);
+                $vttFiles = collect(File::allFiles($folderPath))
+                    ->filter(fn ($f) => strtolower($f->getExtension()) === 'vtt');
+
+                if ($vttFiles->isEmpty()) {
+                    $this->warn("Không tìm thấy file .vtt nào trong thư mục: {$folderPath}");
+                    return self::SUCCESS;
+                }
+
+                foreach ($vttFiles as $file) {
+                    $this->parseVttFileContentByName(
+                        $file->getFilenameWithoutExtension(),
+                        $file->getFilename(),
+                        $file->getContents(),
+                        $force
+                    );
+                }
+            } else {
+                $prefix = trim(str_replace('\\', '/', (string) $folder), '/');
+
+                $this->line("Đang quét disk '{$disk}' với prefix: {$prefix}");
+
+                try {
+                    $vttKeys = collect(Storage::disk($disk)->allFiles($prefix))
+                        ->filter(fn (string $path) => Str::endsWith(Str::lower($path), '.vtt'))
+                        ->values();
+                } catch (\Throwable $e) {
+                    $this->error("Không quét được disk '{$disk}': {$e->getMessage()}");
+                    return self::FAILURE;
+                }
+
+                if ($vttKeys->isEmpty()) {
+                    $this->warn("Không tìm thấy file .vtt nào trên disk '{$disk}' với prefix: {$prefix}");
+                    return self::SUCCESS;
+                }
+
+                foreach ($vttKeys as $key) {
+                    try {
+                        $content = Storage::disk($disk)->get($key);
+                    } catch (\Throwable $e) {
+                        $this->error("Lỗi đọc file {$key} trên disk '{$disk}': {$e->getMessage()}");
+                        continue;
+                    }
+
+                    $filename = basename($key);
+                    $nameWithoutExt = pathinfo($filename, PATHINFO_FILENAME);
+
+                    $this->parseVttFileContentByName(
+                        $nameWithoutExt,
+                        $filename,
+                        $content,
+                        $force
+                    );
+                }
             }
         } else {
             $videos = \App\Models\Video::whereNotNull('subtitle_vtt')->get();
@@ -67,16 +103,20 @@ class ParseVttToVideoStepsCommand extends Command
                 $content = '';
                 try {
                     if (str_starts_with($rawVtt, 'http')) {
-                        $response = \Illuminate\Support\Facades\Http::get($rawVtt);
+                        $response = Http::get($rawVtt);
                         if ($response->successful()) {
                             $content = $response->body();
                         }
                     } else {
-                        // Thử quét storage disk
-                        if (\Illuminate\Support\Facades\Storage::disk('s3')->exists($rawVtt)) {
-                            $content = \Illuminate\Support\Facades\Storage::disk('s3')->get($rawVtt);
-                        } else if (\Illuminate\Support\Facades\Storage::exists($rawVtt)) {
-                            $content = \Illuminate\Support\Facades\Storage::get($rawVtt);
+                        // Ưu tiên đọc theo disk được truyền vào command
+                        if ($disk !== '' && Storage::disk($disk)->exists($rawVtt)) {
+                            $content = Storage::disk($disk)->get($rawVtt);
+                        } elseif (Storage::disk('vietnix')->exists($rawVtt)) {
+                            $content = Storage::disk('vietnix')->get($rawVtt);
+                        } elseif (Storage::disk('s3')->exists($rawVtt)) {
+                            $content = Storage::disk('s3')->get($rawVtt);
+                        } elseif (Storage::exists($rawVtt)) {
+                            $content = Storage::get($rawVtt);
                         } else {
                             // Cố thử trên physical path nếu nó là absolute
                             if (file_exists($rawVtt)) {
@@ -101,6 +141,28 @@ class ParseVttToVideoStepsCommand extends Command
         $this->newLine();
         $this->info("✅ Hoàn tất quá trình parse VTT thành Steps!");
         return self::SUCCESS;
+    }
+
+    private function parseVttFileContentByName(
+        string $nameWithoutExt,
+        string $filename,
+        string $content,
+        bool $force
+    ): void {
+        $mp4Name = $nameWithoutExt . '.mp4';
+
+        $video = \App\Models\Video::where('file_path', 'like', "%/{$mp4Name}%")
+            ->orWhere('name', 'like', "%{$nameWithoutExt}%")
+            ->orWhere('subtitle_vtt', 'like', "%{$filename}%")
+            ->first();
+
+        if (!$video) {
+            $this->warn("Bỏ qua file {$filename}: Không tìm thấy video tương ứng.");
+            return;
+        }
+
+        $this->line("Đang xử lý file: {$filename} (Video ID: {$video->id})");
+        $this->parseVttContent($content, $video, $force);
     }
 
     private function parseVttContent(string $vttContent, \App\Models\Video $video, bool $force)
