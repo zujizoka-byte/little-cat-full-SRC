@@ -31,6 +31,8 @@ Route::get('/media/courses/{course:slug}/image', [MediaRedirectController::class
 
 Route::middleware('auth')->group(function () {
     Route::get('/stories/{course:slug}/{lesson:id}', [StoryController::class, 'listening'])->name('stories.listening');
+    Route::get('/stories/{course:slug}/{lesson:id}/reading', [StoryController::class, 'reading'])->name('stories.reading');
+    
     Route::get('/media/videos/{video}', [MediaRedirectController::class, 'video'])->name('media.video');
     Route::get('/media/videos/{video}/subtitle-vtt', [MediaRedirectController::class, 'videoSubtitleVtt'])->name('media.video-subtitle-vtt');
     // Profile routes

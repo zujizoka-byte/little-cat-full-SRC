@@ -25,6 +25,7 @@
 
 <script setup>
 import { ref, watch } from 'vue';
+import { parseToSeconds } from '@/utils/time.js';
 
 const props = defineProps({
   steps: {
@@ -42,21 +43,6 @@ const emit = defineEmits(['seekAndPlay', 'pause']);
 const activeStepId = ref(null);
 const currentStepEndSec = ref(0);
 const isStepSegmentPlaying = ref(false);
-
-const parseToSeconds = timeStr => {
-  if (!timeStr) return 0;
-  const parts = timeStr.split(':');
-  let seconds = 0;
-  if (parts.length === 3) {
-    seconds += parseInt(parts[0], 10) * 3600;
-    seconds += parseInt(parts[1], 10) * 60;
-    seconds += parseFloat(parts[2]);
-  } else if (parts.length === 2) {
-    seconds += parseInt(parts[0], 10) * 60;
-    seconds += parseFloat(parts[1]);
-  }
-  return seconds;
-};
 
 const playStep = step => {
   const startSec = parseToSeconds(step.start_time);

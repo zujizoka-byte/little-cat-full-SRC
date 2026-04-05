@@ -223,5 +223,29 @@ class StoryController extends Controller
             'lesson' => $lesson,
         ]);
     }
+
+    public function reading(Course $course, Lesson $lesson)
+    {
+        abort_unless((string) $lesson->course_id === (string) $course->id, 404);
+
+        $course->load([
+            'lessons' => function ($q) {
+                $q->orderByRaw('(order_number = 0)')
+                    ->orderBy('order_number')
+                    ->orderBy('created_at');
+            },
+            'lessons.video',
+            'tags',
+        ]);
+
+        $lesson->load(['video.videoSteps' => function ($query) {
+            $query->orderBy('step', 'asc');
+        }]);
+
+        return Inertia::render('Stories/Reading', [
+            'course' => $course,
+            'lesson' => $lesson,
+        ]);
+    }
 }
 

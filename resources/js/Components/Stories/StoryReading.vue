@@ -1,0 +1,164 @@
+<template>
+  <video
+    v-if="videoSrc"
+    ref="audioRef"
+    :src="videoSrc"
+    preload="metadata"
+    class="hidden"
+    @timeupdate="handleTimeUpdate"
+    @ended="handleEnded"
+  />
+
+  <div class="px-3 py-3 sm:px-4 sm:py-4">
+    <div class="mx-auto max-w-4xl">
+      <div
+        v-if="linesData.length"
+        class="space-y-2 text-2xl leading-5 text-gray-800 sm:text-3xl sm:leading-5"
+      >
+        <p
+          v-for="(line, lineIndex) in linesData"
+          :key="`line-${lineIndex}`"
+          class="flex items-center gap-2 px-0 py-1.5 font-serif"
+        >
+          <button
+            type="button"
+            class="shrink-0 transition-colors focus:outline-none"
+            :class="
+              playingIndex === lineIndex
+                ? 'text-sky-500'
+                : 'text-gray-400 hover:text-sky-500'
+            "
+            aria-label="Play audio"
+            @click="onSpeakerClick(lineIndex, line.startTime, line.endTime)"
+          >
+            <ion-icon
+              :name="
+                playingIndex === lineIndex
+                  ? 'volume-high-outline'
+                  : 'volume-medium-outline'
+              "
+              style="font-size: 1.1em"
+            ></ion-icon>
+          </button>
+          <span>
+            <template
+              v-for="(token, tokenIndex) in tokenize(line.text)"
+              :key="`token-${lineIndex}-${tokenIndex}`"
+            >
+              <button
+                v-if="isWord(token)"
+                type="button"
+                class="inline rounded px-0.5 text-left transition-colors hover:bg-amber-200/60 hover:text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1"
+                @click="onWordClick(token)"
+              >
+                {{ token }}
+              </button>
+              <span v-else>{{ token }}</span>
+            </template>
+          </span>
+        </p>
+      </div>
+
+      <div v-else class="px-1 py-6 text-center text-sm text-amber-900/80">
+        Chua co noi dung reading tu video steps.
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed, ref, onBeforeUnmount } from 'vue';
+import { parseToSeconds } from '@/utils/time.js';
+
+const props = defineProps({
+  steps: {
+    type: Array,
+    default: () => [],
+  },
+  videoSrc: {
+    type: String,
+    default: '',
+  },
+});
+
+const emit = defineEmits([]);
+
+const audioRef = ref(null);
+const playingIndex = ref(null);
+let endTimeTarget = null;
+
+const linesData = computed(() => {
+  return props.steps.flatMap(step => {
+    return String(step?.content ?? '')
+      .split(/\r?\n/)
+      .map(text => text.trim())
+      .filter(text => text !== '')
+      .map(text => ({
+        text,
+        startTime: parseToSeconds(step.start_time),
+        endTime: parseToSeconds(step.end_time),
+      }));
+  });
+});
+
+const onSpeakerClick = (lineIndex, startTime, endTime) => {
+  if (!audioRef.value) return;
+
+  if (playingIndex.value === lineIndex) {
+    audioRef.value.pause();
+    playingIndex.value = null;
+    endTimeTarget = null;
+    return;
+  }
+
+  const start = Number.isFinite(startTime) ? startTime : 0;
+  const end = Number.isFinite(endTime) ? endTime : null;
+
+  endTimeTarget = end;
+  playingIndex.value = lineIndex;
+  audioRef.value.currentTime = start;
+  audioRef.value.play();
+};
+
+const handleTimeUpdate = () => {
+  if (
+    endTimeTarget !== null &&
+    audioRef.value &&
+    audioRef.value.currentTime >= endTimeTarget
+  ) {
+    audioRef.value.pause();
+    playingIndex.value = null;
+    endTimeTarget = null;
+  }
+};
+
+const handleEnded = () => {
+  playingIndex.value = null;
+  endTimeTarget = null;
+};
+
+const tokenize = line => {
+  const tokens = line.match(/[\p{L}\p{N}'']+|[^\p{L}\p{N}'']+/gu);
+  return tokens ?? [line];
+};
+
+const isWord = token => /^[\p{L}\p{N}'']+$/u.test(token);
+
+const onWordClick = word => {
+  if (!('speechSynthesis' in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  // Append a period so the engine treats it as a complete word, not a letter/abbreviation
+  const utterance = new SpeechSynthesisUtterance(word + '.');
+  utterance.lang = 'en-US';
+  utterance.rate = 0.8;
+  window.speechSynthesis.speak(utterance);
+};
+
+onBeforeUnmount(() => {
+  if (audioRef.value) {
+    audioRef.value.pause();
+  }
+});
+</script>

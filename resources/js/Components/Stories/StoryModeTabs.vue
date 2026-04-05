@@ -2,7 +2,11 @@
   <div
     class="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pb-0 [&::-webkit-scrollbar]:hidden"
   >
-    <button
+    <Link
+      :href="
+        route('stories.listening', { course: course.slug, lesson: lesson.id })
+      "
+      as="button"
       type="button"
       aria-label="Listening"
       class="shrink-0 rounded-2xl border px-2 py-1 text-xs font-extrabold transition-colors sm:px-2.5 sm:text-sm md:text-base flex items-center justify-center gap-1 sm:gap-1.5 touch-manipulation"
@@ -11,7 +15,6 @@
           ? 'bg-sky-500 text-white border-sky-500'
           : 'bg-white text-gray-800 border-gray-200 hover:bg-sky-50 hover:border-sky-200'
       "
-      @click="setTab('listening')"
     >
       <span
         class="flex h-7 w-7 shrink-0 items-center justify-center rounded-2xl bg-white/20 sm:h-8 sm:w-8"
@@ -36,9 +39,13 @@
         </svg>
       </span>
       <span class="hidden whitespace-nowrap sm:inline">Listening</span>
-    </button>
+    </Link>
 
-    <button
+    <Link
+      :href="
+        route('stories.reading', { course: course.slug, lesson: lesson.id })
+      "
+      as="button"
       type="button"
       aria-label="Reading"
       class="shrink-0 rounded-2xl border px-2 py-1 text-xs font-extrabold transition-colors sm:px-2.5 sm:text-sm md:text-base flex items-center justify-center gap-1 sm:gap-1.5 touch-manipulation"
@@ -47,7 +54,6 @@
           ? 'bg-emerald-500 text-white border-emerald-500'
           : 'bg-white text-gray-800 border-gray-200 hover:bg-emerald-50 hover:border-emerald-200'
       "
-      @click="setTab('reading')"
     >
       <span
         class="flex h-7 w-7 shrink-0 items-center justify-center rounded-2xl bg-white/20 sm:h-8 sm:w-8"
@@ -72,18 +78,18 @@
         </svg>
       </span>
       <span class="hidden whitespace-nowrap sm:inline">Reading</span>
-    </button>
+    </Link>
 
     <button
       type="button"
       aria-label="Quiz"
-      class="shrink-0 rounded-2xl border px-2 py-1 text-xs font-extrabold transition-colors sm:px-2.5 sm:text-sm md:text-base flex items-center justify-center gap-1 sm:gap-1.5 touch-manipulation"
+      disabled
+      class="shrink-0 rounded-2xl border px-2 py-1 text-xs font-extrabold transition-colors sm:px-2.5 sm:text-sm md:text-base flex items-center justify-center gap-1 sm:gap-1.5 touch-manipulation opacity-50 cursor-not-allowed"
       :class="
         activeTab === 'quiz'
           ? 'bg-violet-500 text-white border-violet-500'
-          : 'bg-white text-gray-800 border-gray-200 hover:bg-violet-50 hover:border-violet-200'
+          : 'bg-white text-gray-800 border-gray-200'
       "
-      @click="setTab('quiz')"
     >
       <span
         class="flex h-7 w-7 shrink-0 items-center justify-center rounded-2xl bg-white/20 sm:h-8 sm:w-8"
@@ -111,13 +117,13 @@
     <button
       type="button"
       aria-label="Game"
-      class="shrink-0 rounded-2xl border px-2 py-1 text-xs font-extrabold transition-colors sm:px-2.5 sm:text-sm md:text-base flex items-center justify-center gap-1 sm:gap-1.5 touch-manipulation"
+      disabled
+      class="shrink-0 rounded-2xl border px-2 py-1 text-xs font-extrabold transition-colors sm:px-2.5 sm:text-sm md:text-base flex items-center justify-center gap-1 sm:gap-1.5 touch-manipulation opacity-50 cursor-not-allowed"
       :class="
         activeTab === 'game'
           ? 'bg-amber-500 text-white border-amber-500'
-          : 'bg-white text-gray-800 border-gray-200 hover:bg-amber-50 hover:border-amber-200'
+          : 'bg-white text-gray-800 border-gray-200'
       "
-      @click="setTab('game')"
     >
       <span
         class="flex h-7 w-7 shrink-0 items-center justify-center rounded-2xl bg-white/20 sm:h-8 sm:w-8"
@@ -157,16 +163,21 @@
 </template>
 
 <script setup>
-const props = defineProps({
+import { Link } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
+
+defineProps({
   activeTab: {
     type: String,
     default: 'listening',
   },
+  course: {
+    type: Object,
+    required: true,
+  },
+  lesson: {
+    type: Object,
+    required: true,
+  },
 });
-
-const emit = defineEmits(['update:activeTab']);
-
-const setTab = tab => {
-  emit('update:activeTab', tab);
-};
 </script>

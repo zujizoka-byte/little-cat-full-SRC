@@ -15,7 +15,11 @@
           <div
             class="flex flex-row flex-nowrap items-center gap-2 sm:flex-wrap sm:items-center sm:justify-between sm:gap-2"
           >
-            <StoryModeTabs v-model:active-tab="activeTab" />
+            <StoryModeTabs
+              :active-tab="activeTab"
+              :course="course"
+              :lesson="lesson"
+            />
           </div>
         </div>
 
@@ -77,7 +81,9 @@
 
         <!-- Các bước luyện tập (Từ VTT) -->
         <StoryVideoSteps
-          v-if="lesson.video?.video_steps?.length > 0"
+          v-if="
+            activeTab === 'listening' && lesson.video?.video_steps?.length > 0
+          "
           :steps="lesson.video.video_steps"
           :current-time-sec="currentPlayerTimeSec"
           @seek-and-play="handleSeekAndPlay"
@@ -89,7 +95,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
@@ -144,7 +150,7 @@ const levelTagsForCourse = course => {
 };
 
 const playerRef = ref(null);
-const activeTab = ref('listening');
+const activeTab = 'listening';
 
 const currentPlayerTimeSec = ref(0);
 
