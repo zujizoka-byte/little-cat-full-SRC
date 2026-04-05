@@ -1,10 +1,15 @@
 <template>
-  <video
+  <audio
     v-if="videoSrc"
     ref="audioRef"
     :src="videoSrc"
     preload="metadata"
     class="hidden"
+    playsinline
+    webkit-playsinline="true"
+    x-webkit-airplay="deny"
+    disableRemotePlayback
+    aria-hidden="true"
     @timeupdate="handleTimeUpdate"
     @ended="handleEnded"
   />
