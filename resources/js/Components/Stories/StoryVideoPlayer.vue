@@ -218,6 +218,47 @@
               CC
             </button>
 
+            <!-- Repeat Toggle -->
+            <button
+              @click="$emit('toggle-repeat')"
+              class="hover:bg-white/20 p-1 md:p-1.5 rounded-full transition-colors outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation hidden sm:flex"
+              :class="
+                isRepeatEnabled
+                  ? 'text-sky-500'
+                  : 'text-white/60 hover:text-white'
+              "
+              title="Repeat one"
+              aria-label="Repeat"
+            >
+              <svg
+                class="h-4 w-4 md:h-5 md:w-5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="17 1 21 5 17 9" />
+                <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                <polyline points="7 23 3 19 7 15" />
+                <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                <text
+                  x="12"
+                  y="15.5"
+                  font-size="8"
+                  font-weight="700"
+                  text-anchor="middle"
+                  fill="currentColor"
+                  stroke="none"
+                  font-family="system-ui, sans-serif"
+                >
+                  1
+                </text>
+              </svg>
+            </button>
+
             <!-- Theater Mode (toggle desktop sidebar) -->
             <button
               @click="toggleTheaterMode"
@@ -278,9 +319,16 @@ import { pauseOtherVideos } from '@/composables/useStoryExclusiveVideo';
 const props = defineProps({
   src: { type: String, required: true },
   loop: { type: Boolean, default: false },
+  isRepeatEnabled: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['ended', 'timeupdate', 'prev-lesson', 'next-lesson']);
+const emit = defineEmits([
+  'ended',
+  'timeupdate',
+  'prev-lesson',
+  'next-lesson',
+  'toggle-repeat',
+]);
 
 // Refs
 const playerContainer = ref(null);
