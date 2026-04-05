@@ -68,11 +68,11 @@
       :class="showControls ? 'opacity-100' : 'opacity-0 pointer-events-none'"
     >
       <div
-        class="flex flex-col gap-1.5 sm:gap-2 max-w-screen-xl mx-auto backdrop-blur-[10px] bg-white/10 rounded-xl p-1.5 md:p-2 border border-white/20 shadow-lg"
+        class="flex flex-col gap-1 sm:gap-1.5 max-w-screen-xl mx-auto backdrop-blur-[10px] bg-white/10 rounded-xl p-1 md:p-1.5 border border-white/20 shadow-lg"
       >
         <!-- Progress Bar -->
         <div
-          class="group/progress relative w-full h-[3px] md:h-1 cursor-pointer bg-white/20 rounded-full overflow-hidden hover:h-1 md:hover:h-1.5 transition-all"
+          class="group/progress relative w-full h-1 md:h-1.5 cursor-pointer bg-white/20 rounded-full overflow-hidden hover:h-1.5 md:hover:h-2 transition-all"
           @click="seek"
         >
           <!-- Buffered Video -->
@@ -88,7 +88,7 @@
         </div>
 
         <!-- Controls Row -->
-        <div class="flex items-center justify-between text-white mt-0.5">
+        <div class="flex items-center justify-between text-white">
           <div class="flex items-center gap-1 sm:gap-3">
             <!-- Previous Lesson Button -->
             <button
