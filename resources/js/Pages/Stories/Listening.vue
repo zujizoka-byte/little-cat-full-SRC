@@ -247,6 +247,8 @@
               :loop="repeatOneEnabled"
               @ended="handleVideoEnded"
               @timeupdate="handlePlayerTimeUpdate"
+              @prev-lesson="handlePrevLesson"
+              @next-lesson="handleNextLesson"
             >
               <track
                 v-if="subtitleVttSrc"
@@ -383,6 +385,37 @@ const handlePause = () => {
   }
 };
 
+const navigateToLesson = lessonId => {
+  router.visit(
+    route('stories.listening', {
+      course: props.course.slug,
+      lesson: lessonId,
+    })
+  );
+};
+
+const handlePrevLesson = () => {
+  const lessons = props.course?.lessons ?? [];
+  if (lessons.length === 0) return;
+
+  const idx = lessons.findIndex(l => String(l.id) === String(props.lesson.id));
+  if (idx <= 0) return; // Không có lesson trước
+
+  const prev = lessons[idx - 1];
+  navigateToLesson(prev.id);
+};
+
+const handleNextLesson = () => {
+  const lessons = props.course?.lessons ?? [];
+  if (lessons.length === 0) return;
+
+  const idx = lessons.findIndex(l => String(l.id) === String(props.lesson.id));
+  if (idx < 0 || idx >= lessons.length - 1) return; // Không có lesson tiếp theo
+
+  const next = lessons[idx + 1];
+  navigateToLesson(next.id);
+};
+
 const { autoNextLessonEnabled } = useStoryVideoAutoNextLesson();
 const { repeatOneEnabled, toggleRepeatOne } = useStoryVideoRepeatOne();
 
@@ -413,12 +446,7 @@ const handleVideoEnded = () => {
     });
     return;
   }
-  router.visit(
-    route('stories.listening', {
-      course: props.course.slug,
-      lesson: next.id,
-    })
-  );
+  navigateToLesson(next.id);
 };
 
 onBeforeUnmount(() => {

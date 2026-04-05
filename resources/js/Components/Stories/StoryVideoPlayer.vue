@@ -90,6 +90,22 @@
         <!-- Controls Row -->
         <div class="flex items-center justify-between text-white mt-0.5">
           <div class="flex items-center gap-1 sm:gap-3">
+            <!-- Previous Lesson Button -->
+            <button
+              @click="$emit('prev-lesson')"
+              class="hover:bg-white/20 p-1 md:p-1.5 rounded-full transition-colors outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation"
+              title="Previous lesson"
+              aria-label="Previous lesson"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4 md:h-5 md:w-5 fill-current"
+                viewBox="0 0 24 24"
+              >
+                <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+              </svg>
+            </button>
+
             <!-- Play/Pause Button -->
             <button
               @click="togglePlay"
@@ -110,6 +126,22 @@
                 viewBox="0 0 24 24"
               >
                 <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+              </svg>
+            </button>
+
+            <!-- Next Lesson Button -->
+            <button
+              @click="$emit('next-lesson')"
+              class="hover:bg-white/20 p-1 md:p-1.5 rounded-full transition-colors outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation"
+              title="Next lesson"
+              aria-label="Next lesson"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4 md:h-5 md:w-5 fill-current"
+                viewBox="0 0 24 24"
+              >
+                <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
               </svg>
             </button>
 
@@ -189,7 +221,7 @@
             <!-- Theater Mode (toggle desktop sidebar) -->
             <button
               @click="toggleTheaterMode"
-              class="hover:bg-white/20 p-1 md:p-1.5 rounded-full transition-colors outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation"
+              class="hidden sm:flex hover:bg-white/20 p-1 md:p-1.5 rounded-full transition-colors outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation"
               title="Theater mode"
               aria-label="Theater mode"
             >
@@ -248,7 +280,7 @@ const props = defineProps({
   loop: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['ended', 'timeupdate']);
+const emit = defineEmits(['ended', 'timeupdate', 'prev-lesson', 'next-lesson']);
 
 // Refs
 const playerContainer = ref(null);
