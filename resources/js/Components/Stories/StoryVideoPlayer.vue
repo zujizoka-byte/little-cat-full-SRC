@@ -208,7 +208,7 @@
             <!-- CC Toggle -->
             <button
               @click="toggleCC"
-              class="px-1.5 py-0.5 md:px-2 md:py-1 check-control rounded text-[9px] md:text-[10px] font-bold border transition-all outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation"
+              class="px-1.5 py-0.5 md:px-2 md:py-1 mr-0.5 check-control rounded text-[9px] md:text-[10px] font-bold border transition-all outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation"
               :class="
                 isCCEnabled
                   ? 'bg-sky-500 border-sky-400 text-white'
@@ -221,7 +221,7 @@
             <!-- Repeat Toggle -->
             <button
               @click="$emit('toggle-repeat')"
-              class="hover:bg-white/20 p-1 md:p-1.5 rounded-full transition-colors outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation hidden sm:flex"
+              class="hover:bg-white/20 p-1 md:p-1.5 rounded-full transition-colors outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation flex"
               :class="
                 isRepeatEnabled
                   ? 'text-sky-500'
