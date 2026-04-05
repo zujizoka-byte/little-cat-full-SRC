@@ -18,7 +18,8 @@
         <p
           v-for="(line, lineIndex) in linesData"
           :key="`line-${lineIndex}`"
-          class="flex items-center gap-2 px-0 py-1.5 font-serif"
+          class="flex w-fit items-center gap-2 rounded-lg px-2 py-1.5 font-serif transition-colors duration-200"
+          :class="playingIndex === lineIndex ? 'bg-[#f0ebd7] text-sky-900' : ''"
         >
           <button
             type="button"
@@ -29,6 +30,7 @@
                 : 'text-gray-400 hover:text-sky-500'
             "
             aria-label="Play audio"
+            :aria-pressed="playingIndex === lineIndex"
             @click="onSpeakerClick(lineIndex, line.startTime, line.endTime)"
           >
             <ion-icon
@@ -117,7 +119,10 @@ const onSpeakerClick = (lineIndex, startTime, endTime) => {
   endTimeTarget = end;
   playingIndex.value = lineIndex;
   audioRef.value.currentTime = start;
-  audioRef.value.play();
+  audioRef.value.play().catch(() => {
+    playingIndex.value = null;
+    endTimeTarget = null;
+  });
 };
 
 const handleTimeUpdate = () => {
