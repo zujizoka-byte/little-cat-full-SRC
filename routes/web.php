@@ -61,4 +61,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/bank-questions', [CommunityQuestionController::class, 'store'])->name('bank-questions.store');
     Route::put('/bank-questions/{question}', [CommunityQuestionController::class, 'update'])->name('bank-questions.update');
     Route::get('/test-question/{question}', [CommunityQuestionController::class, 'test'])->name('bank-questions.test');
+
+    // Bug report routes
+    Route::post('/bug-reports', [App\Http\Controllers\BugReportController::class, 'store'])->name('bug-reports.store');
 });

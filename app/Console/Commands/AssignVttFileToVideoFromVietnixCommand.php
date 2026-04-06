@@ -9,7 +9,8 @@ use Illuminate\Console\Command;
 
 class AssignVttFileToVideoFromVietnixCommand extends Command
 {
-    private const DEFAULT_S3_PREFIX = 'Stories/littlefox/L1/L1 The Big Green Forest';
+    private const DEFAULT_S3_PREFIX = 'Stories/littlefox';
+    private const IGNORED_S3_PREFIX = 'Stories/littlefox/L1/L1 The Big Green Forest';
 
     protected $signature = 'vietnix:assign-vtt-to-videos
                             {--bucket= : Tên bucket (mặc định: VIETNIX_S3_BUCKET)}
@@ -46,6 +47,7 @@ class AssignVttFileToVideoFromVietnixCommand extends Command
             return self::FAILURE;
         }
         $prefixWithSlash = $prefix.'/';
+        $ignoredPrefix = trim(str_replace('\\', '/', self::IGNORED_S3_PREFIX), '/').'/';
 
         $dryRun = (bool) $this->option('dry-run');
 
@@ -85,6 +87,10 @@ class AssignVttFileToVideoFromVietnixCommand extends Command
                 foreach ($contents as $obj) {
                     $key = (string) ($obj['Key'] ?? '');
                     if ($key === '' || str_ends_with($key, '/')) {
+                        continue;
+                    }
+
+                    if (str_starts_with($key, $ignoredPrefix)) {
                         continue;
                     }
 

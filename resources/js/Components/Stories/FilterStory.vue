@@ -10,10 +10,19 @@
     >
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-2">
-          <ion-icon
-            name="options-outline"
+          <svg
             class="h-5 w-5 shrink-0 text-gray-600"
-          ></ion-icon>
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 6h16M7 12h10M10 18h4"
+            />
+          </svg>
           <span class="text-sm font-semibold text-gray-900">Bộ lọc</span>
         </div>
         <p v-if="filterSummary" class="mt-1 truncate text-xs text-gray-600">
@@ -23,11 +32,21 @@
           Chạm để chọn danh mục &amp; cấp độ
         </p>
       </div>
-      <ion-icon
-        :name="mobileExpanded ? 'chevron-up' : 'chevron-down'"
-        class="h-5 w-5 shrink-0 text-gray-500"
+      <svg
+        class="h-5 w-5 shrink-0 text-gray-500 transition-transform"
+        :class="mobileExpanded ? 'rotate-180' : 'rotate-0'"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
         aria-hidden="true"
-      ></ion-icon>
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M19 9l-7 7-7-7"
+        />
+      </svg>
     </button>
 
     <div
@@ -57,7 +76,19 @@
               title="Bỏ lọc danh mục"
               @click="clearCategories"
             >
-              <ion-icon name="close-circle-outline" class="h-4 w-4"></ion-icon>
+              <svg
+                class="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
               Xóa
             </button>
           </div>
@@ -67,7 +98,19 @@
               :class="pillClass(isAllCategoriesActive)"
               @click="clearCategories"
             >
-              <ion-icon name="library" class="h-4 w-4 shrink-0"></ion-icon>
+              <svg
+                class="h-4 w-4 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 6h11M8 12h11M8 18h11M3 6h.01M3 12h.01M3 18h.01"
+                />
+              </svg>
               Tất cả
             </button>
             <button
@@ -80,10 +123,19 @@
               ]"
               @click="toggleCategory(cat.id)"
             >
-              <ion-icon
-                name="folder-outline"
+              <svg
                 class="h-4 w-4 shrink-0"
-              ></ion-icon>
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"
+                />
+              </svg>
               <span class="line-clamp-1 text-left">{{ cat.name }}</span>
             </button>
           </div>
@@ -108,7 +160,19 @@
               title="Bỏ lọc cấp độ"
               @click="clearLevels"
             >
-              <ion-icon name="close-circle-outline" class="h-4 w-4"></ion-icon>
+              <svg
+                class="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
               Xóa
             </button>
           </div>
@@ -120,11 +184,20 @@
               :class="pillClass(isLevelSelected(n))"
               @click="toggleLevel(n)"
             >
-              <ion-icon
-                name="layers-outline"
+              <svg
                 class="h-4 w-4 shrink-0"
-              ></ion-icon>
-              L{{ n }}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 3l2.2 4.46L19 8.2l-3.5 3.4.83 4.8L12 14.1l-4.33 2.3.83-4.8L5 8.2l4.8-.74L12 3z"
+                />
+              </svg>
+              Level {{ n }}
             </button>
           </div>
         </div>
@@ -193,7 +266,7 @@ const filterSummary = computed(() => {
     const lv = [...selectedLevels.value]
       .map(Number)
       .sort((a, b) => a - b)
-      .map(n => `L${n}`);
+      .map(n => `Level ${n}`);
     parts.push(`Cấp: ${lv.join(', ')}`);
   }
   return parts.length ? parts.join(' · ') : '';

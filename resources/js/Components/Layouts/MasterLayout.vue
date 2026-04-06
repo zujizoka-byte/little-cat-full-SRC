@@ -88,6 +88,15 @@
     >
       <slot />
     </div>
+
+    <!-- System Info Modal (Global) -->
+    <SystemInfoModal
+      :show="showSystemInfoModal"
+      @close="handleSystemInfoClose"
+    />
+
+    <!-- Zalo Join Group Modal (Global) -->
+    <ZaloJoinGroupModal />
   </div>
 </template>
 
@@ -95,6 +104,8 @@
 import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import Header from './Header.vue';
+import SystemInfoModal from '@/Components/SystemInfoModal.vue';
+import ZaloJoinGroupModal from '@/Components/Layouts/ZaloJoinGroupModal.vue';
 import { useMobileSidebarDrawer } from '@/composables/useMobileSidebarDrawer';
 
 const props = defineProps({
@@ -109,6 +120,25 @@ const page = usePage();
 const currentRoute = page.url;
 
 const { isOpen, open, close } = useMobileSidebarDrawer();
+
+const SYSTEM_INFO_KEY = 'systemInfoModalDismissed';
+const showSystemInfoModal = ref(false);
+
+onMounted(() => {
+  if (typeof window !== 'undefined') {
+    const dismissed = localStorage.getItem(SYSTEM_INFO_KEY);
+    if (!dismissed) {
+      showSystemInfoModal.value = true;
+    }
+  }
+});
+
+const handleSystemInfoClose = () => {
+  showSystemInfoModal.value = false;
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(SYSTEM_INFO_KEY, '1');
+  }
+};
 
 // Desktop sidebar state, stored in localStorage to remember user preference
 const isDesktopOpen = ref(true);

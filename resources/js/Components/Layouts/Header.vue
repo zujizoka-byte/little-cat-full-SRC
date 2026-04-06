@@ -134,20 +134,44 @@
                 href="/profile"
                 class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
               >
-                <ion-icon
-                  name="person-circle-outline"
+                <svg
                   class="mr-3 h-4 w-4"
-                ></ion-icon>
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  />
+                </svg>
                 Thông tin cá nhân
               </Link>
               <Link
                 :href="route('password.setting.show')"
                 class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
               >
-                <ion-icon
-                  name="settings-outline"
+                <svg
                   class="mr-3 h-4 w-4"
-                ></ion-icon>
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M10.325 4.317a1 1 0 011.35-.936l.674.27a1 1 0 00.866 0l.674-.27a1 1 0 011.35.936l.04.731a1 1 0 00.538.84l.622.36a1 1 0 01.365 1.366l-.366.634a1 1 0 000 .866l.366.634a1 1 0 01-.365 1.366l-.622.36a1 1 0 00-.538.84l-.04.731a1 1 0 01-1.35.936l-.674-.27a1 1 0 00-.866 0l-.674.27a1 1 0 01-1.35-.936l-.04-.731a1 1 0 00-.538-.84l-.622-.36a1 1 0 01-.365-1.366l.366-.634a1 1 0 000-.866l-.366-.634a1 1 0 01.365-1.366l.622-.36a1 1 0 00.538-.84l.04-.731z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 9a3 3 0 100 6 3 3 0 000-6z"
+                  />
+                </svg>
                 Đổi mật khẩu
               </Link>
               <hr class="my-1" />
@@ -156,10 +180,25 @@
                 @click.prevent="logout"
                 class="flex items-center px-4 py-2 text-sm text-gray-500 hover:text-gray-600 hover:bg-gray-50"
               >
-                <ion-icon
-                  name="log-out-outline"
+                <svg
                   class="mr-3 h-4 w-4"
-                ></ion-icon>
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17 16l4-4m0 0l-4-4m4 4H7"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M3 5h8a2 2 0 012 2v2m0 6v2a2 2 0 01-2 2H3"
+                  />
+                </svg>
                 Đăng xuất
               </a>
             </div>

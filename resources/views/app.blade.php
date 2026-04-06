@@ -10,9 +10,6 @@
         @if (!request()->routeIs('admin.*'))
             <!-- Tailwind CSS -->
             <link href="https://unpkg.com/tailwindcss@4.1.13/dist/tailwind.min.css" rel="stylesheet">
-            <!-- Ionicons (module/nomodule) -->
-            <script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
-            <script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
         @endif
 
         @routes

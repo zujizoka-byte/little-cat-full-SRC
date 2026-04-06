@@ -23,12 +23,12 @@
         <p
           v-for="(line, lineIndex) in linesData"
           :key="`line-${lineIndex}`"
-          class="flex max-w-full items-start gap-2 rounded-lg px-2 py-2 font-serif transition-colors duration-200"
+          class="flex max-w-full items-center gap-2 rounded-lg px-2 py-2 font-serif transition-colors duration-200"
           :class="playingIndex === lineIndex ? 'bg-[#f0ebd7] text-sky-900' : ''"
         >
           <button
             type="button"
-            class="shrink-0 transition-colors focus:outline-none"
+            class="inline-flex shrink-0 items-center justify-center transition-colors focus:outline-none"
             :class="
               playingIndex === lineIndex
                 ? 'text-sky-500'
@@ -38,14 +38,34 @@
             :aria-pressed="playingIndex === lineIndex"
             @click="onSpeakerClick(lineIndex, line.startTime, line.endTime)"
           >
-            <ion-icon
-              :name="
-                playingIndex === lineIndex
-                  ? 'volume-high-outline'
-                  : 'volume-medium-outline'
-              "
-              style="font-size: 1.1em"
-            ></ion-icon>
+            <svg
+              class="h-6 w-6 sm:h-7 sm:w-7"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M11 5L6 9H3v6h3l5 4V5z"
+              />
+              <path
+                v-if="playingIndex === lineIndex"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15.5 8.5a5 5 0 010 7M18.5 6a9 9 0 010 12"
+              />
+              <path
+                v-else
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15.5 9.5a3.5 3.5 0 010 5"
+              />
+            </svg>
           </button>
           <span class="break-words">
             <template
@@ -87,8 +107,6 @@ const props = defineProps({
     default: '',
   },
 });
-
-const emit = defineEmits([]);
 
 const audioRef = ref(null);
 const playingIndex = ref(null);

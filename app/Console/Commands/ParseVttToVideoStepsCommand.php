@@ -10,6 +10,9 @@ use Illuminate\Support\Str;
 
 class ParseVttToVideoStepsCommand extends Command
 {
+    private const LITTLEFOX_PREFIX = 'Stories/littlefox';
+    private const EXCLUDED_PREFIX = 'Stories/littlefox/L1/L1 The Big Green Forest';
+
     /**
      * The name and signature of the console command.
      *
@@ -18,6 +21,7 @@ class ParseVttToVideoStepsCommand extends Command
     protected $signature = 'video:parse-vtt-steps
                             {--folder= : Quét folder local hoặc prefix trên disk (ví dụ: python hoặc Stories/littlefox/L1/L1 The Big Green Forest)}
                             {--disk=local : Disk để quét --folder (local|s3|vietnix)}
+                            {--vietnix= : Shorthand: chỉ định prefix trực tiếp trên disk vietnix (ví dụ: Stories/littlefox/L1)}
                             {--force : Bắt buộc chuyển đổi lại kể cả khi video_steps đã tồn tại}';
 
     protected $description = 'Parse nội dung file .vtt và thêm vào bảng video_steps';
@@ -27,6 +31,12 @@ class ParseVttToVideoStepsCommand extends Command
         $folder = $this->option('folder');
         $disk = (string) $this->option('disk');
         $force = $this->option('force');
+
+        // Shorthand: --vietnix="prefix" tương đương --disk=vietnix --folder="prefix"
+        if ($vietnixFolder = $this->option('vietnix')) {
+            $folder = $vietnixFolder;
+            $disk = 'vietnix';
+        }
 
         if ($folder) {
             if ($disk === 'local') {
@@ -54,12 +64,27 @@ class ParseVttToVideoStepsCommand extends Command
                 }
             } else {
                 $prefix = trim(str_replace('\\', '/', (string) $folder), '/');
+                $excludedPrefix = trim(str_replace('\\', '/', self::EXCLUDED_PREFIX), '/').'/';
 
                 $this->line("Đang quét disk '{$disk}' với prefix: {$prefix}");
+                if ($prefix === self::LITTLEFOX_PREFIX) {
+                    $this->line("Loại trừ prefix: {$excludedPrefix}");
+                }
 
                 try {
                     $vttKeys = collect(Storage::disk($disk)->allFiles($prefix))
-                        ->filter(fn (string $path) => Str::endsWith(Str::lower($path), '.vtt'))
+                        ->filter(function (string $path) use ($prefix, $excludedPrefix) {
+                            if (!Str::endsWith(Str::lower($path), '.vtt')) {
+                                return false;
+                            }
+
+                            // Khi scan toàn bộ Stories/littlefox thì bỏ qua folder không mong muốn.
+                            if ($prefix === self::LITTLEFOX_PREFIX && str_starts_with($path, $excludedPrefix)) {
+                                return false;
+                            }
+
+                            return true;
+                        })
                         ->values();
                 } catch (\Throwable $e) {
                     $this->error("Không quét được disk '{$disk}': {$e->getMessage()}");

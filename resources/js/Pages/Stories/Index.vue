@@ -66,10 +66,19 @@
                   aria-label="Nghe"
                   @click="openListening(course)"
                 >
-                  <ion-icon
-                    name="headset"
+                  <svg
                     class="h-5 w-5 text-sky-600 sm:h-6 sm:w-6"
-                  ></ion-icon>
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M3 13a9 9 0 0118 0v6a2 2 0 01-2 2h-2v-6h2v-2a7 7 0 10-14 0v2h2v6H5a2 2 0 01-2-2v-6z"
+                    />
+                  </svg>
                 </button>
                 <button
                   type="button"
@@ -78,10 +87,19 @@
                   aria-label="Đọc"
                   @click="openRead(course)"
                 >
-                  <ion-icon
-                    name="book-outline"
+                  <svg
                     class="h-5 w-5 text-emerald-600 sm:h-6 sm:w-6"
-                  ></ion-icon>
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M4 5a2 2 0 012-2h12a2 2 0 012 2v14a1 1 0 01-1.447.894L12 16.618l-6.553 3.276A1 1 0 014 19V5z"
+                    />
+                  </svg>
                 </button>
                 <button
                   type="button"
@@ -90,10 +108,19 @@
                   aria-label="Luyện tập"
                   @click="openQuiz"
                 >
-                  <ion-icon
-                    name="help-circle-outline"
+                  <svg
                     class="h-5 w-5 text-violet-600 sm:h-6 sm:w-6"
-                  ></ion-icon>
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 18h.01M9.09 9a3 3 0 115.82 1c0 2-3 2-3 4m0 8a10 10 0 100-20 10 10 0 000 20z"
+                    />
+                  </svg>
                 </button>
               </div>
 

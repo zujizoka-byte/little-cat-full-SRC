@@ -55,10 +55,19 @@
                   ]"
                 >
                   <span class="inline-flex items-center">
-                    <ion-icon
-                      name="chevron-back-outline"
-                      class="text-lg sm:text-xl mr-1 sm:mr-2"
-                    ></ion-icon>
+                    <svg
+                      class="text-lg sm:text-xl mr-1 sm:mr-2 h-5 w-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 19l-7-7 7-7"
+                      />
+                    </svg>
                     <span class="hidden sm:inline">Câu trước</span>
                     <span class="sm:hidden">Trước</span>
                   </span>
@@ -89,10 +98,19 @@
                   <span class="inline-flex items-center">
                     <span class="hidden sm:inline">Câu tiếp theo</span>
                     <span class="sm:hidden">Tiếp</span>
-                    <ion-icon
-                      name="chevron-forward-outline"
-                      class="text-lg sm:text-xl ml-1 sm:ml-2"
-                    ></ion-icon>
+                    <svg
+                      class="text-lg sm:text-xl ml-1 sm:ml-2 h-5 w-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
                   </span>
                 </button>
               </div>
