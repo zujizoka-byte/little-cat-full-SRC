@@ -18,12 +18,12 @@
     <div class="mx-auto max-w-4xl">
       <div
         v-if="linesData.length"
-        class="space-y-2 text-2xl leading-5 text-gray-800 sm:text-3xl sm:leading-5"
+        class="space-y-3 text-2xl leading-8 text-gray-800 sm:text-3xl sm:leading-10"
       >
         <p
           v-for="(line, lineIndex) in linesData"
           :key="`line-${lineIndex}`"
-          class="flex w-fit items-center gap-2 rounded-lg px-2 py-1.5 font-serif transition-colors duration-200"
+          class="flex max-w-full items-start gap-2 rounded-lg px-2 py-2 font-serif transition-colors duration-200"
           :class="playingIndex === lineIndex ? 'bg-[#f0ebd7] text-sky-900' : ''"
         >
           <button
@@ -47,7 +47,7 @@
               style="font-size: 1.1em"
             ></ion-icon>
           </button>
-          <span>
+          <span class="break-words">
             <template
               v-for="(token, tokenIndex) in tokenize(line.text)"
               :key="`token-${lineIndex}-${tokenIndex}`"
