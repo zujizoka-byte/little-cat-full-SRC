@@ -90,6 +90,7 @@
       v-else
       :steps="steps"
       :video-src="videoSrc"
+      :subtitle-src="subtitleSrc"
       @save="saveChanges"
       @close="toggleEdit"
     />
@@ -110,6 +111,10 @@ const props = defineProps({
   videoSrc: {
     type: String,
     required: true,
+  },
+  subtitleSrc: {
+    type: String,
+    default: '',
   },
   currentTimeSec: {
     type: Number,

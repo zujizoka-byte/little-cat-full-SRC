@@ -47,6 +47,7 @@
       disablePictureInPicture
       playsinline
       preload="auto"
+      crossorigin="anonymous"
       :src="src"
       @loadstart="handleLoadStart"
       @loadedmetadata="handleLoadedMetadata"

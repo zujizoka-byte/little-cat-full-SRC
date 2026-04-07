@@ -56,7 +56,7 @@ class MediaRedirectController extends Controller
             abort(404);
         }
 
-        // Local: đọc từ folder python
+        // Local: đọc từ folder python hoặc storage
         if (app()->environment('local')) {
             // Nếu là URL ngoài → fetch nội dung
             if (str_starts_with($subtitleVtt, 'http://') || str_starts_with($subtitleVtt, 'https://')) {
@@ -64,10 +64,25 @@ class MediaRedirectController extends Controller
                     $response = Http::get($subtitleVtt);
 
                     return response($response->body(), 200)
-                        ->header('Content-Type', 'text/vtt; charset=utf-8')
-                        ->header('Access-Control-Allow-Origin', '*');
+                        ->header('Content-Type', 'text/vtt')
+                        ->header('Access-Control-Allow-Origin', '*')
+                        ->header('Access-Control-Allow-Methods', 'GET, OPTIONS')
+                        ->header('Access-Control-Allow-Headers', 'Content-Type, X-Requested-With');
                 } catch (\Throwable $e) {
                     abort(404, 'Subtitle URL not found: '.$e->getMessage());
+                }
+            }
+
+            // Nếu bắt đầu bằng storage/ → đọc trực tiếp từ thư mục storage
+            if (str_starts_with($subtitleVtt, 'storage/')) {
+                $localPath = base_path($subtitleVtt);
+                if (file_exists($localPath)) {
+                    $content = file_get_contents($localPath);
+                    return response($content, 200)
+                        ->header('Content-Type', 'text/vtt')
+                        ->header('Access-Control-Allow-Origin', '*')
+                        ->header('Access-Control-Allow-Methods', 'GET, OPTIONS')
+                        ->header('Access-Control-Allow-Headers', 'Content-Type, X-Requested-With');
                 }
             }
 
@@ -76,14 +91,16 @@ class MediaRedirectController extends Controller
             $localPath = base_path('python/'.$filename);
 
             if (!file_exists($localPath)) {
-                abort(404, 'Subtitle not found in python folder: '.$filename);
+                abort(404, 'Subtitle not found in python or storage folder: '.$subtitleVtt);
             }
 
             $content = file_get_contents($localPath);
 
             return response($content, 200)
-                ->header('Content-Type', 'text/vtt; charset=utf-8')
-                ->header('Access-Control-Allow-Origin', '*');
+                ->header('Content-Type', 'text/vtt')
+                ->header('Access-Control-Allow-Origin', '*')
+                ->header('Access-Control-Allow-Methods', 'GET, OPTIONS')
+                ->header('Access-Control-Allow-Headers', 'Content-Type, X-Requested-With');
         }
 
         // Production: đọc nội dung rồi trả về response VTT (không redirect)
@@ -105,8 +122,10 @@ class MediaRedirectController extends Controller
             }
 
             return response($content, 200)
-                ->header('Content-Type', 'text/vtt; charset=utf-8')
-                ->header('Access-Control-Allow-Origin', '*');
+                ->header('Content-Type', 'text/vtt')
+                ->header('Access-Control-Allow-Origin', '*')
+                ->header('Access-Control-Allow-Methods', 'GET, OPTIONS')
+                ->header('Access-Control-Allow-Headers', 'Content-Type, X-Requested-With');
         } catch (\Throwable $e) {
             abort(404, 'Subtitle content not found: '.$e->getMessage());
         }

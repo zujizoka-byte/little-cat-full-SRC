@@ -96,6 +96,7 @@
             autoplay
             playsinline
             preload="auto"
+            crossorigin="anonymous"
             :src="videoSrc"
             @loadstart="isLoading = true"
             @loadedmetadata="handleLoadedMetadata"
@@ -104,7 +105,16 @@
             @play="isPlaying = true"
             @pause="isPlaying = false"
             @click="togglePlay"
-          ></video>
+          >
+            <track
+              v-if="subtitleSrc"
+              default
+              kind="subtitles"
+              srclang="en"
+              label="English"
+              :src="subtitleSrc"
+            />
+          </video>
 
           <!-- Player Controls -->
           <div
@@ -113,18 +123,27 @@
             <div
               class="flex flex-col gap-1.5 backdrop-blur-[10px] bg-white/10 rounded-xl p-1.5 border border-white/20 shadow-lg"
             >
-              <!-- Progress Bar -->
+              <!-- Progress Bar (Increased height and Draggable) -->
               <div
-                class="group/progress relative w-full h-1.5 cursor-pointer bg-white/20 rounded-full overflow-hidden hover:h-2 transition-all"
-                @click="seek"
+                ref="progressContainer"
+                class="group/progress relative w-full h-4 cursor-pointer bg-white/10 rounded-lg overflow-hidden transition-all hover:bg-white/20 select-none"
+                @mousedown="handleDragStart"
               >
+                <!-- Buffered Video -->
                 <div
-                  class="absolute top-0 left-0 h-full bg-white/30 rounded-full pointer-events-none"
+                  class="absolute top-0 left-0 h-full bg-white/20 pointer-events-none transition-all duration-300"
                   :style="{ width: `${bufferedPercent}%` }"
                 ></div>
+                <!-- Current Progress -->
                 <div
-                  class="absolute top-0 left-0 h-full bg-sky-500 rounded-full group-hover/progress:bg-sky-400 transition-colors pointer-events-none"
+                  class="absolute top-0 left-0 h-full bg-sky-500 shadow-[0_0_15px_rgba(14,165,233,0.5)] pointer-events-none"
                   :style="{ width: `${progressPercent}%` }"
+                  :class="{ 'brightness-125': isDragging }"
+                ></div>
+                <!-- Current Time Marker (Small white bar at the end of progress) -->
+                <div
+                  class="absolute top-0 h-full w-1 bg-white shadow-sm pointer-events-none"
+                  :style="{ left: `calc(${progressPercent}% - 2px)` }"
                 ></div>
               </div>
 
@@ -388,6 +407,7 @@ import { pauseOtherVideos } from '@/composables/useStoryExclusiveVideo';
 const props = defineProps({
   steps: { type: Array, required: true },
   videoSrc: { type: String, required: true },
+  subtitleSrc: { type: String, default: '' },
 });
 
 const emit = defineEmits(['save', 'close']);
@@ -409,10 +429,14 @@ const isMuted = ref(false);
 const currentVolume = ref(1);
 const isFullscreen = ref(false);
 const isCCEnabled = ref(true);
+const isDragging = ref(false);
+const wasPlayingBeforeDrag = ref(false);
+const progressContainer = ref(null);
 
-const progressPercent = computed(() =>
-  duration.value ? (currentTime.value / duration.value) * 100 : 0
-);
+const progressPercent = computed(() => {
+  if (duration.value === 0) return 0;
+  return (currentTime.value / duration.value) * 100;
+});
 const bufferedPercent = computed(() => {
   if (!duration.value || !videoRef.value?.buffered.length) return 0;
   return (
@@ -446,12 +470,47 @@ const toggleMute = () => {
   if (!isMuted.value && currentVolume.value === 0) currentVolume.value = 1;
 };
 
-const seek = e => {
-  const rect = e.currentTarget.getBoundingClientRect();
-  const clickPos = (e.clientX - rect.left) / rect.width;
-  if (videoRef.value && duration.value) {
-    videoRef.value.currentTime = clickPos * duration.value;
+// --- DRAG TO SEEK ENGINE ---
+const handleSeek = clientX => {
+  if (!progressContainer.value || !videoRef.value || !duration.value) return;
+  const rect = progressContainer.value.getBoundingClientRect();
+  const boxWidth = rect.width;
+  const offsetX = Math.max(0, Math.min(clientX - rect.left, boxWidth));
+  const ratio = offsetX / boxWidth;
+
+  const targetTime = ratio * duration.value;
+  videoRef.value.currentTime = targetTime;
+  currentTime.value = targetTime; // Immediate visual update
+};
+
+const handleDragStart = e => {
+  isDragging.value = true;
+  wasPlayingBeforeDrag.value = !videoRef.value.paused;
+
+  if (wasPlayingBeforeDrag.value) {
+    videoRef.value.pause();
   }
+
+  handleSeek(e.clientX);
+  window.addEventListener('mousemove', handleDragging);
+  window.addEventListener('mouseup', handleDragEnd);
+};
+
+const handleDragging = e => {
+  if (isDragging.value) {
+    handleSeek(e.clientX);
+  }
+};
+
+const handleDragEnd = e => {
+  if (isDragging.value) {
+    isDragging.value = false;
+    if (wasPlayingBeforeDrag.value) {
+      videoRef.value.play().catch(() => {});
+    }
+  }
+  window.removeEventListener('mousemove', handleDragging);
+  window.removeEventListener('mouseup', handleDragEnd);
 };
 
 const handleTimeUpdate = () => {
@@ -481,6 +540,19 @@ const handleLoadedMetadata = () => {
     });
   }
 };
+
+// Subtitle reliability: Some browsers like Safari or Chrome under certain conditions
+// may load the <track> element after metadata. This ensures it displays when ready.
+watch(
+  () => videoRef.value?.textTracks?.length,
+  len => {
+    if (len && isCCEnabled.value) {
+      const tracks = videoRef.value.textTracks;
+      if (tracks[0]) tracks[0].mode = 'showing';
+    }
+  },
+  { immediate: true }
+);
 
 const toggleCC = () => {
   const tracks = videoRef.value?.textTracks;
@@ -558,14 +630,7 @@ onBeforeUnmount(() => {
   background: #94a3b8;
 }
 
-video::cue {
-  background-color: rgba(0, 0, 0, 0.7);
-  color: #fbbf24;
-  font-family: ui-sans-serif, system-ui, sans-serif;
-  font-size: 1.5rem;
-  font-weight: 600;
-  border-radius: 4px;
-}
+/* No entries here, moving to unscoped block below */
 
 input[type='range'] {
   appearance: none;
@@ -586,5 +651,29 @@ input[type='range']::-webkit-slider-runnable-track {
   cursor: pointer;
   background: rgba(255, 255, 255, 0.3);
   border-radius: 2px;
+}
+</style>
+
+<style>
+/* Global cue styling (shadow DOM elements ignore scoped styles) */
+video::cue {
+  background-color: rgba(0, 0, 0, 0.7) !important;
+  color: #fbbf24 !important;
+  font-family: ui-sans-serif, system-ui, sans-serif !important;
+  font-size: 1.8rem !important;
+  font-weight: 600 !important;
+  border-radius: 4px !important;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8) !important;
+}
+
+video::-webkit-media-text-track-display {
+  /* Shift subtitles up significantly to clear the persistent control bar */
+  transform: translateY(-6.5rem) !important;
+}
+
+@media (max-width: 640px) {
+  video::cue {
+    font-size: 1.2rem !important;
+  }
 }
 </style>
