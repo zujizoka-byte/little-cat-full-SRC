@@ -329,16 +329,40 @@
 
             <div class="flex flex-col gap-4">
               <div class="flex items-center gap-3">
-                <div class="relative flex-1">
+                <div class="relative flex-1 group/input">
                   <span
-                    class="absolute left-3 top-1/2 -translate-y-1/2 text-[9px] font-black text-gray-400 uppercase"
+                    class="absolute left-3 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase transition-colors"
+                    :class="
+                      syncTarget.stepId === step.id &&
+                      syncTarget.field === 'start_time'
+                        ? 'text-emerald-500'
+                        : 'text-gray-400'
+                    "
                     >Start</span
                   >
                   <input
                     type="text"
                     v-model="step.start_time"
-                    class="block w-full rounded-xl border-gray-100 bg-gray-50 pl-14 pr-3 py-2.5 text-sm font-mono font-bold text-slate-700 focus:border-sky-500 focus:ring-0 focus:bg-white transition-all"
+                    @focus="setSyncTarget(step.id, 'start_time')"
+                    class="block w-full rounded-xl border-gray-100 bg-gray-50 pl-14 pr-8 py-2.5 text-sm font-mono font-bold text-slate-700 focus:border-sky-500 focus:ring-0 focus:bg-white transition-all"
+                    :class="{
+                      'ring-2 ring-emerald-100 border-emerald-400':
+                        syncTarget.stepId === step.id &&
+                        syncTarget.field === 'start_time',
+                    }"
                   />
+                  <!-- Syncing Indicator -->
+                  <div
+                    v-if="
+                      syncTarget.stepId === step.id &&
+                      syncTarget.field === 'start_time'
+                    "
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center"
+                  >
+                    <div
+                      class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"
+                    ></div>
+                  </div>
                 </div>
                 <div class="text-gray-300">
                   <svg
@@ -355,16 +379,40 @@
                     />
                   </svg>
                 </div>
-                <div class="relative flex-1">
+                <div class="relative flex-1 group/input">
                   <span
-                    class="absolute left-3 top-1/2 -translate-y-1/2 text-[9px] font-black text-gray-400 uppercase"
+                    class="absolute left-3 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase transition-colors"
+                    :class="
+                      syncTarget.stepId === step.id &&
+                      syncTarget.field === 'end_time'
+                        ? 'text-amber-500'
+                        : 'text-gray-400'
+                    "
                     >End</span
                   >
                   <input
                     type="text"
                     v-model="step.end_time"
-                    class="block w-full rounded-xl border-gray-100 bg-gray-50 pl-14 pr-3 py-2.5 text-sm font-mono font-bold text-slate-700 focus:border-sky-500 focus:ring-0 focus:bg-white transition-all"
+                    @focus="setSyncTarget(step.id, 'end_time')"
+                    class="block w-full rounded-xl border-gray-100 bg-gray-50 pl-14 pr-8 py-2.5 text-sm font-mono font-bold text-slate-700 focus:border-sky-500 focus:ring-0 focus:bg-white transition-all"
+                    :class="{
+                      'ring-2 ring-amber-100 border-amber-400':
+                        syncTarget.stepId === step.id &&
+                        syncTarget.field === 'end_time',
+                    }"
                   />
+                  <!-- Syncing Indicator -->
+                  <div
+                    v-if="
+                      syncTarget.stepId === step.id &&
+                      syncTarget.field === 'end_time'
+                    "
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center"
+                  >
+                    <div
+                      class="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse"
+                    ></div>
+                  </div>
                 </div>
               </div>
               <div class="relative">
@@ -432,6 +480,7 @@ const isCCEnabled = ref(true);
 const isDragging = ref(false);
 const wasPlayingBeforeDrag = ref(false);
 const progressContainer = ref(null);
+const syncTarget = ref({ stepId: null, field: null });
 
 const progressPercent = computed(() => {
   if (duration.value === 0) return 0;
@@ -448,9 +497,34 @@ const bufferedPercent = computed(() => {
 
 const formatTime = seconds => {
   if (!seconds || isNaN(seconds)) return '0:00';
-  const m = Math.floor(seconds / 60);
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
   const s = Math.floor(seconds % 60);
+  if (h > 0) {
+    return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  }
   return `${m}:${s.toString().padStart(2, '0')}`;
+};
+
+// Precise VTT formatting (HH:MM:SS.mmm or MM:SS.mmm)
+const formatSecondsToVtt = seconds => {
+  if (seconds === null || isNaN(seconds)) return '00:00.000';
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  const secs = Math.floor(seconds % 60);
+  const ms = Math.floor((seconds % 1) * 1000);
+
+  const minsStr = String(mins).padStart(2, '0');
+  const secsStr = String(secs).padStart(2, '0');
+  const msStr = String(ms).padStart(3, '0');
+
+  if (hrs > 0) {
+    return (
+      String(hrs).padStart(2, '0') + ':' + minsStr + ':' + secsStr + '.' + msStr
+    );
+  }
+
+  return minsStr + ':' + secsStr + '.' + msStr;
 };
 
 const togglePlay = () => {
@@ -481,6 +555,16 @@ const handleSeek = clientX => {
   const targetTime = ratio * duration.value;
   videoRef.value.currentTime = targetTime;
   currentTime.value = targetTime; // Immediate visual update
+
+  // SMART SYNC: If an input is focused, inject the time
+  if (syncTarget.value.stepId !== null) {
+    const step = editableSteps.value.find(
+      s => s.id === syncTarget.value.stepId
+    );
+    if (step) {
+      step[syncTarget.value.field] = formatSecondsToVtt(targetTime);
+    }
+  }
 };
 
 const handleDragStart = e => {
@@ -511,6 +595,12 @@ const handleDragEnd = e => {
   }
   window.removeEventListener('mousemove', handleDragging);
   window.removeEventListener('mouseup', handleDragEnd);
+};
+
+// --- SMART SYNC HELPERS ---
+const setSyncTarget = (stepId, field) => {
+  syncTarget.value = { stepId, field };
+  activeLineId.value = stepId; // Also make the row active
 };
 
 const handleTimeUpdate = () => {
