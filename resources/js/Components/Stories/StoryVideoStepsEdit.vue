@@ -1,0 +1,590 @@
+<template>
+  <div
+    class="fixed inset-0 z-[60] flex flex-col bg-slate-50 overflow-hidden font-sans"
+  >
+    <!-- Header: Focused Action Bar -->
+    <header
+      class="flex items-center justify-between bg-white border-b border-gray-200 px-4 py-3 shadow-sm shrink-0"
+    >
+      <div class="flex items-center gap-3">
+        <div class="p-2 bg-sky-50 rounded-lg">
+          <svg
+            class="w-5 h-5 text-sky-600"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+            />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-gray-900 leading-tight">
+            Reading Practice Editor
+          </h2>
+          <p
+            class="text-[11px] font-medium text-gray-500 uppercase tracking-wider"
+          >
+            {{ editableSteps.length }} steps to sync
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          @click="$emit('close')"
+          class="px-4 py-2 text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-all"
+        >
+          Close
+        </button>
+        <button
+          @click="$emit('save', editableSteps)"
+          class="px-6 py-2 bg-sky-500 text-white text-sm font-bold rounded-xl shadow-lg shadow-sky-500/25 hover:bg-sky-600 transition-all active:scale-95"
+        >
+          Save Changes
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content: Split Pane -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <!-- Player Pane (Left) -->
+      <section
+        class="w-full lg:w-[55%] h-auto lg:h-full bg-black flex flex-col shrink-0 lg:border-r lg:border-slate-800"
+      >
+        <div
+          class="relative group bg-black w-full aspect-video"
+          ref="playerContainer"
+        >
+          <!-- Loading Screen -->
+          <div
+            v-show="isLoading"
+            class="absolute inset-0 z-10 grid place-items-center bg-black/70 pointer-events-none"
+          >
+            <div class="flex flex-col items-center gap-3">
+              <svg
+                class="h-10 w-10 text-white animate-spin"
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                />
+                <path
+                  class="opacity-90"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"
+                />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Video Element -->
+          <video
+            ref="videoRef"
+            class="w-full h-full cursor-pointer transition-opacity duration-300 object-contain"
+            :class="isLoading ? 'opacity-0' : 'opacity-100'"
+            autoplay
+            playsinline
+            preload="auto"
+            :src="videoSrc"
+            @loadstart="isLoading = true"
+            @loadedmetadata="handleLoadedMetadata"
+            @canplay="isLoading = false"
+            @timeupdate="handleTimeUpdate"
+            @play="isPlaying = true"
+            @pause="isPlaying = false"
+            @click="togglePlay"
+          ></video>
+
+          <!-- Player Controls -->
+          <div
+            class="absolute bottom-0 left-0 right-0 z-20 px-3 pb-3 pt-12 bg-gradient-to-t from-black/80 to-transparent transition-opacity duration-300"
+          >
+            <div
+              class="flex flex-col gap-1.5 backdrop-blur-[10px] bg-white/10 rounded-xl p-1.5 border border-white/20 shadow-lg"
+            >
+              <!-- Progress Bar -->
+              <div
+                class="group/progress relative w-full h-1.5 cursor-pointer bg-white/20 rounded-full overflow-hidden hover:h-2 transition-all"
+                @click="seek"
+              >
+                <div
+                  class="absolute top-0 left-0 h-full bg-white/30 rounded-full pointer-events-none"
+                  :style="{ width: `${bufferedPercent}%` }"
+                ></div>
+                <div
+                  class="absolute top-0 left-0 h-full bg-sky-500 rounded-full group-hover/progress:bg-sky-400 transition-colors pointer-events-none"
+                  :style="{ width: `${progressPercent}%` }"
+                ></div>
+              </div>
+
+              <!-- Controls Row -->
+              <div class="flex items-center justify-between text-white px-1">
+                <div class="flex items-center gap-3">
+                  <button
+                    @click="togglePlay"
+                    class="hover:bg-white/20 p-1.5 rounded-full transition-colors outline-none"
+                  >
+                    <svg
+                      v-if="!isPlaying"
+                      class="h-5 w-5 fill-current"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                    <svg
+                      v-else
+                      class="h-5 w-5 fill-current"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                    </svg>
+                  </button>
+
+                  <div class="flex items-center gap-2 group/volume">
+                    <button
+                      @click="toggleMute"
+                      class="hover:bg-white/20 p-1.5 rounded-full transition-colors"
+                    >
+                      <svg
+                        v-if="isMuted || currentVolume === 0"
+                        class="h-5 w-5 fill-current"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"
+                        />
+                      </svg>
+                      <svg
+                        v-else
+                        class="h-5 w-5 fill-current"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"
+                        />
+                      </svg>
+                    </button>
+                    <input
+                      type="range"
+                      min="0"
+                      max="1"
+                      step="0.05"
+                      class="w-16 sm:w-20 h-1 rounded-full bg-white/30 appearance-none accent-sky-500 cursor-pointer opacity-0 group-hover/volume:opacity-100 transition-opacity"
+                      v-model.number="currentVolume"
+                      @input="videoRef.volume = currentVolume"
+                    />
+                  </div>
+
+                  <div class="text-[11px] font-bold font-mono tracking-tight">
+                    {{ formatTime(currentTime) }}
+                    <span class="text-white/40">/</span>
+                    {{ formatTime(duration) }}
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1">
+                  <button
+                    @click="toggleCC"
+                    class="px-2 py-1 rounded text-[10px] font-bold border transition-all"
+                    :class="
+                      isCCEnabled
+                        ? 'bg-sky-500 border-sky-400'
+                        : 'border-white/30 text-white/70 hover:bg-white/20'
+                    "
+                  >
+                    CC
+                  </button>
+                  <button
+                    @click="toggleFullscreen"
+                    class="hover:bg-white/20 p-1.5 rounded-full transition-colors"
+                  >
+                    <svg class="h-5 w-5 fill-current" viewBox="0 0 24 24">
+                      <path
+                        d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Local Playback Status Bar -->
+        <div
+          class="bg-slate-900 px-4 py-2 border-t border-white/5 flex items-center justify-between overflow-hidden shrink-0"
+        >
+          <div class="flex items-center gap-2">
+            <div
+              class="h-2 w-2 rounded-full"
+              :class="
+                isStepSegmentPlaying
+                  ? 'bg-emerald-500 animate-pulse'
+                  : 'bg-slate-700'
+              "
+            ></div>
+            <span
+              class="text-[10px] font-bold text-slate-400 uppercase tracking-widest"
+              >{{
+                isStepSegmentPlaying ? 'Previewing Segment' : 'Video IDLE'
+              }}</span
+            >
+          </div>
+          <div v-if="activeLineId" class="text-[10px] font-mono text-sky-400">
+            Editing Step #{{
+              editableSteps.find(s => s.id === activeLineId)?.step
+            }}
+          </div>
+        </div>
+      </section>
+
+      <!-- Editor Pane (Right) -->
+      <section
+        class="flex-1 overflow-y-auto bg-slate-50 scrollbar-thin scrollbar-thumb-gray-300"
+      >
+        <div class="max-w-3xl mx-auto p-4 lg:p-6 space-y-4 pb-20">
+          <div
+            v-for="(step, index) in editableSteps"
+            :key="step.id"
+            :id="'editor-step-' + step.id"
+            class="group relative flex flex-col gap-4 rounded-2xl border bg-white p-4 transition-all duration-300 hover:shadow-md"
+            :class="
+              activeLineId === step.id
+                ? 'border-sky-400 ring-2 ring-sky-100 scale-[1.01]'
+                : 'border-gray-200 hover:border-sky-200'
+            "
+            @click="activeLineId = step.id"
+          >
+            <!-- Step Header Line -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div
+                  class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition-colors"
+                  :class="
+                    activeLineId === step.id
+                      ? 'bg-sky-500 text-white'
+                      : 'bg-gray-100 text-gray-500'
+                  "
+                >
+                  {{ step.step }}
+                </div>
+                <span
+                  class="text-[10px] font-bold text-gray-400 uppercase tracking-widest"
+                  >Step Details</span
+                >
+              </div>
+              <button
+                @click.stop="previewStep(step)"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all"
+                :class="
+                  isStepSegmentPlaying && activeLineId === step.id
+                    ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
+                    : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700'
+                "
+              >
+                <svg
+                  class="w-3.5 h-3.5"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                PREVIEW
+              </button>
+            </div>
+
+            <div class="flex flex-col gap-4">
+              <div class="flex items-center gap-3">
+                <div class="relative flex-1">
+                  <span
+                    class="absolute left-3 top-1/2 -translate-y-1/2 text-[9px] font-black text-gray-400 uppercase"
+                    >Start</span
+                  >
+                  <input
+                    type="text"
+                    v-model="step.start_time"
+                    class="block w-full rounded-xl border-gray-100 bg-gray-50 pl-14 pr-3 py-2.5 text-sm font-mono font-bold text-slate-700 focus:border-sky-500 focus:ring-0 focus:bg-white transition-all"
+                  />
+                </div>
+                <div class="text-gray-300">
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M17 8l4 4m0 0l-4 4m4-4H3"
+                    />
+                  </svg>
+                </div>
+                <div class="relative flex-1">
+                  <span
+                    class="absolute left-3 top-1/2 -translate-y-1/2 text-[9px] font-black text-gray-400 uppercase"
+                    >End</span
+                  >
+                  <input
+                    type="text"
+                    v-model="step.end_time"
+                    class="block w-full rounded-xl border-gray-100 bg-gray-50 pl-14 pr-3 py-2.5 text-sm font-mono font-bold text-slate-700 focus:border-sky-500 focus:ring-0 focus:bg-white transition-all"
+                  />
+                </div>
+              </div>
+              <div class="relative">
+                <label
+                  class="absolute -top-2 left-3 bg-white px-1 text-[9px] font-black text-sky-500 uppercase tracking-widest z-10"
+                  >Transcription</label
+                >
+                <textarea
+                  v-model="step.content"
+                  rows="1"
+                  class="block w-full min-h-[50px] rounded-xl border-gray-200 bg-white px-4 py-3 text-base font-medium text-gray-800 focus:border-sky-500 focus:ring-0 resize-none overflow-hidden transition-all"
+                  placeholder="Insert transcription here..."
+                  @input="handleInput"
+                ></textarea>
+              </div>
+            </div>
+            <div
+              v-if="activeLineId === step.id"
+              class="absolute -left-[2px] top-4 bottom-4 w-1 bg-sky-500 rounded-full"
+            ></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</template>
+
+<script setup>
+import {
+  ref,
+  onMounted,
+  onBeforeUnmount,
+  nextTick,
+  computed,
+  watch,
+} from 'vue';
+import { parseToSeconds } from '@/utils/time.js';
+import { pauseOtherVideos } from '@/composables/useStoryExclusiveVideo';
+
+const props = defineProps({
+  steps: { type: Array, required: true },
+  videoSrc: { type: String, required: true },
+});
+
+const emit = defineEmits(['save', 'close']);
+
+// --- Local Editor State ---
+const editableSteps = ref(JSON.parse(JSON.stringify(props.steps)));
+const activeLineId = ref(null);
+const isStepSegmentPlaying = ref(false);
+const currentStepEndSec = ref(0);
+
+// --- Local Player Engine (Merged from StoryVideoPlayer) ---
+const playerContainer = ref(null);
+const videoRef = ref(null);
+const isLoading = ref(true);
+const isPlaying = ref(false);
+const duration = ref(0);
+const currentTime = ref(0);
+const isMuted = ref(false);
+const currentVolume = ref(1);
+const isFullscreen = ref(false);
+const isCCEnabled = ref(true);
+
+const progressPercent = computed(() =>
+  duration.value ? (currentTime.value / duration.value) * 100 : 0
+);
+const bufferedPercent = computed(() => {
+  if (!duration.value || !videoRef.value?.buffered.length) return 0;
+  return (
+    (videoRef.value.buffered.end(videoRef.value.buffered.length - 1) /
+      duration.value) *
+    100
+  );
+});
+
+const formatTime = seconds => {
+  if (!seconds || isNaN(seconds)) return '0:00';
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${s.toString().padStart(2, '0')}`;
+};
+
+const togglePlay = () => {
+  if (!videoRef.value) return;
+  if (videoRef.value.paused) {
+    pauseOtherVideos(videoRef.value);
+    videoRef.value.play().catch(() => {});
+  } else {
+    videoRef.value.pause();
+  }
+};
+
+const toggleMute = () => {
+  if (!videoRef.value) return;
+  isMuted.value = !isMuted.value;
+  videoRef.value.muted = isMuted.value;
+  if (!isMuted.value && currentVolume.value === 0) currentVolume.value = 1;
+};
+
+const seek = e => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const clickPos = (e.clientX - rect.left) / rect.width;
+  if (videoRef.value && duration.value) {
+    videoRef.value.currentTime = clickPos * duration.value;
+  }
+};
+
+const handleTimeUpdate = () => {
+  if (!videoRef.value) return;
+  currentTime.value = videoRef.value.currentTime;
+
+  // Segment Playback logic
+  if (
+    isStepSegmentPlaying.value &&
+    currentTime.value >= currentStepEndSec.value
+  ) {
+    videoRef.value.pause();
+    isStepSegmentPlaying.value = false;
+  }
+};
+
+const handleLoadedMetadata = () => {
+  if (videoRef.value) {
+    duration.value = videoRef.value.duration || 0;
+
+    // Auto-enable CC on load if enabled
+    nextTick(() => {
+      const tracks = videoRef.value?.textTracks;
+      if (tracks?.length && isCCEnabled.value) {
+        tracks[0].mode = 'showing';
+      }
+    });
+  }
+};
+
+const toggleCC = () => {
+  const tracks = videoRef.value?.textTracks;
+  if (!tracks?.length) return;
+  isCCEnabled.value = !isCCEnabled.value;
+  for (let i = 0; i < tracks.length; i++) {
+    tracks[i].mode = isCCEnabled.value ? 'showing' : 'hidden';
+  }
+};
+
+const toggleFullscreen = () => {
+  if (!document.fullscreenElement) {
+    playerContainer.value?.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen();
+  }
+};
+
+// --- Editor Specific Methods ---
+const handleInput = e => {
+  e.target.style.height = 'auto';
+  e.target.style.height = e.target.scrollHeight + 'px';
+};
+
+const previewStep = step => {
+  const startSec = parseToSeconds(step.start_time);
+  const endSec = parseToSeconds(step.end_time);
+
+  activeLineId.value = step.id;
+  currentStepEndSec.value = endSec;
+  isStepSegmentPlaying.value = true;
+
+  if (videoRef.value) {
+    videoRef.value.currentTime = startSec;
+    pauseOtherVideos(videoRef.value);
+    videoRef.value.play().catch(() => {});
+  }
+};
+
+const resizeAllTextareas = () => {
+  nextTick(() => {
+    document.querySelectorAll('textarea').forEach(el => {
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 'px';
+    });
+  });
+};
+
+onMounted(() => {
+  resizeAllTextareas();
+  document.body.style.overflow = 'hidden';
+  document.addEventListener(
+    'fullscreenchange',
+    () => (isFullscreen.value = !!document.fullscreenElement)
+  );
+});
+
+onBeforeUnmount(() => {
+  document.body.style.overflow = '';
+});
+</script>
+
+<style scoped>
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+video::cue {
+  background-color: rgba(0, 0, 0, 0.7);
+  color: #fbbf24;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+input[type='range'] {
+  appearance: none;
+  background: transparent;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  background: #0ea5e9;
+  cursor: pointer;
+  margin-top: -4px;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 4px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+}
+</style>

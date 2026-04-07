@@ -109,6 +109,7 @@
             activeTab === 'listening' && lesson.video?.video_steps?.length > 0
           "
           :steps="lesson.video.video_steps"
+          :video-src="lesson.video.public_url"
           :current-time-sec="currentPlayerTimeSec"
           @seek-and-play="handleSeekAndPlay"
           @pause="handlePause"
