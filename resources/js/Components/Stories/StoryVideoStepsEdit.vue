@@ -105,18 +105,21 @@
             @play="isPlaying = true"
             @pause="isPlaying = false"
             @click="togglePlay"
-          >
-            <track
-              v-if="subtitleSrc"
-              default
-              kind="subtitles"
-              srclang="en"
-              label="English"
-              :src="subtitleSrc"
-            />
-          </video>
+          ></video>
 
-          <!-- Player Controls -->
+          <!-- Live Reactive Subtitle Overlay -->
+          <div
+            v-if="activeSubtitleStep && isCCEnabled"
+            class="absolute bottom-[18%] left-0 right-0 z-30 pointer-events-none flex justify-center px-4"
+          >
+            <div
+              class="bg-black/80 text-amber-400 px-5 py-2.5 rounded-xl font-bold text-center text-xl md:text-2xl max-w-[90%] shadow-2xl border border-white/10 backdrop-blur-sm transition-all duration-200"
+            >
+              {{ activeSubtitleStep.content }}
+            </div>
+          </div>
+
+          <!-- Custom Controls -->
           <div
             class="absolute bottom-0 left-0 right-0 z-20 px-3 pb-3 pt-12 bg-gradient-to-t from-black/80 to-transparent transition-opacity duration-300"
           >
@@ -481,6 +484,17 @@ const isDragging = ref(false);
 const wasPlayingBeforeDrag = ref(false);
 const progressContainer = ref(null);
 const syncTarget = ref({ stepId: null, field: null });
+
+// Computed: Find the step that matches the current video time
+const activeSubtitleStep = computed(() => {
+  if (!editableSteps.value.length) return null;
+
+  return editableSteps.value.find(step => {
+    const start = parseToSeconds(step.start_time);
+    const end = parseToSeconds(step.end_time);
+    return currentTime.value >= start && currentTime.value <= end;
+  });
+});
 
 const progressPercent = computed(() => {
   if (duration.value === 0) return 0;
