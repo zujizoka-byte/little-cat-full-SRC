@@ -7,6 +7,7 @@ use App\Http\Controllers\MediaRedirectController;
 use App\Http\Controllers\StoryController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuizResultController;
+use App\Http\Controllers\VideoStepController;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__ . '/auth.php';
@@ -35,6 +36,9 @@ Route::middleware('auth')->group(function () {
     
     Route::get('/media/videos/{video}', [MediaRedirectController::class, 'video'])->name('media.video');
     Route::get('/media/videos/{video}/subtitle-vtt', [MediaRedirectController::class, 'videoSubtitleVtt'])->name('media.video-subtitle-vtt');
+    Route::post('/media/videos/{video}/steps/bulk-update', [VideoStepController::class, 'bulkUpdate'])
+        ->middleware('admin_or_mod')
+        ->name('media.video-steps.bulk-update');
     // Profile routes
     Route::get('/profile', [App\Http\Controllers\Auth\ProfileController::class, 'show'])->name('profile.show');
     Route::post('/profile/update', [App\Http\Controllers\Auth\ProfileController::class, 'updateProfile'])->name('profile.updateProfile');

@@ -35,6 +35,56 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <!-- Status Notification -->
+        <Transition
+          enter-active-class="transition duration-300 ease-out"
+          enter-from-class="transform translate-y-2 opacity-0"
+          enter-to-class="transform translate-y-0 opacity-100"
+          leave-active-class="transition duration-200 ease-in"
+          leave-from-class="transform translate-y-0 opacity-100"
+          leave-to-class="transform translate-y-2 opacity-0"
+        >
+          <div
+            v-if="saveMessage"
+            class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold shadow-sm border"
+            :class="
+              saveMessage.type === 'success'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
+                : 'bg-rose-50 text-rose-700 border-rose-100'
+            "
+          >
+            <svg
+              v-if="saveMessage.type === 'success'"
+              class="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="3"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+            <svg
+              v-else
+              class="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="3"
+                d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            {{ saveMessage.text }}
+          </div>
+        </Transition>
+
         <button
           @click="$emit('close')"
           class="px-4 py-2 text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-all"
@@ -42,10 +92,46 @@
           Close
         </button>
         <button
-          @click="$emit('save', editableSteps)"
-          class="px-6 py-2 bg-sky-500 text-white text-sm font-bold rounded-xl shadow-lg shadow-sky-500/25 hover:bg-sky-600 transition-all active:scale-95"
+          @click="handleSave"
+          :disabled="isSaving"
+          class="inline-flex items-center gap-2 px-6 py-2 bg-sky-500 text-white text-sm font-bold rounded-xl shadow-lg shadow-sky-500/25 hover:bg-sky-600 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed group/save"
         >
-          Save Changes
+          <svg
+            v-if="!isSaving"
+            class="w-4 h-4 group-hover/save:rotate-12 transition-transform"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2.5"
+              d="M5 13l4 4L19 7"
+            />
+          </svg>
+          <svg
+            v-else
+            class="animate-spin h-4 w-4 text-white"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              class="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              stroke-width="4"
+            ></circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
+          </svg>
+          {{ isSaving ? 'Saving...' : 'Save Changes' }}
         </button>
       </div>
     </header>
@@ -452,10 +538,13 @@ import {
   computed,
   watch,
 } from 'vue';
+import axios from 'axios';
+import { route } from 'ziggy-js';
 import { parseToSeconds } from '@/utils/time.js';
 import { pauseOtherVideos } from '@/composables/useStoryExclusiveVideo';
 
 const props = defineProps({
+  videoId: { type: String, required: true },
   steps: { type: Array, required: true },
   videoSrc: { type: String, required: true },
   subtitleSrc: { type: String, default: '' },
@@ -482,6 +571,8 @@ const isFullscreen = ref(false);
 const isCCEnabled = ref(true);
 const isDragging = ref(false);
 const wasPlayingBeforeDrag = ref(false);
+const isSaving = ref(false);
+const saveMessage = ref(null);
 const progressContainer = ref(null);
 const syncTarget = ref({ stepId: null, field: null });
 
@@ -676,6 +767,45 @@ const toggleFullscreen = () => {
 };
 
 // --- Editor Specific Methods ---
+const handleSave = async () => {
+  if (isSaving.value) return;
+
+  isSaving.value = true;
+  saveMessage.value = null;
+
+  try {
+    const response = await axios.post(
+      route('media.video-steps.bulk-update', props.videoId),
+      {
+        steps: editableSteps.value,
+      }
+    );
+
+    if (response.data.success) {
+      saveMessage.value = { type: 'success', text: 'All changes saved!' };
+      emit('save', JSON.parse(JSON.stringify(editableSteps.value)));
+
+      // Auto-clear success message after 3 seconds
+      setTimeout(() => {
+        saveMessage.value = null;
+      }, 3000);
+    } else {
+      throw new Error(response.data.message || 'Failed to save');
+    }
+  } catch (err) {
+    console.error('Save error:', err);
+    saveMessage.value = {
+      type: 'error',
+      text:
+        err.response?.data?.message ||
+        err.message ||
+        'An error occurred while saving.',
+    };
+  } finally {
+    isSaving.value = false;
+  }
+};
+
 const handleInput = e => {
   e.target.style.height = 'auto';
   e.target.style.height = e.target.scrollHeight + 'px';

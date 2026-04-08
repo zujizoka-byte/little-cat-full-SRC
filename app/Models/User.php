@@ -16,6 +16,8 @@ class User extends Authenticatable
     const TYPE_MEMBER = 1;
     const TYPE_PARENT = 2;
     const TYPE_ADMIN = 3;
+    const TYPE_MOD = 4;
+    
 
     /**
      * The attributes that are mass assignable.
@@ -85,6 +87,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if user is moderator
+     */
+    public function isMod(): bool
+    {
+        return $this->type === self::TYPE_MOD;
+    }
+
+    /**
+     * Check if user is admin or moderator
+     */
+    public function isAdminOrMod(): bool
+    {
+        return in_array($this->type, [self::TYPE_ADMIN, self::TYPE_MOD]);
+    }
+
+    /**
      * Get user type label
      */
     public function getTypeLabel(): string
@@ -93,6 +111,7 @@ class User extends Authenticatable
             self::TYPE_MEMBER => 'Member',
             self::TYPE_PARENT => 'Parent',
             self::TYPE_ADMIN => 'Admin',
+            self::TYPE_MOD => 'Moderator',
             default => 'Không xác định'
         };
     }

@@ -19,6 +19,9 @@
         Reading Practice
       </h3>
       <button
+        v-if="
+          $page.props.auth.user?.type === 3 || $page.props.auth.user?.type === 4
+        "
         @click="toggleEdit"
         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200"
         :class="
@@ -88,6 +91,7 @@
     <!-- Edit Mode: Separated Component (Full-Screen Modal) -->
     <StoryVideoStepsEdit
       v-else
+      :video-id="videoId"
       :steps="steps"
       :video-src="videoSrc"
       :subtitle-src="subtitleSrc"
@@ -104,6 +108,10 @@ import StoryVideoStepsEdit from '@/Components/Stories/StoryVideoStepsEdit.vue';
 import { parseToSeconds } from '@/utils/time.js';
 
 const props = defineProps({
+  videoId: {
+    type: String,
+    required: true,
+  },
   steps: {
     type: Array,
     required: true,
@@ -136,10 +144,9 @@ const toggleEdit = () => {
 };
 
 const saveChanges = updatedSteps => {
-  // Logic for saving will be requested later by the user
-  console.log('Saved steps:', updatedSteps);
-  // For now, let's just emit or show we're done
-  isEditing.value = false;
+  // Logic for saving is now handled by the child via axios
+  // We just sync the local steps pool here to keep the main UI updated
+  Object.assign(props.steps, updatedSteps);
 };
 
 const previewStep = step => {

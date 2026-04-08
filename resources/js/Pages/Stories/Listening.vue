@@ -108,6 +108,7 @@
           v-if="
             activeTab === 'listening' && lesson.video?.video_steps?.length > 0
           "
+          :video-id="lesson.video.id"
           :steps="lesson.video.video_steps"
           :video-src="lesson.video.public_url"
           :subtitle-src="subtitleVttSrc"
