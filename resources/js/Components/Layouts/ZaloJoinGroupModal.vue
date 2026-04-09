@@ -18,7 +18,7 @@
         <div class="space-y-4 text-center max-h-[82dvh] overflow-y-auto pr-1">
           <h3 class="text-lg font-bold text-gray-900">Cộng đồng</h3>
           <p class="text-gray-600">
-            Tham giá nhóm Zalo trao đổi kinh nghiệm đồng hành cùng con và được
+            Tham gia nhóm Zalo trao đổi kinh nghiệm đồng hành cùng con và được
             hỗ trợ khi có lỗi!
           </p>
 
