@@ -34,3 +34,12 @@ createInertiaApp({
 router.on('start', () => {
   stopAndResetAllVideos();
 });
+
+// Disable right-click globally
+document.addEventListener(
+  'contextmenu',
+  e => {
+    e.preventDefault();
+  },
+  false
+);
