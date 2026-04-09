@@ -20,16 +20,86 @@
               :course="course"
               :lesson="lesson"
             />
+
+            <!-- Reading Mode Toggle -->
+            <div
+              class="flex items-center gap-1 rounded-xl bg-gray-100/80 p-1 sm:gap-1.5"
+            >
+              <button
+                @click="readingMode = 'text'"
+                class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all sm:px-4 sm:text-sm"
+                :class="
+                  readingMode === 'text'
+                    ? 'bg-white text-sky-600 shadow-sm'
+                    : 'text-gray-500 hover:text-gray-700'
+                "
+              >
+                <svg
+                  class="h-3.5 w-3.5 sm:h-4 sm:w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 6h16M4 12h16M4 18h7"
+                  />
+                </svg>
+                <span class="whitespace-nowrap">Text</span>
+              </button>
+              <button
+                @click="readingMode = 'image'"
+                class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all sm:px-4 sm:text-sm"
+                :class="
+                  readingMode === 'image'
+                    ? 'bg-white text-sky-600 shadow-sm'
+                    : 'text-gray-500 hover:text-gray-700'
+                "
+              >
+                <svg
+                  class="h-3.5 w-3.5 sm:h-4 sm:w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  />
+                </svg>
+                <span class="whitespace-nowrap">Image</span>
+              </button>
+            </div>
           </div>
         </div>
 
         <div>
-          <div>
-            <StoryReading
-              :steps="lesson.video?.video_steps ?? []"
-              :video-src="lesson.video?.public_url ?? ''"
-            />
-          </div>
+          <Transition
+            enter-active-class="transition duration-300 ease-out"
+            enter-from-class="opacity-0 translate-y-4"
+            enter-to-class="opacity-100 translate-y-0"
+            leave-active-class="transition duration-200 ease-in"
+            leave-from-class="opacity-100 translate-y-0"
+            leave-to-class="opacity-0 -translate-y-4"
+            mode="out-in"
+          >
+            <div :key="readingMode">
+              <StoryReadingText
+                v-if="readingMode === 'text'"
+                :steps="lesson.video?.video_steps ?? []"
+                :video-src="lesson.video?.public_url ?? ''"
+              />
+              <StoryReadingImage
+                v-else
+                :steps="lesson.video?.video_steps ?? []"
+                :video-src="lesson.video?.public_url ?? ''"
+              />
+            </div>
+          </Transition>
         </div>
       </div>
 
@@ -62,13 +132,14 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import SeoHead from '@/Components/SeoHead.vue';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import StoryLesson from '@/Components/Stories/StoryLesson.vue';
 import StoryModeTabs from '@/Components/Stories/StoryModeTabs.vue';
-import StoryReading from '@/Components/Stories/StoryReading.vue';
+import StoryReadingText from '@/Components/Stories/StoryReadingText.vue';
+import StoryReadingImage from '@/Components/Stories/StoryReadingImage.vue';
 
 const props = defineProps({
   course: Object,
@@ -77,6 +148,7 @@ const props = defineProps({
 
 const page = usePage();
 const activeTab = 'reading';
+const readingMode = ref('text');
 
 const levelTagsForCourse = course => {
   const tags = course?.tags;
