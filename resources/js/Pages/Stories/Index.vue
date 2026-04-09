@@ -9,19 +9,19 @@
 
       <!-- Courses list (similar layout to Dashboard.vue) -->
       <div
-        class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4"
+        class="grid grid-cols-2 gap-2.5 sm:gap-4 md:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4"
       >
         <div
           v-for="course in filteredCourses"
           :key="course.id"
-          class="group cursor-pointer"
+          class="group flex h-full cursor-pointer"
           @click="openRead(course)"
         >
           <div
-            class="group/card bg-white rounded-xl border border-gray-100 transition-colors duration-300 hover:border-gray-200 overflow-hidden touch-manipulation"
+            class="group/card flex h-full min-h-0 flex-col bg-white rounded-lg border border-gray-100 transition-colors duration-300 hover:border-gray-200 overflow-hidden touch-manipulation sm:rounded-xl"
           >
             <div
-              class="relative h-40 sm:h-48 overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-100"
+              class="relative h-32 sm:h-40 lg:h-48 overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-100"
             >
               <img
                 v-if="course.image_url"
@@ -39,26 +39,26 @@
                 <span
                   v-for="tag in levelTagsForCourse(course)"
                   :key="tag.id"
-                  class="inline-flex shrink-0 items-center rounded-md bg-red-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm ring-1 ring-red-700/30 sm:text-sm"
+                  class="inline-flex shrink-0 items-center rounded-md bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow-sm ring-1 ring-red-700/30 sm:px-2 sm:py-1 sm:text-xs lg:text-sm"
                 >
                   {{ tag.name }}
                 </span>
               </div>
             </div>
-            <div class="p-3 sm:p-4">
+            <div class="flex min-h-0 flex-1 flex-col p-2 sm:p-3 lg:p-4">
               <h3
-                class="text-gray-900 text-lg sm:text-xl mb-2 line-clamp-2 group-hover/card:text-blue-600 transition-colors duration-200"
+                class="text-gray-900 text-sm leading-snug sm:text-xl mb-1.5 sm:mb-2 line-clamp-2 group-hover/card:text-blue-600 transition-colors duration-200"
               >
                 {{ course.name }} ({{ lessonCount(course) }})
               </h3>
 
               <div
-                class="mt-3 flex items-stretch justify-center gap-2 sm:gap-4"
+                class="mt-auto flex items-stretch justify-center gap-1 sm:gap-2 lg:gap-4 pt-2 sm:pt-3"
                 @click.stop
               >
                 <button
                   type="button"
-                  class="inline-flex min-h-[44px] min-w-0 flex-1 max-w-[3.25rem] items-center justify-center rounded-xl border border-sky-200 bg-sky-50 p-2 text-sky-900 transition active:bg-sky-100 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 touch-manipulation"
+                  class="inline-flex min-h-[40px] min-w-0 flex-1 max-w-[2.875rem] items-center justify-center rounded-lg border border-sky-200 bg-sky-50 p-1.5 text-sky-900 transition active:bg-sky-100 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 touch-manipulation sm:min-h-[44px] sm:max-w-[3.25rem] sm:rounded-xl sm:p-2 lg:min-h-[44px]"
                   :disabled="!firstLessonId(course)"
                   :title="
                     firstLessonId(course) ? 'Nghe bài' : 'Chưa có bài để nghe'
@@ -67,7 +67,7 @@
                   @click="openListening(course)"
                 >
                   <svg
-                    class="h-5 w-5 text-sky-600 sm:h-6 sm:w-6"
+                    class="h-4 w-4 text-sky-600 sm:h-5 sm:w-5 lg:h-6 lg:w-6"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -82,13 +82,13 @@
                 </button>
                 <button
                   type="button"
-                  class="inline-flex min-h-[44px] min-w-0 flex-1 max-w-[3.25rem] items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 p-2 text-emerald-900 transition active:bg-emerald-100 active:scale-[0.98] touch-manipulation"
+                  class="inline-flex min-h-[40px] min-w-0 flex-1 max-w-[2.875rem] items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 p-1.5 text-emerald-900 transition active:bg-emerald-100 active:scale-[0.98] touch-manipulation sm:min-h-[44px] sm:max-w-[3.25rem] sm:rounded-xl sm:p-2 lg:min-h-[44px]"
                   title="Đọc / xem khóa học"
                   aria-label="Đọc"
                   @click="openRead(course)"
                 >
                   <svg
-                    class="h-5 w-5 text-emerald-600 sm:h-6 sm:w-6"
+                    class="h-4 w-4 text-emerald-600 sm:h-5 sm:w-5 lg:h-6 lg:w-6"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -103,13 +103,13 @@
                 </button>
                 <button
                   type="button"
-                  class="inline-flex min-h-[44px] min-w-0 flex-1 max-w-[3.25rem] items-center justify-center rounded-xl border border-violet-200 bg-violet-50 p-2 text-violet-900 transition active:bg-violet-100 active:scale-[0.98] touch-manipulation"
+                  class="inline-flex min-h-[40px] min-w-0 flex-1 max-w-[2.875rem] items-center justify-center rounded-lg border border-violet-200 bg-violet-50 p-1.5 text-violet-900 transition active:bg-violet-100 active:scale-[0.98] touch-manipulation sm:min-h-[44px] sm:max-w-[3.25rem] sm:rounded-xl sm:p-2 lg:min-h-[44px]"
                   title="Luyện tập"
                   aria-label="Luyện tập"
                   @click="openQuiz"
                 >
                   <svg
-                    class="h-5 w-5 text-violet-600 sm:h-6 sm:w-6"
+                    class="h-4 w-4 text-violet-600 sm:h-5 sm:w-5 lg:h-6 lg:w-6"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -126,9 +126,9 @@
 
               <div
                 v-if="course.price !== null && course.price !== undefined"
-                class="mt-4"
+                class="mt-2 sm:mt-3 lg:mt-4"
               >
-                <span class="text-sm font-semibold text-blue-700">
+                <span class="text-xs font-semibold text-blue-700 sm:text-sm">
                   {{ formatPrice(course.price) }}
                 </span>
               </div>

@@ -35,11 +35,16 @@ router.on('start', () => {
   stopAndResetAllVideos();
 });
 
-// Disable right-click globally
-document.addEventListener(
-  'contextmenu',
-  e => {
-    e.preventDefault();
-  },
-  false
-);
+// Disable right-click globally (not in local — see meta[name="app-env"] in app.blade.php)
+const appEnv =
+  document.querySelector('meta[name="app-env"]')?.getAttribute('content') || '';
+
+if (appEnv !== 'local') {
+  document.addEventListener(
+    'contextmenu',
+    e => {
+      e.preventDefault();
+    },
+    false
+  );
+}
