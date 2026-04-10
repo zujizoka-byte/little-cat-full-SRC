@@ -214,7 +214,7 @@
             class="w-full rounded-xl bg-sky-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-sky-500"
             @click="showGuide = false"
           >
-            Da hieu
+            Đóng lại
           </button>
         </div>
       </div>
