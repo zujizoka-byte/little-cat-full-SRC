@@ -1,0 +1,1 @@
+ php artisan vietnix:upload:folder "/Users/khoipham/Data/Projects/EnglishTemplate/storage/app/public/Stories/littlefox/L1/L1 Tire Town School（72）" "Stories/littlefox/L1/L1 Tire Town School（72）"
