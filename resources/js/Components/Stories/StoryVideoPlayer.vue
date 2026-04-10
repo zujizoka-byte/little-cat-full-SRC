@@ -41,7 +41,7 @@
       ref="videoRef"
       class="absolute inset-0 w-full h-full cursor-pointer"
       :class="isLoading ? 'opacity-0' : 'opacity-100'"
-      autoplay
+      :autoplay="autoplay"
       :loop="loop"
       controlsList="nodownload"
       disablePictureInPicture
@@ -319,6 +319,7 @@ import { pauseOtherVideos } from '@/composables/useStoryExclusiveVideo';
 
 const props = defineProps({
   src: { type: String, required: true },
+  autoplay: { type: Boolean, default: true },
   loop: { type: Boolean, default: false },
   isRepeatEnabled: { type: Boolean, default: false },
 });
@@ -390,6 +391,10 @@ const formatTime = seconds => {
 
 // Initial Setup
 function playWhenReady() {
+  if (!props.autoplay) {
+    return;
+  }
+
   const el = videoRef.value;
   if (!el) return;
   pauseOtherVideos(el);

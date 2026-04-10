@@ -5,15 +5,10 @@
     <section
       class="relative border-b border-slate-200 bg-black md:border-b-0 md:aspect-video"
     >
-      <video
+      <StoryVideoPlayer
         v-if="videoSrc"
-        ref="practiceVideoRef"
-        class="h-full w-full object-contain"
-        controls
-        playsinline
-        preload="auto"
-        controlsList="nodownload noplaybackrate nofullscreen noremoteplayback"
-        disablepictureinpicture
+        ref="playerRef"
+        :autoplay="false"
         :src="videoSrc"
       >
         <track
@@ -26,7 +21,7 @@
           :src="subtitleSrc"
           @load="handleSubtitleTrackLoaded"
         />
-      </video>
+      </StoryVideoPlayer>
       <div
         v-else
         class="absolute inset-0 flex items-center justify-center p-5 text-center text-sm font-semibold text-white/90"
@@ -162,7 +157,7 @@
 
     <div
       v-if="showGuide"
-      class="absolute inset-0 z-50 flex items-end bg-black/60 p-3 sm:items-center sm:justify-center sm:p-4"
+      class="absolute inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4"
       @click.self="showGuide = false"
     >
       <div class="w-full max-w-md rounded-2xl bg-white p-4 shadow-2xl sm:p-5">
@@ -225,6 +220,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue';
 import avatarDefault from '@/assets/img/avatar-default.png';
+import StoryVideoPlayer from '@/Components/Stories/StoryVideoPlayer.vue';
 
 const props = defineProps({
   videoSrc: {
@@ -243,7 +239,7 @@ const props = defineProps({
 
 const cameraPreviewMobileRef = ref(null);
 const cameraPreviewDesktopRef = ref(null);
-const practiceVideoRef = ref(null);
+const playerRef = ref(null);
 const cameraStream = ref(null);
 const cameraEnabled = ref(false);
 const cameraError = ref('');
@@ -259,19 +255,16 @@ defineExpose({
   openGuide,
 });
 
-const handleSubtitleTrackLoaded = () => {
-  const videoEl = practiceVideoRef.value;
-  if (!videoEl || !videoEl.textTracks || videoEl.textTracks.length === 0) {
+const handleSubtitleTrackLoaded = event => {
+  const loadedTrack = event?.target?.track;
+  if (!loadedTrack || !loadedTrack.cues) {
     return;
   }
 
-  const track = videoEl.textTracks[0];
-  if (!track || !track.cues) {
-    return;
-  }
+  loadedTrack.mode = 'showing';
 
-  for (let i = 0; i < track.cues.length; i++) {
-    const cue = track.cues[i];
+  for (let i = 0; i < loadedTrack.cues.length; i++) {
+    const cue = loadedTrack.cues[i];
     if (!cue) {
       continue;
     }
@@ -357,20 +350,6 @@ const toggleCamera = async () => {
 
 onBeforeUnmount(() => {
   stopCamera();
-
-  if (practiceVideoRef.value) {
-    practiceVideoRef.value.pause();
-  }
+  playerRef.value?.pause?.();
 });
 </script>
-
-<style scoped>
-video::-webkit-media-controls-toggle-closed-captions-button,
-video::-webkit-media-controls-closed-captions-container,
-video::-webkit-media-controls-fullscreen-button,
-video::-webkit-media-controls-mute-button,
-video::-webkit-media-controls-volume-slider,
-video::-webkit-media-controls-overflow-button {
-  display: none !important;
-}
-</style>

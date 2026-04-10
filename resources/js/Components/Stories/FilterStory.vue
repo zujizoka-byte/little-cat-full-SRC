@@ -292,11 +292,12 @@ function buildStoriesQuery({ categories, levels }) {
   const q = {};
   const cats = categories ?? selectedCategories.value;
   const levs = levels ?? selectedLevels.value;
+  const singleLevel = levs.length > 0 ? [String(levs[0])] : [];
   if (cats.length) {
     q.categories = cats.join(',');
   }
-  if (levs.length) {
-    q.levels = levs.join(',');
+  if (singleLevel.length) {
+    q.levels = singleLevel[0];
   }
   return q;
 }
@@ -320,13 +321,10 @@ function toggleCategory(id) {
 
 function toggleLevel(num) {
   const key = String(num);
-  const next = new Set(selectedLevels.value);
-  if (next.has(key)) {
-    next.delete(key);
-  } else {
-    next.add(key);
-  }
-  visitStories({ levels: [...next] });
+  const current = selectedLevels.value[0] ?? null;
+  const nextLevels = current === key ? [] : [key];
+
+  visitStories({ levels: nextLevels });
 }
 
 function clearCategories() {
