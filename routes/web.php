@@ -33,8 +33,10 @@ Route::get('/media/courses/{course:slug}/image', [MediaRedirectController::class
 Route::middleware('auth')->group(function () {
     Route::get('/stories/{course:slug}/{lesson:id}', [StoryController::class, 'listening'])->name('stories.listening');
     Route::get('/stories/{course:slug}/{lesson:id}/reading', [StoryController::class, 'reading'])->name('stories.reading');
+    Route::get('/stories/{course:slug}/{lesson:id}/voice-acting', [StoryController::class, 'voiceActing'])->name('stories.voice-acting');
     
     Route::get('/media/videos/{video}', [MediaRedirectController::class, 'video'])->name('media.video');
+    Route::get('/media/videos/{video}/voice-acting', [MediaRedirectController::class, 'voiceActingVideo'])->name('media.video-voice-acting');
     Route::get('/media/videos/{video}/subtitle-vtt', [MediaRedirectController::class, 'videoSubtitleVtt'])->name('media.video-subtitle-vtt');
     Route::post('/media/videos/{video}/steps/bulk-update', [VideoStepController::class, 'bulkUpdate'])
         ->middleware('admin_or_mod')

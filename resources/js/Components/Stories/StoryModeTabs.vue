@@ -51,7 +51,7 @@
       class="shrink-0 rounded-2xl border px-2 py-1 text-xs font-extrabold transition-colors sm:px-2.5 sm:text-sm md:text-base flex items-center justify-center gap-1 sm:gap-1.5 touch-manipulation"
       :class="
         activeTab === 'reading'
-          ? 'bg-emerald-500 text-white border-emerald-500'
+          ? 'bg-sky-500 text-white border-sky-500'
           : 'bg-white text-gray-800 border-gray-200 hover:bg-emerald-50 hover:border-emerald-200'
       "
     >
@@ -80,6 +80,51 @@
       <span class="hidden whitespace-nowrap sm:inline">Reading</span>
     </Link>
 
+    <Link
+      v-if="hasVoiceActingVideo"
+      :href="
+        route('stories.voice-acting', {
+          course: course.slug,
+          lesson: lesson.id,
+        })
+      "
+      as="button"
+      type="button"
+      aria-label="Voice Acting"
+      class="shrink-0 rounded-2xl border px-2 py-1 text-xs font-extrabold transition-colors sm:px-2.5 sm:text-sm md:text-base flex items-center justify-center gap-1 sm:gap-1.5 touch-manipulation"
+      :class="
+        activeTab === 'voice-acting'
+          ? 'bg-sky-500 text-white border-sky-500'
+          : 'bg-white text-gray-800 border-gray-200 hover:bg-rose-50 hover:border-rose-200'
+      "
+    >
+      <span
+        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-2xl bg-white/20 sm:h-8 sm:w-8"
+      >
+        <svg
+          class="h-3.5 w-3.5 sm:h-4 sm:w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 14a3 3 0 003-3V7a3 3 0 10-6 0v4a3 3 0 003 3z"
+          />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M19 11a7 7 0 01-14 0"
+          />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v4" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 22h8" />
+        </svg>
+      </span>
+      <span class="hidden whitespace-nowrap sm:inline">Voice Acting</span>
+    </Link>
+
     <button
       type="button"
       aria-label="Quiz"
@@ -87,7 +132,7 @@
       class="shrink-0 rounded-2xl border px-2 py-1 text-xs font-extrabold transition-colors sm:px-2.5 sm:text-sm md:text-base flex items-center justify-center gap-1 sm:gap-1.5 touch-manipulation opacity-50 cursor-not-allowed"
       :class="
         activeTab === 'quiz'
-          ? 'bg-violet-500 text-white border-violet-500'
+          ? 'bg-sky-500 text-white border-sky-500'
           : 'bg-white text-gray-800 border-gray-200'
       "
     >
@@ -121,7 +166,7 @@
       class="shrink-0 rounded-2xl border px-2 py-1 text-xs font-extrabold transition-colors sm:px-2.5 sm:text-sm md:text-base flex items-center justify-center gap-1 sm:gap-1.5 touch-manipulation opacity-50 cursor-not-allowed"
       :class="
         activeTab === 'game'
-          ? 'bg-amber-500 text-white border-amber-500'
+          ? 'bg-sky-500 text-white border-sky-500'
           : 'bg-white text-gray-800 border-gray-200'
       "
     >
@@ -163,10 +208,11 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 
-defineProps({
+const props = defineProps({
   activeTab: {
     type: String,
     default: 'listening',
@@ -179,5 +225,10 @@ defineProps({
     type: Object,
     required: true,
   },
+});
+
+const hasVoiceActingVideo = computed(() => {
+  const voiceActingFile = props.lesson?.video?.voice_acting_file;
+  return typeof voiceActingFile === 'string' && voiceActingFile.trim() !== '';
 });
 </script>

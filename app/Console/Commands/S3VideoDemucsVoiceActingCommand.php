@@ -141,10 +141,10 @@ class S3VideoDemucsVoiceActingCommand extends Command
             $sourceRelative = ltrim(str_replace('\\', '/', $s3Key), '/');
             $localDownloadedPath = storage_path('app/public/'.$sourceRelative);
             $localDownloadedTempPath = $localDownloadedPath.'.downloading';
-            $outPath = $this->resolveOutputPath($localDownloadedPath, '');
+            $outPath = $this->buildNoVocalsOutputPathFromS3Key($s3Key);
 
             if (File::isFile($outPath) && ! $force) {
-                $this->comment('Bỏ qua (đã có output): '.$outPath);
+                $this->comment('Bỏ qua trước khi tải (đã có local *_no_vocals): '.$outPath);
                 $skip++;
 
                 continue;
@@ -413,6 +413,14 @@ class S3VideoDemucsVoiceActingCommand extends Command
         $base = pathinfo($sourcePath, PATHINFO_FILENAME);
 
         return $dir.'/'.$base.'_no_vocals.mp4';
+    }
+
+    private function buildNoVocalsOutputPathFromS3Key(string $s3Key): string
+    {
+        $sourceRelative = ltrim(str_replace('\\', '/', $s3Key), '/');
+        $localSourcePath = storage_path('app/public/'.$sourceRelative);
+
+        return $this->resolveOutputPath($localSourcePath, '');
     }
 
     /**

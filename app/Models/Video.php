@@ -23,6 +23,7 @@ class Video extends Model
 
     protected $appends = [
         'public_url',
+        'voice_acting_public_url',
     ];
 
     public function lessons(): HasMany
@@ -42,6 +43,16 @@ class Video extends Model
         }
 
         return route('media.video', $this, absolute: true);
+    }
+
+    public function getVoiceActingPublicUrlAttribute(): ?string
+    {
+        $voicePath = (string) ($this->voice_acting_file ?? '');
+        if ($voicePath === '') {
+            return null;
+        }
+
+        return route('media.video-voice-acting', $this, absolute: true);
     }
 
     public function getSubtitleVttAttribute(?string $value): ?string

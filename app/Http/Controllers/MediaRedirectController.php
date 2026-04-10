@@ -37,11 +37,33 @@ class MediaRedirectController extends Controller
      */
     public function video(Video $video): RedirectResponse
     {
-        if (!$video->file_path) {
+        if (app()->environment('local') && Storage::disk('public')->exists($video->file_path)) {
+            return redirect()->away(Storage::disk('public')->url($video->file_path));
+        }
+
+        if (! $video->file_path) {
             abort(404);
         }
 
         return redirect()->away(Storage::disk('vietnix')->url($video->file_path));
+    }
+
+    /**
+     * Redirect tới URL voice acting video theo cột videos.voice_acting_file.
+     */
+    public function voiceActingVideo(Video $video): RedirectResponse
+    {
+        $voicePath = (string) ($video->voice_acting_file ?? '');
+
+        if (empty($voicePath)) {
+            abort(404);
+        }
+
+        if (app()->environment('local') && Storage::disk('public')->exists($voicePath)) {
+            return redirect()->away(Storage::disk('public')->url($voicePath));
+        }
+
+        return redirect()->away(Storage::disk('vietnix')->url($voicePath));
     }
 
     public function videoSubtitleVtt(Video $video)
