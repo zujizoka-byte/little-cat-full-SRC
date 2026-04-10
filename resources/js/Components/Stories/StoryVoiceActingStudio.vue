@@ -194,23 +194,18 @@
 
         <div class="space-y-2 text-sm text-slate-700">
           <p>
-            1. Bam <span class="font-semibold">Bat camera</span> de xem khung
-            hinh cua ban.
+            1. Bấm <span class="font-semibold">Bật camera</span> để xem khung
+            hình của bạn.
           </p>
           <p>
-            2. Khi trinh duyet hoi quyen, hay cho phep
-            <span class="font-semibold">Camera</span> va
-            <span class="font-semibold">Microphone</span> de san sang cho ghi am
-            long tieng.
+            2. Cài đặt trong trình duyệt cho phép:
+            <span class="font-semibold">Mở Camera</span> va
+            <span class="font-semibold">Mở Microphone</span> để sẵn sàng lồng
+            tiếng.
           </p>
-          <p>
-            3. Bam Play o video mau, nghe mau va noi theo subtitle tren man
-            hinh.
-          </p>
-          <p>
-            4. Neu khong thay camera, kiem tra lai quyen trong trinh duyet roi
-            bat lai.
-          </p>
+          <p>3. Bấm play vào video để bắt đầu lồng tiếng hinh.</p>
+          <p>4. Hướng dẫn con nhìn video và nói theo!</p>
+          <p>5. Tham gia nhóm Zalo nếu chưa làm được</p>
         </div>
 
         <div class="mt-4">
