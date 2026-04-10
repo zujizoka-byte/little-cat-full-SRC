@@ -29,7 +29,7 @@ class VideoRemoveLogoCommandBackup extends Command
 
     private const PRESET_LITTLEFOX_H = 95;
 
-    protected $signature = 'video:remove-logo
+    protected $signature = 'video:remove-logo:backup
                             {path : Đường dẫn mp4 relative từ storage/app/public hoặc đường dẫn tuyệt đối}
                             {--preset=littlefox-banner : littlefox-banner (tỉ lệ theo khung hình) hoặc none (bắt buộc --x --y --w --h)}
                             {--x= : Góc trái vùng xóa (pixel)}

@@ -11,10 +11,19 @@ use Symfony\Component\Process\Process;
 /**
  * Xóa / làm mờ vùng logo (watermark) bằng ffmpeg filter delogo.
  *
+ * Logic delogo + ffmpeg giống VideoRemoveLogoCommandBackup (preset, SAR, timeline, cut_from).
+ * --vietnix: chỉ tải S3 -> delogo -> lưu local cùng tên/key S3 (upload S3 / Demucs voice tạm tắt, xem hằng bên dưới).
+ *
  * Yêu cầu: ffmpeg (ffprobe) trên PATH.
  */
 class VideoRemoveLogoCommand extends Command
 {
+    /** Tạm thời tắt: sau delogo batch, upload đè object lên Vietnix. */
+    private const VIETNIX_UPLOAD_AFTER_DELOGO = false;
+
+    /** Tạm thời tắt: Demucs *_no_vocals + upload. */
+    private const VIETNIX_DEMUCS_VOICE_AFTER_DELOGO = false;
+
     /**
      * Tham số delogo tham chiếu cho video 1512×1080 — banner Little Fox (ảnh mẫu):
      * một hình chữ nhật phủ vùng logo ngang góc trên (điều chỉnh bằng --x/--y/--w/--h nếu lệch).
@@ -27,16 +36,16 @@ class VideoRemoveLogoCommand extends Command
 
     private const PRESET_LITTLEFOX_Y = 9;
 
-    private const PRESET_LITTLEFOX_W = 680;
+    private const PRESET_LITTLEFOX_W = 600;
 
     private const PRESET_LITTLEFOX_H = 95;
 
     protected $signature = 'video:remove-logo
                             {path? : Đường dẫn mp4 relative từ storage/app/public hoặc đường dẫn tuyệt đối (bỏ qua nếu --vietnix)}
-                            {--vietnix : Quét folder S3 (VIET_NIX_FOLDER), tải .mp4, xóa logo, lưu storage/app/public cùng cấu trúc, xóa bản tải tạm}
+                            {--vietnix : Quét S3 (--prefix), tải .mp4, delogo, lưu storage/app/public/... cùng tên file S3 (không upload S3 — tạm thời)}
                             {--prefix= : Ghi đè prefix S3 khi --vietnix (mặc định: VIET_NIX_FOLDER trong .env)}
                             {--disk=vietnix : Disk filesystem cho --vietnix}
-                            {--force : Ghi đè file *_nologo.mp4 đã có (--vietnix)}
+                            {--force : Ghi đè file local đã có (--vietnix)}
                             {--preset=littlefox-banner : littlefox-banner (tỉ lệ theo khung hình) hoặc none (bắt buộc --x --y --w --h)}
                             {--x= : Góc trái vùng xóa (pixel)}
                             {--y= : Góc trên vùng xóa (pixel)}
@@ -51,7 +60,7 @@ class VideoRemoveLogoCommand extends Command
                             {--cut_from= : Số giây cắt ở cuối video (độ dài ra = tổng thời lượng − giá trị này; ví dụ 5 = bỏ 5s cuối)}
                             {--probe : Chỉ in kích thước/duration bằng ffprobe, không encode}';
 
-    protected $description = 'FFmpeg delogo: xóa vùng logo (preset Little Fox banner hoặc tọa độ tùy chỉnh); tùy chọn batch từ Vietnix S3';
+    protected $description = 'FFmpeg delogo (giống backup); batch --vietnix: tải S3 -> lưu local cùng tên (upload/Demucs tạm tắt)';
 
     public function handle(): int
     {
@@ -82,31 +91,33 @@ class VideoRemoveLogoCommand extends Command
             return self::FAILURE;
         }
 
-        if ((bool) $this->option('probe')) {
-            $probe = $this->ffprobeVideoMeta($sourcePath);
-            if ($probe === null) {
-                return self::FAILURE;
-            }
-            [$vw, $vh, $duration] = $probe;
-            $this->info(sprintf('Video: %d×%d, ~%.1f s — %s', $vw, $vh, $duration, $sourcePath));
+        $probe = $this->ffprobeVideoMeta($sourcePath);
+        if ($probe === null) {
+            return self::FAILURE;
+        }
 
+        [$vw, $vh, $duration] = $probe;
+        $this->info(sprintf('Video: %d×%d, ~%.1f s — %s', $vw, $vh, $duration, $sourcePath));
+
+        if ((bool) $this->option('probe')) {
             return self::SUCCESS;
         }
 
         $outPath = $this->resolveOutputPath($sourcePath, (string) $this->option('output'));
 
-        return $this->encodeDelogoFromFile($sourcePath, $outPath);
+        return $this->encodeDelogoFromFile($sourcePath, $outPath, $probe);
     }
 
     /**
-     * Quét prefix S3 (VIET_NIX_FOLDER), tải từng .mp4 tạm, delogo, lưu dưới storage/app/public giữ đúng path object, rồi xóa file tạm.
+    * Quét prefix S3, tải từng .mp4 tạm, delogo, lưu storage/app/public/... cùng tên file S3, xóa file tạm.
+     * Upload S3 / Demucs: tắt tạm (VIETNIX_UPLOAD_AFTER_DELOGO, VIETNIX_DEMUCS_VOICE_AFTER_DELOGO).
      */
     private function runVietnixRemoveLogoBatch(): int
     {
         $prefixOpt = $this->option('prefix');
         $prefix = is_string($prefixOpt) && trim($prefixOpt) !== ''
             ? $this->normalizeS3Prefix($prefixOpt)
-            : $this->normalizeS3Prefix((string) config('vietnix.remove_logo_s3_folder', ''));
+            : $this->normalizeS3Prefix((string) (config('vietnix.remove_logo_s3_folder') ?? ''));
 
         if ($prefix === '') {
             $this->error('Thiếu prefix S3: đặt VIET_NIX_FOLDER trong .env hoặc dùng --prefix=');
@@ -134,7 +145,7 @@ class VideoRemoveLogoCommand extends Command
         }
 
         $this->info('Vietnix prefix: '.$prefix);
-        $this->info('Lưu không logo: storage/app/public/{path}/*_nologo.mp4');
+        $this->info('Lưu không logo: storage/app/public/{cùng key S3, cùng tên file}.');
 
         $allFiles = $disk->listContents($prefix, true);
         $mp4Keys = [];
@@ -150,6 +161,9 @@ class VideoRemoveLogoCommand extends Command
                 continue;
             }
             if (str_ends_with(strtolower($path), '_nologo.mp4')) {
+                continue;
+            }
+            if (str_ends_with(strtolower($path), '_no_vocals.mp4')) {
                 continue;
             }
             $mp4Keys[] = $path;
@@ -172,10 +186,9 @@ class VideoRemoveLogoCommand extends Command
             $this->newLine();
             $this->info(sprintf('[%d/%d] %s', $i + 1, count($mp4Keys), $s3Key));
 
-            $baseName = pathinfo($s3Key, PATHINFO_FILENAME);
-            $dir = trim(str_replace('\\', '/', dirname($s3Key)), '/');
-            $outRelative = ($dir === '' ? '' : $dir.'/').$baseName.'_nologo.mp4';
+            $outRelative = ltrim(str_replace('\\', '/', $s3Key), '/');
             $outPath = storage_path('app/public/'.$outRelative);
+            $downloadTempPath = $outPath.'.downloading';
 
             if (File::exists($outPath) && ! $force) {
                 $this->comment('Bỏ qua (đã có '.$outRelative.'). Dùng --force để ghi đè.');
@@ -184,21 +197,24 @@ class VideoRemoveLogoCommand extends Command
                 continue;
             }
 
-            $tempPath = sys_get_temp_dir().'/vietnix_delogo_'.uniqid('', true).'_'.preg_replace('/[^a-zA-Z0-9._-]+/', '_', basename($s3Key));
+            File::ensureDirectoryExists(dirname($outPath));
+            if (File::exists($downloadTempPath)) {
+                @unlink($downloadTempPath);
+            }
 
             try {
-                $this->downloadFileFromS3Stream($disk, $s3Key, $tempPath);
+                $this->downloadFileFromS3Stream($disk, $s3Key, $downloadTempPath);
             } catch (\Throwable $e) {
                 $this->error('Tải S3 thất bại: '.$e->getMessage());
                 $fail++;
-                @unlink($tempPath);
+                @unlink($downloadTempPath);
 
                 continue;
             }
 
             if ((bool) $this->option('probe')) {
-                $probe = $this->ffprobeVideoMeta($tempPath);
-                @unlink($tempPath);
+                $probe = $this->ffprobeVideoMeta($downloadTempPath);
+                @unlink($downloadTempPath);
                 if ($probe === null) {
                     $fail++;
                 } else {
@@ -209,8 +225,8 @@ class VideoRemoveLogoCommand extends Command
                 continue;
             }
 
-            $code = $this->encodeDelogoFromFile($tempPath, $outPath);
-            @unlink($tempPath);
+            $code = $this->encodeDelogoFromFile($downloadTempPath, $outPath);
+            @unlink($downloadTempPath);
 
             if ($code === self::SUCCESS) {
                 $ok++;
@@ -273,19 +289,27 @@ class VideoRemoveLogoCommand extends Command
     }
 
     /**
-     * Chạy delogo + libx264 từ file nguồn cục bộ sang đường dẫn đích (dùng options của lệnh).
+     * Chạy delogo + libx264 (cùng logic VideoRemoveLogoCommandBackup::handle từ preset → ffmpeg).
+     *
+     * @param  array{0: int, 1: int, 2: float, 3: string|null}|null  $probeCache  ffprobe đã chạy (file đơn); null = tự probe (batch).
      */
-    private function encodeDelogoFromFile(string $sourcePath, string $outPath): int
+    private function encodeDelogoFromFile(string $sourcePath, string $outPath, ?array $probeCache = null): int
     {
         $preset = (string) $this->option('preset');
 
-        $probe = $this->ffprobeVideoMeta($sourcePath);
-        if ($probe === null) {
-            return self::FAILURE;
+        if ($probeCache !== null) {
+            $probe = $probeCache;
+        } else {
+            $probe = $this->ffprobeVideoMeta($sourcePath);
+            if ($probe === null) {
+                return self::FAILURE;
+            }
         }
 
         [$vw, $vh, $duration, $sampleAspectRatio] = $probe;
-        $this->info(sprintf('Video: %d×%d, ~%.1f s — %s', $vw, $vh, $duration, $sourcePath));
+        if ($probeCache === null) {
+            $this->info(sprintf('Video: %d×%d, ~%.1f s — %s', $vw, $vh, $duration, $sourcePath));
+        }
 
         $x = $this->option('x');
         $y = $this->option('y');
