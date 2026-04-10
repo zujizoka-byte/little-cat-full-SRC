@@ -38,7 +38,7 @@
           />
         </svg>
       </span>
-      <span class="hidden whitespace-nowrap sm:inline">Listening</span>
+      <span class="hidden whitespace-nowrap sm:inline">Nghe</span>
     </Link>
 
     <Link
@@ -77,7 +77,7 @@
           />
         </svg>
       </span>
-      <span class="hidden whitespace-nowrap sm:inline">Reading</span>
+      <span class="hidden whitespace-nowrap sm:inline">Đọc</span>
     </Link>
 
     <Link
@@ -122,7 +122,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 22h8" />
         </svg>
       </span>
-      <span class="hidden whitespace-nowrap sm:inline">Voice Acting</span>
+      <span class="hidden whitespace-nowrap sm:inline">Lồng tiếng</span>
     </Link>
 
     <button

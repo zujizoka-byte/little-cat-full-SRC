@@ -583,6 +583,8 @@ const handleMouseLeave = () => {
 defineExpose({
   play: () => videoRef.value?.play(),
   pause: () => videoRef.value?.pause(),
+  getVideoElement: () => videoRef.value,
+  getContainerElement: () => playerContainer.value,
   currentTime: time => {
     if (videoRef.value) {
       videoRef.value.currentTime = time;

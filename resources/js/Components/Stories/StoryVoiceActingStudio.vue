@@ -1,6 +1,9 @@
 <template>
   <div
     class="relative grid min-h-[520px] h-[calc(100vh-12rem)] grid-rows-2 bg-slate-100 md:block md:h-auto md:min-h-0"
+    :class="
+      isMobileImmersiveMode ? 'fixed inset-0 z-[90] h-[100dvh] w-screen' : ''
+    "
   >
     <section
       class="relative border-b border-slate-200 bg-black md:border-b-0 md:aspect-video"
@@ -28,6 +31,57 @@
       >
         Chua co file voice acting cho bai hoc nay.
       </div>
+
+      <div
+        v-if="videoSrc"
+        class="absolute left-3 top-3 z-30 flex items-start gap-2"
+      >
+        <button
+          v-if="!isRecording"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-full border border-red-300/80 bg-red-600/95 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-white shadow-[0_0_18px_rgba(239,68,68,0.55)] transition-all hover:bg-red-500 hover:shadow-[0_0_22px_rgba(239,68,68,0.75)] disabled:cursor-not-allowed disabled:opacity-60"
+          :disabled="!isRecorderSupported"
+          @click="startDubRecording"
+        >
+          <span class="relative inline-flex h-2.5 w-2.5">
+            <span
+              class="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/80 opacity-75"
+            />
+            <span
+              class="relative inline-flex h-2.5 w-2.5 rounded-full bg-white"
+            />
+          </span>
+          Quay màn hình
+        </button>
+
+        <button
+          v-else
+          type="button"
+          class="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-600 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-white shadow-lg transition-colors hover:bg-rose-500"
+          @click="stopDubRecording"
+        >
+          <span class="inline-flex h-2.5 w-2.5 rounded-sm bg-white" />
+          Dừng quay
+        </button>
+
+        <div
+          v-if="isRecording"
+          class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur"
+        >
+          <span
+            class="inline-flex h-2 w-2 animate-pulse rounded-full bg-red-400"
+          />
+          {{ recordingElapsedLabel }}
+        </div>
+      </div>
+
+      <p
+        v-if="recordingError"
+        class="absolute left-3 right-3 top-14 z-30 rounded-lg bg-amber-100 px-3 py-2 text-xs font-medium text-amber-900 md:right-auto md:max-w-sm"
+      >
+        {{ recordingError }}
+      </p>
+
       <div
         class="absolute bottom-16 right-4 z-20 hidden h-36 w-36 overflow-hidden rounded-full border-4 border-white/90 bg-slate-900 shadow-2xl md:block lg:bottom-20 lg:h-44 lg:w-44"
       >
@@ -221,6 +275,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue';
 import avatarDefault from '@/assets/img/avatar-default.png';
 import StoryVideoPlayer from '@/Components/Stories/StoryVideoPlayer.vue';
+import { useVoiceActingRecorder } from '@/composables/useVoiceActingRecorder';
 
 const props = defineProps({
   videoSrc: {
@@ -246,6 +301,43 @@ const cameraError = ref('');
 const showGuide = ref(false);
 
 const avatarSrc = computed(() => props.userAvatar || avatarDefault);
+
+const pickCameraPreviewVideo = () => {
+  if (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(min-width: 768px)').matches
+  ) {
+    return (
+      cameraPreviewDesktopRef.value || cameraPreviewMobileRef.value || null
+    );
+  }
+
+  return cameraPreviewMobileRef.value || cameraPreviewDesktopRef.value || null;
+};
+
+const {
+  isSupported: isRecorderSupported,
+  isRecording,
+  isMobileImmersiveMode,
+  recordingError,
+  elapsedLabel: recordingElapsedLabel,
+  startRecording,
+  stopRecording,
+} = useVoiceActingRecorder({
+  getMainVideo: () => playerRef.value?.getVideoElement?.() || null,
+  getContainerElement: () => playerRef.value?.getContainerElement?.() || null,
+  getCameraVideo: pickCameraPreviewVideo,
+  getCameraEnabled: () => cameraEnabled.value,
+  preferFullscreenOnMobile: true,
+});
+
+const startDubRecording = async () => {
+  await startRecording();
+};
+
+const stopDubRecording = () => {
+  stopRecording();
+};
 
 const openGuide = () => {
   showGuide.value = true;
@@ -349,6 +441,7 @@ const toggleCamera = async () => {
 };
 
 onBeforeUnmount(() => {
+  stopDubRecording();
   stopCamera();
   playerRef.value?.pause?.();
 });
