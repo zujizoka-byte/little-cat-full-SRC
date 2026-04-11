@@ -2,7 +2,9 @@
   <div
     class="relative grid min-h-[520px] h-[calc(100vh-12rem)] grid-rows-2 bg-slate-100 md:block md:h-auto md:min-h-0"
     :class="
-      isMobileImmersiveMode ? 'fixed inset-0 z-[90] h-[100dvh] w-screen' : ''
+      isMobileImmersiveMode
+        ? 'fixed inset-0 z-[90] h-[100dvh] w-screen !min-h-0 overflow-hidden'
+        : ''
     "
   >
     <section

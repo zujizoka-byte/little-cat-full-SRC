@@ -77,6 +77,8 @@ export function useVoiceActingRecorder(options) {
   let audioContext = null;
   let destinationNode = null;
   let errorTimeoutId = 0;
+  let previousBodyOverflow = '';
+  let previousHtmlOverflow = '';
 
   const clearErrorTimer = () => {
     if (errorTimeoutId) {
@@ -114,6 +116,21 @@ export function useVoiceActingRecorder(options) {
 
   const setMobileImmersiveMode = enabled => {
     isMobileImmersiveMode.value = enabled;
+
+    if (typeof document === 'undefined') {
+      return;
+    }
+
+    if (enabled) {
+      previousBodyOverflow = document.body.style.overflow;
+      previousHtmlOverflow = document.documentElement.style.overflow;
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+      return;
+    }
+
+    document.body.style.overflow = previousBodyOverflow;
+    document.documentElement.style.overflow = previousHtmlOverflow;
   };
 
   const requestRecordingFullscreen = async () => {

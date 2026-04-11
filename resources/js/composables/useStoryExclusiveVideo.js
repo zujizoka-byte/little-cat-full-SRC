@@ -7,6 +7,10 @@ export function stopAndResetVideoElement(v) {
   if (typeof document === 'undefined' || !v || v.tagName !== 'VIDEO') {
     return;
   }
+  // Never reset camera/mic stream elements.
+  if (v.srcObject) {
+    return;
+  }
   try {
     v.pause();
     v.removeAttribute('src');
@@ -31,6 +35,9 @@ export function pauseAllVideos() {
     return;
   }
   document.querySelectorAll('video').forEach(v => {
+    if (v.srcObject) {
+      return;
+    }
     try {
       v.pause();
     } catch {
@@ -44,12 +51,14 @@ export function pauseOtherVideos(except) {
     return;
   }
   document.querySelectorAll('video').forEach(v => {
-    if (v !== except) {
-      try {
-        v.pause();
-      } catch {
-        /* ignore */
-      }
+    // Skip the video that triggered playback and skip camera/mic stream elements.
+    if (v === except || v.srcObject) {
+      return;
+    }
+    try {
+      v.pause();
+    } catch {
+      /* ignore */
     }
   });
 }
@@ -65,6 +74,10 @@ export function useStoryExclusiveVideoPlayback() {
     onPlayCapture = e => {
       const t = e.target;
       if (!t || t.tagName !== 'VIDEO') {
+        return;
+      }
+      // Don't treat camera/mic stream elements as "exclusive" players.
+      if (t.srcObject) {
         return;
       }
       pauseOtherVideos(t);
