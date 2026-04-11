@@ -62,6 +62,9 @@
       <slot />
     </video>
 
+    <!-- Overlay slot: nội dung này nằm trong playerContainer nên vẫn hiển thị khi fullscreen -->
+    <slot name="overlay" />
+
     <!-- Custom Controls UI -->
     <!-- Made the whole control bar smaller and compact -->
     <div

@@ -285,14 +285,21 @@ export function useVoiceActingRecorder(options) {
       audioContext = new window.AudioContext();
       destinationNode = audioContext.createMediaStreamDestination();
 
+      // Tách riêng try-catch cho video audio: nếu fail (CORS, SecurityError...)
+      // thì vẫn tiếp tục setup mic bình thường.
       if (typeof mainVideo.captureStream === 'function') {
-        const sourceVideoStream = mainVideo.captureStream();
-        const hasAudio = sourceVideoStream.getAudioTracks().length > 0;
+        try {
+          const sourceVideoStream = mainVideo.captureStream();
+          const hasAudio = sourceVideoStream.getAudioTracks().length > 0;
 
-        if (hasAudio) {
-          const sourceNode =
-            audioContext.createMediaStreamSource(sourceVideoStream);
-          sourceNode.connect(destinationNode);
+          if (hasAudio) {
+            const sourceNode =
+              audioContext.createMediaStreamSource(sourceVideoStream);
+            sourceNode.connect(destinationNode);
+          }
+        } catch {
+          // Video audio không capture được (thường do CORS) — bỏ qua,
+          // tiếp tục để mic vẫn được ghi âm.
         }
       }
 
@@ -305,6 +312,12 @@ export function useVoiceActingRecorder(options) {
         video: false,
       });
 
+      // Chrome khởi động AudioContext ở trạng thái "suspended" —
+      // resume ngay sau khi có user gesture (permission mic) để đảm bảo audio chạy.
+      if (audioContext.state === 'suspended') {
+        await audioContext.resume();
+      }
+
       const micNode = audioContext.createMediaStreamSource(micStream);
       micNode.connect(destinationNode);
 
@@ -313,7 +326,7 @@ export function useVoiceActingRecorder(options) {
         captureStream.addTrack(mixedTrack);
       }
     } catch (error) {
-      // Mic is optional for starting recorder, but user should know why no voice was captured.
+      // Mic là bắt buộc để lồng tiếng — thông báo lỗi rõ ràng.
       setRecordingError(
         error?.name === 'NotAllowedError'
           ? 'Bạn đã từ chối quyền microphone. Video vẫn quay, nhưng không có giọng nói.'

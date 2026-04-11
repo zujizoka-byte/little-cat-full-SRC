@@ -26,6 +26,73 @@
           :src="subtitleSrc"
           @load="handleSubtitleTrackLoaded"
         />
+
+        <template #overlay>
+          <div
+            class="absolute bottom-16 right-4 z-20 hidden h-36 w-36 overflow-hidden rounded-full border-4 border-white/90 bg-slate-900 shadow-2xl md:block lg:bottom-20 lg:h-44 lg:w-44"
+          >
+            <video
+              ref="cameraPreviewDesktopRef"
+              class="h-full w-full object-cover"
+              muted
+              playsinline
+            />
+
+            <div v-if="!cameraEnabled" class="absolute inset-0">
+              <img
+                :src="avatarSrc"
+                alt="Avatar"
+                class="h-full w-full object-cover"
+              />
+              <div
+                class="absolute inset-x-0 bottom-0 flex flex-col items-center justify-end bg-gradient-to-t from-black/75 to-transparent pb-3 pt-6"
+              >
+                <button
+                  type="button"
+                  class="group inline-flex items-center gap-1 rounded-full border border-red-300/70 bg-red-600/95 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white shadow-[0_0_18px_rgba(239,68,68,0.55)] transition-all hover:bg-red-500 hover:shadow-[0_0_22px_rgba(239,68,68,0.75)]"
+                  @click="toggleCamera"
+                >
+                  <span class="relative inline-flex h-2.5 w-2.5">
+                    <span
+                      class="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/80 opacity-75"
+                    />
+                    <span
+                      class="relative inline-flex h-2.5 w-2.5 rounded-full bg-white"
+                    />
+                  </span>
+                  <svg
+                    class="h-3.5 w-3.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14"
+                    />
+                    <rect x="3" y="6" width="12" height="12" rx="2" ry="2" />
+                  </svg>
+                  <span>Bat live</span>
+                </button>
+              </div>
+            </div>
+
+            <div
+              v-if="cameraEnabled"
+              class="absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/60 to-transparent pb-3 pt-6"
+            >
+              <button
+                type="button"
+                class="text-[9px] font-bold text-rose-400 transition-opacity hover:opacity-80"
+                @click="toggleCamera"
+              >
+                Tắt
+              </button>
+            </div>
+          </div>
+        </template>
       </StoryVideoPlayer>
       <div
         v-else
@@ -83,71 +150,6 @@
       >
         {{ recordingError }}
       </p>
-
-      <div
-        class="absolute bottom-16 right-4 z-20 hidden h-36 w-36 overflow-hidden rounded-full border-4 border-white/90 bg-slate-900 shadow-2xl md:block lg:bottom-20 lg:h-44 lg:w-44"
-      >
-        <video
-          ref="cameraPreviewDesktopRef"
-          class="h-full w-full object-cover"
-          muted
-          playsinline
-        />
-
-        <div v-if="!cameraEnabled" class="absolute inset-0">
-          <img
-            :src="avatarSrc"
-            alt="Avatar"
-            class="h-full w-full object-cover"
-          />
-          <div
-            class="absolute inset-x-0 bottom-0 flex flex-col items-center justify-end bg-gradient-to-t from-black/75 to-transparent pb-3 pt-6"
-          >
-            <button
-              type="button"
-              class="group inline-flex items-center gap-1 rounded-full border border-red-300/70 bg-red-600/95 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white shadow-[0_0_18px_rgba(239,68,68,0.55)] transition-all hover:bg-red-500 hover:shadow-[0_0_22px_rgba(239,68,68,0.75)]"
-              @click="toggleCamera"
-            >
-              <span class="relative inline-flex h-2.5 w-2.5">
-                <span
-                  class="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/80 opacity-75"
-                />
-                <span
-                  class="relative inline-flex h-2.5 w-2.5 rounded-full bg-white"
-                />
-              </span>
-              <svg
-                class="h-3.5 w-3.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14"
-                />
-                <rect x="3" y="6" width="12" height="12" rx="2" ry="2" />
-              </svg>
-              <span>Bat live</span>
-            </button>
-          </div>
-        </div>
-
-        <div
-          v-if="cameraEnabled"
-          class="absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/60 to-transparent pb-3 pt-6"
-        >
-          <button
-            type="button"
-            class="text-[9px] font-bold text-rose-400 transition-opacity hover:opacity-80"
-            @click="toggleCamera"
-          >
-            Tắt
-          </button>
-        </div>
-      </div>
     </section>
 
     <section class="relative bg-slate-900 md:hidden">
