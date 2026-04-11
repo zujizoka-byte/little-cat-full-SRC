@@ -4,7 +4,7 @@ php artisan video:assign-voice-acting --prefix="Stories/littlefox/L1/L1 Bat and 
 
 2. Upload file remove logo to S3
 
-php artisan vietnix:upload:folder "/Users/khoipham/Data/Projects/EnglishTemplate/storage/app/public/Stories/littlefox/L1/L1 Tire Town School（72）" "Stories/littlefox/L1/L1 Tire Town School（72 "
+php artisan vietnix:upload:folder "/Users/khoipham/Data/Projects/EnglishTemplate/storage/app/public/Stories/littlefox/L1/Single Stories （68）" "Stories/littlefox/L1/Single Stories （68）/"
 
 3. Remove logo
 
@@ -19,9 +19,9 @@ php artisan vietnix:upload:folder "/Users/khoipham/Data/Projects/EnglishTemplate
   --model=htdemucs \
 
 
-php artisan video:s3-demucs-voice-acting \               
+php artisan video:s3-demucs-voice-acting \
   --vietnix \
-  --prefix="Stories/littlefox/L1/L1 Where Am I （20）/" \ 
+  --prefix="Stories/littlefox/L1/Single Stories （68）/" \ 
   --disk=vietnix \
   --model=htdemucs \
   --force

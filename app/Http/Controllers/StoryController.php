@@ -269,5 +269,27 @@ class StoryController extends Controller
             'lesson' => $lesson,
         ]);
     }
+
+    public function quiz(Course $course, Lesson $lesson)
+    {
+        abort_unless((string) $lesson->course_id === (string) $course->id, 404);
+
+        $course->load([
+            'lessons' => function ($q) {
+                $q->orderByRaw('(order_number = 0)')
+                    ->orderBy('order_number')
+                    ->orderBy('created_at');
+            },
+            'lessons.video',
+            'tags',
+        ]);
+
+        $lesson->load('quiz.questions');
+
+        return Inertia::render('Stories/Quiz', [
+            'course' => $course,
+            'lesson' => $lesson,
+        ]);
+    }
 }
 

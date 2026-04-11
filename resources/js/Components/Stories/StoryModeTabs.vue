@@ -125,15 +125,16 @@
       <span class="hidden whitespace-nowrap sm:inline">Lồng tiếng</span>
     </Link>
 
-    <button
+    <Link
+      :href="route('stories.quiz', { course: course.slug, lesson: lesson.id })"
+      as="button"
       type="button"
       aria-label="Quiz"
-      disabled
-      class="shrink-0 rounded-2xl border px-2 py-1 text-xs font-extrabold transition-colors sm:px-2.5 sm:text-sm md:text-base flex items-center justify-center gap-1 sm:gap-1.5 touch-manipulation opacity-50 cursor-not-allowed"
+      class="shrink-0 rounded-2xl border px-2 py-1 text-xs font-extrabold transition-colors sm:px-2.5 sm:text-sm md:text-base flex items-center justify-center gap-1 sm:gap-1.5 touch-manipulation"
       :class="
         activeTab === 'quiz'
           ? 'bg-sky-500 text-white border-sky-500'
-          : 'bg-white text-gray-800 border-gray-200'
+          : 'bg-white text-gray-800 border-gray-200 hover:bg-yellow-50 hover:border-yellow-200'
       "
     >
       <span
@@ -157,7 +158,7 @@
         </svg>
       </span>
       <span class="hidden whitespace-nowrap sm:inline">Quiz</span>
-    </button>
+    </Link>
 
     <button
       type="button"

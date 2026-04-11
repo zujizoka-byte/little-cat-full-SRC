@@ -18,6 +18,7 @@ class Lesson extends Model
         'name',
         'course_id',
         'video_id',
+        'quiz_id',
         'order_number',
         'seo_tittle',
         'seo_description',
@@ -35,6 +36,11 @@ class Lesson extends Model
     public function video(): BelongsTo
     {
         return $this->belongsTo(Video::class);
+    }
+
+    public function quiz(): BelongsTo
+    {
+        return $this->belongsTo(Quiz::class);
     }
 
     public static function updateOrCreateForLittlefoxImport(

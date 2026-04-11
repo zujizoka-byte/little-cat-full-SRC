@@ -16,6 +16,7 @@ class Quiz extends Model
         'feature_image',
         'seo_title',
         'seo_description',
+        'type',
         'topic_id',
         'subject_id',
         'grade_level',
@@ -55,6 +56,11 @@ class Quiz extends Model
     public function topic()
     {
         return $this->belongsTo(Topic::class);
+    }
+
+    public function lessons()
+    {
+        return $this->hasMany(Lesson::class);
     }
 
     public function getFeatureImageAttribute($value)

@@ -7,9 +7,6 @@ const CANDIDATE_MIME_TYPES = [
   'video/webm',
 ];
 
-const RECORDER_VIDEO_BPS = 6_000_000;
-const RECORDER_AUDIO_BPS = 160_000;
-
 function pickMimeType() {
   if (typeof MediaRecorder === 'undefined') {
     return '';
@@ -78,6 +75,7 @@ export function useVoiceActingRecorder(options) {
   let captureStream = null;
   let micStream = null;
   let audioContext = null;
+  let destinationNode = null;
   let errorTimeoutId = 0;
   let previousBodyOverflow = '';
   let previousHtmlOverflow = '';
@@ -201,6 +199,7 @@ export function useVoiceActingRecorder(options) {
     if (audioContext) {
       audioContext.close().catch(() => {});
       audioContext = null;
+      destinationNode = null;
     }
 
     mediaRecorder = null;
@@ -237,96 +236,6 @@ export function useVoiceActingRecorder(options) {
       ctx.stroke();
     }
 
-    const subtitleLines = (() => {
-      const tracks = mainVideo?.textTracks;
-      if (!tracks || tracks.length === 0) {
-        return [];
-      }
-
-      for (let i = 0; i < tracks.length; i += 1) {
-        const track = tracks[i];
-        if (!track || track.mode === 'disabled') {
-          continue;
-        }
-
-        const activeCues = track.activeCues;
-        if (!activeCues || activeCues.length === 0) {
-          continue;
-        }
-
-        const lines = [];
-        for (let j = 0; j < activeCues.length; j += 1) {
-          const cueText = activeCues[j]?.text;
-          if (!cueText) {
-            continue;
-          }
-
-          cueText.split('\n').forEach(line => {
-            const trimmed = line.trim();
-            if (trimmed) {
-              lines.push(trimmed);
-            }
-          });
-        }
-
-        if (lines.length > 0) {
-          return lines;
-        }
-      }
-
-      return [];
-    })();
-
-    if (subtitleLines.length > 0) {
-      const fontSize = Math.max(22, Math.round(canvas.height * 0.04));
-      const lineHeight = Math.round(fontSize * 1.25);
-      const paddingX = Math.round(fontSize * 0.8);
-      const paddingY = Math.round(fontSize * 0.45);
-      const blockHeight =
-        subtitleLines.length * lineHeight +
-        paddingY * 2 +
-        Math.round(fontSize * 0.18);
-      const blockY = Math.max(
-        Math.round(canvas.height * 0.66),
-        canvas.height - blockHeight - Math.round(canvas.height * 0.04)
-      );
-
-      ctx.save();
-      ctx.font = `700 ${fontSize}px Arial, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-
-      let maxTextWidth = 0;
-      subtitleLines.forEach(line => {
-        const width = ctx.measureText(line).width;
-        if (width > maxTextWidth) {
-          maxTextWidth = width;
-        }
-      });
-
-      const blockWidth = Math.min(
-        canvas.width - Math.round(canvas.width * 0.06),
-        Math.round(maxTextWidth + paddingX * 2)
-      );
-      const blockX = Math.round((canvas.width - blockWidth) / 2);
-
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-      ctx.fillRect(blockX, blockY, blockWidth, blockHeight);
-
-      let y = blockY + paddingY;
-      subtitleLines.forEach(line => {
-        const x = canvas.width / 2;
-        ctx.lineWidth = Math.max(3, Math.round(fontSize * 0.12));
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
-        ctx.strokeText(line, x, y);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(line, x, y);
-        y += lineHeight;
-      });
-
-      ctx.restore();
-    }
-
     animationFrameId = window.requestAnimationFrame(() => {
       drawFrame(ctx, canvas, mainVideo, cameraVideo);
     });
@@ -356,14 +265,9 @@ export function useVoiceActingRecorder(options) {
       setMobileImmersiveMode(true);
     }
 
-    const sourceWidth = Math.max(640, mainVideo.videoWidth || 1280);
-    const sourceHeight = Math.max(360, mainVideo.videoHeight || 720);
-    const maxWidth = 1920;
-    const scaleRatio = sourceWidth > maxWidth ? maxWidth / sourceWidth : 1;
-
     const canvas = document.createElement('canvas');
-    canvas.width = Math.round(sourceWidth * scaleRatio);
-    canvas.height = Math.round(sourceHeight * scaleRatio);
+    canvas.width = Math.max(640, mainVideo.videoWidth || 1280);
+    canvas.height = Math.max(360, mainVideo.videoHeight || 720);
 
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) {
@@ -379,9 +283,7 @@ export function useVoiceActingRecorder(options) {
 
     try {
       audioContext = new window.AudioContext();
-
-      // Dùng 1 destination duy nhất để tạo 1 mixed audio track ổn định.
-      const mixDestinationNode = audioContext.createMediaStreamDestination();
+      destinationNode = audioContext.createMediaStreamDestination();
 
       // Tách riêng try-catch cho video audio: nếu fail (CORS, SecurityError...)
       // thì vẫn tiếp tục setup mic bình thường.
@@ -393,11 +295,7 @@ export function useVoiceActingRecorder(options) {
           if (hasAudio) {
             const sourceNode =
               audioContext.createMediaStreamSource(sourceVideoStream);
-            // Giảm âm video xuống 0.4x (40%) để mic có ưu tiên hơn
-            const videoGainNode = audioContext.createGain();
-            videoGainNode.gain.value = 0.4;
-            sourceNode.connect(videoGainNode);
-            videoGainNode.connect(mixDestinationNode);
+            sourceNode.connect(destinationNode);
           }
         } catch {
           // Video audio không capture được (thường do CORS) — bỏ qua,
@@ -410,7 +308,6 @@ export function useVoiceActingRecorder(options) {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true,
-          channelCount: 1,
         },
         video: false,
       });
@@ -422,25 +319,9 @@ export function useVoiceActingRecorder(options) {
       }
 
       const micNode = audioContext.createMediaStreamSource(micStream);
+      micNode.connect(destinationNode);
 
-      // Tăng âm mic lên 1.5x để nó rõ hơn
-      const micGainNode = audioContext.createGain();
-      micGainNode.gain.value = 1.2;
-      micNode.connect(micGainNode);
-
-      // Thêm compressor để normalize âm lượng, prevent distortion
-      // Compressor sẽ kiểm soát level khi quá to, tránh bị rè
-      const compressor = audioContext.createDynamicsCompressor();
-      compressor.threshold.value = -24;
-      compressor.knee.value = 20;
-      compressor.ratio.value = 4;
-      compressor.attack.value = 0.003; // Thời gian phản ứng nhanh
-      compressor.release.value = 0.25; // Thời gian phục hồi
-
-      micGainNode.connect(compressor);
-      compressor.connect(mixDestinationNode);
-
-      const mixedTrack = mixDestinationNode.stream.getAudioTracks()[0];
+      const mixedTrack = destinationNode.stream.getAudioTracks()[0];
       if (mixedTrack) {
         captureStream.addTrack(mixedTrack);
       }
@@ -457,16 +338,10 @@ export function useVoiceActingRecorder(options) {
     const chunks = [];
 
     try {
-      const recorderOptions = {
-        videoBitsPerSecond: RECORDER_VIDEO_BPS,
-        audioBitsPerSecond: RECORDER_AUDIO_BPS,
-      };
-
-      if (mimeType) {
-        recorderOptions.mimeType = mimeType;
-      }
-
-      mediaRecorder = new MediaRecorder(captureStream, recorderOptions);
+      mediaRecorder = new MediaRecorder(
+        captureStream,
+        mimeType ? { mimeType } : undefined
+      );
     } catch (error) {
       releaseMediaResources();
       setRecordingError(
