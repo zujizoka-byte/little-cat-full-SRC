@@ -28,6 +28,15 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'polly' => [
+        'key' => env('AWS_ACCESS_KEY_ID'),
+        'secret' => env('AWS_SECRET_ACCESS_KEY'),
+        'region' => env('AWS_POLLY_REGION', env('AWS_DEFAULT_REGION', 'us-east-1')),
+        'account_id' => env('AWS_ACCOUNT_ID'),
+        'application_tag_key' => env('AWS_APPLICATION_TAG_KEY'),
+        'application_tag_value' => env('AWS_APPLICATION_TAG_VALUE'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

@@ -7,7 +7,7 @@
           <!-- Left side -->
           <div class="flex items-center space-x-4">
             <button
-              @click="$router.back()"
+              @click="router.visit('/bank-questions/')"
               class="p-2 hover:bg-gray-100 rounded-lg"
             >
               <svg
