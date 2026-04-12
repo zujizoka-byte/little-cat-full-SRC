@@ -61,11 +61,18 @@
               : 'border-gray-200 hover:border-sky-300 hover:shadow-md hover:shadow-sky-100'
           "
         >
-          <!-- Canvas Frame Display -->
+          <!-- Video Frame Display -->
           <div class="relative bg-black overflow-hidden">
-            <canvas
-              :ref="el => setCanvasRef(option.id, el)"
+            <video
+              :ref="el => setVideoRef(option.id, el)"
+              :src="getVideoUrlForOption(option)"
               class="aspect-video w-full object-cover"
+              playsinline
+              muted
+              preload="metadata"
+              crossorigin="anonymous"
+              @loadedmetadata="onOptionVideoLoaded(option)"
+              @seeked="onOptionVideoSeeked"
             />
           </div>
 
@@ -123,16 +130,6 @@
           <span>Try again!</span>
         </div>
       </div>
-
-      <!-- Hidden Video Element - Load once for all options -->
-      <video
-        v-if="videoUrlForQuestion"
-        ref="sharedVideoRef"
-        :src="videoUrlForQuestion"
-        class="hidden"
-        crossorigin="anonymous"
-        @loadedmetadata="onVideoMetadataLoaded"
-      />
     </div>
 
     <!-- Navigation Buttons -->
@@ -206,7 +203,7 @@
 </template>
 
 <script setup>
-import { ref, watch, computed, nextTick } from 'vue';
+import { ref, watch, computed } from 'vue';
 import { route } from 'ziggy-js';
 import { parseToSeconds } from '@/utils/time.js';
 import { useFireworks } from '@/composables/useFireworks';
@@ -232,10 +229,9 @@ const props = defineProps({
 const emit = defineEmits(['next', 'previous']);
 
 const selectedAnswer = ref(null);
-const canvasRefs = ref({});
-const sharedVideoRef = ref(null);
-const isLoadingQuestion = ref(false);
-const loadedFramesCount = ref(0);
+const videoRefs = ref({});
+const isLoadingQuestion = ref(true);
+const loadedVideosCount = ref(0);
 const fireworks = useFireworks();
 const { playAnswerSound } = useAnswerSound();
 const { stopAudio } = useNarrationAudio();
@@ -261,95 +257,27 @@ const resultState = computed(() => {
   return correctIds.value.includes(selectedAnswer.value) ? 'correct' : 'wrong';
 });
 
-// Get video URL from first option's video_id
-const videoUrlForQuestion = computed(() => {
-  const firstOption = props.question?.question_data?.options?.[0];
-  return firstOption
-    ? route('media.video', { video: firstOption.video_id })
-    : null;
-});
-
-const setCanvasRef = (optionId, el) => {
-  if (el) canvasRefs.value[optionId] = el;
+const getVideoUrlForOption = option => {
+  const startTime = parseToSeconds(option.start_time);
+  return route('media.video', { video: option.video_id }) + '#t=' + startTime;
 };
 
-const onVideoMetadataLoaded = async () => {
-  // Start loading state
-  const options = props.question?.question_data?.options ?? [];
-  loadedFramesCount.value = 0;
-  isLoadingQuestion.value = true;
-
-  // Wait for canvas elements to be mounted
-  await nextTick();
-
-  // Capture frames sequentially to avoid overlapping seek events
-  captureFramesSequentially(options, 0);
+const setVideoRef = (optionId, el) => {
+  if (el) videoRefs.value[optionId] = el;
 };
 
-const captureFramesSequentially = (options, index) => {
-  if (index >= options.length) return;
-
-  const option = options[index];
-  captureFrame(option.id, option.start_time, () => {
-    // Small delay before capturing next frame
-    setTimeout(() => {
-      captureFramesSequentially(options, index + 1);
-    }, 100);
-  });
+// Called when each option's video metadata is ready — seek to the exact start_time
+const onOptionVideoLoaded = option => {
+  const video = videoRefs.value[option.id];
+  if (!video) return;
+  video.currentTime = parseToSeconds(option.start_time);
 };
 
-const captureFrame = (optionId, timeStr, callback) => {
-  if (!sharedVideoRef.value) {
-    callback && callback();
-    return;
-  }
-
-  const video = sharedVideoRef.value;
-  const canvas = canvasRefs.value[optionId];
-  if (!canvas) {
-    callback && callback();
-    return;
-  }
-
-  // Parse time string to seconds
-  const startTime = parseToSeconds(timeStr);
-  const targetTime = startTime + 1.5;
-
-  // Seek to target time
-  video.currentTime = targetTime;
-
-  // Wait for video to seek
-  const onSeeked = () => {
-    try {
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        callback && callback();
-        video.removeEventListener('seeked', onSeeked);
-        checkIfAllFramesLoaded();
-        return;
-      }
-
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    } catch (error) {
-      console.error('Error capturing frame:', error);
-    }
-    video.removeEventListener('seeked', onSeeked);
-
-    // Increment loaded frames counter
-    loadedFramesCount.value++;
-    checkIfAllFramesLoaded();
-
-    callback && callback();
-  };
-
-  video.addEventListener('seeked', onSeeked);
-};
-
-const checkIfAllFramesLoaded = () => {
-  const totalFrames = props.question?.question_data?.options?.length ?? 0;
-  if (loadedFramesCount.value >= totalFrames && totalFrames > 0) {
+// Called when seek completes — track how many options have their frame ready
+const onOptionVideoSeeked = () => {
+  loadedVideosCount.value++;
+  const totalOptions = props.question?.question_data?.options?.length ?? 0;
+  if (loadedVideosCount.value >= totalOptions && totalOptions > 0) {
     isLoadingQuestion.value = false;
   }
 };
@@ -395,20 +323,20 @@ const isCorrectOption = optionId => {
   return correctIds.value.includes(optionId);
 };
 
-// Reset selected answer when question changes
+// Reset when navigating to a new question
 watch(
   () => props.currentIndex,
   () => {
     selectedAnswer.value = null;
-    canvasRefs.value = {};
-    isLoadingQuestion.value = false;
-    loadedFramesCount.value = 0;
+    videoRefs.value = {};
+    loadedVideosCount.value = 0;
+    isLoadingQuestion.value = true;
     hasCelebrated.value = false;
   },
   { flush: 'post' }
 );
 
-// Initialize loading state when options change
+// If question has no options, skip loading state
 watch(
   () => props.question?.question_data?.options,
   options => {
