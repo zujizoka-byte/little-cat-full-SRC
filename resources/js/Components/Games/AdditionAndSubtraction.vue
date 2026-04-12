@@ -268,12 +268,11 @@
             :class="feedback === 'correct' ? 'bg-green-500' : 'bg-red-500'"
           >
             <template v-if="feedback === 'correct'">
-              <span class="text-7xl text-white">✅</span>
-              <span class="text-3xl font-black text-white">Chính xác!</span>
+              <span class="text-3xl font-black text-white">Good Job!</span>
             </template>
             <template v-else>
               <span class="text-7xl text-white">❌</span>
-              <span class="text-3xl font-black text-white">Thử lại nhé!</span>
+              <span class="text-3xl font-black text-white">Try again!</span>
             </template>
           </div>
         </div>
