@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\Lesson;
+use App\Models\Question;
 use App\Support\VietnixLittlefoxStories;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -282,7 +283,30 @@ class StoryController extends Controller
             },
         ]);
 
-        $lesson->load('quiz.questions.narrations');
+        $lesson->load('quiz');
+        $quiz = $lesson->quiz;
+
+        // Get 5 random unscramble_word questions with narrations
+        $unscrambleQuestions = Question::where('quiz_id', $quiz->id)
+            ->where('question_type', 'unscramble_word')
+            ->inRandomOrder()
+            ->limit(5)
+            ->with('narrations')
+            ->get();
+
+        // Get 5 random image_selection questions with narrations
+        $imageSelectionQuestions = Question::where('quiz_id', $quiz->id)
+            ->where('question_type', 'image_selection')
+            ->inRandomOrder()
+            ->limit(5)
+            ->with('narrations')
+            ->get();
+
+        // Merge and shuffle the questions
+        $allQuestions = $unscrambleQuestions->merge($imageSelectionQuestions)->shuffle();
+
+        // Set the questions relation on the quiz
+        $quiz->setRelation('questions', $allQuestions);
 
         return Inertia::render('Stories/Quiz', [
             'course' => $course,

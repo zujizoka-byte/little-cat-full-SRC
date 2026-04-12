@@ -134,7 +134,7 @@
         @loadedmetadata="onVideoMetadataLoaded"
       />
 
-      <div data-v-46cf9e6e="" class="text-center text-gray-400">
+      <div data-v-46cf9e6e="" class="text-center text-gray-400 text-sm mt-4">
         Listen and choose the correct picture
       </div>
     </div>
@@ -214,6 +214,7 @@ import { ref, watch, computed, nextTick } from 'vue';
 import { route } from 'ziggy-js';
 import { parseToSeconds } from '@/utils/time.js';
 import { useFireworks } from '@/composables/useFireworks';
+import { useNarrationAudio } from '@/composables/useNarrationAudio';
 import SpeakButton from './SpeakButton.vue';
 
 const props = defineProps({
@@ -239,6 +240,7 @@ const sharedVideoRef = ref(null);
 const isLoadingQuestion = ref(false);
 const loadedFramesCount = ref(0);
 const fireworks = useFireworks();
+const { stopAudio } = useNarrationAudio();
 const hasCelebrated = ref(false);
 
 const correctIds = computed(() => {
@@ -355,10 +357,12 @@ const checkIfAllFramesLoaded = () => {
 };
 
 const onPrevious = () => {
+  stopAudio();
   emit('previous');
 };
 
 const onNext = () => {
+  stopAudio();
   emit('next');
 };
 

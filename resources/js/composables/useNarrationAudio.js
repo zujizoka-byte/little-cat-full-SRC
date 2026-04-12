@@ -3,6 +3,7 @@ import { ref } from 'vue';
 export function useNarrationAudio() {
   const isPlaying = ref(false);
   const isLoading = ref(false);
+  let currentAudio = null;
 
   const getCachedUrl = narrationId => {
     if (!narrationId) return null;
@@ -14,16 +15,31 @@ export function useNarrationAudio() {
     localStorage.setItem(`narration_${narrationId}`, url);
   };
 
+  const stopAudio = () => {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+      currentAudio = null;
+      isPlaying.value = false;
+    }
+  };
+
   const playAudio = audioUrl => {
+    // Stop any currently playing audio
+    stopAudio();
+
     const audio = new Audio(audioUrl);
+    currentAudio = audio;
     isPlaying.value = true;
 
     audio.onended = () => {
       isPlaying.value = false;
+      currentAudio = null;
     };
 
     audio.onerror = () => {
       isPlaying.value = false;
+      currentAudio = null;
     };
 
     audio.play();
@@ -102,6 +118,7 @@ export function useNarrationAudio() {
     isLoading,
     playNarration,
     playAudio,
+    stopAudio,
     getCachedUrl,
     setCachedUrl,
   };

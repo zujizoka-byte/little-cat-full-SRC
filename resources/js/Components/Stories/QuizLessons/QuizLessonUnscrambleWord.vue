@@ -206,6 +206,7 @@
 <script setup>
 import { ref, watch, computed } from 'vue';
 import { useFireworks } from '@/composables/useFireworks';
+import { useNarrationAudio } from '@/composables/useNarrationAudio';
 import SpeakButton from './SpeakButton.vue';
 
 const props = defineProps({
@@ -228,6 +229,7 @@ const emit = defineEmits(['next', 'previous']);
 const selectedIndices = ref([]);
 const checkAttempt = ref(false);
 const fireworks = useFireworks();
+const { stopAudio } = useNarrationAudio();
 
 const getWordByIndex = index => {
   const items = props.question?.question_data?.scrambled_items ?? [];
@@ -254,10 +256,12 @@ const clearSelection = () => {
 };
 
 const onPrevious = () => {
+  stopAudio();
   emit('previous');
 };
 
 const onNext = () => {
+  stopAudio();
   emit('next');
 };
 
