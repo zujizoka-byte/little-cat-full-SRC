@@ -14,6 +14,23 @@
         :current-rank="reportData.currentRank"
       />
 
+      <div class="mb-6 flex flex-wrap items-center gap-2">
+        <button
+          v-for="segment in segments"
+          :key="segment.value"
+          type="button"
+          class="rounded-full border px-4 py-1.5 text-sm font-medium transition-colors"
+          :class="
+            currentSegmentValue === segment.value
+              ? 'border-blue-500 bg-blue-50 text-blue-700'
+              : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-800'
+          "
+          @click="changeSegment(segment.value)"
+        >
+          {{ segment.label }}
+        </button>
+      </div>
+
       <!-- Quiz list -->
       <div
         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
@@ -140,6 +157,19 @@
           </p>
         </div>
       </div>
+
+      <div v-if="props.quizzes?.links?.length" class="mt-8">
+        <Pagination
+          :links="props.quizzes.links"
+          :pagination="{
+            from: props.quizzes.from,
+            to: props.quizzes.to,
+            total: props.quizzes.total,
+            current_page: props.quizzes.current_page,
+            per_page: props.quizzes.per_page,
+          }"
+        />
+      </div>
     </div>
   </MasterLayout>
 </template>
@@ -149,21 +179,59 @@ import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
+import Pagination from '@/Components/Pagination.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 import QuizResultReport from '@/Components/QuizResultReport.vue';
 
 const props = defineProps({
   auth: Object,
-  quizzes: Array,
+  quizzes: Object,
+  segments: {
+    type: Array,
+    default: () => [],
+  },
+  currentSegment: {
+    type: String,
+    default: 'all',
+  },
   reportData: Object,
 });
 
-// Computed property for filtered quizzes (simplified for demo)
+const currentSegmentValue = computed(() => props.currentSegment || 'all');
+
 const filteredQuizzes = computed(() => {
-  return props.quizzes;
+  return props.quizzes?.data ?? [];
 });
 
+const changeSegment = segment => {
+  if (segment === currentSegmentValue.value) {
+    return;
+  }
+
+  router.get(
+    route('exams.index'),
+    { segment },
+    {
+      preserveState: true,
+      preserveScroll: true,
+      replace: true,
+    }
+  );
+};
+
 const startQuiz = quiz => {
+  if (quiz?.type === 'littlefox') {
+    const lesson = quiz?.lessons?.[0];
+    const courseSlug = lesson?.course?.slug;
+
+    if (courseSlug && lesson?.id) {
+      router.visit(
+        route('stories.quiz', { course: courseSlug, lesson: lesson.id })
+      );
+      return;
+    }
+  }
+
   router.visit(route('quizzes.show', quiz.id));
 };
 </script>

@@ -4,19 +4,65 @@ namespace App\Http\Controllers;
 
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
+use App\Models\Subject;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class ExamController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $quizzes = Quiz::where('is_active', true)
-            ->with(['questions' => function ($query) {
-                $query->inRandomOrder();
-            }, 'topic', 'subject'])
-            ->orderBy('id', 'desc')
-            ->get();
+        $segment = (string) $request->query('segment', 'all');
+        $perPage = (int) $request->query('per_page', 12);
+        $perPage = max(6, min($perPage, 48));
+
+        $quizzesQuery = Quiz::query()
+            ->where('is_active', true)
+            ->with([
+                'topic',
+                'subject',
+                'lessons' => function ($query) {
+                    $query->select(['id', 'quiz_id', 'course_id'])
+                        ->with(['course' => function ($courseQuery) {
+                            $courseQuery->select(['id', 'slug']);
+                        }])
+                        ->orderByRaw('(order_number = 0)')
+                        ->orderBy('order_number')
+                        ->orderBy('created_at')
+                        ->limit(1);
+                },
+            ])
+            ->orderBy('id', 'desc');
+
+        if ($segment !== 'all') {
+            $quizzesQuery->whereHas('subject', function ($query) use ($segment) {
+                $query->where('slug', $segment);
+            });
+        }
+
+        $quizzes = $quizzesQuery
+            ->paginate($perPage)
+            ->withQueryString();
+
+        $segments = Subject::query()
+            ->where('is_draft', false)
+            ->whereHas('quizzes', function ($query) {
+                $query->where('is_active', true);
+            })
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug'])
+            ->map(function (Subject $subject) {
+                return [
+                    'label' => $subject->name,
+                    'value' => $subject->slug,
+                ];
+            })
+            ->prepend([
+                'label' => 'Tất cả',
+                'value' => 'all',
+            ])
+            ->values();
 
         $reportData = null;
         if (Auth::check()) {
@@ -58,6 +104,8 @@ class ExamController extends Controller
                 ] : null,
             ],
             'quizzes' => $quizzes,
+            'segments' => $segments,
+            'currentSegment' => $segment,
             'reportData' => $reportData,
         ]);
     }
