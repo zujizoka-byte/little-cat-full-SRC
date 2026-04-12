@@ -52,30 +52,6 @@
         </button>
 
         <div
-          class="sticky top-16 z-20 flex items-center gap-2 border-b border-gray-200 bg-gray-50/95 px-3 py-2 backdrop-blur-sm lg:hidden"
-        >
-          <button
-            type="button"
-            class="inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 touch-manipulation active:bg-gray-50 mt-2"
-            @click="open"
-          >
-            <svg
-              class="h-5 w-5 shrink-0 text-gray-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M4 6h16M4 12h16M4 18h16"
-              />
-            </svg>
-            <span>Lessons</span>
-          </button>
-        </div>
-        <div
           class="max-w-7xl mx-auto w-full flex-1 px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 md:space-y-10 space-y-5"
         >
           <slot />
@@ -150,6 +126,10 @@ const handleTheaterModeToggle = () => {
   toggleDesktopSidebar();
 };
 
+const handleOpenMobileSidebar = () => {
+  open();
+};
+
 onMounted(() => {
   if (typeof window !== 'undefined') {
     const stored = localStorage.getItem('desktopSidebarOpen');
@@ -161,6 +141,7 @@ onMounted(() => {
       'app:toggle-desktop-sidebar',
       handleTheaterModeToggle
     );
+    window.addEventListener('app:open-mobile-sidebar', handleOpenMobileSidebar);
   }
 });
 
@@ -169,6 +150,10 @@ onBeforeUnmount(() => {
     window.removeEventListener(
       'app:toggle-desktop-sidebar',
       handleTheaterModeToggle
+    );
+    window.removeEventListener(
+      'app:open-mobile-sidebar',
+      handleOpenMobileSidebar
     );
   }
 });

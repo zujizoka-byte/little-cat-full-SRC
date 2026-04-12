@@ -2,6 +2,28 @@
   <div
     class="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pb-0 [&::-webkit-scrollbar]:hidden"
   >
+    <button
+      type="button"
+      class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-gray-200 bg-white text-gray-700 shadow-sm transition-colors hover:bg-gray-50 active:bg-gray-100 sm:hidden"
+      title="Mở danh sách bài học"
+      aria-label="Mở danh sách bài học"
+      @click="openMobileSidebar"
+    >
+      <svg
+        class="h-4 w-4"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        stroke-width="2"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M4 6h16M4 12h16M4 18h16"
+        />
+      </svg>
+    </button>
+
     <Link
       :href="
         route('stories.listening', { course: course.slug, lesson: lesson.id })
@@ -268,4 +290,12 @@ const hasVoiceActingVideo = computed(() => {
 const hasQuiz = computed(() => {
   return props.lesson?.quiz_id !== null && props.lesson?.quiz_id !== undefined;
 });
+
+const openMobileSidebar = () => {
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  window.dispatchEvent(new Event('app:open-mobile-sidebar'));
+};
 </script>
