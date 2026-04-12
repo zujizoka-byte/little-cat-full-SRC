@@ -74,28 +74,6 @@
           <p class="text-gray-500">Chưa có câu hỏi cho bài học này.</p>
         </div>
       </div>
-
-      <div v-if="lesson.name" class="mt-3 px-0 sm:px-0 sm:pt-1">
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-3">
-          <div
-            v-if="levelTagsForCourse(course).length"
-            class="flex shrink-0 flex-wrap items-center gap-1.5"
-          >
-            <span
-              v-for="tag in levelTagsForCourse(course)"
-              :key="tag.id"
-              class="inline-flex items-center rounded-md bg-red-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm ring-1 ring-red-700/30 sm:text-sm"
-            >
-              {{ tag.name }}
-            </span>
-          </div>
-          <h1
-            class="min-w-0 flex-1 text-xl font-semibold leading-snug tracking-tight text-gray-900 sm:text-2xl sm:leading-tight"
-          >
-            {{ lesson.name }}
-          </h1>
-        </div>
-      </div>
     </div>
   </MasterLayout>
 </template>

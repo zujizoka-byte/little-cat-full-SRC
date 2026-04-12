@@ -1,39 +1,13 @@
 <template>
   <div class="p-4 sm:p-8">
-    <QuizLessonStatusBar
-      :current-index="currentIndex"
-      :total-questions="totalQuestions"
-    />
+    <div class="mb-4 font-semibold text-gray-600">
+      Câu {{ currentIndex + 1 }} / {{ totalQuestions }}
+    </div>
 
     <!-- Question Text -->
     <div class="mb-6 text-left">
       <div class="flex items-center gap-2">
-        <button
-          type="button"
-          class="inline-flex items-center justify-center text-sky-600 hover:text-sky-700 transition-colors focus:outline-none"
-          aria-label="Play sentence"
-        >
-          <svg
-            class="h-6 w-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M11 5L6 9H3v6h3l5 4V5z"
-            />
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M15.5 9.5a3.5 3.5 0 010 5"
-            />
-          </svg>
-        </button>
+        <SpeakButton :narrations="question?.narrations ?? []" />
         <span class="text-lg sm:text-xl font-bold text-blue-800">
           {{ question.question_text }}
         </span>
@@ -42,7 +16,6 @@
         {{ question.instruction }}
       </p>
     </div>
-
     <!-- Image Selection Questions -->
     <div class="mb-8 relative">
       <!-- Global Loading Overlay -->
@@ -160,6 +133,10 @@
         crossorigin="anonymous"
         @loadedmetadata="onVideoMetadataLoaded"
       />
+
+      <div data-v-46cf9e6e="" class="text-center text-gray-400">
+        Listen and choose the correct picture
+      </div>
     </div>
 
     <!-- Navigation Buttons -->
@@ -236,8 +213,8 @@
 import { ref, watch, computed, nextTick } from 'vue';
 import { route } from 'ziggy-js';
 import { parseToSeconds } from '@/utils/time.js';
-import QuizLessonStatusBar from '@/Components/Stories/QuizLessons/QuizLessonStatusBar.vue';
 import { useFireworks } from '@/composables/useFireworks';
+import SpeakButton from './SpeakButton.vue';
 
 const props = defineProps({
   question: {
@@ -267,6 +244,13 @@ const hasCelebrated = ref(false);
 const correctIds = computed(() => {
   const ids = props.question?.correct_answer?.correct_ids ?? [];
   return Array.isArray(ids) ? ids : [];
+});
+
+const narrationText = computed(() => {
+  const narrations = props.question?.narrations ?? [];
+  const questionId = props.question?.id;
+  const matched = narrations.find(n => n.pivot?.narratable_id === questionId);
+  return matched?.text ?? narrations[0]?.text ?? '';
 });
 
 const resultState = computed(() => {

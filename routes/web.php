@@ -4,6 +4,8 @@ use App\Http\Controllers\Community\CommunityQuestionController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\HomePageController;
 use App\Http\Controllers\MediaRedirectController;
+use App\Http\Controllers\PollyController;
+use App\Http\Controllers\NarrationController;
 use App\Http\Controllers\StoryController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuizResultController;
@@ -30,7 +32,11 @@ Route::get('/stories/{course:slug}', [StoryController::class, 'show'])->name('st
 Route::get('/media/courses/{course:slug}/image', [MediaRedirectController::class, 'courseImage'])
     ->name('media.course-image');
 
+Route::post('/api/polly/synthesize', [PollyController::class, 'synthesize']);
+
 Route::middleware('auth')->group(function () {
+    Route::patch('/api/narrations/{narration}', [NarrationController::class, 'update']);
+    
     Route::get('/stories/{course:slug}/{lesson:id}', [StoryController::class, 'listening'])->name('stories.listening');
     Route::get('/stories/{course:slug}/{lesson:id}/reading', [StoryController::class, 'reading'])->name('stories.reading');
     Route::get('/stories/{course:slug}/{lesson:id}/voice-acting', [StoryController::class, 'voiceActing'])->name('stories.voice-acting');

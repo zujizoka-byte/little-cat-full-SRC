@@ -280,11 +280,9 @@ class StoryController extends Controller
                     ->orderBy('order_number')
                     ->orderBy('created_at');
             },
-            'lessons.video',
-            'tags',
         ]);
 
-        $lesson->load('quiz.questions');
+        $lesson->load('quiz.questions.narrations');
 
         return Inertia::render('Stories/Quiz', [
             'course' => $course,

@@ -3,6 +3,7 @@
 namespace App\Console\Commands\QuizzeLittlefox;
 
 use App\Models\Lesson;
+use App\Models\Narration;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\VideoStep;
@@ -160,7 +161,7 @@ class SeedQuizImageSelectionCommand extends Command
 
                     shuffle($options);
 
-                    Question::query()->create([
+                    $question = Question::query()->create([
                         'quiz_id' => $quiz->id,
                         'subject_id' => $quiz->subject_id,
                         'grade_level' => $quiz->grade_level,
@@ -179,6 +180,18 @@ class SeedQuizImageSelectionCommand extends Command
                             'correct_ids' => [$correctOptionId],
                         ],
                     ]);
+
+                    $narration = Narration::query()->firstOrCreate(
+                        ['text' => $questionText],
+                        [
+                            'narration_path' => '',
+                            'speech_marks' => [],
+                            'created_by_user_id' => null,
+                            'updated_by_user_id' => null,
+                        ]
+                    );
+
+                    $question->narrations()->syncWithoutDetaching([$narration->id]);
 
                     $createdCount++;
                 }
@@ -403,6 +416,21 @@ class SeedQuizImageSelectionCommand extends Command
         ];
 
         if (in_array($normalized, $noiseWords, true)) {
+            return true;
+        }
+
+        $noisePhrases = [
+            'uh oh',
+            'oh no',
+            'oh my',
+            'oh wow',
+            'uh uh',
+            'mm hmm',
+            'oh oh',
+            'Uh oh! Ouch!'
+        ];
+
+        if (in_array($normalized, $noisePhrases, true)) {
             return true;
         }
 
