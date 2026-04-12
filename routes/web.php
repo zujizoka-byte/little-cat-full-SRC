@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Community\CommunityQuestionController;
 use App\Http\Controllers\ExamController;
+use App\Http\Controllers\GameController;
 use App\Http\Controllers\HomePageController;
 use App\Http\Controllers\MediaRedirectController;
 use App\Http\Controllers\PollyController;
@@ -26,6 +27,8 @@ Route::get('/dashboard', function () {
 })->name('dashboard');
 
 Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
+Route::get('/games', [GameController::class, 'index'])->name('games.index');
+Route::get('/games/{game:slug}', [GameController::class, 'show'])->name('games.show');
 Route::get('/stories', [StoryController::class, 'index'])->name('stories.index');
 Route::get('/stories/{course:slug}', [StoryController::class, 'show'])->name('stories.show');
 

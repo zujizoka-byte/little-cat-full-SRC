@@ -110,7 +110,7 @@
                   </div>
                 </Link>
                 <Link
-                  href="/stories/l1-the-big-green-forest-l1"
+                  href="/games"
                   class="rounded-2xl bg-white/10 border border-white/15 px-4 py-4 hover:bg-white/15 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
                 >
                   <div class="flex items-center gap-4">
@@ -230,7 +230,7 @@
             <div class="flex min-h-0 flex-col lg:col-span-7">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <Link
-                  href="/exams"
+                  href="/games"
                   class="rounded-3xl bg-white border border-gray-200 p-6 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-sky-300"
                 >
                   <div
@@ -262,7 +262,7 @@
                 </Link>
 
                 <Link
-                  href="/exams"
+                  href="/games"
                   class="rounded-3xl bg-white border border-gray-200 p-6 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-emerald-300"
                 >
                   <div
@@ -303,7 +303,7 @@
                 </Link>
 
                 <Link
-                  href="/exams"
+                  href="/games"
                   class="rounded-3xl bg-white border border-gray-200 p-6 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-violet-300"
                 >
                   <div
@@ -339,7 +339,7 @@
                 </Link>
 
                 <Link
-                  href="/exams"
+                  href="/games"
                   class="rounded-3xl bg-white border border-gray-200 p-6 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-amber-300"
                 >
                   <div

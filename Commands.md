@@ -8,7 +8,7 @@ php artisan vietnix:upload:folder "/Users/khoipham/Data/Projects/EnglishTemplate
 
 3. Remove logo
 
- php artisan video:remove-logo --vietnix --prefix="Stories/littlefox/L1/L1 Where Am I （20）" --from=9
+ php artisan video:remove-logo --vietnix --prefix="Stories/littlefox/L2/Magic Marker（73）/" --from=9
 
 4. Convert to shadowing
 
