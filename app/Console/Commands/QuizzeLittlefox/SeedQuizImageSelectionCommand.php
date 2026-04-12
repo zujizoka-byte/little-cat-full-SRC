@@ -166,7 +166,7 @@ class SeedQuizImageSelectionCommand extends Command
                         'subject_id' => $quiz->subject_id,
                         'grade_level' => $quiz->grade_level,
                         'question_type' => 'image_selection',
-                        'question_text' => $questionText,
+                        'question_text' => 'Listen and choose the correct picture',
                         'content_type' => 'text',
                         'level' => 'easy',
                         'points' => 1,
@@ -444,7 +444,6 @@ class SeedQuizImageSelectionCommand extends Command
     private function buildDedupKey(string $content): string
     {
         $key = mb_strtolower($this->normalizeStepContent($content));
-        $key = preg_replace('/[.,!?]+/u', ' ', $key);
         $key = trim((string) preg_replace('/\s+/u', ' ', $key));
 
         return $key;

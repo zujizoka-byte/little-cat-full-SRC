@@ -147,10 +147,8 @@ class SeedQuizUnscrambleWordCommand extends Command
                         continue;
                     }
 
-                    // Remove punctuation from each word to avoid confusion
-                    $words = array_map(function ($word) {
-                        return preg_replace('/[.,!?]+/u', '', trim($word));
-                    }, $words);
+                    // Keep original punctuation from video_steps.content
+                    $words = array_map(static fn ($word) => trim((string) $word), $words);
                     
                     // Filter out empty words (words that became empty after removing punctuation)
                     $words = array_filter($words);
@@ -456,7 +454,6 @@ class SeedQuizUnscrambleWordCommand extends Command
     private function buildDedupKey(string $content): string
     {
         $key = mb_strtolower($this->normalizeStepContent($content));
-        $key = preg_replace('/[.,!?]+/u', ' ', $key);
         $key = trim((string) preg_replace('/\s+/u', ' ', $key));
 
         return $key;

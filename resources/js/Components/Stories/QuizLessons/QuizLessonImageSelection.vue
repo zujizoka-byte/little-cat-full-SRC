@@ -133,10 +133,6 @@
         crossorigin="anonymous"
         @loadedmetadata="onVideoMetadataLoaded"
       />
-
-      <div data-v-46cf9e6e="" class="text-center text-gray-400 text-sm mt-4">
-        Listen and choose the correct picture
-      </div>
     </div>
 
     <!-- Navigation Buttons -->

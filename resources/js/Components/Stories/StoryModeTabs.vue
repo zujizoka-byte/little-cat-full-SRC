@@ -126,6 +126,7 @@
     </Link>
 
     <Link
+      v-if="hasQuiz"
       :href="route('stories.quiz', { course: course.slug, lesson: lesson.id })"
       as="button"
       type="button"
@@ -159,6 +160,37 @@
       </span>
       <span class="hidden whitespace-nowrap sm:inline">Quiz</span>
     </Link>
+
+    <button
+      v-else
+      type="button"
+      aria-label="Quiz"
+      disabled
+      class="shrink-0 rounded-2xl border px-2 py-1 text-xs font-extrabold transition-colors sm:px-2.5 sm:text-sm md:text-base flex items-center justify-center gap-1 sm:gap-1.5 touch-manipulation opacity-50 cursor-not-allowed bg-white text-gray-800 border-gray-200"
+      title="Bài học này chưa có quiz"
+    >
+      <span
+        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-2xl bg-white/20 sm:h-8 sm:w-8"
+      >
+        <svg
+          class="h-3.5 w-3.5 sm:h-4 sm:w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 11h6" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 15h4" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M8 5h8a2 2 0 012 2v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7a2 2 0 012-2z"
+          />
+        </svg>
+      </span>
+      <span class="hidden whitespace-nowrap sm:inline">Quiz</span>
+    </button>
 
     <button
       type="button"
@@ -231,5 +263,9 @@ const props = defineProps({
 const hasVoiceActingVideo = computed(() => {
   const voiceActingFile = props.lesson?.video?.voice_acting_file;
   return typeof voiceActingFile === 'string' && voiceActingFile.trim() !== '';
+});
+
+const hasQuiz = computed(() => {
+  return props.lesson?.quiz_id !== null && props.lesson?.quiz_id !== undefined;
 });
 </script>
