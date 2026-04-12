@@ -82,7 +82,7 @@ export function useNarrationAudio() {
         },
         body: JSON.stringify({
           text,
-          mode: 'word_by_word',
+          mode: 'normal',
           break_ms: 200,
           rate_percent: 80,
         }),

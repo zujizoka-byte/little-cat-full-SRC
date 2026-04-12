@@ -33,7 +33,7 @@
           v-if="selectedIndices.length === 0"
           class="w-full text-center text-gray-400 text-sm py-2 select-none"
         >
-          👆 Nhấn vào các từ bên dưới để xếp câu
+          👆 Tap the words below to make a sentence.
         </div>
 
         <!-- Show plain sentence when correct -->
@@ -86,7 +86,7 @@
             key="hint"
             class="text-xs text-gray-400"
           >
-            Nhấn vào từ đã chọn để bỏ ra
+            Tap the word again to remove it
           </div>
           <div v-else key="empty" class="h-5"></div>
         </Transition>
@@ -121,7 +121,7 @@
       <p
         class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 text-center"
       >
-        Các từ cần sắp xếp
+        Words to arrange
       </p>
       <div class="flex flex-wrap justify-center gap-3">
         <button
