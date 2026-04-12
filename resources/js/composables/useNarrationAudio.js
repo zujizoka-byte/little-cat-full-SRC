@@ -83,8 +83,8 @@ export function useNarrationAudio() {
         body: JSON.stringify({
           text,
           mode: 'word_by_word',
-          break_ms: 260,
-          rate_percent: 72,
+          break_ms: 200,
+          rate_percent: 80,
         }),
       });
 

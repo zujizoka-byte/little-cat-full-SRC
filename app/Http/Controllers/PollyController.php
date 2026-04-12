@@ -26,7 +26,7 @@ class PollyController extends Controller
         $text = $request->input('text');
         $mode = $request->input('mode', 'normal');
         $breakMs = (int) $request->input('break_ms', 200);
-        $ratePercent = (int) $request->input('rate_percent', 75);
+        $ratePercent = (int) $request->input('rate_percent', 80);
 
         // Polly SSML rate should be keyword or percent value like "75%".
         $prosodyRate = $ratePercent . '%';
@@ -65,9 +65,11 @@ class PollyController extends Controller
 
         $audioStream = $result->get('AudioStream')->getContents();
 
-        // Upload to Vietnix S3
+        // Upload to Vietnix S3: local env uses separate folder
+        $appEnv = config('app.env', 'local');
+        $folder = $appEnv === 'local' ? 'local_narrations' : 'narrations';
         $filename = Str::slug(substr($text, 0, 50)) . '_' . Str::random(12) . '.mp3';
-        $s3Path = "narrations/$filename";
+        $s3Path = "$folder/$filename";
         
         Storage::disk('vietnix')->put($s3Path, $audioStream, 'public');
         
