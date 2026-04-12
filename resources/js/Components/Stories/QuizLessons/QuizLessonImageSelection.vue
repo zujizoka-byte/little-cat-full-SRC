@@ -129,7 +129,10 @@
         v-if="videoUrlForQuestion"
         ref="sharedVideoRef"
         :src="videoUrlForQuestion"
-        class="hidden"
+        class="pointer-events-none absolute -left-[9999px] top-0 h-px w-px opacity-0"
+        playsinline
+        muted
+        preload="auto"
         crossorigin="anonymous"
         @loadedmetadata="onVideoMetadataLoaded"
       />
@@ -279,6 +282,8 @@ const onVideoMetadataLoaded = async () => {
   loadedFramesCount.value = 0;
   isLoadingQuestion.value = true;
 
+  await warmupVideoForSafari();
+
   // Wait for canvas elements to be mounted
   await nextTick();
 
@@ -313,38 +318,90 @@ const captureFrame = (optionId, timeStr, callback) => {
 
   // Parse time string to seconds
   const startTime = parseToSeconds(timeStr);
-  const targetTime = startTime + 1.5;
+  const targetTime = Math.max(0, startTime + 1.5);
 
-  // Seek to target time
-  video.currentTime = targetTime;
-
-  // Wait for video to seek
-  const onSeeked = () => {
-    try {
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        callback && callback();
-        video.removeEventListener('seeked', onSeeked);
-        checkIfAllFramesLoaded();
-        return;
-      }
-
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    } catch (error) {
+  // iOS Safari can occasionally return black frames on first seek; retry once nearby.
+  captureFrameAtTime(video, canvas, targetTime)
+    .catch(async () => {
+      await captureFrameAtTime(video, canvas, Math.max(0, targetTime + 0.2));
+    })
+    .catch(error => {
       console.error('Error capturing frame:', error);
+    })
+    .finally(() => {
+      loadedFramesCount.value++;
+      checkIfAllFramesLoaded();
+      callback && callback();
+    });
+};
+
+const warmupVideoForSafari = async () => {
+  const video = sharedVideoRef.value;
+  if (!video) {
+    return;
+  }
+
+  try {
+    video.muted = true;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      await playPromise;
+      video.pause();
     }
-    video.removeEventListener('seeked', onSeeked);
+  } catch {
+    // Ignore autoplay restrictions; metadata/seek flow still works.
+  }
+};
 
-    // Increment loaded frames counter
-    loadedFramesCount.value++;
-    checkIfAllFramesLoaded();
+const seekVideo = (video, targetTime, timeoutMs = 2000) => {
+  return new Promise((resolve, reject) => {
+    let settled = false;
 
-    callback && callback();
-  };
+    const cleanup = () => {
+      video.removeEventListener('seeked', onSeeked);
+      clearTimeout(timeoutId);
+    };
 
-  video.addEventListener('seeked', onSeeked);
+    const onSeeked = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve();
+    };
+
+    const timeoutId = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error('Seek timeout'));
+    }, timeoutMs);
+
+    video.addEventListener('seeked', onSeeked, { once: true });
+
+    if (Math.abs(video.currentTime - targetTime) < 0.02) {
+      window.requestAnimationFrame(() => onSeeked());
+      return;
+    }
+
+    video.currentTime = targetTime;
+  });
+};
+
+const captureFrameAtTime = async (video, canvas, targetTime) => {
+  await seekVideo(video, targetTime);
+
+  if (video.readyState < 2) {
+    throw new Error('Video not ready for frame capture');
+  }
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Canvas context unavailable');
+  }
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 };
 
 const checkIfAllFramesLoaded = () => {
