@@ -80,7 +80,7 @@
                   </div>
                 </Link>
                 <Link
-                  href="/exams"
+                  href="/stories/l1-bat-and-friends-72-l1/01kn4gwees3j09pnps0j17jan1/quiz"
                   class="rounded-2xl bg-white/10 border border-white/15 px-4 py-4 hover:bg-white/15 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
                 >
                   <div class="flex items-center gap-4">
@@ -110,7 +110,7 @@
                   </div>
                 </Link>
                 <Link
-                  href="/exams"
+                  href="/stories/l1-the-big-green-forest-l1"
                   class="rounded-2xl bg-white/10 border border-white/15 px-4 py-4 hover:bg-white/15 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
                 >
                   <div class="flex items-center gap-4">
@@ -145,7 +145,7 @@
                   </div>
                 </Link>
                 <Link
-                  href="/exams"
+                  href="/stories/l1-the-big-green-forest-l1"
                   class="rounded-2xl bg-white/10 border border-white/15 px-4 py-4 hover:bg-white/15 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
                 >
                   <div class="flex items-center gap-4">

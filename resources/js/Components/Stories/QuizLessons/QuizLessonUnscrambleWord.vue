@@ -205,6 +205,7 @@
 
 <script setup>
 import { ref, watch, computed } from 'vue';
+import { useAnswerSound } from '@/composables/useAnswerSound';
 import { useFireworks } from '@/composables/useFireworks';
 import { useNarrationAudio } from '@/composables/useNarrationAudio';
 import SpeakButton from './SpeakButton.vue';
@@ -229,6 +230,7 @@ const emit = defineEmits(['next', 'previous']);
 const selectedIndices = ref([]);
 const checkAttempt = ref(false);
 const fireworks = useFireworks();
+const { playAnswerSound } = useAnswerSound();
 const { stopAudio } = useNarrationAudio();
 
 const getWordByIndex = index => {
@@ -292,6 +294,7 @@ watch(
     const correctOrder = props.question?.correct_answer?.correct_order ?? [];
     if (len === correctOrder.length) {
       checkAttempt.value = true;
+      playAnswerSound(isCorrect.value);
     }
   }
 );

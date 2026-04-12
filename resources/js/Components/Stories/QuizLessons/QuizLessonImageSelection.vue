@@ -210,6 +210,7 @@ import { ref, watch, computed, nextTick } from 'vue';
 import { route } from 'ziggy-js';
 import { parseToSeconds } from '@/utils/time.js';
 import { useFireworks } from '@/composables/useFireworks';
+import { useAnswerSound } from '@/composables/useAnswerSound';
 import { useNarrationAudio } from '@/composables/useNarrationAudio';
 import SpeakButton from './SpeakButton.vue';
 
@@ -236,6 +237,7 @@ const sharedVideoRef = ref(null);
 const isLoadingQuestion = ref(false);
 const loadedFramesCount = ref(0);
 const fireworks = useFireworks();
+const { playAnswerSound } = useAnswerSound();
 const { stopAudio } = useNarrationAudio();
 const hasCelebrated = ref(false);
 
@@ -363,9 +365,14 @@ const onNext = () => {
 };
 
 const selectAnswer = optionId => {
+  if (selectedAnswer.value === optionId) {
+    return;
+  }
+
   selectedAnswer.value = optionId;
 
   const isCorrect = correctIds.value.includes(optionId);
+  playAnswerSound(isCorrect);
 
   if (isCorrect && !hasCelebrated.value) {
     hasCelebrated.value = true;
