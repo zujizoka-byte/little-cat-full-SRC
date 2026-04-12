@@ -281,9 +281,11 @@ class StoryController extends Controller
                     ->orderBy('order_number')
                     ->orderBy('created_at');
             },
+            'lessons.video',
+            'tags',
         ]);
 
-        $lesson->load('quiz');
+        $lesson->load(['video', 'quiz']);
         $quiz = $lesson->quiz;
 
         // Get 5 random unscramble_word questions with narrations
