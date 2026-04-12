@@ -1,58 +1,9 @@
 <template>
   <div
-    v-if="!isPrintMode && problem"
-    class="min-h-screen bg-sky-50 p-4 font-sans text-slate-800 sm:p-8"
+    v-if="problem"
+    class="min-h-screen bg-sky-50 px-4 py-2 font-sans text-slate-800 sm:px-8 sm:py-4"
   >
     <div class="mx-auto flex w-full max-w-2xl flex-col items-center">
-      <header
-        class="mb-8 flex w-full flex-col items-center justify-between gap-4 sm:flex-row"
-      >
-        <div class="flex items-center gap-3">
-          <div
-            class="rounded-2xl border-2 border-sky-200 bg-white p-3 shadow-sm"
-          >
-            <span class="text-2xl">⭐</span>
-          </div>
-          <div>
-            <h1 class="text-2xl font-bold tracking-tight text-sky-900">
-              Toán Tách Gộp
-            </h1>
-            <p class="text-sm font-medium text-sky-600">Bé học vui mỗi ngày!</p>
-          </div>
-        </div>
-
-        <div
-          class="flex items-center gap-4 rounded-full border-2 border-sky-100 bg-white px-6 py-3 shadow-sm"
-        >
-          <div class="flex flex-col items-center">
-            <span
-              class="text-[10px] font-bold uppercase tracking-wider text-slate-400"
-              >Điểm số</span
-            >
-            <span class="text-xl font-black text-sky-600">{{ score }}</span>
-          </div>
-          <div class="h-8 w-px bg-sky-100" />
-          <div class="flex flex-col items-center">
-            <span
-              class="text-[10px] font-bold uppercase tracking-wider text-slate-400"
-              >Chuỗi</span
-            >
-            <span class="text-xl font-black text-orange-500"
-              >{{ streak }} 🔥</span
-            >
-          </div>
-        </div>
-
-        <button
-          type="button"
-          class="rounded-full border-2 border-sky-100 bg-white px-4 py-3 font-bold text-sky-600 shadow-sm transition-colors hover:bg-sky-50"
-          title="In bài tập"
-          @click="generatePrintProblems"
-        >
-          🖨️ In
-        </button>
-      </header>
-
       <div class="mb-8 flex w-full flex-wrap justify-center gap-3">
         <div
           class="flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
@@ -100,6 +51,28 @@
           >
             Gộp Số
           </button>
+        </div>
+
+        <div
+          class="flex items-center gap-4 rounded-full border-2 border-sky-100 bg-white px-5 py-2 shadow-sm"
+        >
+          <div class="flex flex-col items-center">
+            <span
+              class="text-[10px] font-bold uppercase tracking-wider text-slate-400"
+              >Điểm số</span
+            >
+            <span class="text-xl font-black text-sky-600">{{ score }}</span>
+          </div>
+          <div class="h-8 w-px bg-sky-100" />
+          <div class="flex flex-col items-center">
+            <span
+              class="text-[10px] font-bold uppercase tracking-wider text-slate-400"
+              >Lượt chơi</span
+            >
+            <span class="text-xl font-black text-orange-500">{{
+              playCount
+            }}</span>
+          </div>
         </div>
       </div>
 
@@ -305,174 +278,6 @@
           </div>
         </div>
       </Transition>
-
-      <footer
-        class="mt-12 max-w-lg text-center text-sm font-medium text-slate-400"
-      >
-        {{
-          mode === 'decompose'
-            ? 'Bé hãy tìm số còn thiếu để tách số ở trên thành hai số ở dưới nhé!'
-            : 'Bé hãy gộp hai số ở dưới lại để tìm xem số ở trên là bao nhiêu nhé!'
-        }}
-      </footer>
-    </div>
-  </div>
-
-  <div v-else-if="isPrintMode" class="min-h-screen bg-white p-2">
-    <div class="print-container mx-auto">
-      <div class="print-problems grid grid-cols-1 gap-3 md:grid-cols-2">
-        <div
-          v-for="(prob, idx) in printProblems"
-          :key="idx"
-          class="problem-card rounded-xl border border-slate-200 p-2"
-        >
-          <div class="problem-board relative mx-auto h-[250px] w-[250px]">
-            <svg
-              class="pointer-events-none absolute inset-0 z-0 h-full w-full"
-              preserveAspectRatio="none"
-              viewBox="0 0 250 250"
-            >
-              <line
-                x1="125"
-                y1="72"
-                x2="80"
-                y2="200"
-                stroke="#cbd5e1"
-                stroke-linecap="round"
-                stroke-width="4"
-              />
-              <line
-                x1="125"
-                y1="72"
-                x2="170"
-                y2="200"
-                stroke="#cbd5e1"
-                stroke-linecap="round"
-                stroke-width="4"
-              />
-            </svg>
-
-            <div class="absolute left-1/2 top-1 z-20 -translate-x-1/2">
-              <div
-                class="flex h-12 w-12 items-center justify-center rounded-lg border text-xl font-black shadow-sm"
-                :class="
-                  prob.missing === 'total'
-                    ? 'border-yellow-400 bg-yellow-50 text-yellow-600'
-                    : 'border-sky-400 bg-white text-sky-600'
-                "
-              >
-                {{ prob.missing === 'total' ? '?' : prob.total }}
-              </div>
-            </div>
-
-            <div class="absolute left-1/2 top-8 z-10 -translate-x-1/2">
-              <div
-                class="flex h-[88px] w-[152px] items-center justify-center overflow-hidden rounded-xl border border-slate-300 bg-white p-2 shadow-sm"
-              >
-                <div
-                  class="fruit-wrap"
-                  :class="maxWidthClass(prob.total, true)"
-                >
-                  <span
-                    v-for="i in prob.total"
-                    :key="`ptotal-${idx}-${i}`"
-                    class="fruit-item"
-                    :class="[prob.fruit.color, iconClass(prob.total, true)]"
-                    :style="{ animationDelay: (i - 1) * 0.02 + 's' }"
-                  >
-                    {{ prob.fruit.emoji }}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div class="absolute left-[33px] top-[155px] z-10">
-              <div
-                class="flex h-[78px] w-[78px] items-center justify-center overflow-hidden rounded-xl border border-slate-300 bg-white p-2 shadow-sm"
-              >
-                <div
-                  class="fruit-wrap"
-                  :class="maxWidthClass(prob.part1, true)"
-                >
-                  <span
-                    v-for="i in prob.part1"
-                    :key="`pp1-${idx}-${i}`"
-                    class="fruit-item"
-                    :class="[prob.fruit.color, iconClass(prob.part1, true)]"
-                    :style="{ animationDelay: (i - 1) * 0.02 + 's' }"
-                  >
-                    {{ prob.fruit.emoji }}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div class="absolute left-[139px] top-[155px] z-10">
-              <div
-                class="flex h-[78px] w-[78px] items-center justify-center overflow-hidden rounded-xl border border-slate-300 bg-white p-2 shadow-sm"
-              >
-                <div
-                  class="fruit-wrap"
-                  :class="maxWidthClass(prob.part2, true)"
-                >
-                  <span
-                    v-for="i in prob.part2"
-                    :key="`pp2-${idx}-${i}`"
-                    class="fruit-item"
-                    :class="[prob.fruit.color, iconClass(prob.part2, true)]"
-                    :style="{ animationDelay: (i - 1) * 0.02 + 's' }"
-                  >
-                    {{ prob.fruit.emoji }}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div class="absolute left-[49px] top-[216px] z-20">
-              <div
-                class="flex h-10 w-10 items-center justify-center rounded-lg border text-lg font-black shadow-sm"
-                :class="
-                  prob.missing === 'part1'
-                    ? 'border-yellow-400 bg-yellow-50 text-yellow-600'
-                    : 'border-orange-400 bg-white text-orange-600'
-                "
-              >
-                {{ prob.missing === 'part1' ? '?' : prob.part1 }}
-              </div>
-            </div>
-
-            <div class="absolute left-[155px] top-[216px] z-20">
-              <div
-                class="flex h-10 w-10 items-center justify-center rounded-lg border text-lg font-black shadow-sm"
-                :class="
-                  prob.missing === 'part2'
-                    ? 'border-yellow-400 bg-yellow-50 text-yellow-600'
-                    : 'border-green-400 bg-white text-green-600'
-                "
-              >
-                {{ prob.missing === 'part2' ? '?' : prob.part2 }}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="fixed bottom-4 right-4 flex gap-2">
-      <button
-        type="button"
-        class="rounded-lg bg-blue-500 px-6 py-3 font-bold text-white shadow-lg transition-colors hover:bg-blue-600"
-        @click="onPrint"
-      >
-        🖨️ In
-      </button>
-      <button
-        type="button"
-        class="rounded-lg bg-slate-500 px-6 py-3 font-bold text-white shadow-lg transition-colors hover:bg-slate-600"
-        @click="isPrintMode = false"
-      >
-        Quay lại
-      </button>
     </div>
   </div>
 </template>
@@ -509,10 +314,9 @@ const problem = ref(null);
 const userInput = ref('');
 const feedback = ref(null);
 const score = ref(0);
-const streak = ref(0);
+const playCount = ref(0);
+const numberButtons = ref([]);
 const fruitType = ref(fruits[0]);
-const isPrintMode = ref(false);
-const printProblems = ref([]);
 const problemAreaRef = ref(null);
 const part1BoxRef = ref(null);
 const part2BoxRef = ref(null);
@@ -522,12 +326,35 @@ let resizeObserver = null;
 const fireworks = useFireworks();
 const { playAnswerSound } = useAnswerSound();
 
-const numberButtons = computed(() => {
-  if (difficulty.value === 'easy') {
-    return Array.from({ length: 10 }, (_, i) => i);
+const getCorrectAnswer = p => {
+  if (!p) {
+    return 0;
   }
-  return Array.from({ length: 21 }, (_, i) => i);
-});
+
+  if (p.missing === 'total') {
+    return p.total;
+  }
+  if (p.missing === 'part1') {
+    return p.part1;
+  }
+
+  return p.part2;
+};
+
+const buildNumberButtons = p => {
+  const max =
+    difficulty.value === 'easy' ? 9 : difficulty.value === 'medium' ? 10 : 20;
+
+  const answer = getCorrectAnswer(p);
+  const values = new Set([answer]);
+
+  // Fill up to 10 options while always keeping the correct answer.
+  while (values.size < 10 && values.size < max + 1) {
+    values.add(Math.floor(Math.random() * (max + 1)));
+  }
+
+  numberButtons.value = Array.from(values).sort(() => Math.random() - 0.5);
+};
 
 const iconClass = (count, compact) => {
   if (compact) {
@@ -565,36 +392,7 @@ const generateProblem = () => {
   userInput.value = '';
   feedback.value = null;
   fruitType.value = fruits[Math.floor(Math.random() * fruits.length)];
-};
-
-const generatePrintProblems = () => {
-  const max =
-    difficulty.value === 'easy' ? 5 : difficulty.value === 'medium' ? 10 : 20;
-  const nextProblems = [];
-  const problemSet = new Set();
-  const problemsPerPage = 8;
-
-  while (nextProblems.length < problemsPerPage) {
-    const total = Math.floor(Math.random() * (max - 2)) + 2;
-    const part1 = Math.floor(Math.random() * (total - 1)) + 1;
-    const part2 = total - part1;
-    const missing =
-      mode.value === 'compose'
-        ? 'total'
-        : Math.random() > 0.5
-          ? 'part1'
-          : 'part2';
-
-    const key = `${total}-${part1}-${part2}-${missing}`;
-    if (!problemSet.has(key)) {
-      problemSet.add(key);
-      const fruit = fruits[Math.floor(Math.random() * fruits.length)];
-      nextProblems.push({ total, part1, part2, missing, fruit });
-    }
-  }
-
-  printProblems.value = nextProblems;
-  isPrintMode.value = true;
+  buildNumberButtons(problem.value);
 };
 
 const checkAnswer = () => {
@@ -606,6 +404,8 @@ const checkAnswer = () => {
   if (Number.isNaN(answer)) {
     return;
   }
+
+  playCount.value += 1;
 
   let isCorrect = false;
   if (problem.value.missing === 'total') {
@@ -621,7 +421,6 @@ const checkAnswer = () => {
   if (isCorrect) {
     feedback.value = 'correct';
     score.value += 10;
-    streak.value += 1;
     playAnswerSound(true);
 
     fireworks.burstAt(window.innerWidth / 2, window.innerHeight * 0.6, {
@@ -638,7 +437,6 @@ const checkAnswer = () => {
   }
 
   feedback.value = 'wrong';
-  streak.value = 0;
   playAnswerSound(false);
   setTimeout(() => {
     feedback.value = null;
@@ -686,12 +484,6 @@ const scheduleTriangleUpdate = () => {
   requestAnimationFrame(() => {
     updateTriangleLines();
   });
-};
-
-const onPrint = () => {
-  if (typeof window !== 'undefined') {
-    window.print();
-  }
 };
 
 watch([mode, difficulty], () => {
@@ -768,44 +560,5 @@ onBeforeUnmount(() => {
 .pop-leave-to {
   opacity: 0;
   transform: scale(0.5);
-}
-
-@media print {
-  :global(body) {
-    margin: 0;
-    padding: 0;
-    background: white;
-  }
-
-  .print-container {
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-  }
-
-  .print-problems {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.45rem;
-  }
-
-  .problem-card {
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
-
-  .fixed {
-    display: none !important;
-  }
-
-  @page {
-    size: A4;
-    margin: 0.6cm;
-  }
-}
-
-@page {
-  size: A4;
-  margin: 0.6cm;
 }
 </style>
