@@ -302,10 +302,10 @@ const fruits = [
 ];
 
 const difficulties = [
-  { value: 'easy', label: 'Dễ (5)' },
-  { value: 'medium', label: 'Vừa (10)' },
-  { value: 'hard', label: 'Khó (20)' },
-  { value: 'expert', label: 'Siêu khó (30)' },
+  { value: 'easy', label: 'Dễ' },
+  { value: 'medium', label: 'Vừa' },
+  { value: 'hard', label: 'Khó' },
+  { value: 'expert', label: 'Siêu khó' },
 ];
 
 const mode = ref('decompose');
