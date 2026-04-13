@@ -53,6 +53,28 @@
           </button>
         </div>
 
+        <div class="flex p-1">
+          <label
+            for="hint-toggle"
+            class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2"
+          >
+            <span class="text-sm font-bold text-slate-600">Có gợi ý</span>
+            <input
+              id="hint-toggle"
+              v-model="showHintIcons"
+              type="checkbox"
+              class="peer sr-only"
+            />
+            <span
+              class="relative h-7 w-12 rounded-full bg-slate-300 transition-colors peer-checked:bg-emerald-500"
+            >
+              <span
+                class="absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"
+              />
+            </span>
+          </label>
+        </div>
+
         <div
           class="flex items-center gap-4 rounded-full border-2 border-sky-100 bg-white px-5 py-2 shadow-sm"
         >
@@ -119,13 +141,24 @@
               >
                 <div
                   class="fruit-wrap"
-                  :class="maxWidthClass(problem.total, false)"
+                  :class="
+                    maxWidthClass(
+                      visibleFruitCount('total', problem.total),
+                      false
+                    )
+                  "
                 >
                   <span
-                    v-for="i in problem.total"
+                    v-for="i in visibleFruitCount('total', problem.total)"
                     :key="`total-${i}`"
                     class="fruit-item"
-                    :class="[fruitType.color, iconClass(problem.total, false)]"
+                    :class="[
+                      fruitType.color,
+                      iconClass(
+                        visibleFruitCount('total', problem.total),
+                        false
+                      ),
+                    ]"
                     :style="{ animationDelay: (i - 1) * 0.02 + 's' }"
                   >
                     {{ fruitType.emoji }}
@@ -141,15 +174,23 @@
                 >
                   <div
                     class="fruit-wrap"
-                    :class="maxWidthClass(problem.part1, false)"
+                    :class="
+                      maxWidthClass(
+                        visibleFruitCount('part1', problem.part1),
+                        false
+                      )
+                    "
                   >
                     <span
-                      v-for="i in problem.part1"
+                      v-for="i in visibleFruitCount('part1', problem.part1)"
                       :key="`part1-${i}`"
                       class="fruit-item"
                       :class="[
                         fruitType.color,
-                        iconClass(problem.part1, false),
+                        iconClass(
+                          visibleFruitCount('part1', problem.part1),
+                          false
+                        ),
                       ]"
                       :style="{ animationDelay: (i - 1) * 0.02 + 's' }"
                     >
@@ -182,15 +223,23 @@
                 >
                   <div
                     class="fruit-wrap"
-                    :class="maxWidthClass(problem.part2, false)"
+                    :class="
+                      maxWidthClass(
+                        visibleFruitCount('part2', problem.part2),
+                        false
+                      )
+                    "
                   >
                     <span
-                      v-for="i in problem.part2"
+                      v-for="i in visibleFruitCount('part2', problem.part2)"
                       :key="`part2-${i}`"
                       class="fruit-item"
                       :class="[
                         fruitType.color,
-                        iconClass(problem.part2, false),
+                        iconClass(
+                          visibleFruitCount('part2', problem.part2),
+                          false
+                        ),
                       ]"
                       :style="{ animationDelay: (i - 1) * 0.02 + 's' }"
                     >
@@ -315,6 +364,7 @@ const userInput = ref('');
 const feedback = ref(null);
 const score = ref(0);
 const playCount = ref(0);
+const showHintIcons = ref(true);
 const numberButtons = ref([]);
 const fruitType = ref(fruits[0]);
 const problemAreaRef = ref(null);
@@ -322,9 +372,22 @@ const part1BoxRef = ref(null);
 const part2BoxRef = ref(null);
 const totalBoxRef = ref(null);
 const triangleLines = ref([]);
+const HINT_ICON_STORAGE_KEY = 'addition-subtraction-show-hint-icons';
 let resizeObserver = null;
 const fireworks = useFireworks();
 const { playAnswerSound } = useAnswerSound();
+
+const visibleFruitCount = (target, count) => {
+  if (showHintIcons.value) {
+    return count;
+  }
+
+  if (problem.value?.missing === target) {
+    return 0;
+  }
+
+  return count;
+};
 
 const getCorrectAnswer = p => {
   if (!p) {
@@ -527,6 +590,14 @@ watch([mode, difficulty], () => {
   generateProblem();
 });
 
+watch(showHintIcons, value => {
+  try {
+    localStorage.setItem(HINT_ICON_STORAGE_KEY, value ? 'true' : 'false');
+  } catch (error) {
+    // Ignore localStorage failures and keep in-memory preference.
+  }
+});
+
 watch([problem, userInput], () => {
   nextTick(() => {
     scheduleTriangleUpdate();
@@ -534,6 +605,15 @@ watch([problem, userInput], () => {
 });
 
 onMounted(() => {
+  try {
+    const saved = localStorage.getItem(HINT_ICON_STORAGE_KEY);
+    if (saved !== null) {
+      showHintIcons.value = saved === 'true';
+    }
+  } catch (error) {
+    // Ignore localStorage failures and fallback to default behavior.
+  }
+
   generateProblem();
 
   window.addEventListener('resize', scheduleTriangleUpdate);
