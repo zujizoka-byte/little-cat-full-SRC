@@ -364,10 +364,12 @@ const buildNumberButtons = p => {
 
 const iconClass = (count, compact) => {
   if (compact) {
+    if (count > 20) return 'h-2 w-2 text-xs sm:h-3 sm:w-3';
     return count > 10
       ? 'h-3 w-3 text-sm sm:h-4 sm:w-4'
       : 'h-4 w-4 text-base sm:h-5 sm:w-5';
   }
+  if (count > 20) return 'h-4 w-4 text-lg sm:h-5 sm:w-5';
   return count > 10
     ? 'h-5 w-5 text-xl sm:h-6 sm:w-6'
     : 'h-6 w-6 text-2xl sm:h-8 sm:w-8';
@@ -375,8 +377,10 @@ const iconClass = (count, compact) => {
 
 const maxWidthClass = (count, compact) => {
   if (compact) {
+    if (count > 20) return 'max-w-[100px]';
     return count > 10 ? 'max-w-[88px]' : 'max-w-[76px]';
   }
+  if (count > 20) return 'max-w-[280px]';
   return count > 10 ? 'max-w-[200px]' : 'max-w-[150px]';
 };
 
@@ -504,6 +508,19 @@ const scheduleTriangleUpdate = () => {
   requestAnimationFrame(() => {
     updateTriangleLines();
   });
+
+  // Gọi lại sau layout hoàn toàn ổn định
+  setTimeout(() => {
+    requestAnimationFrame(() => {
+      updateTriangleLines();
+    });
+  }, 50);
+
+  setTimeout(() => {
+    requestAnimationFrame(() => {
+      updateTriangleLines();
+    });
+  }, 100);
 };
 
 watch([mode, difficulty], () => {
