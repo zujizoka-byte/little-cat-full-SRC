@@ -305,6 +305,7 @@ const difficulties = [
   { value: 'easy', label: 'Dễ (5)' },
   { value: 'medium', label: 'Vừa (10)' },
   { value: 'hard', label: 'Khó (20)' },
+  { value: 'expert', label: 'Siêu khó (30)' },
 ];
 
 const mode = ref('decompose');
@@ -342,7 +343,13 @@ const getCorrectAnswer = p => {
 
 const buildNumberButtons = p => {
   const max =
-    difficulty.value === 'easy' ? 9 : difficulty.value === 'medium' ? 10 : 20;
+    difficulty.value === 'easy'
+      ? 9
+      : difficulty.value === 'medium'
+        ? 10
+        : difficulty.value === 'hard'
+          ? 20
+          : 40;
 
   const answer = getCorrectAnswer(p);
   const values = new Set([answer]);
@@ -374,9 +381,23 @@ const maxWidthClass = (count, compact) => {
 };
 
 const generateProblem = () => {
-  const max =
-    difficulty.value === 'easy' ? 5 : difficulty.value === 'medium' ? 10 : 20;
-  const total = Math.floor(Math.random() * (max - 2)) + 2;
+  let min, max;
+
+  if (difficulty.value === 'easy') {
+    min = 2;
+    max = 5;
+  } else if (difficulty.value === 'medium') {
+    min = 5;
+    max = 10;
+  } else if (difficulty.value === 'hard') {
+    min = 10;
+    max = 20;
+  } else {
+    min = 20;
+    max = 40;
+  }
+
+  const total = Math.floor(Math.random() * (max - min + 1)) + min;
   const part1 = Math.floor(Math.random() * (total - 1)) + 1;
   const part2 = total - part1;
 
