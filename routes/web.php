@@ -28,7 +28,7 @@ Route::get('/dashboard', function () {
 
 Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
 Route::get('/games', [GameController::class, 'index'])->name('games.index');
-Route::get('/games/{game:slug}', [GameController::class, 'show'])->name('games.show');
+Route::get('/games/{game:slug}', [GameController::class, 'show'])->middleware('auth')->name('games.show');
 Route::get('/stories', [StoryController::class, 'index'])->name('stories.index');
 Route::get('/stories/{course:slug}', [StoryController::class, 'show'])->name('stories.show');
 
