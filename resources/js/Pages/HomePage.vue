@@ -110,7 +110,7 @@
                   </div>
                 </Link>
                 <Link
-                  href="/games"
+                  href="/exams"
                   class="rounded-2xl bg-white/10 border border-white/15 px-4 py-4 hover:bg-white/15 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
                 >
                   <div class="flex items-center gap-4">
@@ -145,7 +145,7 @@
                   </div>
                 </Link>
                 <Link
-                  href="/stories/l1-the-big-green-forest-l1"
+                  href="/games/toan-tach-gop"
                   class="rounded-2xl bg-white/10 border border-white/15 px-4 py-4 hover:bg-white/15 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
                 >
                   <div class="flex items-center gap-4">
