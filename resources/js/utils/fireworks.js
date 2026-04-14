@@ -17,6 +17,7 @@ function burst(originX, originY, options = {}) {
       y: originY,
     },
     colors,
+    zIndex: 9999,
   });
 }
 

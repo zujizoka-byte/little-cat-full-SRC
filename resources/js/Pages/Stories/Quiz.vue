@@ -41,10 +41,12 @@
               "
               :key="`image-${currentQuestionIndex}`"
               :question="questions[currentQuestionIndex]"
+              :saved-answer="currentQuestionSavedAnswer"
               :current-index="currentQuestionIndex"
               :total-questions="questions.length"
               @next="goToNextQuestion"
               @previous="goToPreviousQuestion"
+              @answered="onQuestionAnswered"
             />
 
             <!-- Unscramble Word Questions -->
@@ -55,10 +57,12 @@
               "
               :key="`unscramble-${currentQuestionIndex}`"
               :question="questions[currentQuestionIndex]"
+              :saved-answer="currentQuestionSavedAnswer"
               :current-index="currentQuestionIndex"
               :total-questions="questions.length"
               @next="goToNextQuestion"
               @previous="goToPreviousQuestion"
+              @answered="onQuestionAnswered"
             />
 
             <!-- Future: Add other question types here -->
@@ -80,13 +84,15 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import SeoHead from '@/Components/SeoHead.vue';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import StoryLesson from '@/Components/Stories/StoryLesson.vue';
 import StoryModeTabs from '@/Components/Stories/StoryModeTabs.vue';
 import QuizLessonImageSelection from '@/Components/Stories/QuizLessons/QuizLessonImageSelection.vue';
 import QuizLessonUnscrambleWord from '@/Components/Stories/QuizLessons/QuizLessonUnscrambleWord.vue';
+import { useAlert } from '@/composables/useAlert';
+import { useFireworks } from '@/composables/useFireworks';
 
 const props = defineProps({
   course: Object,
@@ -96,10 +102,117 @@ const props = defineProps({
 const page = usePage();
 const activeTab = 'quiz';
 const currentQuestionIndex = ref(0);
+const answerResults = ref({});
+const hasHandledFinalStep = ref(false);
+const { alert, confirm } = useAlert();
+const fireworks = useFireworks();
 
 const questions = computed(() => {
   return props.lesson?.quiz?.questions ?? [];
 });
+
+const getQuestionKey = (question, index) => {
+  return question?.id ?? `index-${index}`;
+};
+
+const currentQuestionSavedAnswer = computed(() => {
+  const question = questions.value[currentQuestionIndex.value];
+  if (!question) {
+    return null;
+  }
+
+  const key = getQuestionKey(question, currentQuestionIndex.value);
+  return answerResults.value[key] ?? null;
+});
+
+const getCorrectCount = () => {
+  return questions.value.filter((question, index) => {
+    const key = getQuestionKey(question, index);
+    return answerResults.value[key]?.isCorrect === true;
+  }).length;
+};
+
+const getScore = () => {
+  if (questions.value.length === 0) {
+    return 0;
+  }
+
+  const correctCount = getCorrectCount();
+
+  return (correctCount / questions.value.length) * 100;
+};
+
+const reloadQuizRoute = () => {
+  router.visit(page.url, {
+    method: 'get',
+    replace: true,
+    preserveState: false,
+    preserveScroll: false,
+  });
+};
+
+const handleFinalStep = async () => {
+  const correctCount = getCorrectCount();
+  const totalQuestions = questions.value.length;
+  const scorePercentage = Math.round(getScore());
+  const isExcellent = scorePercentage >= 90;
+
+  if (isExcellent) {
+    // Celebrate with fireworks for 90% and above
+    fireworks.burstAtCenter({
+      particles: 50,
+      minDistance: 85,
+      maxDistance: 320,
+    });
+    window.setTimeout(() => {
+      fireworks.burstAtCenter({
+        particles: 35,
+        minDistance: 60,
+        maxDistance: 260,
+      });
+    }, 200);
+
+    alert(
+      '🎉 Fantastic Job! 🎉',
+      `You got ${scorePercentage}% correct! You're amazing! Keep it up! 🌟`,
+      'success'
+    );
+  } else {
+    // Encouraging message for under 90%
+    alert(
+      '💪 Great Effort! 💪',
+      `You got ${scorePercentage}% correct! You're doing great! Keep practicing and you'll be perfect! 🚀`,
+      'info'
+    );
+  }
+
+  await confirm(
+    'Save Your Progress?',
+    `Your score: ${correctCount}/${totalQuestions}. We'll use this to track how much you've improved. Let's see your growth! 📈`,
+    'Save',
+    'Maybe Later',
+    isExcellent ? 'success' : 'warning'
+  );
+
+  reloadQuizRoute();
+};
+
+const onQuestionAnswered = async payload => {
+  const question = questions.value[payload.index];
+  const key = getQuestionKey(question, payload.index);
+
+  if (answerResults.value[key]) {
+    return;
+  }
+
+  answerResults.value[key] = payload;
+
+  const isLastQuestion = payload.index === questions.value.length - 1;
+  if (isLastQuestion && !hasHandledFinalStep.value) {
+    hasHandledFinalStep.value = true;
+    await handleFinalStep();
+  }
+};
 
 const goToNextQuestion = () => {
   const targetIndex = currentQuestionIndex.value + 1;
@@ -113,14 +226,6 @@ const goToPreviousQuestion = () => {
   if (targetIndex >= 0) {
     currentQuestionIndex.value = targetIndex;
   }
-};
-
-const levelTagsForCourse = course => {
-  const tags = course?.tags;
-  if (!Array.isArray(tags) || tags.length === 0) {
-    return [];
-  }
-  return tags;
 };
 
 const pageTitle = computed(() => `${props.lesson?.name ?? 'Quiz'} - Stories`);

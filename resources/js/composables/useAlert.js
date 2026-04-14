@@ -7,24 +7,28 @@ export function useAlert() {
    * @param {string} text - The text content of the dialog
    * @param {string} confirmButtonText - Text for confirm button (default: 'Xác nhận')
    * @param {string} cancelButtonText - Text for cancel button (default: 'Hủy')
+   * @param {string} icon - Icon type ('success', 'error', 'warning', 'info', 'question') (default: 'question')
    * @returns {Promise<boolean>} - Returns true if confirmed, false if cancelled
    */
   const confirm = async (
     title,
     text = '',
     confirmButtonText = 'Xác nhận',
-    cancelButtonText = 'Hủy'
+    cancelButtonText = 'Hủy',
+    icon = 'question'
   ) => {
     const result = await Swal.fire({
       title: title,
       text: text,
-      icon: 'question',
+      icon: icon,
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
+      cancelButtonColor: '#9ca3af',
       confirmButtonText: confirmButtonText,
       cancelButtonText: cancelButtonText,
       reverseButtons: true,
+      allowOutsideClick: false,
+      allowEscapeKey: false,
     });
 
     return result.isConfirmed;

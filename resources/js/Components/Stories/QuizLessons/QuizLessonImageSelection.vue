@@ -17,7 +17,7 @@
       </p>
     </div>
     <!-- Image Selection Questions -->
-    <div class="mb-8 relative">
+    <div class="relative">
       <!-- Global Loading Overlay -->
       <div
         v-if="isLoadingQuestion"
@@ -49,16 +49,19 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <button
-          v-for="(option, index) in question.question_data?.options ?? []"
+          v-for="option in question.question_data?.options ?? []"
           :key="option.id"
           @click="selectAnswer(option.id)"
+          :disabled="selectedAnswer !== null"
           class="relative group overflow-hidden rounded-2xl border-2 transition-all duration-200 text-left active:scale-[0.99]"
           :class="
             selectedAnswer === option.id
               ? isCorrectOption(option.id)
                 ? 'border-green-500 ring-4 ring-green-200 shadow-lg shadow-green-100'
                 : 'border-red-500 ring-4 ring-red-200 shadow-lg shadow-red-100'
-              : 'border-gray-200 hover:border-sky-300 hover:shadow-md hover:shadow-sky-100'
+              : selectedAnswer !== null
+                ? 'border-gray-200 opacity-80 cursor-not-allowed'
+                : 'border-gray-200 hover:border-sky-300 hover:shadow-md hover:shadow-sky-100'
           "
         >
           <!-- Video Frame Display -->
@@ -114,7 +117,7 @@
         </button>
       </div>
 
-      <div class="mt-4 min-h-8">
+      <div class="mt-4 flex justify-center">
         <div
           v-if="resultState === 'correct'"
           class="inline-flex items-center gap-2 rounded-xl bg-green-50 border border-green-200 px-3 py-2 text-green-700 font-semibold"
@@ -187,6 +190,14 @@
       </button>
     </div>
 
+    <!-- Tip for saving progress -->
+    <div class="mt-6 px-3 py-2">
+      <p class="text-sm text-gray-500 text-center">
+        💡 Hãy lưu kết quả làm bài để so sánh sự tiến bộ của bạn ở những lần
+        tiếp theo
+      </p>
+    </div>
+
     <!-- Debug Info (remove in production) -->
     <div
       v-if="false"
@@ -206,7 +217,6 @@
 import { ref, watch, computed } from 'vue';
 import { route } from 'ziggy-js';
 import { parseToSeconds } from '@/utils/time.js';
-import { useFireworks } from '@/composables/useFireworks';
 import { useAnswerSound } from '@/composables/useAnswerSound';
 import { useNarrationAudio } from '@/composables/useNarrationAudio';
 import SpeakButton from './SpeakButton.vue';
@@ -215,6 +225,10 @@ const props = defineProps({
   question: {
     type: Object,
     required: true,
+  },
+  savedAnswer: {
+    type: Object,
+    default: null,
   },
   currentIndex: {
     type: Number,
@@ -226,27 +240,18 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['next', 'previous']);
+const emit = defineEmits(['next', 'previous', 'answered']);
 
 const selectedAnswer = ref(null);
 const videoRefs = ref({});
 const isLoadingQuestion = ref(true);
 const loadedVideosCount = ref(0);
-const fireworks = useFireworks();
 const { playAnswerSound } = useAnswerSound();
 const { stopAudio } = useNarrationAudio();
-const hasCelebrated = ref(false);
 
 const correctIds = computed(() => {
   const ids = props.question?.correct_answer?.correct_ids ?? [];
   return Array.isArray(ids) ? ids : [];
-});
-
-const narrationText = computed(() => {
-  const narrations = props.question?.narrations ?? [];
-  const questionId = props.question?.id;
-  const matched = narrations.find(n => n.pivot?.narratable_id === questionId);
-  return matched?.text ?? narrations[0]?.text ?? '';
 });
 
 const resultState = computed(() => {
@@ -293,7 +298,7 @@ const onNext = () => {
 };
 
 const selectAnswer = optionId => {
-  if (selectedAnswer.value === optionId) {
+  if (selectedAnswer.value !== null) {
     return;
   }
 
@@ -302,21 +307,14 @@ const selectAnswer = optionId => {
   const isCorrect = correctIds.value.includes(optionId);
   playAnswerSound(isCorrect);
 
-  if (isCorrect && !hasCelebrated.value) {
-    hasCelebrated.value = true;
-    fireworks.burstAtCenter({
-      particles: 34,
-      minDistance: 65,
-      maxDistance: 260,
-    });
-    window.setTimeout(() => {
-      fireworks.burstAtCenter({
-        particles: 20,
-        minDistance: 40,
-        maxDistance: 200,
-      });
-    }, 160);
-  }
+  emit('answered', {
+    questionId: props.question?.id ?? null,
+    index: props.currentIndex,
+    isCorrect,
+    answerData: {
+      selectedAnswer: optionId,
+    },
+  });
 };
 
 const isCorrectOption = optionId => {
@@ -327,13 +325,21 @@ const isCorrectOption = optionId => {
 watch(
   () => props.currentIndex,
   () => {
-    selectedAnswer.value = null;
+    selectedAnswer.value =
+      props.savedAnswer?.answerData?.selectedAnswer ?? null;
     videoRefs.value = {};
     loadedVideosCount.value = 0;
     isLoadingQuestion.value = true;
-    hasCelebrated.value = false;
   },
   { flush: 'post' }
+);
+
+watch(
+  () => props.savedAnswer,
+  savedAnswer => {
+    selectedAnswer.value = savedAnswer?.answerData?.selectedAnswer ?? null;
+  },
+  { immediate: true }
 );
 
 // If question has no options, skip loading state
