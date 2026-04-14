@@ -6,11 +6,36 @@
 
     <!-- Question Text -->
     <div class="mb-6 text-left">
-      <div class="flex items-center gap-2">
-        <SpeakButton :narrations="question?.narrations ?? []" />
-        <span class="text-lg sm:text-xl font-bold text-blue-800">
-          {{ question.question_text }}
-        </span>
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <SpeakButton :narrations="question?.narrations ?? []" />
+          <span class="text-lg sm:text-xl font-bold text-blue-800 truncate">
+            {{ question.question_text }}
+          </span>
+        </div>
+        <button
+          type="button"
+          @click="reloadQuestionFrames"
+          :disabled="isLoadingQuestion"
+          class="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-500 transition hover:bg-gray-50 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-50"
+          aria-label="Reload video frames"
+          title="Reload video frames"
+        >
+          <svg
+            class="h-4 w-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2.2"
+              d="M20 12a8 8 0 11-2.34-5.66M20 12V6.8m0 5.2h-5.2"
+            />
+          </svg>
+          <span>load lại ảnh</span>
+        </button>
       </div>
       <p v-if="question.instruction" class="text-sm text-gray-600">
         {{ question.instruction }}
@@ -75,7 +100,7 @@
               preload="metadata"
               crossorigin="anonymous"
               @loadedmetadata="onOptionVideoLoaded(option)"
-              @seeked="onOptionVideoSeeked"
+              @seeked="onOptionVideoSeeked(option.id)"
             />
           </div>
 
@@ -164,6 +189,30 @@
       </button>
 
       <button
+        type="button"
+        @click="reloadQuestionFrames"
+        :disabled="isLoadingQuestion"
+        class="inline-flex sm:hidden items-center gap-1 rounded-md border border-gray-200 bg-white px-2 py-1.5 text-xs font-medium text-gray-500 transition hover:bg-gray-50 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-50"
+        aria-label="Reload video frames"
+        title="Reload video frames"
+      >
+        <svg
+          class="h-4 w-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2.2"
+            d="M20 12a8 8 0 11-2.34-5.66M20 12V6.8m0 5.2h-5.2"
+          />
+        </svg>
+        <span>load lại ảnh</span>
+      </button>
+
+      <button
         @click="onNext"
         :disabled="currentIndex === totalQuestions - 1"
         class="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors duration-200"
@@ -245,7 +294,7 @@ const emit = defineEmits(['next', 'previous', 'answered']);
 const selectedAnswer = ref(null);
 const videoRefs = ref({});
 const isLoadingQuestion = ref(true);
-const loadedVideosCount = ref(0);
+const loadedOptionIds = ref({});
 const { playAnswerSound } = useAnswerSound();
 const { stopAudio } = useNarrationAudio();
 
@@ -271,6 +320,12 @@ const setVideoRef = (optionId, el) => {
   if (el) videoRefs.value[optionId] = el;
 };
 
+const resetFrameLoadingState = () => {
+  loadedOptionIds.value = {};
+  const totalOptions = props.question?.question_data?.options?.length ?? 0;
+  isLoadingQuestion.value = totalOptions > 0;
+};
+
 // Called when each option's video metadata is ready — seek to the exact start_time
 const onOptionVideoLoaded = option => {
   const video = videoRefs.value[option.id];
@@ -279,12 +334,45 @@ const onOptionVideoLoaded = option => {
 };
 
 // Called when seek completes — track how many options have their frame ready
-const onOptionVideoSeeked = () => {
-  loadedVideosCount.value++;
+const onOptionVideoSeeked = optionId => {
+  if (loadedOptionIds.value[optionId]) {
+    return;
+  }
+
+  loadedOptionIds.value[optionId] = true;
+  const loadedCount = Object.keys(loadedOptionIds.value).length;
   const totalOptions = props.question?.question_data?.options?.length ?? 0;
-  if (loadedVideosCount.value >= totalOptions && totalOptions > 0) {
+  if (loadedCount >= totalOptions && totalOptions > 0) {
     isLoadingQuestion.value = false;
   }
+};
+
+const reloadQuestionFrames = () => {
+  const options = props.question?.question_data?.options ?? [];
+  if (options.length === 0) {
+    isLoadingQuestion.value = false;
+    return;
+  }
+
+  resetFrameLoadingState();
+
+  options.forEach(option => {
+    const video = videoRefs.value[option.id];
+    if (!video) {
+      return;
+    }
+
+    const seekToStart = () => {
+      const startTime = parseToSeconds(option.start_time);
+      video.currentTime = startTime;
+    };
+
+    if (video.readyState >= 1) {
+      seekToStart();
+    } else {
+      video.load();
+    }
+  });
 };
 
 const onPrevious = () => {
@@ -328,8 +416,7 @@ watch(
     selectedAnswer.value =
       props.savedAnswer?.answerData?.selectedAnswer ?? null;
     videoRefs.value = {};
-    loadedVideosCount.value = 0;
-    isLoadingQuestion.value = true;
+    resetFrameLoadingState();
   },
   { flush: 'post' }
 );
@@ -346,6 +433,7 @@ watch(
 watch(
   () => props.question?.question_data?.options,
   options => {
+    resetFrameLoadingState();
     if (!options || options.length === 0) {
       isLoadingQuestion.value = false;
     }
