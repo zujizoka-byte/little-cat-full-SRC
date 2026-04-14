@@ -118,7 +118,7 @@ class SeedQuizImageSelectionCommand extends Command
                 continue;
             }
 
-            DB::transaction(function () use ($dryRun, $force, $quiz, $validSteps, $questionType, &$summary) {
+            DB::transaction(function () use ($dryRun, $force, $quiz, $steps, $validSteps, $questionType, &$summary) {
                 if ($dryRun) {
                     return;
                 }
@@ -131,7 +131,8 @@ class SeedQuizImageSelectionCommand extends Command
                 $createdCount = 0;
 
                 foreach ($validSteps as $index => $correctStep) {
-                    $distractor = $this->pickDistractorStep($validSteps, $correctStep);
+                    // Use the full original $steps collection to pick distractors
+                    $distractor = $this->pickDistractorStep($steps, $correctStep);
                     if (! $distractor) {
                         continue;
                     }
@@ -144,6 +145,12 @@ class SeedQuizImageSelectionCommand extends Command
                     $correctOptionId = 'step_'.$correctStep->id;
                     $wrongOptionId = 'step_'.$distractor->id;
 
+                    // Calculate midpoint for the distractor to get a better frame
+                    $distractorStart = $this->timeToSeconds($distractor->start_time);
+                    $distractorEnd = $this->timeToSeconds($distractor->end_time);
+                    $midpointSeconds = ($distractorStart + $distractorEnd) / 2;
+                    $midpointTime = $this->secondsToTime($midpointSeconds);
+
                     $options = [
                         [
                             'id' => $correctOptionId,
@@ -154,7 +161,7 @@ class SeedQuizImageSelectionCommand extends Command
                         [
                             'id' => $wrongOptionId,
                             'video_id' => $distractor->video_id,
-                            'start_time' => $distractor->start_time,
+                            'start_time' => $midpointTime, // Using midpoint for distractor
                             'end_time' => $distractor->end_time,
                         ],
                     ];
@@ -451,9 +458,9 @@ class SeedQuizImageSelectionCommand extends Command
 
     private function pickDistractorStep(EloquentCollection $steps, VideoStep $correctStep): ?VideoStep
     {
+        // Now using all steps from the video
         $farCandidates = $steps->filter(function (VideoStep $step) use ($correctStep) {
             return $step->id !== $correctStep->id
-                && $step->start_time !== $correctStep->start_time
                 && abs(((int) $step->step) - ((int) $correctStep->step)) >= 3;
         });
 
@@ -462,10 +469,36 @@ class SeedQuizImageSelectionCommand extends Command
         }
 
         $fallback = $steps->first(function (VideoStep $step) use ($correctStep) {
-            return $step->id !== $correctStep->id
-                && $step->start_time !== $correctStep->start_time;
+            return $step->id !== $correctStep->id;
         });
 
         return $fallback instanceof VideoStep ? $fallback : null;
+    }
+
+    private function timeToSeconds(string $timeStr): float
+    {
+        $parts = explode(':', $timeStr);
+        $seconds = 0.0;
+        if (count($parts) === 3) {
+            $seconds += (int)$parts[0] * 3600;
+            $seconds += (int)$parts[1] * 60;
+            $seconds += (float)$parts[2];
+        } elseif (count($parts) === 2) {
+            $seconds += (int)$parts[0] * 60;
+            $seconds += (float)$parts[1];
+        } else {
+            $seconds = (float)$timeStr;
+        }
+
+        return $seconds;
+    }
+
+    private function secondsToTime(float $seconds): string
+    {
+        $h = floor($seconds / 3600);
+        $m = floor(($seconds - $h * 3600) / 60);
+        $s = $seconds - ($h * 3600 + $m * 60);
+
+        return sprintf('%02d:%02d:%06.3f', $h, $m, $s);
     }
 }
