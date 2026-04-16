@@ -94,24 +94,15 @@
                       for="email"
                       class="block text-sm font-medium text-gray-700 mb-2"
                     >
-                      Email <span class="text-red-500">*</span>
+                      Email
                     </label>
                     <input
                       id="email"
                       v-model="form.email"
                       type="email"
-                      required
-                      :class="[
-                        'w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent',
-                        errors.email
-                          ? 'border-red-500 focus:ring-red-500'
-                          : 'border-gray-300 focus:ring-blue-500',
-                      ]"
-                      placeholder="Nhập email"
+                      disabled
+                      class="w-full px-3 py-2 border border-gray-200 rounded-lg bg-gray-100 text-gray-500 cursor-not-allowed"
                     />
-                    <div v-if="errors.email" class="mt-1 text-sm text-red-600">
-                      {{ errors.email }}
-                    </div>
                   </div>
 
                   <!-- Số điện thoại -->
@@ -120,19 +111,21 @@
                       for="phone"
                       class="block text-sm font-medium text-gray-700 mb-2"
                     >
-                      Số điện thoại <span class="text-red-500">*</span>
+                      Số điện thoại
                     </label>
                     <input
                       id="phone"
                       v-model="form.phone"
                       type="tel"
+                      maxlength="10"
+                      pattern="^0[0-9]{9}$"
                       :class="[
                         'w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent',
                         errors.phone
                           ? 'border-red-500 focus:ring-red-500'
                           : 'border-gray-300 focus:ring-blue-500',
                       ]"
-                      placeholder="Nhập số điện thoại"
+                      placeholder="Nhập số điện thoại (10 số, bắt đầu bằng 0)"
                     />
                     <div v-if="errors.phone" class="mt-1 text-sm text-red-600">
                       {{ errors.phone }}

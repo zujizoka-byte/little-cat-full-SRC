@@ -51,20 +51,51 @@
     </div>
   </Transition>
 
-  <button
+  <div
     v-if="showReopenButton"
-    type="button"
-    class="fixed left-4 z-[80] inline-flex items-center justify-center bg-transparent p-0 transition hover:scale-105 focus:outline-none sm:left-5"
+    class="fixed left-4 z-[80] flex flex-col items-center gap-1 sm:left-5"
     style="bottom: max(1rem, env(safe-area-inset-bottom))"
-    aria-label="Mo lai modal tham gia nhom Zalo"
-    @click="openJoinModal"
   >
-    <img
-      src="/images/thongbao.png"
-      alt="Thong bao"
-      class="h-16 w-16 rounded-xl object-contain sm:h-20 sm:w-20"
-    />
-  </button>
+    <a
+      href="/guides/"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex items-center justify-center rounded-xl bg-sky-500 p-2 shadow transition hover:scale-110"
+      aria-label="Hướng dẫn sử dụng"
+    >
+      <svg
+        class="h-5 w-5 text-white"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="12" cy="12" r="10"></circle>
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M9.09 9a3 3 0 015.82 1c0 2-3 2-3 4"
+        ></path>
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M12 17h.01"
+        ></path>
+      </svg>
+    </a>
+    <button
+      type="button"
+      class="inline-flex items-center justify-center bg-transparent p-0 transition hover:scale-105 focus:outline-none"
+      aria-label="Mo lai modal tham gia nhom Zalo"
+      @click="openJoinModal"
+    >
+      <img
+        src="/images/thongbao.png"
+        alt="Thong bao"
+        class="h-10 w-10 rounded-xl object-contain"
+      />
+    </button>
+  </div>
 </template>
 
 <script setup>

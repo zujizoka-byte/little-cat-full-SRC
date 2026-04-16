@@ -5,6 +5,8 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
+        "docs:build": "cd docs && npm run docs:build",
+        "docs:watch-build": "cd docs && npm run docs:build:watch",
         "lint": "eslint resources/js --ext .vue,.js,.ts",
         "lint:fix": "eslint resources/js --ext .vue,.js,.ts --fix",
         "format": "prettier --write resources/js/**/*.{vue,js,ts}",

@@ -1,20 +1,20 @@
 1. Assign voice-acting file to video
 
-php artisan video:assign-voice-acting --prefix="Stories/littlefox/L1/L1 Bat and Friends 72" --dry-run
+php artisan video:assign-voice-acting --prefix="Stories/littlefox/L2/Magic Marker（73）" --dry-run
 
 2. Upload file remove logo to S3
 
-php artisan vietnix:upload:folder "/Users/khoipham/Data/Projects/EnglishTemplate/storage/app/public/Stories/littlefox/L1/Single Stories （68）" "Stories/littlefox/L1/Single Stories （68）/"
+php artisan vietnix:upload:folder "storage/app/public/Stories/littlefox/L2/Single Stories(67)" "Stories/littlefox/L2/Single Stories(67)/"
 
 3. Remove logo
 
- php artisan video:remove-logo --vietnix --prefix="Stories/littlefox/L2/Magic Marker（73）/" --from=9
+ php artisan video:remove-logo --vietnix --prefix="Stories/littlefox/L2/Single Stories(67)/" --from=9
 
 4. Convert to shadowing
 
  php artisan video:s3-demucs-voice-acting \
   --vietnix \
-  --prefix="Stories/littlefox/L1/L1 Where Am I （20）" \
+  --prefix="storage/app/public/Stories/littlefox/L2/Magic Marker（73）" \
   --disk=vietnix \
   --model=htdemucs \
 

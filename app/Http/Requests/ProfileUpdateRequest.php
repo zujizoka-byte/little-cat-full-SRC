@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
@@ -24,8 +23,7 @@ class ProfileUpdateRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:5', 'max:255', 'regex:/^[a-zA-ZÀ-ỹ\s]+$/u'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($this->user()->id)],
-            'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
+            'phone' => ['nullable', 'string', 'regex:/^0[0-9]{9}$/'],
             'address' => ['nullable', 'string', 'max:255'],
             'province_id' => ['nullable', 'integer', 'exists:provinces,id'],
             'ward_id' => ['nullable', 'integer', 'exists:wards,id'],
@@ -43,11 +41,7 @@ class ProfileUpdateRequest extends FormRequest
             'name.min' => 'Họ và tên phải có ít nhất 5 ký tự.',
             'name.max' => 'Họ và tên không được vượt quá 255 ký tự.',
             'name.regex' => 'Họ và tên không được chứa ký tự đặc biệt.',
-            'email.required' => 'Email là bắt buộc.',
-            'email.email' => 'Email không đúng định dạng.',
-            'email.unique' => 'Email này đã được sử dụng.',
-            'phone.regex' => 'Số điện thoại không đúng định dạng.',
-            'phone.max' => 'Số điện thoại không được vượt quá 20 ký tự.',
+            'phone.regex' => 'Số điện thoại phải có 10 số và bắt đầu bằng số 0.',
             'address.max' => 'Địa chỉ không được vượt quá 255 ký tự.',
             'province_id.exists' => 'Tỉnh/thành phố không tồn tại.',
             'ward_id.exists' => 'Phường/xã không tồn tại.',

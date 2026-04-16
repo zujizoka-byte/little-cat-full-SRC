@@ -56,7 +56,6 @@ class ProfileController extends Controller
 
             // Update user profile
             $user->name = $data['name'];
-            $user->email = $data['email'];
             $user->phone = $data['phone'] ?? null;
             $user->address = $data['address'] ?? null;
             $user->province_id = $data['province_id'] ?? null;
