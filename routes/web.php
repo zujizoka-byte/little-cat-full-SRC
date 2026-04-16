@@ -44,6 +44,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/stories/{course:slug}/{lesson:id}/reading', [StoryController::class, 'reading'])->name('stories.reading');
     Route::get('/stories/{course:slug}/{lesson:id}/voice-acting', [StoryController::class, 'voiceActing'])->name('stories.voice-acting');
     Route::get('/stories/{course:slug}/{lesson:id}/quiz', [StoryController::class, 'quiz'])->name('stories.quiz');
+    Route::put('/stories/{course:slug}/{lesson:id}/history', [StoryController::class, 'updateStoryHistory'])->name('stories.history.update');
     
     Route::get('/media/videos/{video}', [MediaRedirectController::class, 'video'])->name('media.video');
     Route::get('/media/videos/{video}/voice-acting', [MediaRedirectController::class, 'voiceActingVideo'])->name('media.video-voice-acting');

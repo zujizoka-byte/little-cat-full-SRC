@@ -66,6 +66,11 @@ class Course extends Model
         return $this->belongsToMany(Tag::class);
     }
 
+    public function storyHistories(): HasMany
+    {
+        return $this->hasMany(StoryHistory::class);
+    }
+
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class);

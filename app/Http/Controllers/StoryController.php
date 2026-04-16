@@ -6,9 +6,12 @@ use App\Models\Category;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Question;
+use App\Models\StoryHistory;
 use App\Support\VietnixLittlefoxStories;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 
 class StoryController extends Controller
@@ -153,6 +156,8 @@ class StoryController extends Controller
             'tags',
         ]);
 
+        $this->attachStoryHistories($course);
+
         $levelTagSlugs = array_map(
             static fn (int $n) => VietnixLittlefoxStories::levelNumberToTagSlug($n),
             range(1, 5)
@@ -219,6 +224,8 @@ class StoryController extends Controller
             $query->orderBy('step', 'asc');
         }]);
 
+        $this->attachStoryHistories($course, $lesson);
+
         return Inertia::render('Stories/Listening', [
             'course' => $course,
             'lesson' => $lesson,
@@ -243,6 +250,8 @@ class StoryController extends Controller
             $query->orderBy('step', 'asc');
         }]);
 
+        $this->attachStoryHistories($course, $lesson);
+
         return Inertia::render('Stories/Reading', [
             'course' => $course,
             'lesson' => $lesson,
@@ -264,6 +273,8 @@ class StoryController extends Controller
         ]);
 
         $lesson->load('video');
+
+        $this->attachStoryHistories($course, $lesson);
 
         return Inertia::render('Stories/VoiceActing', [
             'course' => $course,
@@ -310,10 +321,103 @@ class StoryController extends Controller
         // Set the questions relation on the quiz
         $quiz->setRelation('questions', $allQuestions);
 
+        $this->attachStoryHistories($course, $lesson);
+
         return Inertia::render('Stories/Quiz', [
             'course' => $course,
             'lesson' => $lesson,
         ]);
+    }
+
+    public function updateStoryHistory(Request $request, Course $course, Lesson $lesson): JsonResponse
+    {
+        abort_unless((string) $lesson->course_id === (string) $course->id, 404);
+
+        $data = $request->validate([
+            'listening' => ['required', 'boolean'],
+            'reading' => ['required', 'boolean'],
+            'quiz' => ['required', 'boolean'],
+            'voice_acting' => ['required', 'boolean'],
+            'is_done' => ['required', 'boolean'],
+        ]);
+
+        $history = StoryHistory::query()->updateOrCreate(
+            [
+                'user_id' => $request->user()->id,
+                'course_id' => $course->id,
+                'lesson_id' => $lesson->id,
+            ],
+            $data
+        );
+
+        return response()->json([
+            'message' => 'Đã lưu tiến độ bài học.',
+            'history' => $this->serializeStoryHistory($history),
+        ]);
+    }
+
+    private function attachStoryHistories(Course $course, ?Lesson $currentLesson = null): void
+    {
+        $userId = Auth::id();
+
+        if ($userId === null) {
+            $this->assignStoryHistoryPayload($course->lessons, collect());
+            if ($currentLesson !== null) {
+                $currentLesson->setAttribute('story_history', null);
+            }
+
+            return;
+        }
+
+        $lessonIds = $course->lessons
+            ->pluck('id')
+            ->when(
+                $currentLesson !== null && !$course->lessons->contains('id', $currentLesson->id),
+                fn (Collection $ids) => $ids->push($currentLesson->id)
+            )
+            ->unique()
+            ->values();
+
+        $histories = StoryHistory::query()
+            ->where('user_id', $userId)
+            ->where('course_id', $course->id)
+            ->whereIn('lesson_id', $lessonIds)
+            ->get()
+            ->keyBy('lesson_id');
+
+        $this->assignStoryHistoryPayload($course->lessons, $histories);
+
+        if ($currentLesson !== null) {
+            $history = $histories->get($currentLesson->id);
+            $currentLesson->setAttribute(
+                'story_history',
+                $history ? $this->serializeStoryHistory($history) : null
+            );
+        }
+    }
+
+    private function assignStoryHistoryPayload(Collection $lessons, Collection $histories): void
+    {
+        foreach ($lessons as $lesson) {
+            $history = $histories->get($lesson->id);
+            $lesson->setAttribute(
+                'story_history',
+                $history ? $this->serializeStoryHistory($history) : null
+            );
+        }
+    }
+
+    private function serializeStoryHistory(StoryHistory $history): array
+    {
+        return [
+            'listening' => (bool) $history->listening,
+            'reading' => (bool) $history->reading,
+            'quiz' => (bool) $history->quiz,
+            'voice_acting' => (bool) $history->voice_acting,
+            'is_done' => (bool) $history->is_done,
+            'started_at' => $history->started_at?->toIso8601String(),
+            'done_at' => $history->done_at?->toIso8601String(),
+        ];
     }
 }
 

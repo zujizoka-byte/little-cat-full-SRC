@@ -78,16 +78,40 @@
           <p class="text-gray-500">Chưa có câu hỏi cho bài học này.</p>
         </div>
       </div>
+      <div v-if="lesson.name" class="mt-3 px-0 sm:px-0 sm:pt-1">
+        <div
+          class="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 sm:gap-x-3"
+        >
+          <h1
+            class="min-w-0 flex-1 text-xl font-semibold leading-snug tracking-tight text-gray-900 sm:text-2xl sm:leading-tight"
+          >
+            {{ lesson.name }}
+          </h1>
+          <LessonProgressCard
+            :course="course"
+            :lesson="displayLesson"
+            activity-key="quiz"
+            activity-label="Quiz"
+            @history-updated="updateLocalStoryHistory"
+          />
+        </div>
+
+        <StoryLearningSummary :course="course" :lesson="displayLesson" />
+      </div>
     </div>
   </MasterLayout>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue';
+import axios from 'axios';
 import { router, usePage } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
 import SeoHead from '@/Components/SeoHead.vue';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import StoryLesson from '@/Components/Stories/StoryLesson.vue';
+import LessonProgressCard from '@/Components/Stories/LessonProgressCard.vue';
+import StoryLearningSummary from '@/Components/Stories/StoryLearningSummary.vue';
 import StoryModeTabs from '@/Components/Stories/StoryModeTabs.vue';
 import QuizLessonImageSelection from '@/Components/Stories/QuizLessons/QuizLessonImageSelection.vue';
 import QuizLessonUnscrambleWord from '@/Components/Stories/QuizLessons/QuizLessonUnscrambleWord.vue';
@@ -104,8 +128,18 @@ const activeTab = 'quiz';
 const currentQuestionIndex = ref(0);
 const answerResults = ref({});
 const hasHandledFinalStep = ref(false);
+const localStoryHistory = ref(props.lesson?.story_history ?? null);
 const { alert, confirm } = useAlert();
 const fireworks = useFireworks();
+
+const displayLesson = computed(() => ({
+  ...props.lesson,
+  story_history: localStoryHistory.value,
+}));
+
+const updateLocalStoryHistory = history => {
+  localStoryHistory.value = history;
+};
 
 const questions = computed(() => {
   return props.lesson?.quiz?.questions ?? [];
@@ -151,6 +185,30 @@ const reloadQuizRoute = () => {
   });
 };
 
+const updateQuizProgress = async () => {
+  const currentHistory = props.lesson?.story_history ?? {};
+  const nextHistory = {
+    listening: Boolean(currentHistory.listening),
+    reading: Boolean(currentHistory.reading),
+    quiz: true,
+    voice_acting: Boolean(currentHistory.voice_acting),
+    is_done: Boolean(currentHistory.is_done),
+  };
+
+  try {
+    const response = await axios.put(
+      route('stories.history.update', {
+        course: props.course.slug,
+        lesson: props.lesson.id,
+      }),
+      nextHistory
+    );
+    localStoryHistory.value = response.data?.history ?? nextHistory;
+  } catch (_err) {
+    // Keeping quiz usable is more important than blocking on progress sync.
+  }
+};
+
 const handleFinalStep = async () => {
   const correctCount = getCorrectCount();
   const totalQuestions = questions.value.length;
@@ -194,6 +252,7 @@ const handleFinalStep = async () => {
     isExcellent ? 'success' : 'warning'
   );
 
+  await updateQuizProgress();
   reloadQuizRoute();
 };
 

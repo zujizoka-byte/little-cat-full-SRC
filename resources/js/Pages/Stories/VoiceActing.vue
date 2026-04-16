@@ -59,25 +59,38 @@
       </div>
 
       <div class="mt-3 px-0 sm:px-0 sm:pt-1">
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-3">
-          <div
-            v-if="levelTagsForCourse(course).length"
-            class="flex shrink-0 flex-wrap items-center gap-1.5"
-          >
-            <span
-              v-for="tag in levelTagsForCourse(course)"
-              :key="tag.id"
-              class="inline-flex items-center rounded-md bg-red-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm ring-1 ring-red-700/30 sm:text-sm"
+        <div
+          class="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 sm:gap-x-3"
+        >
+          <div class="flex items-center gap-x-2 gap-y-2 min-w-0 flex-1">
+            <div
+              v-if="levelTagsForCourse(course).length"
+              class="flex shrink-0 flex-wrap items-center gap-1.5"
             >
-              {{ tag.name }}
-            </span>
+              <span
+                v-for="tag in levelTagsForCourse(course)"
+                :key="tag.id"
+                class="inline-flex items-center rounded-md bg-red-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm ring-1 ring-red-700/30 sm:text-sm"
+              >
+                {{ tag.name }}
+              </span>
+            </div>
+            <h1
+              class="min-w-0 flex-1 text-xl font-semibold leading-snug tracking-tight text-gray-900 sm:text-2xl sm:leading-tight"
+            >
+              {{ lesson.name }}
+            </h1>
           </div>
-          <h1
-            class="min-w-0 flex-1 text-xl font-semibold leading-snug tracking-tight text-gray-900 sm:text-2xl sm:leading-tight"
-          >
-            {{ lesson.name }}
-          </h1>
+          <LessonProgressCard
+            :course="course"
+            :lesson="displayLesson"
+            activity-key="voice_acting"
+            activity-label="Voice Acting"
+            @history-updated="updateLocalStoryHistory"
+          />
         </div>
+
+        <StoryLearningSummary :course="course" :lesson="displayLesson" />
       </div>
     </div>
   </MasterLayout>
@@ -89,6 +102,8 @@ import { usePage } from '@inertiajs/vue3';
 import SeoHead from '@/Components/SeoHead.vue';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import StoryLesson from '@/Components/Stories/StoryLesson.vue';
+import LessonProgressCard from '@/Components/Stories/LessonProgressCard.vue';
+import StoryLearningSummary from '@/Components/Stories/StoryLearningSummary.vue';
 import StoryModeTabs from '@/Components/Stories/StoryModeTabs.vue';
 import StoryVoiceActingStudio from '@/Components/Stories/StoryVoiceActingStudio.vue';
 
@@ -101,6 +116,16 @@ const activeTab = 'voice-acting';
 const studioRef = ref(null);
 const page = usePage();
 const userAvatar = computed(() => page.props.auth?.user?.avatar || '');
+const localStoryHistory = ref(props.lesson?.story_history ?? null);
+
+const displayLesson = computed(() => ({
+  ...props.lesson,
+  story_history: localStoryHistory.value,
+}));
+
+const updateLocalStoryHistory = history => {
+  localStoryHistory.value = history;
+};
 
 const openGuide = () => {
   studioRef.value?.openGuide?.();

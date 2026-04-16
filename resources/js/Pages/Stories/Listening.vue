@@ -81,26 +81,35 @@
               {{ lesson.name }}
             </h1>
           </div>
-          <button
-            @click="showBugReportModal = true"
-            class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg hover:bg-red-50 transition-colors text-red-500 hover:text-red-600"
-            title="Báo cáo lỗi"
-          >
-            <svg
-              class="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+          <div class="flex items-center gap-2">
+            <LessonProgressCard
+              :course="course"
+              :lesson="displayLesson"
+              activity-key="listening"
+              activity-label="Listening"
+              @history-updated="updateLocalStoryHistory"
+            />
+            <button
+              @click="showBugReportModal = true"
+              class="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-600"
+              title="Báo cáo lỗi"
             >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-            <span class="text-sm font-medium">Báo lỗi</span>
-          </button>
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              <span class="text-sm font-medium">Báo lỗi</span>
+            </button>
+          </div>
         </div>
 
         <!-- Các bước luyện tập (Từ VTT) -->
@@ -116,6 +125,8 @@
           @seek-and-play="handleSeekAndPlay"
           @pause="handlePause"
         />
+
+        <StoryLearningSummary :course="course" :lesson="displayLesson" />
       </div>
     </div>
 
@@ -139,6 +150,8 @@ import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 import StoryLesson from '@/Components/Stories/StoryLesson.vue';
+import LessonProgressCard from '@/Components/Stories/LessonProgressCard.vue';
+import StoryLearningSummary from '@/Components/Stories/StoryLearningSummary.vue';
 import StoryModeTabs from '@/Components/Stories/StoryModeTabs.vue';
 import StoryVideoPlayer from '@/Components/Stories/StoryVideoPlayer.vue';
 import StoryVideoSteps from '@/Components/Stories/StoryVideoSteps.vue';
@@ -162,6 +175,7 @@ const props = defineProps({
 });
 
 const showBugReportModal = ref(false);
+const localStoryHistory = ref(props.lesson?.story_history ?? null);
 
 const pageTitle = computed(() =>
   lessonDocumentTitle(props.course, props.lesson)
@@ -169,6 +183,15 @@ const pageTitle = computed(() =>
 const metaDescription = computed(() =>
   lessonMetaDescription(props.course, props.lesson)
 );
+
+const displayLesson = computed(() => ({
+  ...props.lesson,
+  story_history: localStoryHistory.value,
+}));
+
+const updateLocalStoryHistory = history => {
+  localStoryHistory.value = history;
+};
 
 const subtitleVttSrc = computed(() => {
   const raw = props.lesson?.video?.subtitle_vtt;

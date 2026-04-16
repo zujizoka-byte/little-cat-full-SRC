@@ -111,6 +111,8 @@
           </div>
         </div>
 
+        <StoryOverviewSummary :course="course" />
+
         <!-- Danh sách bài: số tăng theo chiều dọc từng cột (1→2→3 cột 1, rồi cột 2...) -->
         <div v-if="lessons.length">
           <div
@@ -144,9 +146,38 @@
                   <path d="M8 5v14l11-7z" />
                 </svg>
               </span>
-              <span class="min-w-0 flex-1 pl-1.5 sm:pl-2">{{
-                lesson.name
-              }}</span>
+              <span class="min-w-0 flex-1 pl-1.5 sm:pl-2">
+                <span class="block">{{ lesson.name }}</span>
+                <span
+                  v-if="lessonProgressSummary(lesson)"
+                  class="mt-1 inline-flex items-center gap-2 text-xs text-gray-500"
+                >
+                  <span
+                    v-if="lesson.story_history?.is_done"
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"
+                    aria-label="Done"
+                    title="Done"
+                  >
+                    <svg
+                      class="h-3 w-3"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M16.704 5.29a1 1 0 010 1.42l-7.2 7.2a1 1 0 01-1.415.005l-3.2-3.15a1 1 0 111.402-1.43l2.492 2.454 6.5-6.5a1 1 0 011.421 0z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                  </span>
+                  <span
+                    class="inline-flex items-center rounded-full bg-sky-100 px-2 py-0.5 font-medium text-sky-700"
+                  >
+                    {{ lessonProgressSummary(lesson) }}
+                  </span>
+                </span>
+              </span>
             </Link>
           </div>
         </div>
@@ -170,6 +201,7 @@ import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import RelatedStoriesByLevel from '@/Components/Stories/RelatedStoriesByLevel.vue';
+import StoryOverviewSummary from '@/Components/Stories/StoryOverviewSummary.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 import {
   courseDocumentTitle,
@@ -234,6 +266,22 @@ function displayLessonNumber(lesson, index) {
     return n;
   }
   return index + 1;
+}
+
+function lessonProgressSummary(lesson) {
+  const history = lesson?.story_history;
+  if (!history) {
+    return '';
+  }
+
+  const count = [
+    history.listening,
+    history.reading,
+    history.quiz,
+    history.voice_acting,
+  ].filter(Boolean).length;
+
+  return `${count}/4 mục`;
 }
 </script>
 

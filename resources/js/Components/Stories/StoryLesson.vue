@@ -101,12 +101,18 @@
         :href="
           route('stories.listening', { course: course.slug, lesson: lesson.id })
         "
-        class="block min-h-[48px] rounded-md border px-3 py-2.5 transition-colors sm:min-h-0 sm:py-2"
+        class="group/lesson block min-h-[48px] rounded-md border px-3 py-2.5 transition-colors sm:min-h-0 sm:py-2"
         @click="stopAndResetAllVideos"
         :class="
           lesson.id === activeLessonId
-            ? 'border-blue-200 bg-blue-50'
-            : 'border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300'
+            ? [
+                'border-blue-200 bg-blue-50',
+                isLessonDone(lesson) ? 'border-b-2 border-b-emerald-500' : '',
+              ]
+            : [
+                'border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300',
+                isLessonDone(lesson) ? 'border-b-2 border-b-emerald-500' : '',
+              ]
         "
       >
         <div class="flex items-center gap-3 min-w-0">
@@ -127,6 +133,88 @@
           >
             {{ lesson.name }}
           </div>
+          <div class="relative ml-auto shrink-0 text-right">
+            <span
+              v-if="lesson.story_history?.is_done"
+              class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition-opacity group-hover/lesson:opacity-0"
+              aria-label="Done"
+              title="Done"
+            >
+              <svg
+                class="h-3.5 w-3.5"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M16.704 5.29a1 1 0 010 1.42l-7.2 7.2a1 1 0 01-1.415.005l-3.2-3.15a1 1 0 111.402-1.43l2.492 2.454 6.5-6.5a1 1 0 011.421 0z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            </span>
+            <span
+              v-else
+              class="inline-flex items-center rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-700 transition-opacity group-hover/lesson:opacity-0"
+            >
+              {{ lessonProgressSummary(lesson) }}
+            </span>
+            <button
+              v-if="lesson.story_history?.is_done"
+              type="button"
+              class="absolute right-0 top-0 inline-flex h-6 w-6 items-center justify-center rounded-full border border-emerald-300 bg-white text-emerald-600 opacity-0 shadow-sm transition-opacity group-hover/lesson:opacity-100 hover:border-red-300 hover:text-red-500"
+              aria-label="Bỏ hoàn thành bài này"
+              title="Bỏ hoàn thành bài này"
+              @click.prevent.stop="setLessonDoneStatus(lesson, false)"
+            >
+              <svg
+                class="h-3.5 w-3.5"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M16.704 5.29a1 1 0 010 1.42l-7.2 7.2a1 1 0 01-1.415.005l-3.2-3.15a1 1 0 111.402-1.43l2.492 2.454 6.5-6.5a1 1 0 011.421 0z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            </button>
+            <button
+              v-else
+              type="button"
+              class="absolute right-0 top-0 inline-flex h-6 w-6 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-500 opacity-0 shadow-sm transition-opacity group-hover/lesson:opacity-100 hover:border-emerald-300 hover:text-emerald-600"
+              aria-label="Hoàn thành bài này"
+              title="Hoàn thành bài này"
+              @click.prevent.stop="setLessonDoneStatus(lesson, true)"
+            >
+              <svg
+                class="h-3.5 w-3.5"
+                viewBox="0 0 20 20"
+                fill="none"
+                aria-hidden="true"
+              >
+                <rect
+                  x="3.5"
+                  y="3.5"
+                  width="13"
+                  height="13"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                />
+              </svg>
+            </button>
+            <span
+              class="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover/lesson:opacity-100"
+            >
+              {{
+                lesson.story_history?.is_done
+                  ? 'Bỏ hoàn thành bài này'
+                  : 'Hoàn thành bài này'
+              }}
+            </span>
+          </div>
         </div>
       </Link>
 
@@ -141,9 +229,11 @@
 </template>
 
 <script setup>
+import axios from 'axios';
 import { nextTick, onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
+import { useAlert } from '@/composables/useAlert';
 import { stopAndResetAllVideos } from '@/composables/useStoryExclusiveVideo';
 import { useStoryVideoAutoNextLesson } from '@/composables/useStoryVideoAutoNextLesson';
 
@@ -160,6 +250,7 @@ const props = defineProps({
 
 const { autoNextLessonEnabled, toggleAutoNextLesson } =
   useStoryVideoAutoNextLesson();
+const { notice, error } = useAlert();
 
 const lessonListScrollEl = ref(null);
 const lessonLinkRefs = new Map();
@@ -193,6 +284,69 @@ function scrollActiveLessonIntoView() {
   );
   const clamped = Math.max(0, Math.min(targetTop, maxScroll));
   container.scrollTo({ top: clamped, behavior: 'smooth' });
+}
+
+function lessonProgressSummary(lesson) {
+  const history = lesson?.story_history;
+  if (!history) {
+    return '0/4';
+  }
+
+  const count = [
+    history.listening,
+    history.reading,
+    history.quiz,
+    history.voice_acting,
+  ].filter(Boolean).length;
+
+  return `${count}/4`;
+}
+
+function isLessonDone(lesson) {
+  const history = lesson?.story_history;
+  if (!history) {
+    return false;
+  }
+
+  return Boolean(history.is_done);
+}
+
+async function setLessonDoneStatus(lesson, isDone) {
+  const history = lesson?.story_history ?? {};
+
+  try {
+    const response = await axios.put(
+      route('stories.history.update', {
+        course: props.course.slug,
+        lesson: lesson.id,
+      }),
+      {
+        listening: Boolean(history.listening),
+        reading: Boolean(history.reading),
+        quiz: Boolean(history.quiz),
+        voice_acting: Boolean(history.voice_acting),
+        is_done: isDone,
+      }
+    );
+
+    lesson.story_history = response.data?.history ?? {
+      listening: Boolean(history.listening),
+      reading: Boolean(history.reading),
+      quiz: Boolean(history.quiz),
+      voice_acting: Boolean(history.voice_acting),
+      is_done: isDone,
+      started_at: history.started_at ?? null,
+      done_at: isDone ? (history.done_at ?? new Date().toISOString()) : null,
+    };
+
+    notice(
+      isDone
+        ? 'Bạn vừa xác nhận hoàn thành bài này.'
+        : 'Bạn vừa xác nhận chưa hoàn thành bài này.'
+    );
+  } catch (_err) {
+    error('Không thể cập nhật tiến độ', 'Vui lòng thử lại.');
+  }
 }
 
 watch(
