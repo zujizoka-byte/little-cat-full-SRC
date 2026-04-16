@@ -392,28 +392,49 @@
                   >Step Details</span
                 >
               </div>
-              <button
-                @click.stop="previewStep(step)"
-                class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all"
-                :class="
-                  isStepSegmentPlaying && activeLineId === step.id
-                    ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
-                    : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700'
-                "
-              >
-                <svg
-                  class="w-3.5 h-3.5"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
+              <div class="flex items-center gap-2">
+                <button
+                  @click.stop="previewStep(step)"
+                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all"
+                  :class="
+                    isStepSegmentPlaying && activeLineId === step.id
+                      ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
+                      : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700'
+                  "
                 >
-                  <path
-                    fill-rule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
-                PREVIEW
-              </button>
+                  <svg
+                    class="w-3.5 h-3.5"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                  PREVIEW
+                </button>
+                <button
+                  @click.stop="removeStep(index)"
+                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 transition-all border border-rose-100 hover:border-rose-200"
+                  title="Remove Step"
+                >
+                  <svg
+                    class="w-3.5 h-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2.5"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                    />
+                  </svg>
+                </button>
+              </div>
             </div>
 
             <div class="flex flex-col gap-4">
@@ -767,6 +788,22 @@ const toggleFullscreen = () => {
 };
 
 // --- Editor Specific Methods ---
+const removeStep = index => {
+  if (confirm('Are you sure you want to remove this step?')) {
+    const deletedId = editableSteps.value[index].id;
+    editableSteps.value.splice(index, 1);
+
+    // Re-index the sequence
+    editableSteps.value.forEach((step, i) => {
+      step.step = i + 1;
+    });
+
+    if (activeLineId.value === deletedId) {
+      activeLineId.value = null;
+    }
+  }
+};
+
 const handleSave = async () => {
   if (isSaving.value) return;
 

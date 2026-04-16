@@ -24,17 +24,24 @@ class VideoStepController extends Controller
         ]);
 
         $stepsData = $request->input('steps');
+        $incomingIds = collect($stepsData)->pluck('id')->filter()->toArray();
         $vttContent = '';
         $vttPath = (string) ($video->getRawOriginal('subtitle_vtt') ?? '');
 
         try {
             DB::beginTransaction();
 
-            // 1. Update Database
-            foreach ($stepsData as $data) {
+            // 1. Delete steps not in the incoming list
+            VideoStep::where('video_id', $video->id)
+                ->whereNotIn('id', $incomingIds)
+                ->delete();
+
+            // 2. Update remaining steps and their order
+            foreach ($stepsData as $index => $data) {
                 VideoStep::where('id', $data['id'])
                     ->where('video_id', $video->id)
                     ->update([
+                        'step' => $index + 1, // Maintain sequential steps
                         'start_time' => $data['start_time'],
                         'end_time' => $data['end_time'],
                         'content' => $data['content'] ?? '',
