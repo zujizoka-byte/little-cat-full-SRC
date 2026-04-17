@@ -76,12 +76,18 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
             'libx264',
             '-preset',
             'veryfast',
+            // "Vừa phải": ổn định chất lượng & tốc độ trên CPU (CRF càng cao càng nhẹ).
+            '-crf',
+            '24',
             '-pix_fmt',
             'yuv420p',
             '-c:a',
             'aac',
             '-b:a',
-            '128k',
+            '96k',
+            // Improve playback UX for downloaded MP4 (moov atom first).
+            '-movflags',
+            '+faststart',
             $absMp4Path,
         ]);
         $process->setTimeout(300);

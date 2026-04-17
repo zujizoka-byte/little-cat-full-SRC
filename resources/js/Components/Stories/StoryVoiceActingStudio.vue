@@ -1,15 +1,17 @@
 <template>
   <div
     ref="studioContainer"
-    class="relative grid min-h-[520px] h-[calc(100vh-12rem)] grid-rows-2 bg-slate-100 md:block md:h-auto md:min-h-0"
     :class="
-      isMobileImmersiveMode
-        ? 'fixed inset-0 z-[90] h-[100dvh] w-screen !min-h-0 overflow-hidden'
-        : ''
+      fullscreenActive
+        ? 'fixed inset-0 z-[90] h-[100dvh] w-screen overflow-hidden bg-black'
+        : isMobileImmersiveMode
+          ? 'fixed inset-0 z-[90] h-[100dvh] w-screen overflow-hidden'
+          : 'relative grid min-h-[520px] h-[calc(100vh-12rem)] grid-rows-2 bg-slate-100 md:block md:h-auto md:min-h-0'
     "
   >
     <section
-      class="relative border-b border-slate-200 bg-black md:border-b-0 md:aspect-video"
+      class="relative border-b border-slate-200 bg-black md:border-b-0"
+      :class="fullscreenActive ? 'h-full' : 'md:aspect-video'"
     >
       <StoryVideoPlayer
         v-if="videoSrc"
@@ -17,6 +19,7 @@
         :autoplay="false"
         :hide-controls="true"
         :disable-click-toggle="true"
+        :use-aspect-ratio="!fullscreenActive"
         :src="videoSrc"
       >
         <track
@@ -40,7 +43,7 @@
             @click="toggleFullscreen"
           >
             <svg
-              v-if="!isFullscreenActive"
+              v-if="!fullscreenActive"
               class="h-5 w-5"
               viewBox="0 0 24 24"
               fill="none"
@@ -475,7 +478,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import axios from 'axios';
 import { route } from 'ziggy-js';
 import avatarDefault from '@/assets/img/avatar-default.png';
@@ -524,6 +527,7 @@ const downloadUrl = ref('');
 const confirmModalOpen = ref(false);
 const pendingRecording = ref(null);
 const pendingMimeType = ref('video/webm');
+const fullscreenActive = ref(false);
 
 const avatarSrc = computed(() => props.userAvatar || avatarDefault);
 const processingTitle = computed(() =>
@@ -608,11 +612,19 @@ const requestPlayerFullscreenIfNeeded = async () => {
   }
 };
 
-const isFullscreenActive = computed(() => {
+const syncFullscreenState = () => {
   if (typeof document === 'undefined') {
-    return false;
+    fullscreenActive.value = false;
+    return;
   }
-  return !!document.fullscreenElement;
+  fullscreenActive.value = !!document.fullscreenElement;
+};
+
+onMounted(() => {
+  syncFullscreenState();
+  if (typeof document !== 'undefined') {
+    document.addEventListener('fullscreenchange', syncFullscreenState);
+  }
 });
 
 const toggleFullscreen = async () => {
@@ -674,8 +686,11 @@ const uploadRecording = async (blob, mimeType) => {
 };
 
 const pollRecordingStatus = async recordingId => {
-  const maxWaitMs = 5 * 60 * 1000; // 5 minutes
+  // Ubuntu CPU 4 cores can be significantly slower than local M1,
+  // plus S3 upload latency. Allow longer wait to avoid false timeouts.
+  const maxWaitMs = 20 * 60 * 1000; // 20 minutes
   const start = Date.now();
+  const sleepMs = 10_000; // 10 seconds
 
   while (Date.now() - start < maxWaitMs) {
     const res = await axios.get(
@@ -697,7 +712,7 @@ const pollRecordingStatus = async recordingId => {
       throw err;
     }
 
-    await new Promise(r => setTimeout(r, 1200));
+    await new Promise(r => setTimeout(r, sleepMs));
   }
 
   throw new Error('Xử lý quá lâu. Vui lòng thử lại.');
@@ -967,6 +982,9 @@ const toggleCamera = async () => {
 };
 
 onBeforeUnmount(() => {
+  if (typeof document !== 'undefined') {
+    document.removeEventListener('fullscreenchange', syncFullscreenState);
+  }
   const videoEl = playerRef.value?.getVideoElement?.();
   if (videoEl && stopOnEndedHandler) {
     videoEl.removeEventListener('ended', stopOnEndedHandler);

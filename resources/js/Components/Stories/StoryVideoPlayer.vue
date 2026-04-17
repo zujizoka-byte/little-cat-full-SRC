@@ -1,6 +1,7 @@
 <template>
   <div
-    class="relative w-full bg-black overflow-hidden aspect-video group"
+    class="relative w-full bg-black overflow-hidden group"
+    :class="useAspectRatio ? 'aspect-video' : 'h-full'"
     ref="playerContainer"
     @mousemove="handleMouseMove"
     @mouseleave="handleMouseLeave"
@@ -328,6 +329,7 @@ const props = defineProps({
   isRepeatEnabled: { type: Boolean, default: false },
   hideControls: { type: Boolean, default: false },
   disableClickToggle: { type: Boolean, default: false },
+  useAspectRatio: { type: Boolean, default: true },
 });
 
 const emit = defineEmits([
