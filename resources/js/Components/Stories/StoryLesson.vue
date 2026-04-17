@@ -44,12 +44,13 @@
             />
           </svg>
         </Link>
-        <p
-          v-if="activeLessonId"
-          class="min-w-0 truncate text-xs font-bold leading-snug text-gray-900 sm:text-sm"
-        >
-          {{ course?.name }}
-        </p>
+        <div v-if="activeLessonId" class="min-w-0 flex-1">
+          <p
+            class="min-w-0 truncate text-xs font-bold leading-snug text-gray-900 sm:text-sm"
+          >
+            {{ course?.name }}
+          </p>
+        </div>
         <p
           v-else
           class="text-xs font-semibold uppercase tracking-wider text-gray-500"
@@ -87,6 +88,27 @@
             "
           />
         </button>
+      </div>
+    </div>
+
+    <div
+      v-if="activeLessonId && storyTotalLessons > 0"
+      class="mb-4"
+      :title="`Tiến độ: ${storyDoneLessons}/${storyTotalLessons} lesson`"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-medium text-gray-500">
+          {{ storyDoneLessons }}/{{ storyTotalLessons }}
+        </span>
+        <span class="text-[11px] font-medium text-gray-500">
+          {{ storyProgressPercent }}%
+        </span>
+      </div>
+      <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-gray-100">
+        <div
+          class="h-full rounded-full bg-emerald-500 transition-[width]"
+          :style="{ width: `${storyProgressPercent}%` }"
+        />
       </div>
     </div>
 
@@ -230,7 +252,7 @@
 
 <script setup>
 import axios from 'axios';
-import { nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import { useAlert } from '@/composables/useAlert';
@@ -251,6 +273,29 @@ const props = defineProps({
 const { autoNextLessonEnabled, toggleAutoNextLesson } =
   useStoryVideoAutoNextLesson();
 const { notice, error } = useAlert();
+
+const storyTotalLessons = computed(() => {
+  const lessons = props.course?.lessons;
+  return Array.isArray(lessons) ? lessons.length : 0;
+});
+
+const storyDoneLessons = computed(() => {
+  const lessons = props.course?.lessons;
+  if (!Array.isArray(lessons)) {
+    return 0;
+  }
+
+  return lessons.filter(lesson => Boolean(lesson?.story_history?.is_done))
+    .length;
+});
+
+const storyProgressPercent = computed(() => {
+  if (storyTotalLessons.value === 0) {
+    return 0;
+  }
+
+  return Math.round((storyDoneLessons.value / storyTotalLessons.value) * 100);
+});
 
 const lessonListScrollEl = ref(null);
 const lessonLinkRefs = new Map();

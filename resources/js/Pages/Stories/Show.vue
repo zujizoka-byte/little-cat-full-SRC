@@ -83,6 +83,22 @@
               >
                 {{ tag.name }}
               </span>
+
+              <span
+                v-if="lessonCount > 0"
+                class="inline-flex items-center rounded-md bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-700 ring-1 ring-sky-100 sm:text-sm"
+                :title="
+                  learnedLessonCount === 0
+                    ? 'Chưa học bài nào'
+                    : `${learnedLessonCount}/${lessonCount} lesson đã học`
+                "
+              >
+                {{
+                  learnedLessonCount === 0
+                    ? 'Chưa học bài nào'
+                    : `${learnedLessonCount}/${lessonCount} đã học`
+                }}
+              </span>
             </div>
             <div
               class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2 justify-start"
@@ -111,8 +127,6 @@
           </div>
         </div>
 
-        <StoryOverviewSummary :course="course" />
-
         <!-- Danh sách bài: số tăng theo chiều dọc từng cột (1→2→3 cột 1, rồi cột 2...) -->
         <div v-if="lessons.length">
           <div
@@ -128,7 +142,7 @@
                   lesson: lesson.id,
                 })
               "
-              class="group/row flex min-h-[44px] items-start bg-white px-3 py-2.5 text-left text-sm leading-snug text-gray-900 transition-colors hover:bg-sky-50/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 sm:px-3.5 sm:py-3 sm:text-[0.9375rem]"
+              class="group/row flex min-h-[44px] items-center bg-white px-3 py-2.5 text-left text-sm leading-snug text-gray-900 transition-colors hover:bg-sky-50/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 sm:px-3.5 sm:py-3 sm:text-[0.9375rem]"
               @click="stopAndResetAllVideos"
             >
               <span class="shrink-0 tabular-nums font-medium text-gray-700">
@@ -147,35 +161,35 @@
                 </svg>
               </span>
               <span class="min-w-0 flex-1 pl-1.5 sm:pl-2">
-                <span class="block">{{ lesson.name }}</span>
+                <span class="block truncate">{{ lesson.name }}</span>
+              </span>
+
+              <span class="ml-2 shrink-0">
                 <span
-                  v-if="lessonProgressSummary(lesson)"
-                  class="mt-1 inline-flex items-center gap-2 text-xs text-gray-500"
+                  v-if="lesson.story_history?.is_done"
+                  class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"
+                  aria-label="Done"
+                  title="Done"
                 >
-                  <span
-                    v-if="lesson.story_history?.is_done"
-                    class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"
-                    aria-label="Done"
-                    title="Done"
+                  <svg
+                    class="h-4 w-4"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    aria-hidden="true"
                   >
-                    <svg
-                      class="h-3 w-3"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path
-                        fill-rule="evenodd"
-                        d="M16.704 5.29a1 1 0 010 1.42l-7.2 7.2a1 1 0 01-1.415.005l-3.2-3.15a1 1 0 111.402-1.43l2.492 2.454 6.5-6.5a1 1 0 011.421 0z"
-                        clip-rule="evenodd"
-                      />
-                    </svg>
-                  </span>
-                  <span
-                    class="inline-flex items-center rounded-full bg-sky-100 px-2 py-0.5 font-medium text-sky-700"
-                  >
-                    {{ lessonProgressSummary(lesson) }}
-                  </span>
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.704 5.29a1 1 0 010 1.42l-7.2 7.2a1 1 0 01-1.415.005l-3.2-3.15a1 1 0 111.402-1.43l2.492 2.454 6.5-6.5a1 1 0 011.421 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                </span>
+                <span
+                  v-else-if="lessonProgressSummary(lesson)"
+                  class="inline-flex items-center rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-700"
+                  :title="lessonProgressSummary(lesson)"
+                >
+                  {{ lessonProgressSummary(lesson) }}
                 </span>
               </span>
             </Link>
@@ -201,7 +215,6 @@ import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import RelatedStoriesByLevel from '@/Components/Stories/RelatedStoriesByLevel.vue';
-import StoryOverviewSummary from '@/Components/Stories/StoryOverviewSummary.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 import {
   courseDocumentTitle,
@@ -228,6 +241,24 @@ const lessons = computed(() => {
 const firstLesson = computed(() => lessons.value[0] ?? null);
 
 const lessonCount = computed(() => lessons.value.length);
+
+const learnedLessonCount = computed(() => {
+  return lessons.value.filter(lesson => {
+    const history = lesson?.story_history;
+    if (!history) {
+      return false;
+    }
+
+    return Boolean(
+      history.started_at ||
+        history.is_done ||
+        history.listening ||
+        history.reading ||
+        history.quiz ||
+        history.voice_acting
+    );
+  }).length;
+});
 
 /**
  * Tags từ Inertia: thường là mảng; đôi khi object (key số) — chuẩn hóa để luôn render được.
@@ -281,7 +312,11 @@ function lessonProgressSummary(lesson) {
     history.voice_acting,
   ].filter(Boolean).length;
 
-  return `${count}/4 mục`;
+  if (count === 0) {
+    return '';
+  }
+
+  return `${count}/4`;
 }
 </script>
 

@@ -55,6 +55,20 @@
         </div>
       </div>
 
+      <!-- Các bước luyện tập (Từ VTT) -->
+      <StoryVideoSteps
+        v-if="
+          activeTab === 'listening' && lesson.video?.video_steps?.length > 0
+        "
+        :video-id="lesson.video.id"
+        :steps="lesson.video.video_steps"
+        :video-src="lesson.video.public_url"
+        :subtitle-src="subtitleVttSrc"
+        :current-time-sec="currentPlayerTimeSec"
+        @seek-and-play="handleSeekAndPlay"
+        @pause="handlePause"
+      />
+
       <div
         v-if="lesson.video?.public_url && lesson.name"
         class="mt-3 px-0 sm:px-0 sm:pt-1"
@@ -111,20 +125,6 @@
             </button>
           </div>
         </div>
-
-        <!-- Các bước luyện tập (Từ VTT) -->
-        <StoryVideoSteps
-          v-if="
-            activeTab === 'listening' && lesson.video?.video_steps?.length > 0
-          "
-          :video-id="lesson.video.id"
-          :steps="lesson.video.video_steps"
-          :video-src="lesson.video.public_url"
-          :subtitle-src="subtitleVttSrc"
-          :current-time-sec="currentPlayerTimeSec"
-          @seek-and-play="handleSeekAndPlay"
-          @pause="handlePause"
-        />
 
         <StoryLearningSummary :course="course" :lesson="displayLesson" />
       </div>

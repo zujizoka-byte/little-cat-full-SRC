@@ -68,13 +68,13 @@
     <!-- View Mode: Button Grid -->
     <div
       v-if="!isEditing"
-      class="rounded-2xl border border-sky-100 bg-gradient-to-r from-white to-sky-50/80 p-3 shadow-sm sm:p-4"
+      class="rounded-2xl border border-sky-100 bg-gradient-to-r from-white to-sky-50/80 p-2.5 shadow-sm sm:p-3"
     >
       <div class="flex flex-wrap items-center gap-2.5">
         <template v-for="step in steps" :key="step.id">
           <button
             @click="playStep(step)"
-            class="relative flex h-8 w-8 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full text-[11px] font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 sm:h-9 sm:w-9 sm:text-xs"
+            class="relative flex h-7 w-7 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full text-[11px] font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 sm:h-8 sm:w-8 sm:text-xs"
             :title="step.content"
             :class="
               activeStepId === step.id
