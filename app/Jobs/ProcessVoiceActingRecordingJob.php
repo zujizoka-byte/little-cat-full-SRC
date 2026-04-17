@@ -83,7 +83,7 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
             $ffmpegArgs[] = $logoPath;
             $ffmpegArgs[] = '-filter_complex';
             // Draw text first, then overlay logo last so logo is the topmost layer.
-            $ffmpegArgs[] = '[0:v]drawtext=text=\''.$watermarkText.'\':x=16:y=120:fontsize=30:fontcolor=white:box=1:boxcolor=black@0.35:boxborderw=10[txt];[1:v]scale=480:-1[logo];[txt][logo]overlay=16:16:format=auto[v]';
+            $ffmpegArgs[] = '[0:v]drawtext=text=\''.$watermarkText.'\':x=16:y=120:fontsize=30:fontcolor=white:box=1:boxcolor=black@0.35:boxborderw=10[txt];[1:v]scale=300:-1[logo];[txt][logo]overlay=16:16:format=auto[v]';
             $ffmpegArgs[] = '-map';
             $ffmpegArgs[] = '[v]';
             $ffmpegArgs[] = '-map';
