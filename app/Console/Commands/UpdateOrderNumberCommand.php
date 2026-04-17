@@ -1,0 +1,199 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\Course;
+use App\Models\Lesson;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+
+class UpdateOrderNumberCommand extends Command
+{
+    protected $signature = 'lessons:update-order-number
+                            {--slug=single-stories-68-l1 : Slug của course cần cập nhật}
+                            {--dry-run : Chỉ in ra thay đổi, không ghi DB}';
+
+    protected $description = 'Cập nhật order_number cho danh sách lesson theo thứ tự đã chốt.';
+
+    /**
+     * @var array<int, string>
+     */
+    private const LESSON_TITLES_BY_ORDER = [
+        1 => 'I See',
+        2 => 'Happy Birthday',
+        3 => 'Greedy Monkey',
+        4 => 'Balloons',
+        5 => 'Rainbow Car',
+        6 => 'Dreams',
+        7 => 'One Cloud, Many Clouds',
+        8 => 'Me Too!',
+        9 => "It's Snowy",
+        10 => 'Christmas Is Coming',
+        11 => "Teddy's Day",
+        12 => 'My Day',
+        13 => 'Snowball',
+        14 => 'Cute!',
+        15 => 'Where Is Kitty?',
+        16 => 'Musical Chairs',
+        17 => 'At School',
+        18 => 'Splat!',
+        19 => 'Pass the Pie Please',
+        20 => 'Look Left, Look Right',
+        21 => 'The Ant',
+        22 => 'Sharing',
+        23 => 'Big and Small',
+        24 => 'Baseball!',
+        25 => 'On the Hill',
+        26 => 'Who Is Working?',
+        27 => 'Float or Sink',
+        28 => 'Things I See',
+        29 => 'The Best',
+        30 => 'New Home',
+        31 => 'Go, Go, Go!',
+        32 => 'I Like Ice Cream',
+        33 => 'Yummy Soup',
+        34 => 'I Can Walk',
+        35 => 'At the Beach',
+        36 => 'At the Zoo',
+        37 => 'My Team',
+        38 => 'Dressing Up',
+        39 => 'Freddy, Fanny, and Felix',
+        40 => 'We Smile',
+        41 => 'Sad, Sadder, Saddest',
+        42 => 'Mr. Shapey',
+        43 => 'Dig a Little Hole',
+        44 => 'Snowman',
+        45 => 'Seasons Are Fun',
+        46 => 'On a Rainy Day',
+        47 => 'Pop the Popcorn!',
+        48 => 'Lift and Look with Maxie',
+        49 => 'What do you see?',
+        50 => 'Dinosaurs',
+        51 => "Grandpa's Farm",
+        52 => 'Costume Party',
+        53 => 'What Is Missing?',
+        54 => 'On the Stage',
+        55 => 'Sledding',
+        56 => 'Surprise, Teacher!',
+        57 => 'Dark Cloud',
+        58 => 'Our Faces',
+        59 => 'This Is My Body',
+        60 => 'My Piggy Bank',
+        61 => 'Ouch!',
+        62 => 'Who Is It?',
+        63 => 'Pick Up a Leaf',
+        64 => 'Merry Christmas!',
+    ];
+
+    public function handle(): int
+    {
+        $slug = (string) $this->option('slug');
+        $dryRun = (bool) $this->option('dry-run');
+
+        $course = Course::query()->where('slug', $slug)->first();
+        if ($course === null) {
+            $this->error("Không tìm thấy course có slug: {$slug}");
+
+            return self::FAILURE;
+        }
+
+        $lessons = Lesson::query()
+            ->where('course_id', $course->id)
+            ->get(['id', 'name', 'order_number']);
+
+        if ($lessons->isEmpty()) {
+            $this->warn("Course {$slug} chưa có lesson nào.");
+
+            return self::SUCCESS;
+        }
+
+        $targetOrderByNormalizedName = [];
+        foreach (self::LESSON_TITLES_BY_ORDER as $orderNumber => $lessonName) {
+            $targetOrderByNormalizedName[$this->normalizeLessonName($lessonName)] = $orderNumber;
+        }
+
+        $updates = [];
+        $unmappedLessons = [];
+        $matchedNormalizedNames = [];
+
+        foreach ($lessons as $lesson) {
+            $normalized = $this->normalizeLessonName((string) $lesson->name);
+            $targetOrder = $targetOrderByNormalizedName[$normalized] ?? null;
+            if ($targetOrder === null) {
+                $unmappedLessons[] = (string) $lesson->name;
+
+                continue;
+            }
+
+            $matchedNormalizedNames[$normalized] = true;
+
+            if ((int) $lesson->order_number === $targetOrder) {
+                continue;
+            }
+
+            $updates[] = [
+                'id' => $lesson->id,
+                'name' => (string) $lesson->name,
+                'from' => (int) $lesson->order_number,
+                'to' => $targetOrder,
+            ];
+        }
+
+        $missingInCourse = [];
+        foreach (self::LESSON_TITLES_BY_ORDER as $orderNumber => $lessonName) {
+            $normalized = $this->normalizeLessonName($lessonName);
+            if (! isset($matchedNormalizedNames[$normalized])) {
+                $missingInCourse[] = "#{$orderNumber} {$lessonName}";
+            }
+        }
+
+        $this->info("Course: {$course->name} ({$course->slug})");
+        $this->line('Tổng lesson trong course: '.$lessons->count());
+        $this->line('Số lesson cần cập nhật: '.count($updates));
+
+        if ($dryRun) {
+            $this->warn('Đang chạy dry-run, chưa ghi DB.');
+        }
+
+        foreach ($updates as $item) {
+            $this->line("- {$item['name']}: {$item['from']} -> {$item['to']}");
+        }
+
+        if (! $dryRun && count($updates) > 0) {
+            DB::transaction(function () use ($updates): void {
+                foreach ($updates as $item) {
+                    Lesson::query()->where('id', $item['id'])->update([
+                        'order_number' => $item['to'],
+                    ]);
+                }
+            });
+
+            $this->info('Đã cập nhật order_number thành công.');
+        }
+
+        if ($unmappedLessons !== []) {
+            $this->warn('Các lesson không map được theo danh sách ảnh:');
+            foreach ($unmappedLessons as $name) {
+                $this->line('- '.$name);
+            }
+        }
+
+        if ($missingInCourse !== []) {
+            $this->warn('Các lesson trong danh sách ảnh chưa tìm thấy trong course:');
+            foreach ($missingInCourse as $name) {
+                $this->line('- '.$name);
+            }
+        }
+
+        return self::SUCCESS;
+    }
+
+    private function normalizeLessonName(string $name): string
+    {
+        $name = mb_strtolower($name, 'UTF-8');
+        $name = preg_replace('/[^\p{L}\p{N}]+/u', ' ', $name) ?? $name;
+        $name = preg_replace('/\s+/u', ' ', trim($name)) ?? trim($name);
+
+        return $name;
+    }
+}
