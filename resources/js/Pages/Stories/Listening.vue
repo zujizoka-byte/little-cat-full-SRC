@@ -57,16 +57,15 @@
 
       <!-- Các bước luyện tập (Từ VTT) -->
       <StoryVideoSteps
-        v-if="
-          activeTab === 'listening' && lesson.video?.video_steps?.length > 0
-        "
+        v-if="activeTab === 'listening' && localVideoSteps.length > 0"
         :video-id="lesson.video.id"
-        :steps="lesson.video.video_steps"
+        :steps="localVideoSteps"
         :video-src="lesson.video.public_url"
         :subtitle-src="subtitleVttSrc"
         :current-time-sec="currentPlayerTimeSec"
         @seek-and-play="handleSeekAndPlay"
         @pause="handlePause"
+        @update:steps="onVideoStepsUpdated"
       />
 
       <div
@@ -144,7 +143,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
@@ -177,6 +176,22 @@ const props = defineProps({
 const showBugReportModal = ref(false);
 const localStoryHistory = ref(props.lesson?.story_history ?? null);
 
+const cloneVideoSteps = raw =>
+  Array.isArray(raw) ? raw.map(s => ({ ...s })) : [];
+
+const localVideoSteps = ref(cloneVideoSteps(props.lesson?.video?.video_steps));
+
+watch(
+  () => props.lesson?.id,
+  () => {
+    localVideoSteps.value = cloneVideoSteps(props.lesson?.video?.video_steps);
+  }
+);
+
+const onVideoStepsUpdated = steps => {
+  localVideoSteps.value = cloneVideoSteps(steps);
+};
+
 const pageTitle = computed(() =>
   lessonDocumentTitle(props.course, props.lesson)
 );
@@ -184,10 +199,23 @@ const metaDescription = computed(() =>
   lessonMetaDescription(props.course, props.lesson)
 );
 
-const displayLesson = computed(() => ({
-  ...props.lesson,
-  story_history: localStoryHistory.value,
-}));
+const displayLesson = computed(() => {
+  const lesson = props.lesson;
+  if (!lesson?.video) {
+    return {
+      ...lesson,
+      story_history: localStoryHistory.value,
+    };
+  }
+  return {
+    ...lesson,
+    story_history: localStoryHistory.value,
+    video: {
+      ...lesson.video,
+      video_steps: localVideoSteps.value,
+    },
+  };
+});
 
 const updateLocalStoryHistory = history => {
   localStoryHistory.value = history;

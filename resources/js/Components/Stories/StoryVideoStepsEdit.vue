@@ -35,55 +35,26 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <!-- Status Notification -->
-        <Transition
-          enter-active-class="transition duration-300 ease-out"
-          enter-from-class="transform translate-y-2 opacity-0"
-          enter-to-class="transform translate-y-0 opacity-100"
-          leave-active-class="transition duration-200 ease-in"
-          leave-from-class="transform translate-y-0 opacity-100"
-          leave-to-class="transform translate-y-2 opacity-0"
+        <button
+          type="button"
+          @click="addStep"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 transition-all"
         >
-          <div
-            v-if="saveMessage"
-            class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold shadow-sm border"
-            :class="
-              saveMessage.type === 'success'
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
-                : 'bg-rose-50 text-rose-700 border-rose-100'
-            "
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
           >
-            <svg
-              v-if="saveMessage.type === 'success'"
-              class="w-3.5 h-3.5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="3"
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
-            <svg
-              v-else
-              class="w-3.5 h-3.5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="3"
-                d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-            {{ saveMessage.text }}
-          </div>
-        </Transition>
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4"
+            />
+          </svg>
+          Add step
+        </button>
 
         <button
           @click="$emit('close')"
@@ -351,7 +322,7 @@
           </div>
           <div v-if="activeLineId" class="text-[10px] font-mono text-sky-400">
             Editing Step #{{
-              editableSteps.find(s => s.id === activeLineId)?.step
+              editableSteps.find(s => stepKey(s) === activeLineId)?.step
             }}
           </div>
         </div>
@@ -364,15 +335,17 @@
         <div class="max-w-3xl mx-auto p-4 lg:p-6 space-y-4 pb-20">
           <div
             v-for="(step, index) in editableSteps"
-            :key="step.id"
-            :id="'editor-step-' + step.id"
+            :key="stepKey(step)"
+            :id="'editor-step-' + stepKey(step)"
             class="group relative flex flex-col gap-4 rounded-2xl border bg-white p-4 transition-all duration-300 hover:shadow-md"
             :class="
-              activeLineId === step.id
-                ? 'border-sky-400 ring-2 ring-sky-100 scale-[1.01]'
-                : 'border-gray-200 hover:border-sky-200'
+              invalidStepIndices.includes(index)
+                ? 'border-red-500 ring-2 ring-red-200'
+                : activeLineId === stepKey(step)
+                  ? 'border-sky-400 ring-2 ring-sky-100 scale-[1.01]'
+                  : 'border-gray-200 hover:border-sky-200'
             "
-            @click="activeLineId = step.id"
+            @click="activeLineId = stepKey(step)"
           >
             <!-- Step Header Line -->
             <div class="flex items-center justify-between">
@@ -380,7 +353,7 @@
                 <div
                   class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition-colors"
                   :class="
-                    activeLineId === step.id
+                    activeLineId === stepKey(step)
                       ? 'bg-sky-500 text-white'
                       : 'bg-gray-100 text-gray-500'
                   "
@@ -394,10 +367,52 @@
               </div>
               <div class="flex items-center gap-2">
                 <button
+                  type="button"
+                  :disabled="index === 0"
+                  @click.stop="moveStep(index, -1)"
+                  class="flex items-center justify-center h-8 w-8 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:pointer-events-none"
+                  title="Move up"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M5 15l7-7 7 7"
+                    />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  :disabled="index === editableSteps.length - 1"
+                  @click.stop="moveStep(index, 1)"
+                  class="flex items-center justify-center h-8 w-8 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:pointer-events-none"
+                  title="Move down"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </button>
+                <button
                   @click.stop="previewStep(step)"
                   class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all"
                   :class="
-                    isStepSegmentPlaying && activeLineId === step.id
+                    isStepSegmentPlaying && activeLineId === stepKey(step)
                       ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
                       : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700'
                   "
@@ -443,7 +458,7 @@
                   <span
                     class="absolute left-3 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase transition-colors"
                     :class="
-                      syncTarget.stepId === step.id &&
+                      syncTarget.stepId === stepKey(step) &&
                       syncTarget.field === 'start_time'
                         ? 'text-emerald-500'
                         : 'text-gray-400'
@@ -453,18 +468,19 @@
                   <input
                     type="text"
                     v-model="step.start_time"
-                    @focus="setSyncTarget(step.id, 'start_time')"
+                    @input="clearInvalidHighlightForStep(index)"
+                    @focus="setSyncTarget(stepKey(step), 'start_time')"
                     class="block w-full rounded-xl border-gray-100 bg-gray-50 pl-14 pr-8 py-2.5 text-sm font-mono font-bold text-slate-700 focus:border-sky-500 focus:ring-0 focus:bg-white transition-all"
                     :class="{
                       'ring-2 ring-emerald-100 border-emerald-400':
-                        syncTarget.stepId === step.id &&
+                        syncTarget.stepId === stepKey(step) &&
                         syncTarget.field === 'start_time',
                     }"
                   />
                   <!-- Syncing Indicator -->
                   <div
                     v-if="
-                      syncTarget.stepId === step.id &&
+                      syncTarget.stepId === stepKey(step) &&
                       syncTarget.field === 'start_time'
                     "
                     class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center"
@@ -493,7 +509,7 @@
                   <span
                     class="absolute left-3 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase transition-colors"
                     :class="
-                      syncTarget.stepId === step.id &&
+                      syncTarget.stepId === stepKey(step) &&
                       syncTarget.field === 'end_time'
                         ? 'text-amber-500'
                         : 'text-gray-400'
@@ -503,18 +519,19 @@
                   <input
                     type="text"
                     v-model="step.end_time"
-                    @focus="setSyncTarget(step.id, 'end_time')"
+                    @input="clearInvalidHighlightForStep(index)"
+                    @focus="setSyncTarget(stepKey(step), 'end_time')"
                     class="block w-full rounded-xl border-gray-100 bg-gray-50 pl-14 pr-8 py-2.5 text-sm font-mono font-bold text-slate-700 focus:border-sky-500 focus:ring-0 focus:bg-white transition-all"
                     :class="{
                       'ring-2 ring-amber-100 border-amber-400':
-                        syncTarget.stepId === step.id &&
+                        syncTarget.stepId === stepKey(step) &&
                         syncTarget.field === 'end_time',
                     }"
                   />
                   <!-- Syncing Indicator -->
                   <div
                     v-if="
-                      syncTarget.stepId === step.id &&
+                      syncTarget.stepId === stepKey(step) &&
                       syncTarget.field === 'end_time'
                     "
                     class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center"
@@ -535,12 +552,12 @@
                   rows="1"
                   class="block w-full min-h-[50px] rounded-xl border-gray-200 bg-white px-4 py-3 text-base font-medium text-gray-800 focus:border-sky-500 focus:ring-0 resize-none overflow-hidden transition-all"
                   placeholder="Insert transcription here..."
-                  @input="handleInput"
+                  @input="e => handleTranscriptionInput(e, index)"
                 ></textarea>
               </div>
             </div>
             <div
-              v-if="activeLineId === step.id"
+              v-if="activeLineId === stepKey(step)"
               class="absolute -left-[2px] top-4 bottom-4 w-1 bg-sky-500 rounded-full"
             ></div>
           </div>
@@ -561,6 +578,7 @@ import {
 } from 'vue';
 import axios from 'axios';
 import { route } from 'ziggy-js';
+import { useAlert } from '@/composables/useAlert';
 import { parseToSeconds } from '@/utils/time.js';
 import { pauseOtherVideos } from '@/composables/useStoryExclusiveVideo';
 
@@ -572,6 +590,16 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['save', 'close']);
+
+const stepKey = step => {
+  if (!step) {
+    return '';
+  }
+  if (step.id != null && step.id !== '') {
+    return String(step.id);
+  }
+  return step._tempId ?? '';
+};
 
 // --- Local Editor State ---
 const editableSteps = ref(JSON.parse(JSON.stringify(props.steps)));
@@ -593,7 +621,9 @@ const isCCEnabled = ref(true);
 const isDragging = ref(false);
 const wasPlayingBeforeDrag = ref(false);
 const isSaving = ref(false);
-const saveMessage = ref(null);
+const { notice, noticeError } = useAlert();
+/** 0-based indices of steps with time conflicts (matches server `invalid_step_indices`). */
+const invalidStepIndices = ref([]);
 const progressContainer = ref(null);
 const syncTarget = ref({ stepId: null, field: null });
 
@@ -653,6 +683,104 @@ const formatSecondsToVtt = seconds => {
   return minsStr + ':' + secsStr + '.' + msStr;
 };
 
+/** Mirror VideoStepController::formatVttTime for conflict checks. */
+const normalizeVttLabelForCompare = raw => {
+  if (raw == null || String(raw).trim() === '') {
+    return '00:00:00.000';
+  }
+  let time = String(raw).trim();
+  if (!time.includes('.')) {
+    time += '.000';
+  } else {
+    const parts = time.split('.');
+    parts[1] = (parts[1] + '000').slice(0, 3).padEnd(3, '0');
+    time = `${parts[0]}.${parts[1]}`;
+  }
+  return time;
+};
+
+/**
+ * Same rules as server analyzeStepTimeConflicts.
+ * @returns {{ ok: boolean, message: string, indices: number[] }}
+ */
+const analyzeStepTimeConflictsLocal = steps => {
+  const messages = [];
+  const invalid = new Set();
+  const n = steps.length;
+  if (n === 0) {
+    return { ok: true, message: '', indices: [] };
+  }
+  const normStarts = steps.map(s => normalizeVttLabelForCompare(s.start_time));
+  const normEnds = steps.map(s => normalizeVttLabelForCompare(s.end_time));
+
+  const byStart = {};
+  normStarts.forEach((ns, i) => {
+    if (!byStart[ns]) byStart[ns] = [];
+    byStart[ns].push(i);
+  });
+  Object.values(byStart).forEach(indices => {
+    if (indices.length > 1) {
+      messages.push(
+        `Không được trùng start_time giữa các step: #${indices.map(x => x + 1).join(', #')}.`
+      );
+      indices.forEach(i => invalid.add(i));
+    }
+  });
+
+  const byEnd = {};
+  normEnds.forEach((ne, i) => {
+    if (!byEnd[ne]) byEnd[ne] = [];
+    byEnd[ne].push(i);
+  });
+  Object.values(byEnd).forEach(indices => {
+    if (indices.length > 1) {
+      messages.push(
+        `Không được trùng end_time giữa các step: #${indices.map(x => x + 1).join(', #')}.`
+      );
+      indices.forEach(i => invalid.add(i));
+    }
+  });
+
+  for (let i = 0; i < n - 1; i++) {
+    if (normEnds[i] === normStarts[i + 1]) {
+      messages.push(
+        `end_time của step #${i + 1} không được trùng start_time của step #${i + 2}.`
+      );
+      invalid.add(i);
+      invalid.add(i + 1);
+    }
+  }
+
+  const indices = [...invalid].sort((a, b) => a - b);
+  return {
+    ok: messages.length === 0,
+    message: messages.join(' '),
+    indices,
+  };
+};
+
+/** Same rules as server analyzeStepBlankContent (trim, reject empty). */
+const analyzeStepBlankContentLocal = steps => {
+  const emptyIndices = [];
+  steps.forEach((s, i) => {
+    if (String(s.content ?? '').trim() === '') {
+      emptyIndices.push(i);
+    }
+  });
+  if (emptyIndices.length === 0) {
+    return { ok: true, message: '', indices: [] };
+  }
+  return {
+    ok: false,
+    message: `Không được để trống nội dung (hoặc chỉ khoảng trắng) các step: #${emptyIndices.map(x => x + 1).join(', #')}.`,
+    indices: emptyIndices,
+  };
+};
+
+const clearInvalidHighlightForStep = index => {
+  invalidStepIndices.value = invalidStepIndices.value.filter(i => i !== index);
+};
+
 const togglePlay = () => {
   if (!videoRef.value) return;
   if (videoRef.value.paused) {
@@ -685,10 +813,14 @@ const handleSeek = clientX => {
   // SMART SYNC: If an input is focused, inject the time
   if (syncTarget.value.stepId !== null) {
     const step = editableSteps.value.find(
-      s => s.id === syncTarget.value.stepId
+      s => stepKey(s) === syncTarget.value.stepId
     );
     if (step) {
       step[syncTarget.value.field] = formatSecondsToVtt(targetTime);
+      const idx = editableSteps.value.indexOf(step);
+      if (idx !== -1) {
+        clearInvalidHighlightForStep(idx);
+      }
     }
   }
 };
@@ -712,7 +844,7 @@ const handleDragging = e => {
   }
 };
 
-const handleDragEnd = e => {
+const handleDragEnd = () => {
   if (isDragging.value) {
     isDragging.value = false;
     if (wasPlayingBeforeDrag.value) {
@@ -788,19 +920,71 @@ const toggleFullscreen = () => {
 };
 
 // --- Editor Specific Methods ---
+const renumberSteps = () => {
+  editableSteps.value.forEach((step, i) => {
+    step.step = i + 1;
+  });
+};
+
+const moveStep = (index, delta) => {
+  const next = index + delta;
+  if (next < 0 || next >= editableSteps.value.length) {
+    return;
+  }
+  const arr = editableSteps.value;
+  const [item] = arr.splice(index, 1);
+  arr.splice(next, 0, item);
+  renumberSteps();
+  invalidStepIndices.value = [];
+
+  const key = stepKey(item);
+  activeLineId.value = key;
+  nextTick(() => {
+    document.getElementById(`editor-step-${key}`)?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+    });
+  });
+};
+
+const addStep = () => {
+  const last = editableSteps.value[editableSteps.value.length - 1];
+  const endSec = last ? parseToSeconds(last.end_time) : 0;
+  const gap = 0.001;
+  const base = last ? endSec + gap : 0;
+  const nextStart = formatSecondsToVtt(base);
+  const nextEnd = formatSecondsToVtt(base + 1);
+  const newStep = {
+    _tempId: `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+    id: null,
+    step: editableSteps.value.length + 1,
+    start_time: nextStart,
+    end_time: nextEnd,
+    content: '',
+  };
+  editableSteps.value.push(newStep);
+
+  const key = stepKey(newStep);
+  activeLineId.value = key;
+  nextTick(() => {
+    document.getElementById(`editor-step-${key}`)?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'end',
+    });
+  });
+};
+
 const removeStep = index => {
   if (confirm('Are you sure you want to remove this step?')) {
-    const deletedId = editableSteps.value[index].id;
+    const deletedKey = stepKey(editableSteps.value[index]);
     editableSteps.value.splice(index, 1);
 
-    // Re-index the sequence
-    editableSteps.value.forEach((step, i) => {
-      step.step = i + 1;
-    });
+    renumberSteps();
 
-    if (activeLineId.value === deletedId) {
+    if (activeLineId.value === deletedKey) {
       activeLineId.value = null;
     }
+    invalidStepIndices.value = [];
   }
 };
 
@@ -808,36 +992,62 @@ const handleSave = async () => {
   if (isSaving.value) return;
 
   isSaving.value = true;
-  saveMessage.value = null;
+  invalidStepIndices.value = [];
+
+  const timeCheck = analyzeStepTimeConflictsLocal(editableSteps.value);
+  const blankCheck = analyzeStepBlankContentLocal(editableSteps.value);
+  if (!timeCheck.ok || !blankCheck.ok) {
+    invalidStepIndices.value = [
+      ...new Set([...timeCheck.indices, ...blankCheck.indices]),
+    ].sort((a, b) => a - b);
+    noticeError(
+      [timeCheck.message, blankCheck.message].filter(Boolean).join(' '),
+      8000
+    );
+    isSaving.value = false;
+    return;
+  }
 
   try {
     const response = await axios.post(
       route('media.video-steps.bulk-update', props.videoId),
       {
-        steps: editableSteps.value,
+        steps: editableSteps.value.map(s => ({
+          id: s.id != null && s.id !== '' ? s.id : null,
+          start_time: s.start_time,
+          end_time: s.end_time,
+          content: s.content ?? '',
+        })),
       }
     );
 
     if (response.data.success) {
-      saveMessage.value = { type: 'success', text: 'All changes saved!' };
-      emit('save', JSON.parse(JSON.stringify(editableSteps.value)));
-
-      // Auto-clear success message after 3 seconds
-      setTimeout(() => {
-        saveMessage.value = null;
-      }, 3000);
+      notice('All changes saved!', 3000);
+      invalidStepIndices.value = [];
+      if (Array.isArray(response.data.steps)) {
+        editableSteps.value = response.data.steps.map(s => ({ ...s }));
+        activeLineId.value = null;
+        emit('save', JSON.parse(JSON.stringify(response.data.steps)));
+      } else {
+        emit('save', JSON.parse(JSON.stringify(editableSteps.value)));
+      }
     } else {
       throw new Error(response.data.message || 'Failed to save');
     }
   } catch (err) {
     console.error('Save error:', err);
-    saveMessage.value = {
-      type: 'error',
-      text:
-        err.response?.data?.message ||
-        err.message ||
-        'An error occurred while saving.',
-    };
+    const data = err.response?.data;
+    if (
+      err.response?.status === 422 &&
+      data &&
+      Array.isArray(data.invalid_step_indices)
+    ) {
+      invalidStepIndices.value = data.invalid_step_indices;
+    }
+    noticeError(
+      data?.message || err.message || 'An error occurred while saving.',
+      8000
+    );
   } finally {
     isSaving.value = false;
   }
@@ -848,11 +1058,16 @@ const handleInput = e => {
   e.target.style.height = e.target.scrollHeight + 'px';
 };
 
+const handleTranscriptionInput = (e, index) => {
+  handleInput(e);
+  clearInvalidHighlightForStep(index);
+};
+
 const previewStep = step => {
   const startSec = parseToSeconds(step.start_time);
   const endSec = parseToSeconds(step.end_time);
 
-  activeLineId.value = step.id;
+  activeLineId.value = stepKey(step);
   currentStepEndSec.value = endSec;
   isStepSegmentPlaying.value = true;
 

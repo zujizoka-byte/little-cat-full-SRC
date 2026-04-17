@@ -95,7 +95,7 @@
       :steps="steps"
       :video-src="videoSrc"
       :subtitle-src="subtitleSrc"
-      @save="saveChanges"
+      @save="onEditorSave"
       @close="toggleEdit"
     />
   </div>
@@ -130,7 +130,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['seekAndPlay', 'pause']);
+const emit = defineEmits(['seekAndPlay', 'pause', 'update:steps']);
 
 const activeStepId = ref(null);
 const currentStepEndSec = ref(0);
@@ -143,21 +143,14 @@ const toggleEdit = () => {
   isEditing.value = !isEditing.value;
 };
 
-const saveChanges = updatedSteps => {
-  // Logic for saving is now handled by the child via axios
-  // We just sync the local steps pool here to keep the main UI updated
-  Object.assign(props.steps, updatedSteps);
-};
-
-const previewStep = step => {
-  const startSec = parseToSeconds(step.start_time);
-  const endSec = parseToSeconds(step.end_time);
-
-  activeStepId.value = step.id;
-  currentStepEndSec.value = endSec;
-  isStepSegmentPlaying.value = true;
-
-  emit('seekAndPlay', startSec);
+const onEditorSave = updatedSteps => {
+  if (!Array.isArray(updatedSteps)) {
+    return;
+  }
+  emit(
+    'update:steps',
+    updatedSteps.map(s => ({ ...s }))
+  );
 };
 
 const playStep = step => {

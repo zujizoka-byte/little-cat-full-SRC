@@ -53,6 +53,23 @@ export function useAlert() {
   };
 
   /**
+   * Toast notice for errors (same layout as notice()).
+   * @param {string} text
+   * @param {number} timer - ms (default 6000 for longer validation copy)
+   */
+  const noticeError = (text = '', timer = 6000) => {
+    Swal.fire({
+      text: text,
+      icon: 'error',
+      timer: timer,
+      showConfirmButton: false,
+      timerProgressBar: true,
+      position: 'top-end',
+      toast: true,
+    });
+  };
+
+  /**
    * Show an alert dialog
    * @param {string} title - The title of the alert
    * @param {string} text - The text content of the alert
@@ -117,6 +134,7 @@ export function useAlert() {
   return {
     confirm,
     notice,
+    noticeError,
     alert,
     error,
     warning,
