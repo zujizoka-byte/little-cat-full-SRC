@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use App\Models\Lesson;
-use App\Jobs\DeleteVoiceActingRecordingJob;
+use App\Jobs\ProcessVoiceActingRecordingJob;
+use App\Models\VoiceActingRecording;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\Process\Process;
 
 class VoiceActingRecordingController extends Controller
 {
@@ -31,86 +31,50 @@ class VoiceActingRecordingController extends Controller
         $tmpDir = 'voice_acting_recordings/tmp/'.trim((string) $user->id, '/');
         $base = 'lesson-'.$lesson->id.'-'.now()->format('Ymd-His').'-'.bin2hex(random_bytes(4));
         $tmpWebmPath = $uploaded->storeAs($tmpDir, $base.'.webm', 'local');
-        $absWebmPath = Storage::disk('local')->path($tmpWebmPath);
 
-        $tmpMp4Path = $tmpDir.'/'.$base.'.mp4';
-        $absMp4Path = Storage::disk('local')->path($tmpMp4Path);
-
-        $ffmpegWhich = new Process(['which', 'ffmpeg']);
-        $ffmpegWhich->run();
-        if (! $ffmpegWhich->isSuccessful()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Server thiếu ffmpeg để convert mp4.',
-            ], 500);
-        }
-
-        // Convert webm -> mp4 (H.264 + AAC). Keep it broadly compatible.
-        $process = new Process([
-            'ffmpeg',
-            '-y',
-            '-hide_banner',
-            '-loglevel',
-            'error',
-            '-i',
-            $absWebmPath,
-            '-c:v',
-            'libx264',
-            '-preset',
-            'veryfast',
-            '-pix_fmt',
-            'yuv420p',
-            '-c:a',
-            'aac',
-            '-b:a',
-            '128k',
-            $absMp4Path,
+        $rec = VoiceActingRecording::query()->create([
+            'user_id' => $user->id,
+            'lesson_id' => $lesson->id,
+            'status' => 'queued',
+            'tmp_webm_path' => $tmpWebmPath,
         ]);
-        $process->setTimeout(180);
-        $process->run();
 
-        if (! $process->isSuccessful() || ! file_exists($absMp4Path)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Convert mp4 thất bại. '.$process->getErrorOutput(),
-            ], 500);
-        }
-
-        $publicKey = 'Stories/voice-acting-recordings/'.trim((string) $user->id, '/').'/'.$base.'.mp4';
-
-        $hasS3Config = config('filesystems.disks.vietnix.key') && config('filesystems.disks.vietnix.secret');
-        $disk = app()->environment('local') ? 'public' : ($hasS3Config ? 'vietnix' : 'public');
-
-        $stream = fopen($absMp4Path, 'r');
-        $written = Storage::disk($disk)->put($publicKey, $stream, [
-            'visibility' => 'public',
-            'ContentType' => 'video/mp4',
-        ]);
-        if (is_resource($stream)) {
-            fclose($stream);
-        }
-
-        if ($written === false) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Upload mp4 thất bại.',
-            ], 500);
-        }
-
-        $expiresAt = now()->addMinutes(3);
-        // Best-effort auto delete after 3 minutes (requires queue worker to run).
-        DeleteVoiceActingRecordingJob::dispatch($disk, $publicKey)->delay($expiresAt);
-
-        // Best-effort cleanup
-        Storage::disk('local')->delete([$tmpWebmPath, $tmpMp4Path]);
+        ProcessVoiceActingRecordingJob::dispatch((string) $rec->id);
 
         return response()->json([
             'success' => true,
-            'message' => 'Upload thành công.',
-            'disk' => $disk,
-            'key' => $publicKey,
-            'url' => Storage::disk($disk)->url($publicKey),
-            'expires_at' => $expiresAt->toIso8601String(),
+            'message' => 'Đã nhận bản ghi. Đang xử lý...',
+            'recording_id' => (string) $rec->id,
+            'status' => $rec->status,
+        ]);
+    }
+
+    public function status(Course $course, Lesson $lesson, VoiceActingRecording $recording, Request $request)
+    {
+        if ((string) $lesson->course_id !== (string) $course->id) {
+            abort(404);
+        }
+
+        if ((string) $recording->lesson_id !== (string) $lesson->id) {
+            abort(404);
+        }
+
+        $user = $request->user();
+        if (! $user) {
+            abort(401);
+        }
+
+        if ((string) $recording->user_id !== (string) $user->id) {
+            abort(403);
+        }
+
+        return response()->json([
+            'success' => true,
+            'recording_id' => (string) $recording->id,
+            'status' => (string) $recording->status,
+            'message' => $recording->error_message,
+            'url' => $recording->output_url,
+            'expires_at' => $recording->expires_at?->toIso8601String(),
         ]);
     }
 }

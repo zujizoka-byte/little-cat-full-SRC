@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="studioContainer"
     class="relative grid min-h-[520px] h-[calc(100vh-12rem)] grid-rows-2 bg-slate-100 md:block md:h-auto md:min-h-0"
     :class="
       isMobileImmersiveMode
@@ -30,6 +31,44 @@
         />
 
         <template #overlay>
+          <!-- Fullscreen toggle (bottom-right) -->
+          <button
+            type="button"
+            class="absolute bottom-3 right-3 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/55 text-white shadow-lg ring-1 ring-white/15 backdrop-blur transition hover:bg-black/70 disabled:cursor-not-allowed disabled:opacity-50"
+            :disabled="processingModalOpen || confirmModalOpen"
+            title="Fullscreen"
+            @click="toggleFullscreen"
+          >
+            <svg
+              v-if="!isFullscreenActive"
+              class="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3m8 0h3a2 2 0 002-2v-3"
+              />
+            </svg>
+            <svg
+              v-else
+              class="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 9H5V5m10 0h4v4m0 10v4h-4m-10 0H5v-4"
+              />
+            </svg>
+          </button>
+
           <!-- Center start button (bigger, iconic) -->
           <div
             v-if="!isRecording"
@@ -472,6 +511,7 @@ const { notice, noticeError } = useAlert();
 const cameraPreviewMobileRef = ref(null);
 const cameraPreviewDesktopRef = ref(null);
 const playerRef = ref(null);
+const studioContainer = ref(null);
 const cameraStream = ref(null);
 const cameraEnabled = ref(false);
 const cameraError = ref('');
@@ -555,7 +595,8 @@ const requestPlayerFullscreenIfNeeded = async () => {
   if (typeof document !== 'undefined' && document.fullscreenElement) {
     return true;
   }
-  const container = playerRef.value?.getContainerElement?.();
+  const container =
+    studioContainer.value || playerRef.value?.getContainerElement?.();
   if (!container || typeof container.requestFullscreen !== 'function') {
     return false;
   }
@@ -564,6 +605,41 @@ const requestPlayerFullscreenIfNeeded = async () => {
     return true;
   } catch {
     return false;
+  }
+};
+
+const isFullscreenActive = computed(() => {
+  if (typeof document === 'undefined') {
+    return false;
+  }
+  return !!document.fullscreenElement;
+});
+
+const toggleFullscreen = async () => {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  if (document.fullscreenElement) {
+    try {
+      await document.exitFullscreen();
+    } catch {
+      // ignore
+    }
+    return;
+  }
+
+  const container =
+    studioContainer.value || playerRef.value?.getContainerElement?.();
+  if (!container || typeof container.requestFullscreen !== 'function') {
+    noticeError('Trình duyệt không hỗ trợ Fullscreen.', 5000);
+    return;
+  }
+
+  try {
+    await container.requestFullscreen();
+  } catch {
+    noticeError('Không bật được Fullscreen.', 5000);
   }
 };
 
@@ -597,6 +673,36 @@ const uploadRecording = async (blob, mimeType) => {
   return res;
 };
 
+const pollRecordingStatus = async recordingId => {
+  const maxWaitMs = 5 * 60 * 1000; // 5 minutes
+  const start = Date.now();
+
+  while (Date.now() - start < maxWaitMs) {
+    const res = await axios.get(
+      route('stories.voice-acting.recordings.status', {
+        course: props.courseSlug,
+        lesson: props.lessonId,
+        recording: recordingId,
+      })
+    );
+
+    const status = res.data?.status;
+    if (status === 'done') {
+      return res.data;
+    }
+    if (status === 'error') {
+      const msg = res.data?.message || 'Có lỗi khi xử lý video.';
+      const err = new Error(msg);
+      err.__serverMessage = msg;
+      throw err;
+    }
+
+    await new Promise(r => setTimeout(r, 1200));
+  }
+
+  throw new Error('Xử lý quá lâu. Vui lòng thử lại.');
+};
+
 const confirmCreateVideo = async () => {
   const blob = pendingRecording.value;
   const mimeType = pendingMimeType.value;
@@ -608,20 +714,27 @@ const confirmCreateVideo = async () => {
   closeConfirmModal();
 
   try {
-    const res = await uploadRecording(blob, mimeType);
-    if (res.data?.success && res.data?.url) {
+    const startRes = await uploadRecording(blob, mimeType);
+    const recordingId = startRes.data?.recording_id;
+    if (!startRes.data?.success || !recordingId) {
+      throw new Error(startRes.data?.message || 'Không thể bắt đầu xử lý.');
+    }
+
+    const done = await pollRecordingStatus(recordingId);
+    if (done?.success && done?.url) {
       processingState.value = 'success';
-      downloadUrl.value = res.data.url;
+      downloadUrl.value = done.url;
       notice('Tạo video thành công. Hãy tải về máy.', 3500);
     } else {
       processingState.value = 'error';
-      processingErrorMessage.value = res.data?.message || 'Upload thất bại.';
+      processingErrorMessage.value = done?.message || 'Có lỗi khi xử lý video.';
       noticeError(processingErrorMessage.value, 8000);
     }
   } catch (err) {
     processingState.value = 'error';
     processingErrorMessage.value =
       err.response?.data?.message ||
+      err.__serverMessage ||
       err.message ||
       'Upload thất bại. Vui lòng thử lại.';
     noticeError(processingErrorMessage.value, 8000);

@@ -46,6 +46,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/stories/{course:slug}/{lesson:id}/voice-acting', [StoryController::class, 'voiceActing'])->name('stories.voice-acting');
     Route::post('/stories/{course:slug}/{lesson:id}/voice-acting/recordings', [VoiceActingRecordingController::class, 'store'])
         ->name('stories.voice-acting.recordings.store');
+    Route::get('/stories/{course:slug}/{lesson:id}/voice-acting/recordings/{recording}', [VoiceActingRecordingController::class, 'status'])
+        ->name('stories.voice-acting.recordings.status');
     Route::get('/stories/{course:slug}/{lesson:id}/quiz', [StoryController::class, 'quiz'])->name('stories.quiz');
     Route::put('/stories/{course:slug}/{lesson:id}/history', [StoryController::class, 'updateStoryHistory'])->name('stories.history.update');
     
