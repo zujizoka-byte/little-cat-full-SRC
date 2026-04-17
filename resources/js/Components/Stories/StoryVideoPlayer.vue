@@ -41,7 +41,10 @@
     <video
       ref="videoRef"
       class="absolute inset-0 w-full h-full cursor-pointer"
-      :class="isLoading ? 'opacity-0' : 'opacity-100'"
+      :class="[
+        fit === 'cover' ? 'object-cover' : 'object-contain',
+        isLoading ? 'opacity-0' : 'opacity-100',
+      ]"
       :autoplay="autoplay"
       :loop="loop"
       controlsList="nodownload"
@@ -330,6 +333,7 @@ const props = defineProps({
   hideControls: { type: Boolean, default: false },
   disableClickToggle: { type: Boolean, default: false },
   useAspectRatio: { type: Boolean, default: true },
+  fit: { type: String, default: 'contain' }, // contain|cover
 });
 
 const emit = defineEmits([

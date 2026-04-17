@@ -64,7 +64,10 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
             return;
         }
 
-        $process = new Process([
+        $logoPath = base_path('resources/js/assets/img/logo.png');
+        $watermarkText = 'Học Lồng Tiếng Tại LittleCat.vn';
+
+        $ffmpegArgs = [
             'ffmpeg',
             '-y',
             '-hide_banner',
@@ -72,6 +75,26 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
             'error',
             '-i',
             $absWebmPath,
+        ];
+
+        if (is_file($logoPath)) {
+            // Overlay logo (top-left) + simple text watermark.
+            $ffmpegArgs[] = '-i';
+            $ffmpegArgs[] = $logoPath;
+            $ffmpegArgs[] = '-filter_complex';
+            // Draw text first, then overlay logo last so logo is the topmost layer.
+            $ffmpegArgs[] = '[0:v]drawtext=text=\''.$watermarkText.'\':x=16:y=120:fontsize=30:fontcolor=white:box=1:boxcolor=black@0.35:boxborderw=10[txt];[1:v]scale=480:-1[logo];[txt][logo]overlay=16:16:format=auto[v]';
+            $ffmpegArgs[] = '-map';
+            $ffmpegArgs[] = '[v]';
+            $ffmpegArgs[] = '-map';
+            $ffmpegArgs[] = '0:a?';
+        } else {
+            // Text watermark only (in case logo path isn't available on the server).
+            $ffmpegArgs[] = '-vf';
+            $ffmpegArgs[] = 'drawtext=text=\''.$watermarkText.'\':x=16:y=16:fontsize=30:fontcolor=white:box=1:boxcolor=black@0.35:boxborderw=10';
+        }
+
+        $ffmpegArgs = array_merge($ffmpegArgs, [
             '-c:v',
             'libx264',
             '-preset',
@@ -90,6 +113,8 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
             '+faststart',
             $absMp4Path,
         ]);
+
+        $process = new Process($ffmpegArgs);
         $process->setTimeout(300);
         $process->run();
 

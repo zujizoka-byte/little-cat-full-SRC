@@ -1,6 +1,19 @@
 <template>
   <SeoHead :title="pageTitle" :description="metaDescription" />
-  <MasterLayout>
+  <!-- Mobile (TikTok-like) immersive view -->
+  <div v-if="isMobile" class="fixed inset-0 z-[80] bg-black">
+    <StoryVoiceActingStudio
+      ref="studioRef"
+      :course-slug="course.slug"
+      :lesson-id="lesson.id"
+      :video-src="voiceActingVideoSrc"
+      :subtitle-src="subtitleVttSrc"
+      :user-avatar="userAvatar"
+    />
+  </div>
+
+  <!-- Desktop / Tablet view (existing layout) -->
+  <MasterLayout v-else>
     <template #sidebar>
       <StoryLesson :course="course" :active-lesson-id="lesson.id" />
     </template>
@@ -99,7 +112,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import SeoHead from '@/Components/SeoHead.vue';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
@@ -119,6 +132,28 @@ const studioRef = ref(null);
 const page = usePage();
 const userAvatar = computed(() => page.props.auth?.user?.avatar || '');
 const localStoryHistory = ref(props.lesson?.story_history ?? null);
+const isMobile = ref(false);
+
+let mq = null;
+let mqHandler = null;
+
+onMounted(() => {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  mq = window.matchMedia('(max-width: 767px)');
+  mqHandler = () => {
+    isMobile.value = !!mq?.matches;
+  };
+  mqHandler();
+  mq.addEventListener?.('change', mqHandler);
+});
+
+onBeforeUnmount(() => {
+  mq?.removeEventListener?.('change', mqHandler);
+  mq = null;
+  mqHandler = null;
+});
 
 const displayLesson = computed(() => ({
   ...props.lesson,

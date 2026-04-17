@@ -1,16 +1,15 @@
 <template>
   <div
     ref="studioContainer"
+    class="studio-root"
     :class="
-      fullscreenActive
-        ? 'fixed inset-0 z-[90] h-[100dvh] w-screen overflow-hidden bg-black'
-        : isMobileImmersiveMode
-          ? 'fixed inset-0 z-[90] h-[100dvh] w-screen overflow-hidden'
-          : 'relative grid min-h-[520px] h-[calc(100vh-12rem)] grid-rows-2 bg-slate-100 md:block md:h-auto md:min-h-0'
+      isMobileImmersiveMode
+        ? 'fixed inset-0 z-[90] h-[100dvh] w-screen overflow-hidden'
+        : 'relative grid min-h-[520px] h-[100dvh] grid-rows-2 bg-slate-100 md:block md:h-auto md:min-h-0'
     "
   >
     <section
-      class="relative border-b border-slate-200 bg-black md:border-b-0"
+      class="relative h-full border-b border-slate-200 bg-black md:border-b-0 md:h-auto"
       :class="fullscreenActive ? 'h-full' : 'md:aspect-video'"
     >
       <StoryVideoPlayer
@@ -19,7 +18,8 @@
         :autoplay="false"
         :hide-controls="true"
         :disable-click-toggle="true"
-        :use-aspect-ratio="!fullscreenActive"
+        :use-aspect-ratio="!(fullscreenActive || isMobileLayout)"
+        :fit="isMobileLayout ? 'cover' : 'contain'"
         :src="videoSrc"
       >
         <track
@@ -36,6 +36,7 @@
         <template #overlay>
           <!-- Fullscreen toggle (bottom-right) -->
           <button
+            v-if="!isMobileLayout"
             type="button"
             class="absolute bottom-3 right-3 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/55 text-white shadow-lg ring-1 ring-white/15 backdrop-blur transition hover:bg-black/70 disabled:cursor-not-allowed disabled:opacity-50"
             :disabled="processingModalOpen || confirmModalOpen"
@@ -229,7 +230,7 @@
       </div>
     </section>
 
-    <section class="relative bg-slate-900 md:hidden">
+    <section class="relative h-full bg-slate-900 md:hidden">
       <video
         ref="cameraPreviewMobileRef"
         class="h-full w-full object-cover"
@@ -528,6 +529,7 @@ const confirmModalOpen = ref(false);
 const pendingRecording = ref(null);
 const pendingMimeType = ref('video/webm');
 const fullscreenActive = ref(false);
+const isMobileLayout = ref(false);
 
 const avatarSrc = computed(() => props.userAvatar || avatarDefault);
 const processingTitle = computed(() =>
@@ -562,56 +564,6 @@ const closeConfirmModal = () => {
   confirmModalOpen.value = false;
 };
 
-const isIpadDevice = () => {
-  if (typeof navigator === 'undefined') {
-    return false;
-  }
-  const ua = navigator.userAgent || '';
-  if (/\biPad\b/i.test(ua)) {
-    return true;
-  }
-  // iPadOS 13+ reports as Macintosh; detect via touch points.
-  const platform = navigator.platform || '';
-  const touchPoints = navigator.maxTouchPoints || 0;
-  return /Mac/i.test(platform) && touchPoints > 1;
-};
-
-const shouldFullscreenOnStart = () => {
-  if (typeof window === 'undefined') {
-    return false;
-  }
-  // Mobile: no need
-  if (window.matchMedia('(max-width: 767px)').matches) {
-    return false;
-  }
-  // iPad: no need (and fullscreen API not always reliable)
-  if (isIpadDevice()) {
-    return false;
-  }
-  // Desktop/laptop
-  return window.matchMedia('(min-width: 768px)').matches;
-};
-
-const requestPlayerFullscreenIfNeeded = async () => {
-  if (!shouldFullscreenOnStart()) {
-    return true;
-  }
-  if (typeof document !== 'undefined' && document.fullscreenElement) {
-    return true;
-  }
-  const container =
-    studioContainer.value || playerRef.value?.getContainerElement?.();
-  if (!container || typeof container.requestFullscreen !== 'function') {
-    return false;
-  }
-  try {
-    await container.requestFullscreen();
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 const syncFullscreenState = () => {
   if (typeof document === 'undefined') {
     fullscreenActive.value = false;
@@ -622,6 +574,14 @@ const syncFullscreenState = () => {
 
 onMounted(() => {
   syncFullscreenState();
+  if (typeof window !== 'undefined') {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const apply = () => {
+      isMobileLayout.value = !!mq.matches;
+    };
+    apply();
+    mq.addEventListener?.('change', apply);
+  }
   if (typeof document !== 'undefined') {
     document.addEventListener('fullscreenchange', syncFullscreenState);
   }
@@ -659,6 +619,27 @@ const cancelCreateVideo = () => {
   pendingRecording.value = null;
   pendingMimeType.value = 'video/webm';
   closeConfirmModal();
+};
+
+const runStartDubRecording = async () => {
+  const videoEl = playerRef.value?.getVideoElement?.();
+  if (videoEl && videoEl.readyState < 2) {
+    noticeError(
+      'Video chưa sẵn sàng. Vui lòng bấm Play một lần rồi thử lại.',
+      6000
+    );
+    return;
+  }
+
+  processingModalOpen.value = false;
+  processingState.value = 'idle';
+  processingErrorMessage.value = '';
+  downloadUrl.value = '';
+  confirmModalOpen.value = false;
+  pendingRecording.value = null;
+  pendingMimeType.value = 'video/webm';
+
+  await startRecording();
 };
 
 const uploadRecording = async (blob, mimeType) => {
@@ -832,34 +813,18 @@ const {
 });
 
 const startDubRecording = async () => {
-  const videoEl = playerRef.value?.getVideoElement?.();
-  if (videoEl && videoEl.readyState < 2) {
-    noticeError(
-      'Video chưa sẵn sàng. Vui lòng bấm Play một lần rồi thử lại.',
-      6000
-    );
-    return;
+  // Mobile: keep 2-frame layout stable; don't auto-trigger camera permission.
+  // User can tap "Bật live" manually if they want camera.
+  if (!isMobileLayout.value && !cameraEnabled.value) {
+    // Best-effort: on non-mobile, enable camera like clicking "Bật live".
+    // If not supported / permission denied, still allow voice acting without camera.
+    try {
+      await startCamera();
+    } catch {
+      // Ignore.
+    }
   }
-
-  // Desktop/laptop: fullscreen first (before starting second 0).
-  const fullscreenOk = await requestPlayerFullscreenIfNeeded();
-  if (shouldFullscreenOnStart() && !fullscreenOk) {
-    // Not fatal: continue recording, but inform user.
-    noticeError(
-      'Không bật được Fullscreen. Vẫn có thể lồng tiếng bình thường.',
-      5000
-    );
-  }
-
-  processingModalOpen.value = false;
-  processingState.value = 'idle';
-  processingErrorMessage.value = '';
-  downloadUrl.value = '';
-  confirmModalOpen.value = false;
-  pendingRecording.value = null;
-  pendingMimeType.value = 'video/webm';
-
-  await startRecording();
+  await runStartDubRecording();
 };
 
 const stopDubRecording = () => {
@@ -995,3 +960,19 @@ onBeforeUnmount(() => {
   playerRef.value?.pause?.();
 });
 </script>
+
+<style scoped>
+/* When the studio container itself is fullscreen, force a clean full-viewport layout
+   (avoid grid rows leaving empty space / black screen glitches). */
+.studio-root:fullscreen {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+}
+
+.studio-root:fullscreen > section {
+  height: 100%;
+  border-bottom: 0;
+}
+</style>
