@@ -99,7 +99,7 @@ class UpdateOrderNumberCommand extends Command
 
         $lessons = Lesson::query()
             ->where('course_id', $course->id)
-            ->get(['id', 'name', 'order_number']);
+            ->get(['id', 'name', 'order_number', 'created_at']);
 
         if ($lessons->isEmpty()) {
             $this->warn("Course {$slug} chưa có lesson nào.");
@@ -114,18 +114,23 @@ class UpdateOrderNumberCommand extends Command
 
         $updates = [];
         $unmappedLessons = [];
-        $matchedNormalizedNames = [];
+        $finalMappedOrders = [];
 
         foreach ($lessons as $lesson) {
             $normalized = $this->normalizeLessonName((string) $lesson->name);
             $targetOrder = $targetOrderByNormalizedName[$normalized] ?? null;
             if ($targetOrder === null) {
-                $unmappedLessons[] = (string) $lesson->name;
+                $unmappedLessons[] = [
+                    'id' => $lesson->id,
+                    'name' => (string) $lesson->name,
+                    'from' => (int) $lesson->order_number,
+                    'created_at' => $lesson->created_at,
+                ];
 
                 continue;
             }
 
-            $matchedNormalizedNames[$normalized] = true;
+            $finalMappedOrders[] = $targetOrder;
 
             if ((int) $lesson->order_number === $targetOrder) {
                 continue;
@@ -139,16 +144,57 @@ class UpdateOrderNumberCommand extends Command
             ];
         }
 
-        $missingInCourse = [];
-        foreach (self::LESSON_TITLES_BY_ORDER as $orderNumber => $lessonName) {
-            $normalized = $this->normalizeLessonName($lessonName);
-            if (! isset($matchedNormalizedNames[$normalized])) {
-                $missingInCourse[] = "#{$orderNumber} {$lessonName}";
+        $existingOrderNumbers = $lessons
+            ->map(static fn (Lesson $lesson): int => (int) $lesson->order_number)
+            ->all();
+
+        $orderNumberPool = array_merge($existingOrderNumbers, $finalMappedOrders);
+        $maxOrderNumber = $orderNumberPool === [] ? 0 : max($orderNumberPool);
+
+        usort($unmappedLessons, function (array $a, array $b): int {
+            if ($a['from'] !== $b['from']) {
+                return $a['from'] <=> $b['from'];
             }
+
+            $aCreatedAt = $a['created_at']?->getTimestamp() ?? 0;
+            $bCreatedAt = $b['created_at']?->getTimestamp() ?? 0;
+            if ($aCreatedAt !== $bCreatedAt) {
+                return $aCreatedAt <=> $bCreatedAt;
+            }
+
+            return strcmp((string) $a['name'], (string) $b['name']);
+        });
+
+        foreach ($unmappedLessons as $unmappedLesson) {
+            $maxOrderNumber++;
+            if ((int) $unmappedLesson['from'] === $maxOrderNumber) {
+                continue;
+            }
+
+            $updates[] = [
+                'id' => $unmappedLesson['id'],
+                'name' => (string) $unmappedLesson['name'],
+                'from' => (int) $unmappedLesson['from'],
+                'to' => $maxOrderNumber,
+            ];
         }
+
+        usort($updates, function (array $a, array $b): int {
+            if ($a['to'] !== $b['to']) {
+                return $a['to'] <=> $b['to'];
+            }
+
+            return strcmp((string) $a['name'], (string) $b['name']);
+        });
+
+        $unmappedLessonNames = array_map(
+            static fn (array $item): string => (string) $item['name'],
+            $unmappedLessons
+        );
 
         $this->info("Course: {$course->name} ({$course->slug})");
         $this->line('Tổng lesson trong course: '.$lessons->count());
+        $this->line('Số lesson không map theo ảnh: '.count($unmappedLessons));
         $this->line('Số lesson cần cập nhật: '.count($updates));
 
         if ($dryRun) {
@@ -171,16 +217,9 @@ class UpdateOrderNumberCommand extends Command
             $this->info('Đã cập nhật order_number thành công.');
         }
 
-        if ($unmappedLessons !== []) {
+        if ($unmappedLessonNames !== []) {
             $this->warn('Các lesson không map được theo danh sách ảnh:');
-            foreach ($unmappedLessons as $name) {
-                $this->line('- '.$name);
-            }
-        }
-
-        if ($missingInCourse !== []) {
-            $this->warn('Các lesson trong danh sách ảnh chưa tìm thấy trong course:');
-            foreach ($missingInCourse as $name) {
+            foreach ($unmappedLessonNames as $name) {
                 $this->line('- '.$name);
             }
         }
