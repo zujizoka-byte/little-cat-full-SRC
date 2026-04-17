@@ -274,11 +274,22 @@
 
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue';
+import axios from 'axios';
+import { route } from 'ziggy-js';
 import avatarDefault from '@/assets/img/avatar-default.png';
 import StoryVideoPlayer from '@/Components/Stories/StoryVideoPlayer.vue';
 import { useVoiceActingRecorder } from '@/composables/useVoiceActingRecorder';
+import { useAlert } from '@/composables/useAlert';
 
 const props = defineProps({
+  courseSlug: {
+    type: String,
+    required: true,
+  },
+  lessonId: {
+    type: [String, Number],
+    required: true,
+  },
   videoSrc: {
     type: String,
     default: '',
@@ -293,6 +304,8 @@ const props = defineProps({
   },
 });
 
+const { notice, noticeError } = useAlert();
+
 const cameraPreviewMobileRef = ref(null);
 const cameraPreviewDesktopRef = ref(null);
 const playerRef = ref(null);
@@ -300,6 +313,7 @@ const cameraStream = ref(null);
 const cameraEnabled = ref(false);
 const cameraError = ref('');
 const showGuide = ref(false);
+let stopOnEndedHandler = null;
 
 const avatarSrc = computed(() => props.userAvatar || avatarDefault);
 
@@ -330,13 +344,96 @@ const {
   getCameraVideo: pickCameraPreviewVideo,
   getCameraEnabled: () => cameraEnabled.value,
   preferFullscreenOnMobile: true,
+  mode: 'canvas',
+  includeVideoAudio: false,
+  // Avoid aggressive browser audio processing (can cause speech gating).
+  micEchoCancellation: false,
+  micNoiseSuppression: false,
+  micAutoGainControl: false,
+  micChannelCount: 1,
+  audioBitsPerSecond: 128000,
+  onRecordingStarted: async () => {
+    const videoEl = playerRef.value?.getVideoElement?.();
+    if (!videoEl) {
+      return;
+    }
+
+    // Force sync: restart and play immediately when recording starts.
+    try {
+      videoEl.pause();
+      videoEl.currentTime = 0;
+      await videoEl.play();
+    } catch (_err) {
+      noticeError(
+        'Không thể tự phát video khi bắt đầu ghi. Vui lòng thử lại.',
+        8000
+      );
+      stopRecording();
+      return;
+    }
+
+    // Auto-stop recording exactly when video ends.
+    if (stopOnEndedHandler) {
+      videoEl.removeEventListener('ended', stopOnEndedHandler);
+      stopOnEndedHandler = null;
+    }
+    stopOnEndedHandler = () => {
+      stopRecording();
+    };
+    videoEl.addEventListener('ended', stopOnEndedHandler, { once: true });
+  },
+  onRecordingReady: async (blob, mimeType) => {
+    try {
+      const file = new File([blob], 'voice-acting.webm', {
+        type: mimeType || 'video/webm',
+      });
+      const form = new FormData();
+      form.append('recording', file);
+
+      const res = await axios.post(
+        route('stories.voice-acting.recordings.store', {
+          course: props.courseSlug,
+          lesson: props.lessonId,
+        }),
+        form,
+        { headers: { 'Content-Type': 'multipart/form-data' } }
+      );
+
+      if (res.data?.success && res.data?.url) {
+        notice('Đã upload bản ghi. Đang lưu MP4.', 3500);
+      } else {
+        noticeError(res.data?.message || 'Upload thất bại.', 8000);
+      }
+    } catch (err) {
+      noticeError(
+        err.response?.data?.message ||
+          err.message ||
+          'Upload thất bại. Vui lòng thử lại.',
+        8000
+      );
+    }
+  },
 });
 
 const startDubRecording = async () => {
+  const videoEl = playerRef.value?.getVideoElement?.();
+  if (videoEl && videoEl.readyState < 2) {
+    noticeError(
+      'Video chưa sẵn sàng. Vui lòng bấm Play một lần rồi thử lại.',
+      6000
+    );
+    return;
+  }
+
   await startRecording();
 };
 
 const stopDubRecording = () => {
+  const videoEl = playerRef.value?.getVideoElement?.();
+  if (videoEl && stopOnEndedHandler) {
+    videoEl.removeEventListener('ended', stopOnEndedHandler);
+    stopOnEndedHandler = null;
+  }
   stopRecording();
 };
 
@@ -442,6 +539,11 @@ const toggleCamera = async () => {
 };
 
 onBeforeUnmount(() => {
+  const videoEl = playerRef.value?.getVideoElement?.();
+  if (videoEl && stopOnEndedHandler) {
+    videoEl.removeEventListener('ended', stopOnEndedHandler);
+    stopOnEndedHandler = null;
+  }
   stopDubRecording();
   stopCamera();
   playerRef.value?.pause?.();

@@ -52,6 +52,8 @@
 
         <StoryVoiceActingStudio
           ref="studioRef"
+          :course-slug="course.slug"
+          :lesson-id="lesson.id"
           :video-src="voiceActingVideoSrc"
           :subtitle-src="subtitleVttSrc"
           :user-avatar="userAvatar"

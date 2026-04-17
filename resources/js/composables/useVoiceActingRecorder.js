@@ -205,6 +205,44 @@ export function useVoiceActingRecorder(options) {
     mediaRecorder = null;
   };
 
+  const buildMixedAudioTrack = async baseStream => {
+    audioContext = new window.AudioContext();
+    destinationNode = audioContext.createMediaStreamDestination();
+
+    // Add any audio tracks present on the base stream (screen/tab audio or video capture).
+    try {
+      const baseHasAudio = baseStream?.getAudioTracks?.().length > 0;
+      if (baseHasAudio) {
+        const baseSource = audioContext.createMediaStreamSource(baseStream);
+        baseSource.connect(destinationNode);
+      }
+    } catch {
+      // Some streams can't be used as a source in AudioContext; ignore.
+    }
+
+    // Mic is the primary input for voice acting.
+    // NOTE: Browser "enhancements" (noiseSuppression/autoGainControl) can cause
+    // aggressive gating (mất tiếng nói câu được câu không) on some devices.
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: options.micEchoCancellation ?? false,
+        noiseSuppression: options.micNoiseSuppression ?? false,
+        autoGainControl: options.micAutoGainControl ?? false,
+        channelCount: options.micChannelCount ?? 1,
+      },
+      video: false,
+    });
+
+    if (audioContext.state === 'suspended') {
+      await audioContext.resume();
+    }
+
+    const micNode = audioContext.createMediaStreamSource(micStream);
+    micNode.connect(destinationNode);
+
+    return destinationNode.stream.getAudioTracks()[0] ?? null;
+  };
+
   const drawFrame = (ctx, canvas, mainVideo, cameraVideo) => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(mainVideo, 0, 0, canvas.width, canvas.height);
@@ -249,99 +287,134 @@ export function useVoiceActingRecorder(options) {
       return false;
     }
 
-    const mainVideo = options.getMainVideo?.();
-    if (!mainVideo) {
-      setRecordingError('Khong tim thay video de quay.');
-      return false;
-    }
-
-    if (mainVideo.readyState < 2) {
-      setRecordingError('Video chua san sang. Vui long bam Play roi thu lai.');
-      return false;
-    }
-
     const didEnterFullscreen = await requestRecordingFullscreen();
     if (shouldUseMobileFullscreen() && !didEnterFullscreen) {
       setMobileImmersiveMode(true);
     }
 
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(640, mainVideo.videoWidth || 1280);
-    canvas.height = Math.max(360, mainVideo.videoHeight || 720);
+    const mode = options.mode || 'canvas'; // 'screen' | 'canvas'
 
-    const ctx = canvas.getContext('2d', { alpha: false });
-    if (!ctx) {
-      setRecordingError('Khong khoi tao duoc bo ve hinh.');
-      return false;
-    }
+    if (mode === 'screen') {
+      let displayStream = null;
+      try {
+        displayStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: 30 },
+          audio: true,
+        });
+      } catch (error) {
+        setRecordingError(
+          error?.name === 'NotAllowedError'
+            ? 'Bạn đã từ chối quyền quay màn hình.'
+            : 'Không thể quay màn hình. Vui lòng thử lại.'
+        );
+        await exitRecordingFullscreen();
+        setMobileImmersiveMode(false);
+        return false;
+      }
 
-    const cameraVideo = options.getCameraVideo?.() ?? null;
+      captureStream = new MediaStream();
+      const displayVideoTrack = displayStream.getVideoTracks()[0] ?? null;
+      if (displayVideoTrack) {
+        captureStream.addTrack(displayVideoTrack);
+        // If user stops sharing from browser UI, stop the recorder too.
+        displayVideoTrack.onended = () => {
+          stopRecording();
+        };
+      }
 
-    drawFrame(ctx, canvas, mainVideo, cameraVideo);
+      try {
+        const mixedTrack = await buildMixedAudioTrack(displayStream);
+        if (mixedTrack) {
+          captureStream.addTrack(mixedTrack);
+        }
+      } catch (error) {
+        setRecordingError(
+          error?.name === 'NotAllowedError'
+            ? 'Bạn đã từ chối quyền microphone. Bản ghi sẽ không có giọng nói.'
+            : 'Không thể mở microphone, bản ghi sẽ không có tiếng.'
+        );
 
-    captureStream = canvas.captureStream(30);
-
-    try {
-      audioContext = new window.AudioContext();
-      destinationNode = audioContext.createMediaStreamDestination();
-
-      // Tách riêng try-catch cho video audio: nếu fail (CORS, SecurityError...)
-      // thì vẫn tiếp tục setup mic bình thường.
-      if (typeof mainVideo.captureStream === 'function') {
-        try {
-          const sourceVideoStream = mainVideo.captureStream();
-          const hasAudio = sourceVideoStream.getAudioTracks().length > 0;
-
-          if (hasAudio) {
-            const sourceNode =
-              audioContext.createMediaStreamSource(sourceVideoStream);
-            sourceNode.connect(destinationNode);
-          }
-        } catch {
-          // Video audio không capture được (thường do CORS) — bỏ qua,
-          // tiếp tục để mic vẫn được ghi âm.
+        const fallbackAudio = displayStream.getAudioTracks()[0] ?? null;
+        if (fallbackAudio) {
+          captureStream.addTrack(fallbackAudio);
         }
       }
-
-      micStream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-        video: false,
-      });
-
-      // Chrome khởi động AudioContext ở trạng thái "suspended" —
-      // resume ngay sau khi có user gesture (permission mic) để đảm bảo audio chạy.
-      if (audioContext.state === 'suspended') {
-        await audioContext.resume();
+    } else {
+      const mainVideo = options.getMainVideo?.();
+      if (!mainVideo) {
+        setRecordingError('Khong tim thay video de quay.');
+        return false;
       }
 
-      const micNode = audioContext.createMediaStreamSource(micStream);
-      micNode.connect(destinationNode);
-
-      const mixedTrack = destinationNode.stream.getAudioTracks()[0];
-      if (mixedTrack) {
-        captureStream.addTrack(mixedTrack);
+      if (mainVideo.readyState < 2) {
+        setRecordingError(
+          'Video chua san sang. Vui long bam Play roi thu lai.'
+        );
+        return false;
       }
-    } catch (error) {
-      // Mic là bắt buộc để lồng tiếng — thông báo lỗi rõ ràng.
-      setRecordingError(
-        error?.name === 'NotAllowedError'
-          ? 'Bạn đã từ chối quyền microphone. Video vẫn quay, nhưng không có giọng nói.'
-          : 'Không thể mở microphone, video vẫn quay nhưng không có tiếng'
-      );
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(640, mainVideo.videoWidth || 1280);
+      canvas.height = Math.max(360, mainVideo.videoHeight || 720);
+
+      const ctx = canvas.getContext('2d', { alpha: false });
+      if (!ctx) {
+        setRecordingError('Khong khoi tao duoc bo ve hinh.');
+        return false;
+      }
+
+      const cameraVideo = options.getCameraVideo?.() ?? null;
+      drawFrame(ctx, canvas, mainVideo, cameraVideo);
+
+      const canvasStream = canvas.captureStream(30);
+      captureStream = new MediaStream();
+      const canvasVideoTrack = canvasStream.getVideoTracks()[0] ?? null;
+      if (canvasVideoTrack) {
+        captureStream.addTrack(canvasVideoTrack);
+      }
+
+      try {
+        // In canvas mode, default to mic-only to avoid duplicating audio
+        // when "system audio" is being captured separately outside the app.
+        const includeVideoAudio = options.includeVideoAudio === true;
+
+        let baseForMix = null;
+        if (
+          includeVideoAudio &&
+          typeof mainVideo.captureStream === 'function'
+        ) {
+          try {
+            baseForMix = mainVideo.captureStream();
+          } catch {
+            baseForMix = null;
+          }
+        }
+
+        const mixedTrack = await buildMixedAudioTrack(baseForMix);
+        if (mixedTrack) {
+          captureStream.addTrack(mixedTrack);
+        }
+      } catch (error) {
+        // Keep behavior of old recorder: still allow recording even if mic fails,
+        // but inform the user clearly.
+        setRecordingError(
+          error?.name === 'NotAllowedError'
+            ? 'Bạn đã từ chối quyền microphone. Video vẫn quay, nhưng không có giọng nói.'
+            : 'Không thể mở microphone, video vẫn quay nhưng không có tiếng'
+        );
+      }
     }
 
     const mimeType = pickMimeType();
     const chunks = [];
 
     try {
-      mediaRecorder = new MediaRecorder(
-        captureStream,
-        mimeType ? { mimeType } : undefined
-      );
+      const recorderOptions = {
+        ...(mimeType ? { mimeType } : {}),
+        audioBitsPerSecond: options.audioBitsPerSecond ?? 128000,
+        videoBitsPerSecond: options.videoBitsPerSecond ?? 2500000,
+      };
+      mediaRecorder = new MediaRecorder(captureStream, recorderOptions);
     } catch (error) {
       releaseMediaResources();
       setRecordingError(
@@ -367,7 +440,11 @@ export function useVoiceActingRecorder(options) {
         });
 
         if (blob.size > 0) {
-          await saveRecordingBlob(blob);
+          if (typeof options.onRecordingReady === 'function') {
+            await options.onRecordingReady(blob, mimeType || 'video/webm');
+          } else {
+            await saveRecordingBlob(blob);
+          }
         }
       } catch (error) {
         setRecordingError('Không lưu được video. Vui lòng thử lại.');
@@ -386,6 +463,12 @@ export function useVoiceActingRecorder(options) {
 
     isRecording.value = true;
     mediaRecorder.start(250);
+
+    try {
+      options.onRecordingStarted?.();
+    } catch {
+      // Ignore hook errors.
+    }
 
     return true;
   };
