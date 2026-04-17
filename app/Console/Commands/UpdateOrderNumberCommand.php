@@ -113,8 +113,8 @@ class UpdateOrderNumberCommand extends Command
         }
 
         $updates = [];
+        $mappedLessons = [];
         $unmappedLessons = [];
-        $finalMappedOrders = [];
 
         foreach ($lessons as $lesson) {
             $normalized = $this->normalizeLessonName((string) $lesson->name);
@@ -130,26 +130,28 @@ class UpdateOrderNumberCommand extends Command
                 continue;
             }
 
-            $finalMappedOrders[] = $targetOrder;
-
-            if ((int) $lesson->order_number === $targetOrder) {
-                continue;
-            }
-
-            $updates[] = [
+            $mappedLessons[] = [
                 'id' => $lesson->id,
                 'name' => (string) $lesson->name,
                 'from' => (int) $lesson->order_number,
-                'to' => $targetOrder,
+                'target_order' => $targetOrder,
+                'created_at' => $lesson->created_at,
             ];
         }
 
-        $existingOrderNumbers = $lessons
-            ->map(static fn (Lesson $lesson): int => (int) $lesson->order_number)
-            ->all();
+        usort($mappedLessons, function (array $a, array $b): int {
+            if ($a['target_order'] !== $b['target_order']) {
+                return $a['target_order'] <=> $b['target_order'];
+            }
 
-        $orderNumberPool = array_merge($existingOrderNumbers, $finalMappedOrders);
-        $maxOrderNumber = $orderNumberPool === [] ? 0 : max($orderNumberPool);
+            $aCreatedAt = $a['created_at']?->getTimestamp() ?? 0;
+            $bCreatedAt = $b['created_at']?->getTimestamp() ?? 0;
+            if ($aCreatedAt !== $bCreatedAt) {
+                return $aCreatedAt <=> $bCreatedAt;
+            }
+
+            return strcmp((string) $a['name'], (string) $b['name']);
+        });
 
         usort($unmappedLessons, function (array $a, array $b): int {
             if ($a['from'] !== $b['from']) {
@@ -165,17 +167,19 @@ class UpdateOrderNumberCommand extends Command
             return strcmp((string) $a['name'], (string) $b['name']);
         });
 
-        foreach ($unmappedLessons as $unmappedLesson) {
-            $maxOrderNumber++;
-            if ((int) $unmappedLesson['from'] === $maxOrderNumber) {
+        $orderedLessons = array_merge($mappedLessons, $unmappedLessons);
+
+        foreach ($orderedLessons as $index => $orderedLesson) {
+            $newOrderNumber = $index + 1;
+            if ((int) $orderedLesson['from'] === $newOrderNumber) {
                 continue;
             }
 
             $updates[] = [
-                'id' => $unmappedLesson['id'],
-                'name' => (string) $unmappedLesson['name'],
-                'from' => (int) $unmappedLesson['from'],
-                'to' => $maxOrderNumber,
+                'id' => $orderedLesson['id'],
+                'name' => (string) $orderedLesson['name'],
+                'from' => (int) $orderedLesson['from'],
+                'to' => $newOrderNumber,
             ];
         }
 
