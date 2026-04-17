@@ -68,6 +68,7 @@
     <!-- Custom Controls UI -->
     <!-- Made the whole control bar smaller and compact -->
     <div
+      v-if="!hideControls"
       class="absolute bottom-0 left-0 right-0 z-20 px-2 sm:px-3 pb-2 sm:pb-3 pt-12 bg-gradient-to-t from-black/80 to-transparent transition-opacity duration-300"
       :class="showControls ? 'opacity-100' : 'opacity-0 pointer-events-none'"
     >
@@ -325,6 +326,8 @@ const props = defineProps({
   autoplay: { type: Boolean, default: true },
   loop: { type: Boolean, default: false },
   isRepeatEnabled: { type: Boolean, default: false },
+  hideControls: { type: Boolean, default: false },
+  disableClickToggle: { type: Boolean, default: false },
 });
 
 const emit = defineEmits([
@@ -344,7 +347,6 @@ const isLoading = ref(true);
 const isPlaying = ref(false);
 const duration = ref(0);
 const currentTime = ref(0);
-const buffered = ref(0);
 const isMuted = ref(false);
 const currentVolume = ref(1); // Mức volume hiện tại (0 -> 1)
 const showVolumeSlider = ref(false);
@@ -445,6 +447,9 @@ const handleTimeUpdate = () => {
 };
 
 const handleVideoClick = () => {
+  if (props.disableClickToggle) {
+    return;
+  }
   forceHideControls.value = false;
 
   // Click vào video thì tắt hết các options đang mở

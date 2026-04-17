@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use App\Models\Lesson;
+use App\Jobs\DeleteVoiceActingRecordingJob;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Process\Process;
@@ -96,6 +97,10 @@ class VoiceActingRecordingController extends Controller
             ], 500);
         }
 
+        $expiresAt = now()->addMinutes(3);
+        // Best-effort auto delete after 3 minutes (requires queue worker to run).
+        DeleteVoiceActingRecordingJob::dispatch($disk, $publicKey)->delay($expiresAt);
+
         // Best-effort cleanup
         Storage::disk('local')->delete([$tmpWebmPath, $tmpMp4Path]);
 
@@ -105,6 +110,7 @@ class VoiceActingRecordingController extends Controller
             'disk' => $disk,
             'key' => $publicKey,
             'url' => Storage::disk($disk)->url($publicKey),
+            'expires_at' => $expiresAt->toIso8601String(),
         ]);
     }
 }

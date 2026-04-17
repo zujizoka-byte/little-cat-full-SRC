@@ -14,6 +14,8 @@
         v-if="videoSrc"
         ref="playerRef"
         :autoplay="false"
+        :hide-controls="true"
+        :disable-click-toggle="true"
         :src="videoSrc"
       >
         <track
@@ -28,29 +30,66 @@
         />
 
         <template #overlay>
-          <div class="absolute left-3 top-3 z-30 flex items-start gap-2">
+          <!-- Center start button (bigger, iconic) -->
+          <div
+            v-if="!isRecording"
+            class="absolute inset-0 z-30 flex items-center justify-center pointer-events-none"
+          >
             <button
-              v-if="!isRecording"
               type="button"
-              class="inline-flex items-center gap-2 rounded-full border border-red-300/80 bg-red-600/95 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-white shadow-[0_0_18px_rgba(239,68,68,0.55)] transition-all hover:bg-red-500 hover:shadow-[0_0_22px_rgba(239,68,68,0.75)] disabled:cursor-not-allowed disabled:opacity-60"
-              :disabled="!isRecorderSupported"
+              class="pointer-events-auto group inline-flex items-center gap-3 rounded-2xl bg-red-600/95 px-6 py-4 text-base font-extrabold text-white shadow-[0_18px_48px_rgba(239,68,68,0.35)] ring-1 ring-white/20 transition hover:bg-red-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:px-7 sm:py-4"
+              :disabled="
+                !isRecorderSupported || processingModalOpen || confirmModalOpen
+              "
               @click="startDubRecording"
             >
-              <span class="relative inline-flex h-2.5 w-2.5">
-                <span
-                  class="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/80 opacity-75"
-                />
-                <span
-                  class="relative inline-flex h-2.5 w-2.5 rounded-full bg-white"
-                />
+              <span
+                class="relative inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20"
+              >
+                <svg
+                  class="h-6 w-6 transition-transform group-hover:scale-110"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M19 10v2a7 7 0 01-14 0v-2"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M12 19v4"
+                  />
+                </svg>
               </span>
-              Quay màn hình
+              <span class="leading-tight">
+                <span
+                  class="block text-xs font-black uppercase tracking-wider text-white/80"
+                >
+                  Bắt đầu
+                </span>
+                <span class="block">lồng tiếng</span>
+              </span>
             </button>
+          </div>
 
+          <!-- Top-left status while recording -->
+          <div
+            v-if="isRecording"
+            class="absolute left-3 top-3 z-30 flex items-start gap-2"
+          >
             <button
-              v-else
               type="button"
-              class="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-600 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-white shadow-lg transition-colors hover:bg-rose-500"
+              class="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-600 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-white shadow-lg transition-colors hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
+              :disabled="processingModalOpen"
               @click="stopDubRecording"
             >
               <span class="inline-flex h-2.5 w-2.5 rounded-sm bg-white" />
@@ -58,7 +97,6 @@
             </button>
 
             <div
-              v-if="isRecording"
               class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur"
             >
               <span
@@ -253,7 +291,10 @@
             <span class="font-semibold">Mở Microphone</span> để sẵn sàng lồng
             tiếng.
           </p>
-          <p>3. Bấm play vào video để bắt đầu lồng tiếng hinh.</p>
+          <p>
+            3. Bấm <span class="font-semibold">Quay màn hình</span> để bắt đầu
+            lồng tiếng.
+          </p>
           <p>4. Hướng dẫn con nhìn video và nói theo!</p>
           <p>5. Tham gia nhóm Zalo nếu chưa làm được</p>
         </div>
@@ -265,6 +306,128 @@
             @click="showGuide = false"
           >
             Đóng lại
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Processing Modal (Full-screen, blocks UI) -->
+    <div
+      v-if="processingModalOpen"
+      class="absolute inset-0 z-[70] flex items-center justify-center bg-black/70 p-4"
+    >
+      <div class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">
+            {{ processingTitle }}
+          </h3>
+          <p class="mt-1 text-sm font-medium text-slate-600">
+            {{ processingSubtitle }}
+          </p>
+        </div>
+
+        <div v-if="processingState === 'processing'" class="mt-5">
+          <div
+            class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3"
+          >
+            <svg
+              class="h-5 w-5 animate-spin text-sky-600"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M12 2v4m0 12v4m10-10h-4M6 12H2m15.07-7.07-2.83 2.83M9.76 14.24l-2.83 2.83m0-12.73 2.83 2.83m7.31 7.31 2.83 2.83"
+              />
+            </svg>
+            <div class="text-sm font-semibold text-slate-700">
+              Đang upload và xử lý video… vui lòng chờ
+            </div>
+          </div>
+        </div>
+
+        <div v-else-if="processingState === 'success'" class="mt-5 space-y-3">
+          <div
+            class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800"
+          >
+            Tạo video thành công.
+          </div>
+
+          <a
+            v-if="downloadUrl"
+            :href="downloadUrl"
+            target="_blank"
+            rel="noopener"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-sky-500"
+          >
+            Tải video về máy
+          </a>
+
+          <p class="text-xs font-medium text-slate-600">
+            Video sẽ bị xoá sau 3 phút, vui lòng tải về máy.
+          </p>
+
+          <button
+            type="button"
+            class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+            @click="closeProcessingModal"
+          >
+            Đóng
+          </button>
+        </div>
+
+        <div v-else class="mt-5 space-y-3">
+          <div
+            class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800"
+          >
+            {{
+              processingErrorMessage ||
+              'Có lỗi khi xử lý video. Vui lòng thử lại.'
+            }}
+          </div>
+          <button
+            type="button"
+            class="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-extrabold text-white transition hover:bg-slate-800"
+            @click="closeProcessingModal"
+          >
+            Đóng
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Modal (Full-screen, blocks UI) -->
+    <div
+      v-if="confirmModalOpen"
+      class="absolute inset-0 z-[80] flex items-center justify-center bg-black/70 p-4"
+    >
+      <div class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">
+            Lưu video lồng tiếng?
+          </h3>
+          <p class="mt-1 text-sm font-medium text-slate-600">
+            Bạn muốn lưu video lồng tiếng về máy không?
+          </p>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+            @click="cancelCreateVideo"
+          >
+            Huỷ
+          </button>
+          <button
+            type="button"
+            class="w-full rounded-xl bg-sky-600 px-4 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-sky-500"
+            @click="confirmCreateVideo"
+          >
+            Đồng ý
           </button>
         </div>
       </div>
@@ -314,8 +477,159 @@ const cameraEnabled = ref(false);
 const cameraError = ref('');
 const showGuide = ref(false);
 let stopOnEndedHandler = null;
+const processingModalOpen = ref(false);
+const processingState = ref('idle'); // idle | processing | success | error
+const processingErrorMessage = ref('');
+const downloadUrl = ref('');
+const confirmModalOpen = ref(false);
+const pendingRecording = ref(null);
+const pendingMimeType = ref('video/webm');
 
 const avatarSrc = computed(() => props.userAvatar || avatarDefault);
+const processingTitle = computed(() =>
+  processingState.value === 'success'
+    ? 'Hoàn tất'
+    : processingState.value === 'error'
+      ? 'Không thể tạo video'
+      : 'Đang tạo video'
+);
+const processingSubtitle = computed(() =>
+  processingState.value === 'success'
+    ? 'Bạn có thể tải video về máy ngay bây giờ.'
+    : processingState.value === 'error'
+      ? 'Vui lòng thử lại sau.'
+      : 'Đang xử lý trên server.'
+);
+
+const openProcessingModal = () => {
+  processingModalOpen.value = true;
+};
+const closeProcessingModal = () => {
+  processingModalOpen.value = false;
+  processingState.value = 'idle';
+  processingErrorMessage.value = '';
+  downloadUrl.value = '';
+};
+
+const openConfirmModal = () => {
+  confirmModalOpen.value = true;
+};
+const closeConfirmModal = () => {
+  confirmModalOpen.value = false;
+};
+
+const isIpadDevice = () => {
+  if (typeof navigator === 'undefined') {
+    return false;
+  }
+  const ua = navigator.userAgent || '';
+  if (/\biPad\b/i.test(ua)) {
+    return true;
+  }
+  // iPadOS 13+ reports as Macintosh; detect via touch points.
+  const platform = navigator.platform || '';
+  const touchPoints = navigator.maxTouchPoints || 0;
+  return /Mac/i.test(platform) && touchPoints > 1;
+};
+
+const shouldFullscreenOnStart = () => {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  // Mobile: no need
+  if (window.matchMedia('(max-width: 767px)').matches) {
+    return false;
+  }
+  // iPad: no need (and fullscreen API not always reliable)
+  if (isIpadDevice()) {
+    return false;
+  }
+  // Desktop/laptop
+  return window.matchMedia('(min-width: 768px)').matches;
+};
+
+const requestPlayerFullscreenIfNeeded = async () => {
+  if (!shouldFullscreenOnStart()) {
+    return true;
+  }
+  if (typeof document !== 'undefined' && document.fullscreenElement) {
+    return true;
+  }
+  const container = playerRef.value?.getContainerElement?.();
+  if (!container || typeof container.requestFullscreen !== 'function') {
+    return false;
+  }
+  try {
+    await container.requestFullscreen();
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const cancelCreateVideo = () => {
+  pendingRecording.value = null;
+  pendingMimeType.value = 'video/webm';
+  closeConfirmModal();
+};
+
+const uploadRecording = async (blob, mimeType) => {
+  openProcessingModal();
+  processingState.value = 'processing';
+  processingErrorMessage.value = '';
+  downloadUrl.value = '';
+
+  const file = new File([blob], 'voice-acting.webm', {
+    type: mimeType || 'video/webm',
+  });
+  const form = new FormData();
+  form.append('recording', file);
+
+  const res = await axios.post(
+    route('stories.voice-acting.recordings.store', {
+      course: props.courseSlug,
+      lesson: props.lessonId,
+    }),
+    form,
+    { headers: { 'Content-Type': 'multipart/form-data' } }
+  );
+
+  return res;
+};
+
+const confirmCreateVideo = async () => {
+  const blob = pendingRecording.value;
+  const mimeType = pendingMimeType.value;
+  if (!blob) {
+    closeConfirmModal();
+    return;
+  }
+
+  closeConfirmModal();
+
+  try {
+    const res = await uploadRecording(blob, mimeType);
+    if (res.data?.success && res.data?.url) {
+      processingState.value = 'success';
+      downloadUrl.value = res.data.url;
+      notice('Tạo video thành công. Hãy tải về máy.', 3500);
+    } else {
+      processingState.value = 'error';
+      processingErrorMessage.value = res.data?.message || 'Upload thất bại.';
+      noticeError(processingErrorMessage.value, 8000);
+    }
+  } catch (err) {
+    processingState.value = 'error';
+    processingErrorMessage.value =
+      err.response?.data?.message ||
+      err.message ||
+      'Upload thất bại. Vui lòng thử lại.';
+    noticeError(processingErrorMessage.value, 8000);
+  } finally {
+    pendingRecording.value = null;
+    pendingMimeType.value = 'video/webm';
+  }
+};
 
 const pickCameraPreviewVideo = () => {
   if (
@@ -383,35 +697,9 @@ const {
     videoEl.addEventListener('ended', stopOnEndedHandler, { once: true });
   },
   onRecordingReady: async (blob, mimeType) => {
-    try {
-      const file = new File([blob], 'voice-acting.webm', {
-        type: mimeType || 'video/webm',
-      });
-      const form = new FormData();
-      form.append('recording', file);
-
-      const res = await axios.post(
-        route('stories.voice-acting.recordings.store', {
-          course: props.courseSlug,
-          lesson: props.lessonId,
-        }),
-        form,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
-      );
-
-      if (res.data?.success && res.data?.url) {
-        notice('Đã upload bản ghi. Đang lưu MP4.', 3500);
-      } else {
-        noticeError(res.data?.message || 'Upload thất bại.', 8000);
-      }
-    } catch (err) {
-      noticeError(
-        err.response?.data?.message ||
-          err.message ||
-          'Upload thất bại. Vui lòng thử lại.',
-        8000
-      );
-    }
+    pendingRecording.value = blob;
+    pendingMimeType.value = mimeType || 'video/webm';
+    openConfirmModal();
   },
 });
 
@@ -425,6 +713,24 @@ const startDubRecording = async () => {
     return;
   }
 
+  // Desktop/laptop: fullscreen first (before starting second 0).
+  const fullscreenOk = await requestPlayerFullscreenIfNeeded();
+  if (shouldFullscreenOnStart() && !fullscreenOk) {
+    // Not fatal: continue recording, but inform user.
+    noticeError(
+      'Không bật được Fullscreen. Vẫn có thể lồng tiếng bình thường.',
+      5000
+    );
+  }
+
+  processingModalOpen.value = false;
+  processingState.value = 'idle';
+  processingErrorMessage.value = '';
+  downloadUrl.value = '';
+  confirmModalOpen.value = false;
+  pendingRecording.value = null;
+  pendingMimeType.value = 'video/webm';
+
   await startRecording();
 };
 
@@ -434,6 +740,15 @@ const stopDubRecording = () => {
     videoEl.removeEventListener('ended', stopOnEndedHandler);
     stopOnEndedHandler = null;
   }
+  // Stop playback immediately when recording stops (prepare to submit).
+  playerRef.value?.pause?.();
+  try {
+    const el = playerRef.value?.getVideoElement?.();
+    el?.pause?.();
+  } catch {
+    // ignore
+  }
+
   stopRecording();
 };
 
