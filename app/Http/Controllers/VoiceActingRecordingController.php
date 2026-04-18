@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\ProcessVoiceActingRecordingJob;
 use App\Models\Course;
 use App\Models\Lesson;
-use App\Jobs\ProcessVoiceActingRecordingJob;
 use App\Models\VoiceActingRecording;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -77,5 +77,60 @@ class VoiceActingRecordingController extends Controller
             'expires_at' => $recording->expires_at?->toIso8601String(),
         ]);
     }
-}
 
+    public function download(Course $course, Lesson $lesson, VoiceActingRecording $recording, Request $request)
+    {
+        if ((string) $lesson->course_id !== (string) $course->id) {
+            abort(404);
+        }
+
+        if ((string) $recording->lesson_id !== (string) $lesson->id) {
+            abort(404);
+        }
+
+        $user = $request->user();
+        if (! $user) {
+            abort(401);
+        }
+
+        if ((string) $recording->user_id !== (string) $user->id) {
+            abort(403);
+        }
+
+        if ($recording->status !== 'done' || ! $recording->output_disk || ! $recording->output_key) {
+            abort(404);
+        }
+
+        $disk = Storage::disk($recording->output_disk);
+
+        if (! $disk->exists($recording->output_key)) {
+            abort(404);
+        }
+
+        $filename = 'long-tieng-lesson-'.(int) $lesson->id.'.mp4';
+
+        // Stream qua app (attachment) — dùng octet-stream để trình duyệt ưu tiên tải file, không xem inline.
+        return response()->streamDownload(function () use ($disk, $recording) {
+            $stream = $disk->readStream($recording->output_key);
+            if (! is_resource($stream)) {
+                return;
+            }
+
+            try {
+                $out = fopen('php://output', 'wb');
+                if ($out === false) {
+                    return;
+                }
+                try {
+                    stream_copy_to_stream($stream, $out);
+                } finally {
+                    fclose($out);
+                }
+            } finally {
+                fclose($stream);
+            }
+        }, $filename, [
+            'Content-Type' => 'application/octet-stream',
+        ]);
+    }
+}

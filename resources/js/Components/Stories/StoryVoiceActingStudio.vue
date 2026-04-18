@@ -739,7 +739,10 @@ const downloadVoiceActingVideo = async () => {
       lesson: props.lessonId,
       recording: id,
     });
-    const res = await axios.get(url, { responseType: 'blob' });
+    const res = await axios.get(url, {
+      responseType: 'blob',
+      withCredentials: true,
+    });
     let filename = `long-tieng-lesson-${props.lessonId}.mp4`;
     const parsed = filenameFromContentDisposition(
       res.headers['content-disposition']
@@ -748,19 +751,20 @@ const downloadVoiceActingVideo = async () => {
       filename = parsed;
     }
     const raw = res.data;
-    const blob =
-      raw instanceof Blob
-        ? new Blob([raw], { type: 'application/octet-stream' })
-        : raw;
+    // Ép kiểu file để tránh mở video/mp4 inline (cùng tab / tab mới).
+    const blob = new Blob([raw], { type: 'application/octet-stream' });
     const blobUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = blobUrl;
     a.download = filename;
     a.rel = 'noopener';
+    a.style.display = 'none';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(blobUrl);
+    window.setTimeout(() => {
+      URL.revokeObjectURL(blobUrl);
+    }, 2500);
     notice('Đã bắt đầu tải video.', 2500);
   } catch (err) {
     noticeError(
