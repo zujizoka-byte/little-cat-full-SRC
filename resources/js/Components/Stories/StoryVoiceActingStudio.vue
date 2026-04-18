@@ -525,6 +525,8 @@ const processingModalOpen = ref(false);
 const processingState = ref('idle'); // idle | processing | success | error
 const processingErrorMessage = ref('');
 const completedRecordingId = ref('');
+/** URL MP4 public (S3/CDN) từ API status — dùng để tải trực tiếp khỏi bucket. */
+const completedOutputUrl = ref('');
 const downloadRecordingBusy = ref(false);
 const confirmModalOpen = ref(false);
 const pendingRecording = ref(null);
@@ -556,6 +558,7 @@ const closeProcessingModal = () => {
   processingState.value = 'idle';
   processingErrorMessage.value = '';
   completedRecordingId.value = '';
+  completedOutputUrl.value = '';
   downloadRecordingBusy.value = false;
 };
 
@@ -637,6 +640,7 @@ const runStartDubRecording = async () => {
   processingState.value = 'idle';
   processingErrorMessage.value = '';
   completedRecordingId.value = '';
+  completedOutputUrl.value = '';
   downloadRecordingBusy.value = false;
   confirmModalOpen.value = false;
   pendingRecording.value = null;
@@ -650,6 +654,7 @@ const uploadRecording = async (blob, mimeType) => {
   processingState.value = 'processing';
   processingErrorMessage.value = '';
   completedRecordingId.value = '';
+  completedOutputUrl.value = '';
   downloadRecordingBusy.value = false;
 
   const file = new File([blob], 'voice-acting.webm', {
@@ -703,6 +708,22 @@ const pollRecordingStatus = async recordingId => {
   throw new Error('Xử lý quá lâu. Vui lòng thử lại.');
 };
 
+function triggerBlobFileDownload(blob, filename) {
+  const blobObj = new Blob([blob], { type: 'application/octet-stream' });
+  const blobUrl = URL.createObjectURL(blobObj);
+  const a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = filename;
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(() => {
+    URL.revokeObjectURL(blobUrl);
+  }, 2500);
+}
+
 function filenameFromContentDisposition(header) {
   if (!header || typeof header !== 'string') {
     return null;
@@ -732,8 +753,35 @@ const downloadVoiceActingVideo = async () => {
   if (!id || downloadRecordingBusy.value) {
     return;
   }
+  const defaultFilename = `long-tieng-lesson-${props.lessonId}.mp4`;
+
   downloadRecordingBusy.value = true;
   try {
+    const directUrl = completedOutputUrl.value?.trim();
+
+    // Ưu tiên tải trực tiếp từ URL public trên S3/CDN (đúng object đã upload).
+    if (directUrl && /^https?:\/\//i.test(directUrl)) {
+      try {
+        const res = await axios.get(directUrl, {
+          responseType: 'blob',
+          timeout: 900000,
+          withCredentials: false,
+        });
+        let filename = defaultFilename;
+        const parsed = filenameFromContentDisposition(
+          res.headers['content-disposition']
+        );
+        if (parsed) {
+          filename = parsed;
+        }
+        triggerBlobFileDownload(res.data, filename);
+        notice('Đã bắt đầu tải video.', 2500);
+        return;
+      } catch {
+        // CORS hoặc lỗi mạng — tải qua app (vẫn đọc từ S3 phía server).
+      }
+    }
+
     const url = route('stories.voice-acting.recordings.download', {
       course: props.courseSlug,
       lesson: props.lessonId,
@@ -743,28 +791,14 @@ const downloadVoiceActingVideo = async () => {
       responseType: 'blob',
       withCredentials: true,
     });
-    let filename = `long-tieng-lesson-${props.lessonId}.mp4`;
+    let filename = defaultFilename;
     const parsed = filenameFromContentDisposition(
       res.headers['content-disposition']
     );
     if (parsed) {
       filename = parsed;
     }
-    const raw = res.data;
-    // Ép kiểu file để tránh mở video/mp4 inline (cùng tab / tab mới).
-    const blob = new Blob([raw], { type: 'application/octet-stream' });
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = filename;
-    a.rel = 'noopener';
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => {
-      URL.revokeObjectURL(blobUrl);
-    }, 2500);
+    triggerBlobFileDownload(res.data, filename);
     notice('Đã bắt đầu tải video.', 2500);
   } catch (err) {
     noticeError(
@@ -799,6 +833,10 @@ const confirmCreateVideo = async () => {
     if (done?.success && done?.status === 'done') {
       processingState.value = 'success';
       completedRecordingId.value = String(done.recording_id || recordingId);
+      completedOutputUrl.value =
+        typeof done.url === 'string' && /^https?:\/\//i.test(done.url.trim())
+          ? done.url.trim()
+          : '';
       notice('Tạo video thành công. Hãy tải về máy.', 3500);
     } else {
       processingState.value = 'error';

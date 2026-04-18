@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\VoiceActingRecording;
+use App\Support\Filesystem\PublicAssetUrl;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -146,16 +147,26 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
             return;
         }
 
+        try {
+            Storage::disk($disk)->setVisibility($publicKey, 'public');
+        } catch (\Throwable) {
+            // Disk không hỗ trợ visibility (hoặc provider đã public mặc định).
+        }
+
         $expiresAt = now()->addMinutes(3);
         DeleteVoiceActingRecordingJob::dispatch($disk, $publicKey)->delay($expiresAt);
+
+        $publicUrl = PublicAssetUrl::forDisk($disk, $publicKey);
 
         $rec->update([
             'status' => 'done',
             'output_disk' => $disk,
             'output_key' => $publicKey,
-            'output_url' => Storage::disk($disk)->url($publicKey),
+            'output_url' => $publicUrl,
             'expires_at' => $expiresAt,
         ]);
+
+        $this->notifySlackSuccess($publicUrl, $disk, $publicKey, $rec);
 
         // Cleanup local tmp files
         Storage::disk('local')->delete([$rec->tmp_webm_path, $tmpMp4Path]);
@@ -181,6 +192,38 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
         ]);
 
         $this->notifySlackFailure('Voice acting xử lý lỗi', $errorMessage, null);
+    }
+
+    private function notifySlackSuccess(string $publicUrl, string $diskName, string $objectKey, VoiceActingRecording $rec): void
+    {
+        $webhook = config('services.slack.voice_acting_webhook');
+        if (empty($webhook) || ! is_string($webhook)) {
+            return;
+        }
+
+        $lines = [
+            '*Voice acting — đã tạo video & upload xong*',
+            '*Recording ID:* `'.$this->recordingId.'`',
+            '*User ID:* `'.$rec->user_id.'`',
+            '*Lesson ID:* `'.$rec->lesson_id.'`',
+            '*Disk:* `'.$diskName.'`',
+            '*Object key:* `'.$this->truncateForSlack($objectKey, 900).'`',
+            '*URL:* '.$publicUrl,
+            '*App:* '.config('app.name').' (`'.config('app.env').'`)',
+        ];
+
+        try {
+            Http::timeout(10)
+                ->acceptJson()
+                ->asJson()
+                ->post($webhook, [
+                    'text' => implode("\n", $lines),
+                ]);
+        } catch (\Throwable $e) {
+            Log::warning('Slack voice_acting_webhook success notify failed', [
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     private function notifySlackFailure(string $title, string $message, ?string $trace): void
