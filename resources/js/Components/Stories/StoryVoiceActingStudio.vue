@@ -399,15 +399,15 @@
             Tạo video thành công.
           </div>
 
-          <a
-            v-if="downloadUrl"
-            :href="downloadUrl"
-            target="_blank"
-            rel="noopener"
-            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-sky-500"
+          <button
+            v-if="completedRecordingId"
+            type="button"
+            :disabled="downloadRecordingBusy"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
+            @click="downloadVoiceActingVideo"
           >
-            Tải video về máy
-          </a>
+            {{ downloadRecordingBusy ? 'Đang tải xuống…' : 'Tải video về máy' }}
+          </button>
 
           <p class="text-xs font-medium text-slate-600">
             Video sẽ bị xoá sau 3 phút, vui lòng tải về máy.
@@ -453,11 +453,16 @@
             Lưu video lồng tiếng?
           </h3>
           <p class="mt-1 text-sm font-medium text-slate-600">
-            Bạn muốn lưu video lồng tiếng về máy không?
+            <span class="block">
+              Xem nhanh: chỉ tải file WebM về máy — không gửi lên server.
+            </span>
+            <span class="mt-2 block">
+              Lưu lại: upload để server xử lý và nhận video MP4 khi hoàn tất.
+            </span>
           </p>
         </div>
 
-        <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
           <button
             type="button"
             class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
@@ -467,10 +472,17 @@
           </button>
           <button
             type="button"
+            class="w-full rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-extrabold text-sky-800 shadow-sm transition hover:bg-sky-100"
+            @click="quickViewRecording"
+          >
+            Lưu dưới máy
+          </button>
+          <button
+            type="button"
             class="w-full rounded-xl bg-sky-600 px-4 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-sky-500"
             @click="confirmCreateVideo"
           >
-            Đồng ý
+            Lưu lên server
           </button>
         </div>
       </div>
@@ -524,7 +536,8 @@ let stopOnEndedHandler = null;
 const processingModalOpen = ref(false);
 const processingState = ref('idle'); // idle | processing | success | error
 const processingErrorMessage = ref('');
-const downloadUrl = ref('');
+const completedRecordingId = ref('');
+const downloadRecordingBusy = ref(false);
 const confirmModalOpen = ref(false);
 const pendingRecording = ref(null);
 const pendingMimeType = ref('video/webm');
@@ -554,7 +567,8 @@ const closeProcessingModal = () => {
   processingModalOpen.value = false;
   processingState.value = 'idle';
   processingErrorMessage.value = '';
-  downloadUrl.value = '';
+  completedRecordingId.value = '';
+  downloadRecordingBusy.value = false;
 };
 
 const openConfirmModal = () => {
@@ -621,6 +635,55 @@ const cancelCreateVideo = () => {
   closeConfirmModal();
 };
 
+/** Giải phóng blob URL sau khi trình duyệt đã bắt đầu tải xuống. */
+function scheduleRevokeObjectUrl(url, delayMs = 120 * 1000) {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  window.setTimeout(() => {
+    try {
+      URL.revokeObjectURL(url);
+    } catch {
+      // ignore
+    }
+  }, delayMs);
+}
+
+/**
+ * Chỉ phía client: tải WebM về máy — không upload server.
+ */
+const quickViewRecording = () => {
+  const blob = pendingRecording.value;
+  if (!blob || blob.size === 0) {
+    pendingRecording.value = null;
+    pendingMimeType.value = 'video/webm';
+    closeConfirmModal();
+    return;
+  }
+
+  const url = URL.createObjectURL(blob);
+  scheduleRevokeObjectUrl(url);
+
+  const time = new Date().toISOString().replace(/[:.]/g, '-');
+  const suggestedName = `voice-acting-xem-nhanh-${time}.webm`;
+  try {
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = suggestedName;
+    anchor.rel = 'noopener';
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+  } catch {
+    noticeError('Không kích hoạt được tải file WebM.', 5000);
+  }
+
+  pendingRecording.value = null;
+  pendingMimeType.value = 'video/webm';
+  closeConfirmModal();
+  notice('Đã lưu file WebM.', 3200);
+};
+
 const runStartDubRecording = async () => {
   const videoEl = playerRef.value?.getVideoElement?.();
   if (videoEl && videoEl.readyState < 2) {
@@ -634,7 +697,8 @@ const runStartDubRecording = async () => {
   processingModalOpen.value = false;
   processingState.value = 'idle';
   processingErrorMessage.value = '';
-  downloadUrl.value = '';
+  completedRecordingId.value = '';
+  downloadRecordingBusy.value = false;
   confirmModalOpen.value = false;
   pendingRecording.value = null;
   pendingMimeType.value = 'video/webm';
@@ -646,7 +710,8 @@ const uploadRecording = async (blob, mimeType) => {
   openProcessingModal();
   processingState.value = 'processing';
   processingErrorMessage.value = '';
-  downloadUrl.value = '';
+  completedRecordingId.value = '';
+  downloadRecordingBusy.value = false;
 
   const file = new File([blob], 'voice-acting.webm', {
     type: mimeType || 'video/webm',
@@ -699,6 +764,77 @@ const pollRecordingStatus = async recordingId => {
   throw new Error('Xử lý quá lâu. Vui lòng thử lại.');
 };
 
+function filenameFromContentDisposition(header) {
+  if (!header || typeof header !== 'string') {
+    return null;
+  }
+  const star = /filename\*=(?:UTF-8'')?([^;]+)/i.exec(header);
+  if (star) {
+    const raw = star[1].trim().replace(/^["']|["']$/g, '');
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw;
+    }
+  }
+  const quoted = /filename="([^"]+)"/i.exec(header);
+  if (quoted) {
+    return quoted[1];
+  }
+  const plain = /filename=([^;\s]+)/i.exec(header);
+  if (plain) {
+    return plain[1].trim().replace(/^["']|["']$/g, '');
+  }
+  return null;
+}
+
+const downloadVoiceActingVideo = async () => {
+  const id = completedRecordingId.value;
+  if (!id || downloadRecordingBusy.value) {
+    return;
+  }
+  downloadRecordingBusy.value = true;
+  try {
+    const url = route('stories.voice-acting.recordings.download', {
+      course: props.courseSlug,
+      lesson: props.lessonId,
+      recording: id,
+    });
+    const res = await axios.get(url, { responseType: 'blob' });
+    let filename = `long-tieng-lesson-${props.lessonId}.mp4`;
+    const parsed = filenameFromContentDisposition(
+      res.headers['content-disposition']
+    );
+    if (parsed) {
+      filename = parsed;
+    }
+    const raw = res.data;
+    const blob =
+      raw instanceof Blob
+        ? new Blob([raw], { type: 'application/octet-stream' })
+        : raw;
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = filename;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(blobUrl);
+    notice('Đã bắt đầu tải video.', 2500);
+  } catch (err) {
+    noticeError(
+      err.response?.status === 404
+        ? 'Video đã hết hạn hoặc không tìm thấy.'
+        : 'Không tải được video. Vui lòng thử lại.',
+      7000
+    );
+  } finally {
+    downloadRecordingBusy.value = false;
+  }
+};
+
 const confirmCreateVideo = async () => {
   const blob = pendingRecording.value;
   const mimeType = pendingMimeType.value;
@@ -717,9 +853,9 @@ const confirmCreateVideo = async () => {
     }
 
     const done = await pollRecordingStatus(recordingId);
-    if (done?.success && done?.url) {
+    if (done?.success && done?.status === 'done') {
       processingState.value = 'success';
-      downloadUrl.value = done.url;
+      completedRecordingId.value = String(done.recording_id || recordingId);
       notice('Tạo video thành công. Hãy tải về máy.', 3500);
     } else {
       processingState.value = 'error';
