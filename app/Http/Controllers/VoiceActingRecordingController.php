@@ -6,8 +6,11 @@ use App\Jobs\ProcessVoiceActingRecordingJob;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\VoiceActingRecording;
+use GuzzleHttp\Client;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class VoiceActingRecordingController extends Controller
 {
@@ -101,36 +104,113 @@ class VoiceActingRecordingController extends Controller
             abort(404);
         }
 
-        $disk = Storage::disk($recording->output_disk);
-
-        if (! $disk->exists($recording->output_key)) {
-            abort(404);
-        }
-
         $filename = 'long-tieng-lesson-'.(int) $lesson->id.'.mp4';
 
-        // Stream qua app (attachment) — dùng octet-stream để trình duyệt ưu tiên tải file, không xem inline.
+        $disk = Storage::disk($recording->output_disk);
+
+        // Stream qua app (attachment). Nếu Flysystem/S3 báo không tồn tại nhưng file public vẫn mở được bằng URL,
+        // fallback đọc từ output_url (HTTP) — tránh tải rỗng / 404.
         return response()->streamDownload(function () use ($disk, $recording) {
-            $stream = $disk->readStream($recording->output_key);
-            if (! is_resource($stream)) {
+            $stream = $this->tryOpenDiskReadStream($disk, $recording->output_key);
+            if (is_resource($stream)) {
+                try {
+                    $out = fopen('php://output', 'wb');
+                    if ($out === false) {
+                        fclose($stream);
+
+                        throw new HttpException(500, 'Không ghi được response.');
+                    }
+                    try {
+                        stream_copy_to_stream($stream, $out);
+                    } finally {
+                        fclose($out);
+                    }
+                } finally {
+                    fclose($stream);
+                }
+
                 return;
             }
 
-            try {
-                $out = fopen('php://output', 'wb');
-                if ($out === false) {
-                    return;
-                }
-                try {
-                    stream_copy_to_stream($stream, $out);
-                } finally {
-                    fclose($out);
-                }
-            } finally {
-                fclose($stream);
+            if (! $this->isTrustedPublicOutputUrl($recording->output_url)) {
+                throw new HttpException(404, 'File không khả dụng.');
             }
+
+            $this->streamMp4FromUrlToOutput((string) $recording->output_url);
         }, $filename, [
             'Content-Type' => 'application/octet-stream',
         ]);
+    }
+
+    /**
+     * @return resource|null
+     */
+    private function tryOpenDiskReadStream(Filesystem $disk, string $key)
+    {
+        try {
+            $stream = $disk->readStream($key);
+
+            return is_resource($stream) ? $stream : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    private function isTrustedPublicOutputUrl(?string $url): bool
+    {
+        if (! $url || ! filter_var($url, FILTER_VALIDATE_URL)) {
+            return false;
+        }
+
+        $parts = parse_url($url);
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+
+        if ($host === '' || ! in_array($scheme, ['http', 'https'], true)) {
+            return false;
+        }
+
+        $trustedHosts = array_filter([
+            parse_url((string) config('app.url'), PHP_URL_HOST),
+            parse_url((string) config('filesystems.disks.vietnix.url'), PHP_URL_HOST),
+            parse_url((string) config('filesystems.disks.vietnix.endpoint'), PHP_URL_HOST),
+        ]);
+
+        foreach ($trustedHosts as $trusted) {
+            if ($trusted !== null && $trusted !== '' && strcasecmp($host, $trusted) === 0) {
+                return true;
+            }
+        }
+
+        if (str_ends_with($host, '.vietnix.cloud')) {
+            return true;
+        }
+
+        return false;
+    }
+
+    private function streamMp4FromUrlToOutput(string $url): void
+    {
+        $client = new Client([
+            'timeout' => 900,
+            'connect_timeout' => 45,
+            'http_errors' => false,
+        ]);
+
+        $response = $client->get($url, ['stream' => true]);
+
+        if ($response->getStatusCode() !== 200) {
+            throw new HttpException(502, 'Không đọc được file từ URL public (HTTP '.$response->getStatusCode().').');
+        }
+
+        $body = $response->getBody();
+
+        while (! $body->eof()) {
+            echo $body->read(512 * 1024);
+            if (ob_get_level() > 0) {
+                ob_flush();
+            }
+            flush();
+        }
     }
 }

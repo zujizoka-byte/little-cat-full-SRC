@@ -724,6 +724,47 @@ function triggerBlobFileDownload(blob, filename) {
   }, 2500);
 }
 
+/**
+ * Cùng origin: trình duyệt cho phép thuộc tính `download` — gọi Save trực tiếp.
+ * Khác origin (S3…): không dùng được — phải fetch blob rồi mới đặt tên file khi lưu.
+ */
+function trySameOriginAnchorDownload(url, filename) {
+  try {
+    const resolved = new URL(url, window.location.href);
+    if (resolved.origin !== window.location.origin) {
+      return false;
+    }
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Tải file public (CORS cho phép) → blob → lưu máy với tên chỉ định. */
+async function savePublicUrlAsFile(url, fallbackFilename) {
+  const res = await fetch(url, {
+    mode: 'cors',
+    credentials: 'omit',
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
+  const cd = res.headers.get('content-disposition');
+  const parsed = filenameFromContentDisposition(cd);
+  const filename = parsed || fallbackFilename;
+  const blob = await res.blob();
+  triggerBlobFileDownload(blob, filename);
+}
+
 function filenameFromContentDisposition(header) {
   if (!header || typeof header !== 'string') {
     return null;
@@ -759,26 +800,18 @@ const downloadVoiceActingVideo = async () => {
   try {
     const directUrl = completedOutputUrl.value?.trim();
 
-    // Ưu tiên tải trực tiếp từ URL public trên S3/CDN (đúng object đã upload).
+    // 1) URL public (S3/CDN): ưu tiên lưu file trực tiếp — cùng origin thì chỉ cần <a download>.
     if (directUrl && /^https?:\/\//i.test(directUrl)) {
+      if (trySameOriginAnchorDownload(directUrl, defaultFilename)) {
+        notice('Đã bắt đầu tải video.', 2500);
+        return;
+      }
       try {
-        const res = await axios.get(directUrl, {
-          responseType: 'blob',
-          timeout: 900000,
-          withCredentials: false,
-        });
-        let filename = defaultFilename;
-        const parsed = filenameFromContentDisposition(
-          res.headers['content-disposition']
-        );
-        if (parsed) {
-          filename = parsed;
-        }
-        triggerBlobFileDownload(res.data, filename);
+        await savePublicUrlAsFile(directUrl, defaultFilename);
         notice('Đã bắt đầu tải video.', 2500);
         return;
       } catch {
-        // CORS hoặc lỗi mạng — tải qua app (vẫn đọc từ S3 phía server).
+        // CORS / lỗi mạng → proxy qua Laravel.
       }
     }
 
@@ -790,6 +823,7 @@ const downloadVoiceActingVideo = async () => {
     const res = await axios.get(url, {
       responseType: 'blob',
       withCredentials: true,
+      timeout: 900000,
     });
     let filename = defaultFilename;
     const parsed = filenameFromContentDisposition(
