@@ -453,16 +453,11 @@
             Lưu video lồng tiếng?
           </h3>
           <p class="mt-1 text-sm font-medium text-slate-600">
-            <span class="block">
-              Xem nhanh: chỉ tải file WebM về máy — không gửi lên server.
-            </span>
-            <span class="mt-2 block">
-              Lưu lại: upload để server xử lý và nhận video MP4 khi hoàn tất.
-            </span>
+            Upload để server xử lý và nhận video MP4 khi hoàn tất.
           </p>
         </div>
 
-        <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button
             type="button"
             class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
@@ -472,17 +467,10 @@
           </button>
           <button
             type="button"
-            class="w-full rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-extrabold text-sky-800 shadow-sm transition hover:bg-sky-100"
-            @click="quickViewRecording"
-          >
-            Lưu dưới máy
-          </button>
-          <button
-            type="button"
             class="w-full rounded-xl bg-sky-600 px-4 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-sky-500"
             @click="confirmCreateVideo"
           >
-            Lưu lên server
+            Lưu lại
           </button>
         </div>
       </div>
@@ -633,55 +621,6 @@ const cancelCreateVideo = () => {
   pendingRecording.value = null;
   pendingMimeType.value = 'video/webm';
   closeConfirmModal();
-};
-
-/** Giải phóng blob URL sau khi trình duyệt đã bắt đầu tải xuống. */
-function scheduleRevokeObjectUrl(url, delayMs = 120 * 1000) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-  window.setTimeout(() => {
-    try {
-      URL.revokeObjectURL(url);
-    } catch {
-      // ignore
-    }
-  }, delayMs);
-}
-
-/**
- * Chỉ phía client: tải WebM về máy — không upload server.
- */
-const quickViewRecording = () => {
-  const blob = pendingRecording.value;
-  if (!blob || blob.size === 0) {
-    pendingRecording.value = null;
-    pendingMimeType.value = 'video/webm';
-    closeConfirmModal();
-    return;
-  }
-
-  const url = URL.createObjectURL(blob);
-  scheduleRevokeObjectUrl(url);
-
-  const time = new Date().toISOString().replace(/[:.]/g, '-');
-  const suggestedName = `voice-acting-xem-nhanh-${time}.webm`;
-  try {
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = suggestedName;
-    anchor.rel = 'noopener';
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-  } catch {
-    noticeError('Không kích hoạt được tải file WebM.', 5000);
-  }
-
-  pendingRecording.value = null;
-  pendingMimeType.value = 'video/webm';
-  closeConfirmModal();
-  notice('Đã lưu file WebM.', 3200);
 };
 
 const runStartDubRecording = async () => {
