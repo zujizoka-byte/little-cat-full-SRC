@@ -18,6 +18,9 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
+    /** Không retry: một lần fail là dừng (tránh MaxAttemptsExceededException sau nhiều vòng). */
+    public int $tries = 1;
+
     public function __construct(public string $recordingId)
     {
     }
