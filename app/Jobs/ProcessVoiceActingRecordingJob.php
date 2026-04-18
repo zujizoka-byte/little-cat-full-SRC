@@ -8,6 +8,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Process\Process;
 
@@ -30,14 +32,14 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
         /** @var VoiceActingRecording|null $rec */
         $rec = VoiceActingRecording::query()->find($this->recordingId);
         if (! $rec) {
+            $this->notifySlackFailure('Không tìm thấy recording', 'VoiceActingRecording id không tồn tại.', null);
+
             return;
         }
 
         if (! $rec->tmp_webm_path) {
-            $rec->update([
-                'status' => 'error',
-                'error_message' => 'Thiếu file ghi âm tạm.',
-            ]);
+            $this->markRecordingError($rec, 'Thiếu file ghi âm tạm.');
+
             return;
         }
 
@@ -45,10 +47,8 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
 
         $absWebmPath = Storage::disk('local')->path($rec->tmp_webm_path);
         if (! file_exists($absWebmPath)) {
-            $rec->update([
-                'status' => 'error',
-                'error_message' => 'Không tìm thấy file ghi âm tạm.',
-            ]);
+            $this->markRecordingError($rec, 'Không tìm thấy file ghi âm tạm.');
+
             return;
         }
 
@@ -60,10 +60,8 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
         $ffmpegWhich = new Process(['which', 'ffmpeg']);
         $ffmpegWhich->run();
         if (! $ffmpegWhich->isSuccessful()) {
-            $rec->update([
-                'status' => 'error',
-                'error_message' => 'Server thiếu ffmpeg để convert mp4.',
-            ]);
+            $this->markRecordingError($rec, 'Server thiếu ffmpeg để convert mp4.');
+
             return;
         }
 
@@ -122,10 +120,9 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
         $process->run();
 
         if (! $process->isSuccessful() || ! file_exists($absMp4Path)) {
-            $rec->update([
-                'status' => 'error',
-                'error_message' => 'Convert mp4 thất bại. '.$process->getErrorOutput(),
-            ]);
+            $detail = 'Convert mp4 thất bại. '.$process->getErrorOutput();
+            $this->markRecordingError($rec, mb_substr($detail, 0, 65535));
+
             return;
         }
 
@@ -144,10 +141,8 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
         }
 
         if ($written === false) {
-            $rec->update([
-                'status' => 'error',
-                'error_message' => 'Upload mp4 thất bại.',
-            ]);
+            $this->markRecordingError($rec, 'Upload mp4 thất bại.');
+
             return;
         }
 
@@ -165,5 +160,75 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
         // Cleanup local tmp files
         Storage::disk('local')->delete([$rec->tmp_webm_path, $tmpMp4Path]);
     }
-}
 
+    /**
+     * Job thất bại do exception / timeout / vượt tries (không chạy khi handle() return bình thường sau markRecordingError).
+     */
+    public function failed(\Throwable $exception): void
+    {
+        $this->notifySlackFailure(
+            'ProcessVoiceActingRecordingJob failed (queue)',
+            $exception->getMessage(),
+            $exception->getTraceAsString()
+        );
+    }
+
+    private function markRecordingError(VoiceActingRecording $rec, string $errorMessage): void
+    {
+        $rec->update([
+            'status' => 'error',
+            'error_message' => $errorMessage,
+        ]);
+
+        $this->notifySlackFailure('Voice acting xử lý lỗi', $errorMessage, null);
+    }
+
+    private function notifySlackFailure(string $title, string $message, ?string $trace): void
+    {
+        $webhook = config('services.slack.voice_acting_webhook');
+        if (empty($webhook) || ! is_string($webhook)) {
+            return;
+        }
+
+        $lines = [
+            '*'.$title.'*',
+            '*Recording ID:* `'.$this->recordingId.'`',
+            '*App:* '.config('app.name').' (`'.config('app.env').'`)',
+            '*Chi tiết:* '.$this->truncateForSlack($message, 2800),
+        ];
+
+        $rec = VoiceActingRecording::query()->find($this->recordingId);
+        if ($rec) {
+            $lines[] = '*User ID:* `'.$rec->user_id.'`';
+            $lines[] = '*Lesson ID:* `'.$rec->lesson_id.'`';
+        }
+
+        if ($trace !== null && $trace !== '' && config('app.debug')) {
+            $lines[] = '```'.$this->truncateForSlack($trace, 1500).'```';
+        }
+
+        $payload = [
+            'text' => implode("\n", $lines),
+        ];
+
+        try {
+            Http::timeout(10)
+                ->acceptJson()
+                ->asJson()
+                ->post($webhook, $payload);
+        } catch (\Throwable $e) {
+            Log::warning('Slack voice_acting_webhook request failed', [
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    private function truncateForSlack(string $text, int $maxBytes): string
+    {
+        if (strlen($text) <= $maxBytes) {
+            return $text;
+        }
+
+        return substr($text, 0, $maxBytes - 20).'… [truncated]';
+    }
+}
