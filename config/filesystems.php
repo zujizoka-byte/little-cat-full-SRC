@@ -60,6 +60,7 @@ return [
             'report' => false,
         ],
 
+        // VIETNIX_S3_PUBLIC_URL: base URL công khai (bucket/path-style), không có / cuối để tránh URL // trong app.
         'vietnix' => [
             'driver' => 's3',
             'key' => env('VIETNIX_S3_ACCESS_KEY'),
@@ -69,6 +70,7 @@ return [
             'url' => env('VIETNIX_S3_PUBLIC_URL'),
             'endpoint' => env('VIETNIX_S3_ENDPOINT', 'https://s3.vn-hcm-1.vietnix.cloud'),
             'use_path_style_endpoint' => true,
+            'visibility' => 'public',
             'throw' => false,
             'report' => false,
         ],
