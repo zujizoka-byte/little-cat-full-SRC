@@ -1,15 +1,16 @@
 <?php
 
+use App\Http\Controllers\Auth\ProfileVoiceActingController;
 use App\Http\Controllers\Community\CommunityQuestionController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\HomePageController;
 use App\Http\Controllers\MediaRedirectController;
-use App\Http\Controllers\PollyController;
 use App\Http\Controllers\NarrationController;
-use App\Http\Controllers\StoryController;
+use App\Http\Controllers\PollyController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuizResultController;
+use App\Http\Controllers\StoryController;
 use App\Http\Controllers\VideoStepController;
 use App\Http\Controllers\VoiceActingRecordingController;
 use Illuminate\Support\Facades\Route;
@@ -40,17 +41,19 @@ Route::post('/api/polly/synthesize', [PollyController::class, 'synthesize']);
 
 Route::middleware('auth')->group(function () {
     Route::patch('/api/narrations/{narration}', [NarrationController::class, 'update']);
-    
+
     Route::get('/stories/{course:slug}/{lesson:id}', [StoryController::class, 'listening'])->name('stories.listening');
     Route::get('/stories/{course:slug}/{lesson:id}/reading', [StoryController::class, 'reading'])->name('stories.reading');
     Route::get('/stories/{course:slug}/{lesson:id}/voice-acting', [StoryController::class, 'voiceActing'])->name('stories.voice-acting');
     Route::post('/stories/{course:slug}/{lesson:id}/voice-acting/recordings', [VoiceActingRecordingController::class, 'store'])
         ->name('stories.voice-acting.recordings.store');
+    Route::get('/stories/{course:slug}/{lesson:id}/voice-acting/recordings/{recording}/download', [VoiceActingRecordingController::class, 'download'])
+        ->name('stories.voice-acting.recordings.download');
     Route::get('/stories/{course:slug}/{lesson:id}/voice-acting/recordings/{recording}', [VoiceActingRecordingController::class, 'status'])
         ->name('stories.voice-acting.recordings.status');
     Route::get('/stories/{course:slug}/{lesson:id}/quiz', [StoryController::class, 'quiz'])->name('stories.quiz');
     Route::put('/stories/{course:slug}/{lesson:id}/history', [StoryController::class, 'updateStoryHistory'])->name('stories.history.update');
-    
+
     Route::get('/media/videos/{video}', [MediaRedirectController::class, 'video'])->name('media.video');
     Route::get('/media/videos/{video}/voice-acting', [MediaRedirectController::class, 'voiceActingVideo'])->name('media.video-voice-acting');
     Route::get('/media/videos/{video}/subtitle-vtt', [MediaRedirectController::class, 'videoSubtitleVtt'])->name('media.video-subtitle-vtt');
@@ -76,6 +79,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/quiz-statistics', [QuizResultController::class, 'statistics'])->name('quiz.statistics');
     // Profile report routes
     Route::get('/profile-report', [App\Http\Controllers\Reports\ProfileReportController::class, 'index'])->name('profile.report');
+
+    Route::get('/profile/voice-actings', [ProfileVoiceActingController::class, 'index'])->name('profile.voice-actings');
 
     Route::get('/bank-questions', [CommunityQuestionController::class, 'index'])->name('bank-questions.index');
     Route::get('/bank-questions/create', [CommunityQuestionController::class, 'create'])->name('bank-questions.create');

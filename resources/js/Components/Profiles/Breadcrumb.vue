@@ -80,7 +80,18 @@ const currentPageTitle = computed(() => {
     return 'Đổi mật khẩu';
   }
 
-  if (currentRoute.includes('/profile')) {
+  if (currentRoute.includes('/profile-report')) {
+    return 'Báo cáo / Thống kê';
+  }
+
+  if (currentRoute.includes('/profile/voice-actings')) {
+    return 'Danh sách lồng tiếng';
+  }
+
+  if (
+    currentRoute.startsWith('/profile') &&
+    !currentRoute.startsWith('/profile/voice-actings')
+  ) {
     return 'Thông tin của bạn';
   }
 

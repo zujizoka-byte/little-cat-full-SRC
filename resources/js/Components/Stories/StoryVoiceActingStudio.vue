@@ -39,7 +39,9 @@
             v-if="!isMobileLayout"
             type="button"
             class="absolute bottom-3 right-3 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/55 text-white shadow-lg ring-1 ring-white/15 backdrop-blur transition hover:bg-black/70 disabled:cursor-not-allowed disabled:opacity-50"
-            :disabled="processingModalOpen || confirmModalOpen"
+            :disabled="
+              uploadBusy || queuedFollowUpModalOpen || confirmModalOpen
+            "
             title="Fullscreen"
             @click="toggleFullscreen"
           >
@@ -82,7 +84,10 @@
               type="button"
               class="pointer-events-auto group inline-flex items-center gap-3 rounded-2xl bg-red-600/95 px-6 py-4 text-base font-extrabold text-white shadow-[0_18px_48px_rgba(239,68,68,0.35)] ring-1 ring-white/20 transition hover:bg-red-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:px-7 sm:py-4"
               :disabled="
-                !isRecorderSupported || processingModalOpen || confirmModalOpen
+                !isRecorderSupported ||
+                uploadBusy ||
+                queuedFollowUpModalOpen ||
+                confirmModalOpen
               "
               @click="startDubRecording"
             >
@@ -132,7 +137,7 @@
             <button
               type="button"
               class="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-600 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-white shadow-lg transition-colors hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
-              :disabled="processingModalOpen"
+              :disabled="uploadBusy || queuedFollowUpModalOpen"
               @click="stopDubRecording"
             >
               <span class="inline-flex h-2.5 w-2.5 rounded-sm bg-white" />
@@ -354,89 +359,66 @@
       </div>
     </div>
 
-    <!-- Processing Modal (Full-screen, blocks UI) -->
+    <!-- Chỉ lúc upload file (ngắn) — không phải modal chờ xử lý video dài -->
     <div
-      v-if="processingModalOpen"
+      v-if="uploadBusy"
+      class="absolute inset-0 z-[65] flex items-center justify-center bg-black/50 p-4"
+    >
+      <div
+        class="flex max-w-sm items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xl"
+      >
+        <svg
+          class="h-5 w-5 shrink-0 animate-spin text-sky-600"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 2v4m0 12v4m10-10h-4M6 12H2m15.07-7.07-2.83 2.83M9.76 14.24l-2.83 2.83m0-12.73 2.83 2.83m7.31 7.31 2.83 2.83"
+          />
+        </svg>
+        <p class="text-sm font-semibold text-slate-800">
+          Đang tải bản ghi lên server…
+        </p>
+      </div>
+    </div>
+
+    <!-- Đã gửi xử lý — hướng dẫn qua danh sách lồng tiếng -->
+    <div
+      v-if="queuedFollowUpModalOpen"
       class="absolute inset-0 z-[70] flex items-center justify-center bg-black/70 p-4"
     >
       <div class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">
-            {{ processingTitle }}
+            Video lồng tiếng đang được xử lý
           </h3>
-          <p class="mt-1 text-sm font-medium text-slate-600">
-            {{ processingSubtitle }}
-          </p>
-        </div>
-
-        <div v-if="processingState === 'processing'" class="mt-5">
-          <div
-            class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3"
-          >
-            <svg
-              class="h-5 w-5 animate-spin text-sky-600"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
+          <p class="mt-2 text-sm font-medium leading-relaxed text-slate-600">
+            Vui lòng về màn hình
+            <span class="font-semibold text-slate-800"
+              >Danh sách lồng tiếng</span
             >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M12 2v4m0 12v4m10-10h-4M6 12H2m15.07-7.07-2.83 2.83M9.76 14.24l-2.83 2.83m0-12.73 2.83 2.83m7.31 7.31 2.83 2.83"
-              />
-            </svg>
-            <div class="text-sm font-semibold text-slate-700">
-              Đang upload và xử lý video… vui lòng chờ
-            </div>
-          </div>
-        </div>
-
-        <div v-else-if="processingState === 'success'" class="mt-5 space-y-3">
-          <div
-            class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800"
-          >
-            Tạo video thành công.
-          </div>
-
-          <button
-            v-if="completedRecordingId"
-            type="button"
-            :disabled="downloadRecordingBusy"
-            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
-            @click="downloadVoiceActingVideo"
-          >
-            {{ downloadRecordingBusy ? 'Đang tải xuống…' : 'Tải video về máy' }}
-          </button>
-
-          <p class="text-xs font-medium text-slate-600">
-            Video sẽ bị xoá sau 1 giờ, vui lòng tải về máy.
+            (trang hồ sơ) để xem trạng thái hoặc tải video về khi xử lý xong.
           </p>
+        </div>
 
+        <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
           <button
             type="button"
-            class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
-            @click="closeProcessingModal"
+            class="order-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 sm:order-1"
+            @click="closeQueuedFollowUpModal"
           >
             Đóng
           </button>
-        </div>
-
-        <div v-else class="mt-5 space-y-3">
-          <div
-            class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800"
-          >
-            {{
-              processingErrorMessage ||
-              'Có lỗi khi xử lý video. Vui lòng thử lại.'
-            }}
-          </div>
           <button
             type="button"
-            class="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-extrabold text-white transition hover:bg-slate-800"
-            @click="closeProcessingModal"
+            class="order-1 w-full rounded-xl bg-sky-600 px-4 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-sky-500 sm:order-2"
+            @click="goToVoiceActingsList"
           >
-            Đóng
+            Đến danh sách lồng tiếng
           </button>
         </div>
       </div>
@@ -481,6 +463,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import axios from 'axios';
+import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import avatarDefault from '@/assets/img/avatar-default.png';
 import StoryVideoPlayer from '@/Components/Stories/StoryVideoPlayer.vue';
@@ -510,7 +493,7 @@ const props = defineProps({
   },
 });
 
-const { notice, noticeError } = useAlert();
+const { noticeError } = useAlert();
 
 const cameraPreviewMobileRef = ref(null);
 const cameraPreviewDesktopRef = ref(null);
@@ -521,13 +504,10 @@ const cameraEnabled = ref(false);
 const cameraError = ref('');
 const showGuide = ref(false);
 let stopOnEndedHandler = null;
-const processingModalOpen = ref(false);
-const processingState = ref('idle'); // idle | processing | success | error
-const processingErrorMessage = ref('');
-const completedRecordingId = ref('');
-/** URL MP4 public (S3/CDN) từ API status — dùng để tải trực tiếp khỏi bucket. */
-const completedOutputUrl = ref('');
-const downloadRecordingBusy = ref(false);
+/** Upload WebM sau khi bấm Lưu — chặn thao tác khác trong lúc gửi file. */
+const uploadBusy = ref(false);
+/** Đã gửi xử lý — hiện hướng dẫn sang /profile/voice-actings. */
+const queuedFollowUpModalOpen = ref(false);
 const confirmModalOpen = ref(false);
 const pendingRecording = ref(null);
 const pendingMimeType = ref('video/webm');
@@ -535,31 +515,13 @@ const fullscreenActive = ref(false);
 const isMobileLayout = ref(false);
 
 const avatarSrc = computed(() => props.userAvatar || avatarDefault);
-const processingTitle = computed(() =>
-  processingState.value === 'success'
-    ? 'Hoàn tất'
-    : processingState.value === 'error'
-      ? 'Không thể tạo video'
-      : 'Đang tạo video'
-);
-const processingSubtitle = computed(() =>
-  processingState.value === 'success'
-    ? 'Bạn có thể tải video về máy ngay bây giờ.'
-    : processingState.value === 'error'
-      ? 'Vui lòng thử lại sau.'
-      : 'Đang xử lý trên server.'
-);
 
-const openProcessingModal = () => {
-  processingModalOpen.value = true;
+const closeQueuedFollowUpModal = () => {
+  queuedFollowUpModalOpen.value = false;
 };
-const closeProcessingModal = () => {
-  processingModalOpen.value = false;
-  processingState.value = 'idle';
-  processingErrorMessage.value = '';
-  completedRecordingId.value = '';
-  completedOutputUrl.value = '';
-  downloadRecordingBusy.value = false;
+
+const goToVoiceActingsList = () => {
+  router.visit(route('profile.voice-actings'));
 };
 
 const openConfirmModal = () => {
@@ -636,12 +598,8 @@ const runStartDubRecording = async () => {
     return;
   }
 
-  processingModalOpen.value = false;
-  processingState.value = 'idle';
-  processingErrorMessage.value = '';
-  completedRecordingId.value = '';
-  completedOutputUrl.value = '';
-  downloadRecordingBusy.value = false;
+  uploadBusy.value = false;
+  queuedFollowUpModalOpen.value = false;
   confirmModalOpen.value = false;
   pendingRecording.value = null;
   pendingMimeType.value = 'video/webm';
@@ -650,13 +608,6 @@ const runStartDubRecording = async () => {
 };
 
 const uploadRecording = async (blob, mimeType) => {
-  openProcessingModal();
-  processingState.value = 'processing';
-  processingErrorMessage.value = '';
-  completedRecordingId.value = '';
-  completedOutputUrl.value = '';
-  downloadRecordingBusy.value = false;
-
   const file = new File([blob], 'voice-acting.webm', {
     type: mimeType || 'video/webm',
   });
@@ -675,216 +626,6 @@ const uploadRecording = async (blob, mimeType) => {
   return res;
 };
 
-const pollRecordingStatus = async recordingId => {
-  // Ubuntu CPU + S3: job có thể lâu. Poll đều 10s cho đến khi DB có status terminal (`done` | `error`).
-  // Lỗi HTTP mạng / 5xx trên một lần gọi không được báo hỏng sớm — chờ 10s rồi gọi lại.
-  const maxWaitMs = 20 * 60 * 1000; // 20 minutes
-  const start = Date.now();
-  const sleepMs = 10_000; // 10 seconds
-
-  while (Date.now() - start < maxWaitMs) {
-    try {
-      const res = await axios.get(
-        route('stories.voice-acting.recordings.status', {
-          course: props.courseSlug,
-          lesson: props.lessonId,
-          recording: recordingId,
-        }),
-        { timeout: 120_000 }
-      );
-
-      const status = String(res.data?.status || '');
-
-      if (status === 'done') {
-        return res.data;
-      }
-
-      if (status === 'error') {
-        const msg = res.data?.message || 'Có lỗi khi xử lý video.';
-        const err = new Error(msg);
-        err.__serverMessage = msg;
-        err.__isTerminalRecordingError = true;
-        throw err;
-      }
-
-      // queued | processing | rỗng — chưa xong, tiếp tục poll.
-    } catch (e) {
-      if (e.__isTerminalRecordingError) {
-        throw e;
-      }
-
-      const st = e.response?.status;
-      if (st === 401 || st === 403) {
-        throw e;
-      }
-      if (st === 404) {
-        const err = new Error('Không tìm thấy bản ghi xử lý.');
-        err.__serverMessage = err.message;
-        err.__isTerminalRecordingError = true;
-        throw err;
-      }
-      // Còn lại: timeout, network, 5xx… — không ném lỗi UI, chờ rồi poll lại.
-    }
-
-    await new Promise(r => setTimeout(r, sleepMs));
-  }
-
-  throw new Error('Xử lý quá lâu. Vui lòng thử lại.');
-};
-
-function triggerBlobFileDownload(blob, filename) {
-  const blobObj =
-    blob instanceof Blob
-      ? blob.type && blob.type !== 'application/octet-stream'
-        ? blob
-        : new Blob([blob], { type: 'video/mp4' })
-      : new Blob([blob], { type: 'video/mp4' });
-  const blobUrl = URL.createObjectURL(blobObj);
-  const a = document.createElement('a');
-  a.href = blobUrl;
-  a.download = filename;
-  a.rel = 'noopener';
-  a.style.display = 'none';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  window.setTimeout(() => {
-    URL.revokeObjectURL(blobUrl);
-  }, 2500);
-}
-
-/**
- * Cùng origin: trình duyệt cho phép thuộc tính `download` — gọi Save trực tiếp.
- * Khác origin (S3…): không dùng được — phải fetch blob rồi mới đặt tên file khi lưu.
- */
-function trySameOriginAnchorDownload(url, filename) {
-  try {
-    const resolved = new URL(url, window.location.href);
-    if (resolved.origin !== window.location.origin) {
-      return false;
-    }
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.rel = 'noopener';
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** Tải file public (CORS cho phép) → byte-for-byte giống URL gốc (S3/CDN). */
-async function savePublicUrlAsFile(url, fallbackFilename) {
-  const res = await fetch(url, {
-    mode: 'cors',
-    credentials: 'omit',
-    cache: 'no-store',
-  });
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
-  }
-  const cd = res.headers.get('content-disposition');
-  const parsed = filenameFromContentDisposition(cd);
-  const filename = parsed || fallbackFilename;
-  const buf = await res.arrayBuffer();
-  const blob = new Blob([buf], { type: 'video/mp4' });
-  triggerBlobFileDownload(blob, filename);
-}
-
-function filenameFromContentDisposition(header) {
-  if (!header || typeof header !== 'string') {
-    return null;
-  }
-  const star = /filename\*=(?:UTF-8'')?([^;]+)/i.exec(header);
-  if (star) {
-    const raw = star[1].trim().replace(/^["']|["']$/g, '');
-    try {
-      return decodeURIComponent(raw);
-    } catch {
-      return raw;
-    }
-  }
-  const quoted = /filename="([^"]+)"/i.exec(header);
-  if (quoted) {
-    return quoted[1];
-  }
-  const plain = /filename=([^;\s]+)/i.exec(header);
-  if (plain) {
-    return plain[1].trim().replace(/^["']|["']$/g, '');
-  }
-  return null;
-}
-
-const downloadVoiceActingVideo = async () => {
-  const id = completedRecordingId.value;
-  if (!id || downloadRecordingBusy.value) {
-    return;
-  }
-  const defaultFilename = `long-tieng-lesson-${props.lessonId}.mp4`;
-
-  downloadRecordingBusy.value = true;
-  try {
-    const directUrl = completedOutputUrl.value?.trim();
-
-    // 1) URL public (S3/CDN): ưu tiên lưu file trực tiếp — cùng origin thì chỉ cần <a download>.
-    if (directUrl && /^https?:\/\//i.test(directUrl)) {
-      if (trySameOriginAnchorDownload(directUrl, defaultFilename)) {
-        notice('Đã bắt đầu tải video.', 2500);
-        return;
-      }
-      try {
-        await savePublicUrlAsFile(directUrl, defaultFilename);
-        notice('Đã bắt đầu tải video.', 2500);
-        return;
-      } catch {
-        // CORS / lỗi mạng → proxy qua Laravel.
-      }
-    }
-
-    const url = route('stories.voice-acting.recordings.download', {
-      course: props.courseSlug,
-      lesson: props.lessonId,
-      recording: id,
-    });
-    // Cùng origin: để trình duyệt tải trực tiếp (stream → file), khớp byte với server — tránh wrap Blob/axios.
-    if (trySameOriginAnchorDownload(url, defaultFilename)) {
-      notice('Đã bắt đầu tải video.', 2500);
-      return;
-    }
-    const res = await fetch(url, {
-      credentials: 'include',
-      cache: 'no-store',
-    });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
-    let filename = defaultFilename;
-    const parsed = filenameFromContentDisposition(
-      res.headers.get('content-disposition')
-    );
-    if (parsed) {
-      filename = parsed;
-    }
-    const buf = await res.arrayBuffer();
-    const blob = new Blob([buf], { type: 'video/mp4' });
-    triggerBlobFileDownload(blob, filename);
-    notice('Đã bắt đầu tải video.', 2500);
-  } catch (err) {
-    noticeError(
-      err.response?.status === 404
-        ? 'Video đã hết hạn hoặc không tìm thấy.'
-        : 'Không tải được video. Vui lòng thử lại.',
-      7000
-    );
-  } finally {
-    downloadRecordingBusy.value = false;
-  }
-};
-
 const confirmCreateVideo = async () => {
   const blob = pendingRecording.value;
   const mimeType = pendingMimeType.value;
@@ -894,37 +635,24 @@ const confirmCreateVideo = async () => {
   }
 
   closeConfirmModal();
+  uploadBusy.value = true;
 
   try {
     const startRes = await uploadRecording(blob, mimeType);
     const recordingId = startRes.data?.recording_id;
     if (!startRes.data?.success || !recordingId) {
-      throw new Error(startRes.data?.message || 'Không thể bắt đầu xử lý.');
+      throw new Error(startRes.data?.message || 'Không thể gửi bản ghi.');
     }
-
-    const done = await pollRecordingStatus(recordingId);
-    if (done?.success && done?.status === 'done') {
-      processingState.value = 'success';
-      completedRecordingId.value = String(done.recording_id || recordingId);
-      completedOutputUrl.value =
-        typeof done.url === 'string' && /^https?:\/\//i.test(done.url.trim())
-          ? done.url.trim()
-          : '';
-      notice('Tạo video thành công. Hãy tải về máy.', 3500);
-    } else {
-      processingState.value = 'error';
-      processingErrorMessage.value = done?.message || 'Có lỗi khi xử lý video.';
-      noticeError(processingErrorMessage.value, 8000);
-    }
+    queuedFollowUpModalOpen.value = true;
   } catch (err) {
-    processingState.value = 'error';
-    processingErrorMessage.value =
+    const msg =
       err.response?.data?.message ||
       err.__serverMessage ||
       err.message ||
       'Upload thất bại. Vui lòng thử lại.';
-    noticeError(processingErrorMessage.value, 8000);
+    noticeError(msg, 8000);
   } finally {
+    uploadBusy.value = false;
     pendingRecording.value = null;
     pendingMimeType.value = 'video/webm';
   }

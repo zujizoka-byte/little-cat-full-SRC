@@ -4,10 +4,21 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class VoiceActingRecording extends Model
 {
     use HasUlids;
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function lesson(): BelongsTo
+    {
+        return $this->belongsTo(Lesson::class);
+    }
 
     protected $fillable = [
         'user_id',
@@ -25,4 +36,3 @@ class VoiceActingRecording extends Model
         'expires_at' => 'datetime',
     ];
 }
-

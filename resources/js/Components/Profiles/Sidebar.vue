@@ -26,6 +26,25 @@
           Báo cáo / Thống kê
         </Link>
         <Link
+          :href="route('profile.voice-actings')"
+          :class="getMenuClasses('profile.voice-actings')"
+        >
+          <svg
+            class="w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
+            />
+          </svg>
+          Danh sách lồng tiếng
+        </Link>
+        <Link
           :href="route('profile.show')"
           :class="getMenuClasses('profile.show')"
         >
@@ -139,10 +158,15 @@ const isActive = routeName => {
 
   if (routeName === 'profile.show') {
     return (
-      currentRoute.includes('/profile') &&
+      currentRoute.startsWith('/profile') &&
+      !currentRoute.startsWith('/profile/voice-actings') &&
       !currentRoute.includes('/password-setting') &&
       !currentRoute.includes('/profile-report')
     );
+  }
+
+  if (routeName === 'profile.voice-actings') {
+    return currentRoute.startsWith('/profile/voice-actings');
   }
 
   if (routeName === 'password.setting.show') {

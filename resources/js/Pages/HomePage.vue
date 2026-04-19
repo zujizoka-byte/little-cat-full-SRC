@@ -43,12 +43,22 @@
               </div>
             </div>
 
-            <Link
-              :href="route('profile.report')"
-              class="inline-flex items-center justify-center rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2"
+            <div
+              class="flex w-full flex-col gap-2 sm:w-auto sm:flex-shrink-0 sm:flex-row sm:justify-end"
             >
-              Xem báo cáo học tập
-            </Link>
+              <Link
+                :href="route('profile.report')"
+                class="inline-flex w-full items-center justify-center rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 sm:w-auto"
+              >
+                Xem báo cáo học tập
+              </Link>
+              <Link
+                :href="route('profile.voice-actings')"
+                class="inline-flex w-full items-center justify-center rounded-xl border-2 border-sky-600 bg-white px-4 py-2 text-sm font-semibold text-sky-700 transition hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 sm:w-auto"
+              >
+                Xem video đã lồng tiếng
+              </Link>
+            </div>
           </div>
         </div>
       </section>
