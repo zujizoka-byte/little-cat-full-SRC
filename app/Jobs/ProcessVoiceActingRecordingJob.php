@@ -8,6 +8,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -21,11 +22,27 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-    /** Không retry: một lần fail là dừng (tránh MaxAttemptsExceededException sau nhiều vòng). */
+    /** Không retry logic nghiệp vụ — mỗi lần dispatch chỉ một “vòng” xử lý. */
     public int $tries = 1;
 
-    public function __construct(public string $recordingId)
+    /**
+     * Worker sẽ kill job sau N giây — phải nhỏ hơn {@see config('queue.connections.database.retry_after')}.
+     * FFmpeg đặt timeout 300s + upload S3 + margin.
+     */
+    public int $timeout = 600;
+
+    public function __construct(public string $recordingId) {}
+
+    /**
+     * @return array<int, object>
+     */
+    public function middleware(): array
     {
+        return [
+            (new WithoutOverlapping('voice-acting-'.$this->recordingId))
+                ->releaseAfter(60)
+                ->expireAfter(7200),
+        ];
     }
 
     public function handle(): void
