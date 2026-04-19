@@ -125,6 +125,24 @@ class VoiceActingRecordingController extends Controller
 
         $disk = Storage::disk($recording->output_disk);
 
+        $downloadHeaders = [
+            // Dùng đúng MIME — một số player/OS coi octet-stream khác với file mở từ URL S3.
+            'Content-Type' => 'video/mp4',
+            'Cache-Control' => 'private, no-store',
+            'Accept-Ranges' => 'bytes',
+        ];
+
+        try {
+            if ($disk->exists($recording->output_key)) {
+                $len = $disk->size($recording->output_key);
+                if ($len > 0) {
+                    $downloadHeaders['Content-Length'] = (string) $len;
+                }
+            }
+        } catch (\Throwable) {
+            // Không gửi Content-Length nếu adapter không hỗ trợ / lỗi mạng.
+        }
+
         // Stream qua app (attachment). Nếu Flysystem/S3 báo không tồn tại nhưng file public vẫn mở được bằng URL,
         // fallback đọc từ output_url (HTTP) — tránh tải rỗng / 404.
         return response()->streamDownload(function () use ($disk, $recording) {
@@ -154,9 +172,7 @@ class VoiceActingRecordingController extends Controller
             }
 
             $this->streamMp4FromUrlToOutput((string) $recording->output_url);
-        }, $filename, [
-            'Content-Type' => 'application/octet-stream',
-        ]);
+        }, $filename, $downloadHeaders);
     }
 
     /**

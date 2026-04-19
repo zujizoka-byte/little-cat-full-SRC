@@ -410,7 +410,7 @@
           </button>
 
           <p class="text-xs font-medium text-slate-600">
-            Video sẽ bị xoá sau 3 phút, vui lòng tải về máy.
+            Video sẽ bị xoá sau 1 giờ, vui lòng tải về máy.
           </p>
 
           <button
@@ -676,30 +676,54 @@ const uploadRecording = async (blob, mimeType) => {
 };
 
 const pollRecordingStatus = async recordingId => {
-  // Ubuntu CPU 4 cores can be significantly slower than local M1,
-  // plus S3 upload latency. Allow longer wait to avoid false timeouts.
+  // Ubuntu CPU + S3: job có thể lâu. Poll đều 10s cho đến khi DB có status terminal (`done` | `error`).
+  // Lỗi HTTP mạng / 5xx trên một lần gọi không được báo hỏng sớm — chờ 10s rồi gọi lại.
   const maxWaitMs = 20 * 60 * 1000; // 20 minutes
   const start = Date.now();
   const sleepMs = 10_000; // 10 seconds
 
   while (Date.now() - start < maxWaitMs) {
-    const res = await axios.get(
-      route('stories.voice-acting.recordings.status', {
-        course: props.courseSlug,
-        lesson: props.lessonId,
-        recording: recordingId,
-      })
-    );
+    try {
+      const res = await axios.get(
+        route('stories.voice-acting.recordings.status', {
+          course: props.courseSlug,
+          lesson: props.lessonId,
+          recording: recordingId,
+        }),
+        { timeout: 120_000 }
+      );
 
-    const status = res.data?.status;
-    if (status === 'done') {
-      return res.data;
-    }
-    if (status === 'error') {
-      const msg = res.data?.message || 'Có lỗi khi xử lý video.';
-      const err = new Error(msg);
-      err.__serverMessage = msg;
-      throw err;
+      const status = String(res.data?.status || '');
+
+      if (status === 'done') {
+        return res.data;
+      }
+
+      if (status === 'error') {
+        const msg = res.data?.message || 'Có lỗi khi xử lý video.';
+        const err = new Error(msg);
+        err.__serverMessage = msg;
+        err.__isTerminalRecordingError = true;
+        throw err;
+      }
+
+      // queued | processing | rỗng — chưa xong, tiếp tục poll.
+    } catch (e) {
+      if (e.__isTerminalRecordingError) {
+        throw e;
+      }
+
+      const st = e.response?.status;
+      if (st === 401 || st === 403) {
+        throw e;
+      }
+      if (st === 404) {
+        const err = new Error('Không tìm thấy bản ghi xử lý.');
+        err.__serverMessage = err.message;
+        err.__isTerminalRecordingError = true;
+        throw err;
+      }
+      // Còn lại: timeout, network, 5xx… — không ném lỗi UI, chờ rồi poll lại.
     }
 
     await new Promise(r => setTimeout(r, sleepMs));
@@ -709,7 +733,12 @@ const pollRecordingStatus = async recordingId => {
 };
 
 function triggerBlobFileDownload(blob, filename) {
-  const blobObj = new Blob([blob], { type: 'application/octet-stream' });
+  const blobObj =
+    blob instanceof Blob
+      ? blob.type && blob.type !== 'application/octet-stream'
+        ? blob
+        : new Blob([blob], { type: 'video/mp4' })
+      : new Blob([blob], { type: 'video/mp4' });
   const blobUrl = URL.createObjectURL(blobObj);
   const a = document.createElement('a');
   a.href = blobUrl;
@@ -748,7 +777,7 @@ function trySameOriginAnchorDownload(url, filename) {
   }
 }
 
-/** Tải file public (CORS cho phép) → blob → lưu máy với tên chỉ định. */
+/** Tải file public (CORS cho phép) → byte-for-byte giống URL gốc (S3/CDN). */
 async function savePublicUrlAsFile(url, fallbackFilename) {
   const res = await fetch(url, {
     mode: 'cors',
@@ -761,7 +790,8 @@ async function savePublicUrlAsFile(url, fallbackFilename) {
   const cd = res.headers.get('content-disposition');
   const parsed = filenameFromContentDisposition(cd);
   const filename = parsed || fallbackFilename;
-  const blob = await res.blob();
+  const buf = await res.arrayBuffer();
+  const blob = new Blob([buf], { type: 'video/mp4' });
   triggerBlobFileDownload(blob, filename);
 }
 
@@ -820,19 +850,28 @@ const downloadVoiceActingVideo = async () => {
       lesson: props.lessonId,
       recording: id,
     });
-    const res = await axios.get(url, {
-      responseType: 'blob',
-      withCredentials: true,
-      timeout: 900000,
+    // Cùng origin: để trình duyệt tải trực tiếp (stream → file), khớp byte với server — tránh wrap Blob/axios.
+    if (trySameOriginAnchorDownload(url, defaultFilename)) {
+      notice('Đã bắt đầu tải video.', 2500);
+      return;
+    }
+    const res = await fetch(url, {
+      credentials: 'include',
+      cache: 'no-store',
     });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
     let filename = defaultFilename;
     const parsed = filenameFromContentDisposition(
-      res.headers['content-disposition']
+      res.headers.get('content-disposition')
     );
     if (parsed) {
       filename = parsed;
     }
-    triggerBlobFileDownload(res.data, filename);
+    const buf = await res.arrayBuffer();
+    const blob = new Blob([buf], { type: 'video/mp4' });
+    triggerBlobFileDownload(blob, filename);
     notice('Đã bắt đầu tải video.', 2500);
   } catch (err) {
     noticeError(
