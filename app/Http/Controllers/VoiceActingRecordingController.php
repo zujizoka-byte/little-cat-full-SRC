@@ -6,6 +6,7 @@ use App\Jobs\ProcessVoiceActingRecordingJob;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\VoiceActingRecording;
+use App\Support\Slack\VoiceActingSlack;
 use GuzzleHttp\Client;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\Request;
@@ -41,6 +42,19 @@ class VoiceActingRecordingController extends Controller
             'status' => 'queued',
             'tmp_webm_path' => $tmpWebmPath,
         ]);
+
+        $userDisplayName = trim((string) $user->name) !== ''
+            ? (string) $user->name
+            : '#'.$user->id;
+
+        $slackLines = [
+            'Là User có tên là "'.$userDisplayName.'" vừa lồng tiếng xong và đang gửi yêu cầu xử lý video.',
+            '*Recording ID:* `'.$rec->id.'`',
+            '*Lesson ID:* `'.$lesson->id.'`',
+            '*Course ID:* `'.$course->id.'`',
+            '*App:* '.config('app.name').' (`'.config('app.env').'`)',
+        ];
+        VoiceActingSlack::sendText(implode("\n", $slackLines));
 
         ProcessVoiceActingRecordingJob::dispatch((string) $rec->id);
 

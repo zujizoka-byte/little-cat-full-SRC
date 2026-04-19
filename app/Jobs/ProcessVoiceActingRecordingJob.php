@@ -4,14 +4,13 @@ namespace App\Jobs;
 
 use App\Models\VoiceActingRecording;
 use App\Support\Filesystem\PublicAssetUrl;
+use App\Support\Slack\VoiceActingSlack;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Process\Process;
 
@@ -213,48 +212,27 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
 
     private function notifySlackSuccess(string $publicUrl, string $diskName, string $objectKey, VoiceActingRecording $rec): void
     {
-        $webhook = config('services.slack.voice_acting_webhook');
-        if (empty($webhook) || ! is_string($webhook)) {
-            return;
-        }
-
         $lines = [
             '*Voice acting — đã tạo video & upload xong*',
             '*Recording ID:* `'.$this->recordingId.'`',
             '*User ID:* `'.$rec->user_id.'`',
             '*Lesson ID:* `'.$rec->lesson_id.'`',
             '*Disk:* `'.$diskName.'`',
-            '*Object key:* `'.$this->truncateForSlack($objectKey, 900).'`',
+            '*Object key:* `'.VoiceActingSlack::truncate($objectKey, 900).'`',
             '*URL:* '.$publicUrl,
             '*App:* '.config('app.name').' (`'.config('app.env').'`)',
         ];
 
-        try {
-            Http::timeout(10)
-                ->acceptJson()
-                ->asJson()
-                ->post($webhook, [
-                    'text' => implode("\n", $lines),
-                ]);
-        } catch (\Throwable $e) {
-            Log::warning('Slack voice_acting_webhook success notify failed', [
-                'error' => $e->getMessage(),
-            ]);
-        }
+        VoiceActingSlack::sendText(implode("\n", $lines));
     }
 
     private function notifySlackFailure(string $title, string $message, ?string $trace): void
     {
-        $webhook = config('services.slack.voice_acting_webhook');
-        if (empty($webhook) || ! is_string($webhook)) {
-            return;
-        }
-
         $lines = [
             '*'.$title.'*',
             '*Recording ID:* `'.$this->recordingId.'`',
             '*App:* '.config('app.name').' (`'.config('app.env').'`)',
-            '*Chi tiết:* '.$this->truncateForSlack($message, 2800),
+            '*Chi tiết:* '.VoiceActingSlack::truncate($message, 2800),
         ];
 
         $rec = VoiceActingRecording::query()->find($this->recordingId);
@@ -264,31 +242,9 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
         }
 
         if ($trace !== null && $trace !== '' && config('app.debug')) {
-            $lines[] = '```'.$this->truncateForSlack($trace, 1500).'```';
+            $lines[] = '```'.VoiceActingSlack::truncate($trace, 1500).'```';
         }
 
-        $payload = [
-            'text' => implode("\n", $lines),
-        ];
-
-        try {
-            Http::timeout(10)
-                ->acceptJson()
-                ->asJson()
-                ->post($webhook, $payload);
-        } catch (\Throwable $e) {
-            Log::warning('Slack voice_acting_webhook request failed', [
-                'error' => $e->getMessage(),
-            ]);
-        }
-    }
-
-    private function truncateForSlack(string $text, int $maxBytes): string
-    {
-        if (strlen($text) <= $maxBytes) {
-            return $text;
-        }
-
-        return substr($text, 0, $maxBytes - 20).'… [truncated]';
+        VoiceActingSlack::sendText(implode("\n", $lines));
     }
 }
