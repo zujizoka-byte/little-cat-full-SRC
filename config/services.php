@@ -42,7 +42,7 @@ return [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
-        // Incoming Webhook URL (https://api.slack.com/messaging/webhooks) — chỉ dùng cho thông báo lỗi job lồng tiếng.
+        // Incoming Webhook URL (https://api.slack.com/messaging/webhooks) — voice acting (queued / xong / lỗi).
         'voice_acting_webhook' => env('SLACK_VOICE_ACTING_WEBHOOK'),
     ],
 
@@ -62,5 +62,18 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID', '267928385365-i9ti4n5kghetbv427c63qu61frb48no3.apps.googleusercontent.com'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET', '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'),
         'redirect' => env('GOOGLE_REDIRECT_URI', 'https://littlecat.vn/auth/google/redirect/callback'),
+    ],
+
+    /*
+    | ProcessVoiceActingRecordingJob
+    | - unlimited: FFmpeg không setTimeout; job $timeout = 0 → worker không bật SIGALRM cho job này (chỉ cấu hình app).
+    | - Khi tắt unlimited: ffmpeg_timeout + job_overhead; DB_QUEUE_RETRY_AFTER phải lớn hơn tổng thời gian job thực tế.
+    | - overlap_lock_seconds: TTL lock WithoutOverlapping (khi unlimited nên đủ dài cho bài encode lâu).
+    */
+    'voice_acting' => [
+        'unlimited' => filter_var(env('VOICE_ACTING_UNLIMITED'), FILTER_VALIDATE_BOOLEAN),
+        'ffmpeg_timeout' => (int) env('VOICE_ACTING_FFMPEG_TIMEOUT', 1800),
+        'job_overhead_seconds' => (int) env('VOICE_ACTING_JOB_OVERHEAD_SECONDS', 900),
+        'overlap_lock_seconds' => (int) env('VOICE_ACTING_OVERLAP_LOCK_SECONDS', 604800),
     ],
 ];

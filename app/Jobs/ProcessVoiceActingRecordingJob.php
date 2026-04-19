@@ -25,22 +25,37 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
     public int $tries = 1;
 
     /**
-     * Worker sẽ kill job sau N giây — phải nhỏ hơn {@see config('queue.connections.database.retry_after')}.
-     * FFmpeg đặt timeout 300s + upload S3 + margin.
+     * Giây tối đa worker (SIGALRM). 0 = không giới hạn khi {@see config('services.voice_acting.unlimited')}.
+     * Nếu có giới hạn: luôn nhỏ hơn {@see config('queue.connections.database.retry_after')} trên prod.
      */
-    public int $timeout = 600;
+    public int $timeout;
 
-    public function __construct(public string $recordingId) {}
+    public function __construct(public string $recordingId)
+    {
+        if (config('services.voice_acting.unlimited')) {
+            $this->timeout = 0;
+
+            return;
+        }
+
+        $ffmpeg = max(60, (int) config('services.voice_acting.ffmpeg_timeout', 1800));
+        $overhead = max(120, (int) config('services.voice_acting.job_overhead_seconds', 900));
+        $this->timeout = $ffmpeg + $overhead;
+    }
 
     /**
      * @return array<int, object>
      */
     public function middleware(): array
     {
+        $expireAfter = config('services.voice_acting.unlimited')
+            ? max(120, (int) config('services.voice_acting.overlap_lock_seconds', 604800))
+            : 7200;
+
         return [
             (new WithoutOverlapping('voice-acting-'.$this->recordingId))
                 ->releaseAfter(60)
-                ->expireAfter(7200),
+                ->expireAfter($expireAfter),
         ];
     }
 
@@ -82,9 +97,7 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
             return;
         }
 
-        $logoPath = base_path('resources/js/assets/img/logo.png');
-        $watermarkText = 'Học Lồng Tiếng Tại LittleCat.vn';
-
+        // Không watermark / logo — encode trực tiếp để nhanh hơn (tránh filter_complex + drawtext).
         $ffmpegArgs = [
             'ffmpeg',
             '-y',
@@ -93,31 +106,10 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
             'error',
             '-i',
             $absWebmPath,
-        ];
-
-        if (is_file($logoPath)) {
-            // Overlay logo (top-left) + simple text watermark.
-            $ffmpegArgs[] = '-i';
-            $ffmpegArgs[] = $logoPath;
-            $ffmpegArgs[] = '-filter_complex';
-            // Draw text first, then overlay logo last so logo is the topmost layer.
-            $ffmpegArgs[] = '[0:v]drawtext=text=\''.$watermarkText.'\':x=16:y=120:fontsize=30:fontcolor=white:box=1:boxcolor=black@0.35:boxborderw=10[txt];[1:v]scale=300:-1[logo];[txt][logo]overlay=16:16:format=auto[v]';
-            $ffmpegArgs[] = '-map';
-            $ffmpegArgs[] = '[v]';
-            $ffmpegArgs[] = '-map';
-            $ffmpegArgs[] = '0:a?';
-        } else {
-            // Text watermark only (in case logo path isn't available on the server).
-            $ffmpegArgs[] = '-vf';
-            $ffmpegArgs[] = 'drawtext=text=\''.$watermarkText.'\':x=16:y=16:fontsize=30:fontcolor=white:box=1:boxcolor=black@0.35:boxborderw=10';
-        }
-
-        $ffmpegArgs = array_merge($ffmpegArgs, [
             '-c:v',
             'libx264',
             '-preset',
             'veryfast',
-            // "Vừa phải": ổn định chất lượng & tốc độ trên CPU (CRF càng cao càng nhẹ).
             '-crf',
             '24',
             '-pix_fmt',
@@ -126,14 +118,18 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
             'aac',
             '-b:a',
             '96k',
-            // Improve playback UX for downloaded MP4 (moov atom first).
             '-movflags',
             '+faststart',
             $absMp4Path,
-        ]);
+        ];
 
         $process = new Process($ffmpegArgs);
-        $process->setTimeout(300);
+        if (config('services.voice_acting.unlimited')) {
+            $process->setTimeout(null);
+        } else {
+            $ffmpegTimeout = max(60, (int) config('services.voice_acting.ffmpeg_timeout', 1800));
+            $process->setTimeout((float) $ffmpegTimeout);
+        }
         $process->run();
 
         if (! $process->isSuccessful() || ! file_exists($absMp4Path)) {
