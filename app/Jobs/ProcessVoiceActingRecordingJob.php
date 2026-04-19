@@ -2,6 +2,8 @@
 
 namespace App\Jobs;
 
+use App\Models\Lesson;
+use App\Models\User;
 use App\Models\VoiceActingRecording;
 use App\Support\Filesystem\PublicAssetUrl;
 use App\Support\Slack\VoiceActingSlack;
@@ -211,8 +213,8 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
         $lines = [
             '*Voice acting — đã tạo video & upload xong*',
             '*Recording ID:* `'.$this->recordingId.'`',
-            '*User ID:* `'.$rec->user_id.'`',
-            '*Lesson ID:* `'.$rec->lesson_id.'`',
+            '*Người dùng:* '.$this->slackUserDisplay($rec),
+            '*Bài học:* '.$this->slackLessonDisplay($rec),
             '*Disk:* `'.$diskName.'`',
             '*Object key:* `'.VoiceActingSlack::truncate($objectKey, 900).'`',
             '*URL:* '.$publicUrl,
@@ -233,8 +235,8 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
 
         $rec = VoiceActingRecording::query()->find($this->recordingId);
         if ($rec) {
-            $lines[] = '*User ID:* `'.$rec->user_id.'`';
-            $lines[] = '*Lesson ID:* `'.$rec->lesson_id.'`';
+            $lines[] = '*Người dùng:* '.$this->slackUserDisplay($rec);
+            $lines[] = '*Bài học:* '.$this->slackLessonDisplay($rec);
         }
 
         if ($trace !== null && $trace !== '' && config('app.debug')) {
@@ -242,5 +244,29 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
         }
 
         VoiceActingSlack::sendText(implode("\n", $lines));
+    }
+
+    private function slackUserDisplay(VoiceActingRecording $rec): string
+    {
+        $user = User::query()->find($rec->user_id);
+        if (! $user) {
+            return '`#'.$rec->user_id.'` (không tìm thấy user)';
+        }
+
+        $name = trim((string) $user->name);
+
+        return $name !== '' ? $name : '`#'.$rec->user_id.'`';
+    }
+
+    private function slackLessonDisplay(VoiceActingRecording $rec): string
+    {
+        $lesson = Lesson::query()->find($rec->lesson_id);
+        if (! $lesson) {
+            return '`'.$rec->lesson_id.'` (không tìm thấy bài học)';
+        }
+
+        $name = trim((string) $lesson->name);
+
+        return $name !== '' ? $name : '`'.$rec->lesson_id.'`';
     }
 }

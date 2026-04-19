@@ -47,11 +47,14 @@ class VoiceActingRecordingController extends Controller
             ? (string) $user->name
             : '#'.$user->id;
 
+        $lessonTitle = trim((string) $lesson->name) !== '' ? (string) $lesson->name : '`'.$lesson->id.'`';
+        $courseTitle = trim((string) $course->name) !== '' ? (string) $course->name : '`'.$course->id.'`';
+
         $slackLines = [
             'Là User có tên là "'.$userDisplayName.'" vừa lồng tiếng xong và đang gửi yêu cầu xử lý video.',
             '*Recording ID:* `'.$rec->id.'`',
-            '*Lesson ID:* `'.$lesson->id.'`',
-            '*Course ID:* `'.$course->id.'`',
+            '*Bài học:* '.$lessonTitle,
+            '*Khóa học:* '.$courseTitle,
             '*App:* '.config('app.name').' (`'.config('app.env').'`)',
         ];
         VoiceActingSlack::sendText(implode("\n", $slackLines));
