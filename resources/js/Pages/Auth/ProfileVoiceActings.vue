@@ -20,7 +20,7 @@
               </p>
               <p class="mt-1 text-xs text-gray-500 md:hidden leading-relaxed">
                 Mỗi thẻ là một bản ghi: trạng thái ở trên cùng, bấm
-                <span class="font-medium text-gray-700">Tải xuống</span>
+                <span class="font-medium text-gray-700">Xem lại</span>
                 khi video đã xong.
               </p>
             </div>
@@ -97,25 +97,15 @@
                     <td class="px-4 py-3 text-sm text-right align-top">
                       <div class="flex flex-col items-end gap-1">
                         <button
-                          v-if="
-                            row.can_download && row.course_slug && row.lesson_id
-                          "
+                          v-if="row.can_download && row.output_url"
                           type="button"
-                          :disabled="downloadingId === row.id"
                           class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
-                          @click.prevent="handleDownload(row)"
+                          @click.prevent="openPreview(row)"
                         >
-                          {{
-                            downloadingId === row.id ? 'Đang tải…' : 'Tải xuống'
-                          }}
+                          Xem lại
                         </button>
                         <p
-                          v-if="
-                            row.can_download &&
-                            row.course_slug &&
-                            row.lesson_id &&
-                            row.download_deadline_at
-                          "
+                          v-if="row.can_download && row.download_deadline_at"
                           class="text-[11px] sm:text-xs text-gray-500 max-w-[14rem] leading-snug text-right"
                         >
                           Hạn tải video:
@@ -125,10 +115,7 @@
                         </p>
                         <p
                           v-else-if="
-                            row.can_download &&
-                            row.course_slug &&
-                            row.lesson_id &&
-                            !row.download_deadline_at
+                            row.can_download && !row.download_deadline_at
                           "
                           class="text-[11px] sm:text-xs text-gray-500 max-w-[14rem] leading-snug text-right"
                         >
@@ -149,13 +136,7 @@
                           }}</time>
                         </p>
                         <span
-                          v-else-if="
-                            !(
-                              row.can_download &&
-                              row.course_slug &&
-                              row.lesson_id
-                            )
-                          "
+                          v-else-if="!(row.can_download && row.output_url)"
                           class="text-gray-400 text-xs"
                           >—</span
                         >
@@ -248,23 +229,15 @@
 
                   <div class="space-y-2 pt-2 border-t border-gray-100">
                     <button
-                      v-if="
-                        row.can_download && row.course_slug && row.lesson_id
-                      "
+                      v-if="row.can_download && row.output_url"
                       type="button"
-                      :disabled="downloadingId === row.id"
                       class="inline-flex w-full min-h-[44px] justify-center items-center px-4 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition-transform disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
-                      @click.prevent="handleDownload(row)"
+                      @click.prevent="openPreview(row)"
                     >
-                      {{ downloadingId === row.id ? 'Đang tải…' : 'Tải xuống' }}
+                      Xem lại
                     </button>
                     <p
-                      v-if="
-                        row.can_download &&
-                        row.course_slug &&
-                        row.lesson_id &&
-                        row.download_deadline_at
-                      "
+                      v-if="row.can_download && row.download_deadline_at"
                       class="text-xs text-gray-600 text-center leading-snug"
                     >
                       <span class="font-medium text-gray-700">Hạn tải:</span>
@@ -273,12 +246,7 @@
                       }}</time>
                     </p>
                     <p
-                      v-else-if="
-                        row.can_download &&
-                        row.course_slug &&
-                        row.lesson_id &&
-                        !row.download_deadline_at
-                      "
+                      v-else-if="row.can_download && !row.download_deadline_at"
                       class="text-xs text-gray-600 text-center leading-snug"
                     >
                       Có thể tải không giới hạn thời gian (theo chính sách hiện
@@ -304,18 +272,16 @@
                       "
                       class="text-xs text-gray-500 text-center py-2"
                     >
-                      Chưa có file MP4 để tải.
+                      Chưa có video để xem lại.
                     </p>
                     <p
                       v-else-if="row.status === 'error'"
                       class="text-xs text-gray-500 text-center py-2"
                     >
-                      Không tải được do lỗi xử lý.
+                      Không xem lại được do lỗi xử lý.
                     </p>
                     <span
-                      v-else-if="
-                        !(row.can_download && row.course_slug && row.lesson_id)
-                      "
+                      v-else-if="!(row.can_download && row.output_url)"
                       class="block text-center text-gray-400 text-xs py-2"
                       >—</span
                     >
@@ -344,16 +310,100 @@
       </div>
     </div>
   </div>
+
+  <!-- Preview modal -->
+  <div
+    v-if="previewModalOpen"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+    @click.self="closePreview"
+  >
+    <div
+      class="w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl"
+    >
+      <div
+        class="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 sm:px-6"
+      >
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-gray-900 truncate">
+            Xem lại video lồng tiếng
+          </p>
+          <p v-if="previewRow" class="mt-0.5 text-xs text-gray-500 truncate">
+            {{ previewRow.story_name }} · {{ previewRow.lesson_name }}
+          </p>
+        </div>
+        <button
+          type="button"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100"
+          @click="closePreview"
+          aria-label="Đóng"
+        >
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <div class="bg-black">
+        <video
+          v-if="previewRow?.output_url"
+          ref="previewVideoRef"
+          class="h-[52vh] w-full bg-black object-contain sm:h-[60vh]"
+          :src="previewRow.output_url"
+          controls
+          playsinline
+          preload="metadata"
+        />
+        <div
+          v-else
+          class="flex h-[40vh] items-center justify-center px-6 py-10 text-sm text-white/80"
+        >
+          Không có link video để xem lại.
+        </div>
+      </div>
+
+      <div
+        class="flex flex-col gap-2 border-t border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+      >
+        <p class="text-xs text-gray-500">
+          Mẹo: bấm nút Toàn màn hình trong player, hoặc dùng nút bên phải.
+        </p>
+        <div class="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+            @click="enterVideoFullscreen"
+          >
+            Toàn màn hình
+          </button>
+          <button
+            type="button"
+            class="inline-flex items-center justify-center rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700"
+            @click="closePreview"
+          >
+            Đóng
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import Header from '@/Components/Layouts/Header.vue';
 import Breadcrumb from '@/Components/Profiles/Breadcrumb.vue';
 import Sidebar from '@/Components/Profiles/Sidebar.vue';
 import Pagination from '@/Components/Pagination.vue';
-import { useAlert } from '@/composables/useAlert';
-import { runVoiceActingDownload } from '@/composables/useVoiceActingDownload';
 
 defineProps({
   recordings: {
@@ -362,30 +412,53 @@ defineProps({
   },
 });
 
-const { notice, noticeError } = useAlert();
-const downloadingId = ref(null);
+const previewModalOpen = ref(false);
+const previewRow = ref(null);
+const previewVideoRef = ref(null);
 
-async function handleDownload(row) {
-  if (
-    !row?.can_download ||
-    !row.course_slug ||
-    !row.lesson_id ||
-    downloadingId.value
-  ) {
+async function openPreview(row) {
+  if (!row?.can_download || !row.output_url) {
     return;
   }
-  downloadingId.value = row.id;
+  previewRow.value = row;
+  previewModalOpen.value = true;
+  await nextTick();
   try {
-    await runVoiceActingDownload({
-      outputUrl: row.output_url || '',
-      courseSlug: row.course_slug,
-      lessonId: row.lesson_id,
-      recordingId: row.id,
-      onSuccess: msg => notice(msg, 2500),
-      onError: msg => noticeError(msg, 7000),
-    });
-  } finally {
-    downloadingId.value = null;
+    previewVideoRef.value?.focus?.();
+  } catch {
+    // ignore
+  }
+}
+
+function closePreview() {
+  previewModalOpen.value = false;
+  previewRow.value = null;
+  try {
+    previewVideoRef.value?.pause?.();
+  } catch {
+    // ignore
+  }
+}
+
+function enterVideoFullscreen() {
+  const el = previewVideoRef.value;
+  if (!el) return;
+
+  if (typeof el.webkitEnterFullscreen === 'function') {
+    try {
+      el.webkitEnterFullscreen();
+      return;
+    } catch {
+      // ignore
+    }
+  }
+
+  if (typeof el.requestFullscreen === 'function') {
+    try {
+      el.requestFullscreen();
+    } catch {
+      // ignore
+    }
   }
 }
 
