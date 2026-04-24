@@ -1,13 +1,39 @@
 <template>
   <div class="min-h-screen bg-gray-50">
     <Header />
-
     <Breadcrumb />
+
+    <!-- Video preview full màn hình overlay -->
+    <div
+      v-if="previewRow?.output_url"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
+    >
+      <div class="relative w-full h-full flex items-center justify-center">
+        <video
+          ref="previewVideoRef"
+          class="w-full h-full object-contain bg-black"
+          :src="previewRow.output_url"
+          autoplay
+          controls
+          playsinline
+          preload="auto"
+          crossorigin="anonymous"
+          style="max-width: 100vw; max-height: 100vh"
+        ></video>
+        <button
+          type="button"
+          class="absolute top-4 right-4 z-60 rounded-full bg-white/90 hover:bg-white text-gray-900 shadow-lg px-4 py-2 text-base font-bold"
+          @click="closePreview"
+          aria-label="Đóng"
+        >
+          Đóng ✕
+        </button>
+      </div>
+    </div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
       <div class="flex flex-col lg:flex-row gap-4 sm:gap-6 lg:gap-8">
         <Sidebar />
-
         <div class="flex-1">
           <div class="bg-white rounded-xl shadow-lg overflow-hidden">
             <div class="px-4 sm:px-6 py-4 border-b border-gray-200">
@@ -310,90 +336,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Preview modal -->
-  <div
-    v-if="previewModalOpen"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-    @click.self="closePreview"
-  >
-    <div
-      class="w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl"
-    >
-      <div
-        class="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 sm:px-6"
-      >
-        <div class="min-w-0">
-          <p class="text-sm font-semibold text-gray-900 truncate">
-            Xem lại video lồng tiếng
-          </p>
-          <p v-if="previewRow" class="mt-0.5 text-xs text-gray-500 truncate">
-            {{ previewRow.story_name }} · {{ previewRow.lesson_name }}
-          </p>
-        </div>
-        <button
-          type="button"
-          class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100"
-          @click="closePreview"
-          aria-label="Đóng"
-        >
-          <svg
-            class="h-5 w-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
-      </div>
-
-      <div class="bg-black">
-        <StoryVideoPlayer
-          v-if="previewRow?.output_url"
-          ref="previewVideoRef"
-          :src="previewRow.output_url"
-          :autoplay="true"
-          :useAspectRatio="false"
-        />
-        <div
-          v-else
-          class="flex h-[40vh] items-center justify-center px-6 py-10 text-sm text-white/80"
-        >
-          Không có link video để xem lại.
-        </div>
-      </div>
-
-      <div
-        class="flex flex-col gap-2 border-t border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6"
-      >
-        <p class="text-xs text-gray-500">
-          Mẹo: bấm nút Toàn màn hình trong player, hoặc dùng nút bên phải.
-        </p>
-        <div class="flex items-center justify-end gap-2">
-          <button
-            type="button"
-            class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50"
-            @click="enterVideoFullscreen"
-          >
-            Toàn màn hình
-          </button>
-          <button
-            type="button"
-            class="inline-flex items-center justify-center rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700"
-            @click="closePreview"
-          >
-            Đóng
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
 </template>
 
 <script setup>
@@ -402,7 +344,6 @@ import Header from '@/Components/Layouts/Header.vue';
 import Breadcrumb from '@/Components/Profiles/Breadcrumb.vue';
 import Sidebar from '@/Components/Profiles/Sidebar.vue';
 import Pagination from '@/Components/Pagination.vue';
-import StoryVideoPlayer from '@/Components/Stories/StoryVideoPlayer.vue';
 
 defineProps({
   recordings: {

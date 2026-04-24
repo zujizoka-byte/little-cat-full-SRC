@@ -167,7 +167,7 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
             // Disk không hỗ trợ visibility (hoặc provider đã public mặc định).
         }
 
-        $exư
+        $expiresAt = now()->addHours(24);
         DeleteVoiceActingRecordingJob::dispatch($disk, $publicKey)->delay($expiresAt);
 
         $publicUrl = PublicAssetUrl::forDisk($disk, $publicKey);
