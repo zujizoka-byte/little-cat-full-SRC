@@ -37,9 +37,6 @@ Route::get('/stories/{course:slug}', [StoryController::class, 'show'])->name('st
 Route::get('/media/courses/{course:slug}/image', [MediaRedirectController::class, 'courseImage'])
     ->name('media.course-image');
 
-Route::get('/media/voice-acting-recording/{output_key}', [MediaRedirectController::class, 'voiceActingRecording'])
-    ->name('media.voice-acting-recording');
-
 Route::post('/api/polly/synthesize', [PollyController::class, 'synthesize']);
 
 Route::middleware('auth')->group(function () {
@@ -58,6 +55,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/stories/{course:slug}/{lesson:id}/history', [StoryController::class, 'updateStoryHistory'])->name('stories.history.update');
 
     Route::get('/media/videos/{video}', [MediaRedirectController::class, 'video'])->name('media.video');
+    Route::get('/media/voice-acting-recording/{voiceActingRecording}', [MediaRedirectController::class, 'voiceActingRecording'])->name('media.voice-acting-recording');
     Route::get('/media/videos/{video}/voice-acting', [MediaRedirectController::class, 'voiceActingVideo'])->name('media.video-voice-acting');
     Route::get('/media/videos/{video}/subtitle-vtt', [MediaRedirectController::class, 'videoSubtitleVtt'])->name('media.video-subtitle-vtt');
     Route::post('/media/videos/{video}/steps/bulk-update', [VideoStepController::class, 'bulkUpdate'])

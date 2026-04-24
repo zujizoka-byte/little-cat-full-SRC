@@ -50,6 +50,7 @@ class ProfileVoiceActingController extends Controller
             $expiresAt = $rec->expires_at;
             $downloadDeadlineAt = $expiresAt?->timezone($tz)->format('d/m/Y H:i');
             $isDownloadExpired = $expiresAt !== null && $expiresAt->isPast();
+            $publicUrlVoiceActingRecording = route('media.voice-acting-recording', ['voiceActingRecording' => $rec->id]);
 
             return [
                 'id' => (string) $rec->id,
@@ -60,12 +61,7 @@ class ProfileVoiceActingController extends Controller
                 'story_name' => $course?->name ?? '—',
                 'course_slug' => $course?->slug,
                 'lesson_id' => $lesson ? (string) $lesson->id : null,
-                'output_url' => $canDownload
-                    ? (app()->environment('local')
-                        ? ($rec->output_url ?: null)
-                        : route('media.voice-acting-recording', ['output_key' => $rec->output_key])
-                    )
-                    : null,
+                'output_url' => $canDownload ? $publicUrlVoiceActingRecording : null,
                 'can_download' => $canDownload,
                 'download_route' => $downloadRoute,
                 'error_message' => $rec->status === 'error'

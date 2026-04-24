@@ -15,14 +15,15 @@ class MediaRedirectController extends Controller
     /**
      * Redirect tới URL video lồng tiếng dựa trên output_key của VoiceActingRecording.
      */
-    public function voiceActingRecording($outputKey)
+    public function voiceActingRecording(VoiceActingRecording $voiceActingRecording)
     {
-        $recording = VoiceActingRecording::where('output_key', $outputKey)->first();
-        if (!$recording || empty($recording->output_key)) {
+        $filePath = $voiceActingRecording->output_key;
+
+        if (!$filePath) {
             abort(404);
         }
 
-        $filePath = $recording->output_key;
+        $filePath = $voiceActingRecording->output_key;
 
         if (app()->environment('local') && Storage::disk('public')->exists($filePath)) {
             return redirect()->away(Storage::disk('public')->url($filePath));
