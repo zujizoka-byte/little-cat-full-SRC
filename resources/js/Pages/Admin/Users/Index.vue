@@ -222,7 +222,30 @@
               <td
                 class="px-3 sm:px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
               >
-                <div class="flex justify-end space-x-1 sm:space-x-2">
+                <div
+                  class="flex justify-end items-center space-x-1 sm:space-x-2"
+                >
+                  <button
+                    v-if="user.type !== 3"
+                    type="button"
+                    class="text-violet-600 hover:text-violet-700 p-1.5 sm:p-1 rounded hover:bg-violet-50"
+                    title="Đăng nhập proxy theo email user này"
+                    @click="confirmProxyLogin(user)"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"
+                      />
+                    </svg>
+                  </button>
                   <Link
                     :href="route('admin.users.edit', user.id)"
                     class="text-blue-600 hover:text-blue-700 p-1.5 sm:p-1 rounded hover:bg-blue-50"
@@ -341,6 +364,17 @@ function resetUserPassword(user) {
   ) {
     router.post(route('admin.users.reset-password', user.id));
   }
+}
+
+function confirmProxyLogin(user) {
+  if (
+    !confirm(
+      `Đăng nhập proxy với tài khoản:\n${user.email}\n\nBạn sẽ thấy hệ thống như user này cho đến khi bấm "Thoát proxy". Tiếp tục?`
+    )
+  ) {
+    return;
+  }
+  router.post(route('admin.users.proxy-login', user.id));
 }
 
 function normalizeFilters(f) {

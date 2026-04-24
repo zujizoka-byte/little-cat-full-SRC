@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\ImpersonationController;
 use App\Http\Controllers\Auth\ProfileVoiceActingController;
 use App\Http\Controllers\Community\CommunityQuestionController;
 use App\Http\Controllers\ExamController;
@@ -15,11 +16,11 @@ use App\Http\Controllers\VideoStepController;
 use App\Http\Controllers\VoiceActingRecordingController;
 use Illuminate\Support\Facades\Route;
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';
 // Admin routes
-require __DIR__ . '/admin.php';
+require __DIR__.'/admin.php';
 // Media routes
-require __DIR__ . '/media.php';
+require __DIR__.'/media.php';
 
 Route::get('/', [HomePageController::class, 'index'])->name('home.page');
 
@@ -38,6 +39,10 @@ Route::get('/media/courses/{course:slug}/image', [MediaRedirectController::class
     ->name('media.course-image');
 
 Route::post('/api/polly/synthesize', [PollyController::class, 'synthesize']);
+
+Route::post('/impersonation/leave', [ImpersonationController::class, 'leave'])
+    ->middleware('auth')
+    ->name('impersonation.leave');
 
 Route::middleware('auth')->group(function () {
     Route::patch('/api/narrations/{narration}', [NarrationController::class, 'update']);

@@ -1,4 +1,5 @@
 <template>
+  <ImpersonationBanner />
   <!-- Header -->
   <header class="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1">
@@ -236,6 +237,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
+import ImpersonationBanner from '@/Components/ImpersonationBanner.vue';
 import logoImage from '@/assets/img/logo.png';
 import avatarDefault from '@/assets/img/avatar-default.png';
 

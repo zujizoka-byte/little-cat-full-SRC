@@ -1,5 +1,6 @@
 <template>
   <div class="min-h-screen bg-gray-50">
+    <ImpersonationBanner v-if="isQuizPage" />
     <Header v-if="!isQuizPage" />
     <div v-if="showSidebarLayout" class="flex min-h-[calc(100dvh-4rem)]">
       <div
@@ -95,6 +96,7 @@
 import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import Header from './Header.vue';
+import ImpersonationBanner from '@/Components/ImpersonationBanner.vue';
 import SystemInfoModal from '@/Components/SystemInfoModal.vue';
 import ZaloJoinGroupModal from '@/Components/Layouts/ZaloJoinGroupModal.vue';
 import { useMobileSidebarDrawer } from '@/composables/useMobileSidebarDrawer';

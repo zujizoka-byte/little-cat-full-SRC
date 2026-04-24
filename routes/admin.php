@@ -1,33 +1,33 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
-use App\Http\Controllers\Admin\Questions\ListQuestionController;
-use App\Http\Controllers\Admin\Questions\CreateQuestionController;
-use App\Http\Controllers\Admin\Questions\StoreQuestionController;
-use App\Http\Controllers\Admin\Questions\EditQuestionController;
-use App\Http\Controllers\Admin\Questions\UpdateQuestionController;
-use App\Http\Controllers\Admin\Questions\DeleteQuestionController;
-use App\Http\Controllers\Admin\Questions\Types\MatchedGroupQuestionController;
-use App\Http\Controllers\Admin\Subjects\ListSubjectController;
-use App\Http\Controllers\Admin\Subjects\CreateSubjectController;
-use App\Http\Controllers\Admin\Subjects\StoreSubjectController;
-use App\Http\Controllers\Admin\Subjects\EditSubjectController as SubjectEditController;
-use App\Http\Controllers\Admin\Subjects\UpdateSubjectController as SubjectUpdateController;
-use App\Http\Controllers\Admin\Quizs\ListQuizController;
-use App\Http\Controllers\Admin\Quizs\CreateQuizController;
-use App\Http\Controllers\Admin\Quizs\StoreQuizController;
-use App\Http\Controllers\Admin\Quizs\EditQuizController as QuizEditController;
-use App\Http\Controllers\Admin\Quizs\UpdateQuizController as QuizUpdateController;
-use App\Http\Controllers\Admin\Users\UserController;
 use App\Http\Controllers\Admin\Histories\HistoryOfExamController;
-use App\Http\Controllers\Admin\Topics\ListTopicController;
-use App\Http\Controllers\Admin\Topics\CreateTopicController;
-use App\Http\Controllers\Admin\Topics\StoreTopicController;
-use App\Http\Controllers\Admin\Topics\EditTopicController as TopicEditController;
-use App\Http\Controllers\Admin\Topics\UpdateTopicController as TopicUpdateController;
-use App\Http\Controllers\Admin\Topics\AdminTopicController;
+use App\Http\Controllers\Admin\Questions\CreateQuestionController;
+use App\Http\Controllers\Admin\Questions\DeleteQuestionController;
+use App\Http\Controllers\Admin\Questions\EditQuestionController;
+use App\Http\Controllers\Admin\Questions\ListQuestionController;
+use App\Http\Controllers\Admin\Questions\StoreQuestionController;
+use App\Http\Controllers\Admin\Questions\Types\MatchedGroupQuestionController;
+use App\Http\Controllers\Admin\Questions\UpdateQuestionController;
+use App\Http\Controllers\Admin\Quizs\CreateQuizController;
+use App\Http\Controllers\Admin\Quizs\EditQuizController as QuizEditController;
+use App\Http\Controllers\Admin\Quizs\ListQuizController;
+use App\Http\Controllers\Admin\Quizs\StoreQuizController;
+use App\Http\Controllers\Admin\Quizs\UpdateQuizController as QuizUpdateController;
 use App\Http\Controllers\Admin\Settings\PageSettingController;
 use App\Http\Controllers\Admin\Settings\UpdateSettingController;
+use App\Http\Controllers\Admin\Subjects\CreateSubjectController;
+use App\Http\Controllers\Admin\Subjects\EditSubjectController as SubjectEditController;
+use App\Http\Controllers\Admin\Subjects\ListSubjectController;
+use App\Http\Controllers\Admin\Subjects\StoreSubjectController;
+use App\Http\Controllers\Admin\Subjects\UpdateSubjectController as SubjectUpdateController;
+use App\Http\Controllers\Admin\Topics\AdminTopicController;
+use App\Http\Controllers\Admin\Topics\CreateTopicController;
+use App\Http\Controllers\Admin\Topics\EditTopicController as TopicEditController;
+use App\Http\Controllers\Admin\Topics\ListTopicController;
+use App\Http\Controllers\Admin\Topics\StoreTopicController;
+use App\Http\Controllers\Admin\Topics\UpdateTopicController as TopicUpdateController;
+use App\Http\Controllers\Admin\Users\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -95,6 +95,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::resource('users', UserController::class);
     Route::post('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
     Route::post('users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
+    Route::post('users/{user}/proxy-login', [UserController::class, 'proxyLogin'])->name('users.proxy-login');
 
     // Exam Results Management
     Route::get('exam-results', [HistoryOfExamController::class, 'index'])->name('exam-results.index');

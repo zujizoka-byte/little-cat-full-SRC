@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Admin\Users;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Models\Province;
+use App\Models\User;
 use App\Models\Ward;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 
 class UserController extends Controller
@@ -20,8 +23,8 @@ class UserController extends Controller
             $search = $request->get('search');
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('phone', 'like', "%{$search}%");
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
             });
         }
 
@@ -61,7 +64,7 @@ class UserController extends Controller
 
         return Inertia::render('Admin/Users/Index', [
             'users' => $users,
-            'filters' => $request->only(['search', 'type', 'is_active', 'sort'])
+            'filters' => $request->only(['search', 'type', 'is_active', 'sort']),
         ]);
     }
 
@@ -72,7 +75,7 @@ class UserController extends Controller
 
         return Inertia::render('Admin/Users/Create', [
             'provinces' => $provinces,
-            'wards' => $wards
+            'wards' => $wards,
         ]);
     }
 
@@ -86,7 +89,7 @@ class UserController extends Controller
             'type' => 'required|integer|in:1,2,3',
             'address' => 'nullable|string|max:500',
             'province_id' => 'nullable|exists:provinces,id',
-            'ward_id' => 'nullable|exists:wards,id'
+            'ward_id' => 'nullable|exists:wards,id',
         ]);
 
         $validated['password'] = bcrypt($validated['password']);
@@ -111,7 +114,7 @@ class UserController extends Controller
         return Inertia::render('Admin/Users/Edit', [
             'user' => $user,
             'provinces' => $provinces,
-            'wards' => $wards
+            'wards' => $wards,
         ]);
     }
 
@@ -119,14 +122,14 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
             'phone' => 'nullable|string|max:20',
             'password' => 'nullable|string|min:8',
             'type' => 'required|integer|in:1,2,3',
             'address' => 'nullable|string|max:500',
             'province_id' => 'nullable|exists:provinces,id',
             'ward_id' => 'nullable|exists:wards,id',
-            'is_active' => 'boolean'
+            'is_active' => 'boolean',
         ]);
 
         if ($request->filled('password')) {
@@ -151,9 +154,10 @@ class UserController extends Controller
 
     public function toggleStatus(User $user)
     {
-        $user->update(['is_active' => !$user->is_active]);
+        $user->update(['is_active' => ! $user->is_active]);
 
         $status = $user->is_active ? 'kích hoạt' : 'vô hiệu hóa';
+
         return redirect()->route('admin.users.index')
             ->with('success', "Người dùng đã được {$status}.");
     }
@@ -165,5 +169,41 @@ class UserController extends Controller
 
         return redirect()->route('admin.users.index')
             ->with('success', "Mật khẩu đã được đặt lại thành: {$newPassword}");
+    }
+
+    /**
+     * Đăng nhập session với tư cách user được chọn (chỉ admin). Lưu admin gốc để có thể thoát proxy.
+     */
+    public function proxyLogin(Request $request, User $user): RedirectResponse
+    {
+        $actor = $request->user();
+
+        if ($actor === null || ! $actor->isAdmin()) {
+            abort(403);
+        }
+
+        if ($user->id === $actor->id) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'Không thể proxy login chính tài khoản đang dùng.');
+        }
+
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'Không thể proxy login tài khoản admin.');
+        }
+
+        if (Schema::hasColumn($user->getTable(), 'is_active') && $user->is_active === false) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'Tài khoản đang ngừng hoạt động, không thể proxy login.');
+        }
+
+        $impersonatorId = $actor->id;
+
+        Auth::login($user);
+        $request->session()->put('impersonator_id', $impersonatorId);
+        $request->session()->regenerate();
+
+        return redirect()->route('home.page')
+            ->with('success', 'Đã đăng nhập proxy theo email: '.$user->email);
     }
 }
