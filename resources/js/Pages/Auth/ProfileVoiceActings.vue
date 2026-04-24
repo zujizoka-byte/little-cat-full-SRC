@@ -8,27 +8,46 @@
       v-if="previewRow?.voice_acting_url && !previewRow.is_expired"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
     >
-      <div class="relative w-full h-full flex items-center justify-center">
-        <video
-          :key="previewRow.id"
-          ref="previewVideoRef"
-          class="w-full h-full object-contain bg-black"
-          :src="previewVideoSrc"
-          autoplay
-          controls
-          playsinline
-          webkit-playsinline="true"
-          preload="auto"
-          style="max-width: 100vw; max-height: 100vh"
-        ></video>
-        <button
-          type="button"
-          class="absolute top-4 right-4 z-60 rounded-full bg-white/90 hover:bg-white text-gray-900 shadow-lg px-4 py-2 text-base font-bold"
-          @click="closePreview"
-          aria-label="Đóng"
+      <div
+        class="relative flex h-full w-full flex-col bg-black"
+        style="max-height: 100dvh"
+      >
+        <div class="relative flex min-h-0 flex-1 items-center justify-center">
+          <video
+            :key="previewRow.id"
+            ref="previewVideoRef"
+            class="max-h-full w-full max-w-full object-contain bg-black"
+            :src="previewVideoSrc"
+            autoplay
+            controls
+            playsinline
+            webkit-playsinline="true"
+            preload="auto"
+          ></video>
+          <button
+            type="button"
+            class="absolute top-4 right-4 z-60 rounded-full bg-white/90 px-4 py-2 text-base font-bold text-gray-900 shadow-lg hover:bg-white"
+            @click="closePreview"
+            aria-label="Đóng"
+          >
+            Đóng ✕
+          </button>
+        </div>
+        <div
+          class="shrink-0 border-t border-white/15 bg-black px-4 py-3 sm:py-4"
+          style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))"
         >
-          Đóng ✕
-        </button>
+          <p
+            class="text-[10px] font-semibold uppercase tracking-wide text-white/80 sm:text-xs"
+          >
+            URL video
+          </p>
+          <p
+            class="mt-1 select-all break-all text-xs leading-snug text-white sm:text-sm"
+          >
+            {{ previewRow.voice_acting_url }}
+          </p>
+        </div>
       </div>
     </div>
 
