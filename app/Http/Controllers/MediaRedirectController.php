@@ -31,6 +31,10 @@ class MediaRedirectController extends Controller
 
         $diskName = (string) ($voiceActingRecording->output_disk ?: 'vietnix');
 
+        if ($diskName === 'public' && app()->environment('local') && Storage::disk('public')->exists($filePath)) {
+            return redirect()->away(Storage::disk('public')->url($filePath));
+        }
+
         if ($this->shouldProxyVideoForAppleMobile($request)) {
             return $this->streamMp4ForPreview(
                 $request,
