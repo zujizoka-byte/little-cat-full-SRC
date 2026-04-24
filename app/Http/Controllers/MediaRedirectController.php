@@ -36,12 +36,14 @@ class MediaRedirectController extends Controller
         }
 
         if ($this->shouldProxyVideoForAppleMobile($request)) {
-            return $this->streamMp4ForPreview(
-                $request,
-                $diskName,
-                $filePath,
-                'voice-acting-recording-'.$voiceActingRecording->id.'.mp4'
-            );
+            // return $this->streamMp4ForPreview(
+            //     $request,
+            //     $diskName,
+            //     $filePath,
+            //     'voice-acting-recording-'.$voiceActingRecording->id.'.mp4'
+            // );
+
+            return redirect()->away(Storage::disk($diskName)->url($filePath));
         }
 
         if ($diskName === 'public' && app()->environment('local') && Storage::disk('public')->exists($filePath)) {
