@@ -19,6 +19,10 @@ class MediaRedirectController extends Controller
      */
     public function voiceActingRecording(Request $request, VoiceActingRecording $voiceActingRecording)
     {
+        if ($voiceActingRecording->is_expired) {
+            abort(404);
+        }
+
         $filePath = (string) ($voiceActingRecording->output_key ?? '');
 
         if ($filePath === '') {

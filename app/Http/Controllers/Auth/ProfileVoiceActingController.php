@@ -31,9 +31,8 @@ class ProfileVoiceActingController extends Controller
         $mapped = $paginator->getCollection()->map(function (VoiceActingRecording $rec) {
             $lesson = $rec->lesson;
             $course = $lesson?->course;
-            $notExpired = $rec->expires_at === null || $rec->expires_at->isFuture();
             $canView = $rec->status === 'done'
-                && $notExpired
+                && ! $rec->is_expired
                 && $rec->output_disk
                 && $rec->output_key
                 && $lesson
@@ -49,7 +48,6 @@ class ProfileVoiceActingController extends Controller
             $tz = config('app.timezone');
             $expiresAt = $rec->expires_at;
             $viewDeadlineAt = $expiresAt?->timezone($tz)->format('d/m/Y H:i');
-            $isViewExpired = $expiresAt !== null && $expiresAt->isPast();
             $publicUrlVoiceActingRecording = route('media.voice-acting-recording', ['voiceActingRecording' => $rec->id]);
 
             return [
@@ -69,7 +67,7 @@ class ProfileVoiceActingController extends Controller
                     : null,
                 'expires_at' => $expiresAt?->toIso8601String(),
                 'view_deadline_at' => $viewDeadlineAt,
-                'is_view_expired' => $isViewExpired,
+                'is_expired' => (bool) $rec->is_expired,
             ];
         });
 

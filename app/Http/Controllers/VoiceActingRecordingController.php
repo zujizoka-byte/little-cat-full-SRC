@@ -136,6 +136,10 @@ class VoiceActingRecordingController extends Controller
         if ($recording->status !== 'done' || ! $recording->output_disk || ! $recording->output_key) {
             abort(404);
         }
+
+        if ($recording->is_expired) {
+            abort(404);
+        }
     }
 
     /**
