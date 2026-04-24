@@ -37,6 +37,9 @@ Route::get('/stories/{course:slug}', [StoryController::class, 'show'])->name('st
 Route::get('/media/courses/{course:slug}/image', [MediaRedirectController::class, 'courseImage'])
     ->name('media.course-image');
 
+Route::get('/media/voice-acting-recording/{output_key}', [MediaRedirectController::class, 'voiceActingRecording'])
+    ->name('media.voice-acting-recording');
+
 Route::post('/api/polly/synthesize', [PollyController::class, 'synthesize']);
 
 Route::middleware('auth')->group(function () {

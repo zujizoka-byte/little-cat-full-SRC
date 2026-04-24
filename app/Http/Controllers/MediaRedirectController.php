@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use App\Models\Video;
+use App\Models\VoiceActingRecording;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
@@ -11,6 +12,24 @@ use Illuminate\Support\Facades\Http;
 
 class MediaRedirectController extends Controller
 {
+    /**
+     * Redirect tới URL video lồng tiếng dựa trên output_key của VoiceActingRecording.
+     */
+    public function voiceActingRecording($outputKey)
+    {
+        $recording = VoiceActingRecording::where('output_key', $outputKey)->first();
+        if (!$recording || empty($recording->output_key)) {
+            abort(404);
+        }
+
+        $filePath = $recording->output_key;
+
+        if (app()->environment('local') && Storage::disk('public')->exists($filePath)) {
+            return redirect()->away(Storage::disk('public')->url($filePath));
+        }
+
+        return redirect()->away(Storage::disk('vietnix')->url($filePath));
+    }
     /**
      * Redirect tới URL object trên Vietnix / public disk (ảnh khóa học).
      */
@@ -41,7 +60,7 @@ class MediaRedirectController extends Controller
             return redirect()->away(Storage::disk('public')->url($video->file_path));
         }
 
-        if (! $video->file_path) {
+        if (!$video->file_path) {
             abort(404);
         }
 
