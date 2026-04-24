@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Support\Filesystem\PublicAssetUrl;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -55,16 +54,11 @@ class VoiceActingRecording extends Model
 
     public function getVoiceActingUrlAttribute(): ?string
     {
-        $outputUrl = trim((string) ($this->output_url ?? ''));
-        if ($outputUrl !== '') {
-            return $outputUrl;
-        }
-
         $disk = trim((string) ($this->output_disk ?? ''));
         $key = trim((string) ($this->output_key ?? ''));
 
         if ($disk !== '' && $key !== '') {
-            return PublicAssetUrl::forDisk($disk, $key);
+            return url($this->output_url);
         }
 
         return null;
