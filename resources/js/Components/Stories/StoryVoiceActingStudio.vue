@@ -401,7 +401,7 @@
             <span class="font-semibold text-slate-800"
               >Danh sách lồng tiếng</span
             >
-            (trang hồ sơ) để xem trạng thái hoặc tải video về khi xử lý xong.
+            (trang hồ sơ) để xem trạng thái hoặc xem lại video khi xử lý xong.
           </p>
         </div>
 

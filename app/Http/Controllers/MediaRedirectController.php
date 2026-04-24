@@ -23,13 +23,13 @@ class MediaRedirectController extends Controller
             abort(404);
         }
 
-        $filePath = $voiceActingRecording->output_key;
+        $voicePath = $voiceActingRecording->output_key;
 
-        if (app()->environment('local') && Storage::disk('public')->exists($filePath)) {
-            return redirect()->away(Storage::disk('public')->url($filePath));
+        if (app()->environment('local') && Storage::disk('public')->exists($voicePath)) {
+            return redirect()->away(Storage::disk('public')->url($voicePath));
         }
 
-        return redirect()->away(Storage::disk('vietnix')->url($filePath));
+        return redirect()->away(Storage::disk('vietnix')->url($voicePath));
     }
     /**
      * Redirect tới URL object trên Vietnix / public disk (ảnh khóa học).
