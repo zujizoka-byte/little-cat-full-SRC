@@ -47,8 +47,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/stories/{course:slug}/{lesson:id}/voice-acting', [StoryController::class, 'voiceActing'])->name('stories.voice-acting');
     Route::post('/stories/{course:slug}/{lesson:id}/voice-acting/recordings', [VoiceActingRecordingController::class, 'store'])
         ->name('stories.voice-acting.recordings.store');
-    Route::get('/stories/{course:slug}/{lesson:id}/voice-acting/recordings/{recording}/download', [VoiceActingRecordingController::class, 'download'])
-        ->name('stories.voice-acting.recordings.download');
+    Route::match(
+        ['get', 'head'],
+        '/stories/{course:slug}/{lesson:id}/voice-acting/recordings/{recording}/view',
+        [VoiceActingRecordingController::class, 'view']
+    )->name('stories.voice-acting.recordings.view');
     Route::get('/stories/{course:slug}/{lesson:id}/voice-acting/recordings/{recording}', [VoiceActingRecordingController::class, 'status'])
         ->name('stories.voice-acting.recordings.status');
     Route::get('/stories/{course:slug}/{lesson:id}/quiz', [StoryController::class, 'quiz'])->name('stories.quiz');

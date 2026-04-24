@@ -32,14 +32,14 @@ class ProfileVoiceActingController extends Controller
             $lesson = $rec->lesson;
             $course = $lesson?->course;
             $notExpired = $rec->expires_at === null || $rec->expires_at->isFuture();
-            $canDownload = $rec->status === 'done'
+            $canView = $rec->status === 'done'
                 && $notExpired
                 && $rec->output_disk
                 && $rec->output_key
                 && $lesson
                 && $course;
-            $downloadRoute = $canDownload
-                ? route('stories.voice-acting.recordings.download', [
+            $viewRoute = $canView
+                ? route('stories.voice-acting.recordings.view', [
                     'course' => $course->slug,
                     'lesson' => $lesson->id,
                     'recording' => $rec->id,
@@ -48,8 +48,8 @@ class ProfileVoiceActingController extends Controller
 
             $tz = config('app.timezone');
             $expiresAt = $rec->expires_at;
-            $downloadDeadlineAt = $expiresAt?->timezone($tz)->format('d/m/Y H:i');
-            $isDownloadExpired = $expiresAt !== null && $expiresAt->isPast();
+            $viewDeadlineAt = $expiresAt?->timezone($tz)->format('d/m/Y H:i');
+            $isViewExpired = $expiresAt !== null && $expiresAt->isPast();
             $publicUrlVoiceActingRecording = route('media.voice-acting-recording', ['voiceActingRecording' => $rec->id]);
 
             return [
@@ -61,15 +61,15 @@ class ProfileVoiceActingController extends Controller
                 'story_name' => $course?->name ?? '—',
                 'course_slug' => $course?->slug,
                 'lesson_id' => $lesson ? (string) $lesson->id : null,
-                'output_url' => $canDownload ? $publicUrlVoiceActingRecording : null,
-                'can_download' => $canDownload,
-                'download_route' => $downloadRoute,
+                'output_url' => $canView ? $publicUrlVoiceActingRecording : null,
+                'can_view' => $canView,
+                'view_route' => $viewRoute,
                 'error_message' => $rec->status === 'error'
                     ? mb_substr((string) ($rec->error_message ?? ''), 0, 240)
                     : null,
                 'expires_at' => $expiresAt?->toIso8601String(),
-                'download_deadline_at' => $downloadDeadlineAt,
-                'is_download_expired' => $isDownloadExpired,
+                'view_deadline_at' => $viewDeadlineAt,
+                'is_view_expired' => $isViewExpired,
             ];
         });
 

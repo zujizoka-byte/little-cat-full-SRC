@@ -10,14 +10,15 @@
     >
       <div class="relative w-full h-full flex items-center justify-center">
         <video
+          :key="previewRow.id"
           ref="previewVideoRef"
           class="w-full h-full object-contain bg-black"
-          :src="previewRow.output_url"
+          :src="previewVideoSrc"
           autoplay
           controls
           playsinline
+          webkit-playsinline="true"
           preload="auto"
-          crossorigin="anonymous"
           style="max-width: 100vw; max-height: 100vh"
         ></video>
         <button
@@ -41,8 +42,8 @@
                 Danh sách lồng tiếng
               </h1>
               <p class="mt-1 text-sm text-gray-500 hidden md:block">
-                Trạng thái xử lý, thời gian tạo, bài học, story — kèm hạn tải
-                video trong cột Tải về khi có thời hạn lưu trữ.
+                Trạng thái xử lý, thời gian tạo, bài học, story — và thời hạn
+                lưu video (nếu có) ở cột xem lại.
               </p>
               <p class="mt-1 text-xs text-gray-500 md:hidden leading-relaxed">
                 Mỗi thẻ là một bản ghi: trạng thái ở trên cùng, bấm
@@ -91,7 +92,7 @@
                       scope="col"
                       class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
-                      Tải về
+                      Xem lại
                     </th>
                   </tr>
                 </thead>
@@ -123,7 +124,7 @@
                     <td class="px-4 py-3 text-sm text-right align-top">
                       <div class="flex flex-col items-end gap-1">
                         <button
-                          v-if="row.can_download && row.output_url"
+                          v-if="row.can_view && row.output_url"
                           type="button"
                           class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
                           @click.prevent="openPreview(row)"
@@ -131,38 +132,36 @@
                           Xem lại
                         </button>
                         <p
-                          v-if="row.can_download && row.download_deadline_at"
+                          v-if="row.can_view && row.view_deadline_at"
                           class="text-[11px] sm:text-xs text-gray-500 max-w-[14rem] leading-snug text-right"
                         >
-                          Hạn tải video:
+                          Lưu đến:
                           <time :datetime="row.expires_at">{{
-                            row.download_deadline_at
+                            row.view_deadline_at
                           }}</time>
                         </p>
                         <p
-                          v-else-if="
-                            row.can_download && !row.download_deadline_at
-                          "
+                          v-else-if="row.can_view && !row.view_deadline_at"
                           class="text-[11px] sm:text-xs text-gray-500 max-w-[14rem] leading-snug text-right"
                         >
-                          Có thể tải video không giới hạn thời gian (theo chính
-                          sách hiện tại).
+                          Không giới hạn thời gian lưu (theo chính sách hiện
+                          tại).
                         </p>
                         <p
                           v-else-if="
                             row.status === 'done' &&
-                            row.is_download_expired &&
-                            row.download_deadline_at
+                            row.is_view_expired &&
+                            row.view_deadline_at
                           "
                           class="text-[11px] sm:text-xs text-amber-800 bg-amber-50 rounded px-2 py-1 max-w-[14rem] leading-snug text-right"
                         >
-                          Đã hết hạn tải lúc
+                          Đã hết hạn xem từ
                           <time :datetime="row.expires_at">{{
-                            row.download_deadline_at
+                            row.view_deadline_at
                           }}</time>
                         </p>
                         <span
-                          v-else-if="!(row.can_download && row.output_url)"
+                          v-else-if="!(row.can_view && row.output_url)"
                           class="text-gray-400 text-xs"
                           >—</span
                         >
@@ -255,7 +254,7 @@
 
                   <div class="space-y-2 pt-2 border-t border-gray-100">
                     <button
-                      v-if="row.can_download && row.output_url"
+                      v-if="row.can_view && row.output_url"
                       type="button"
                       class="inline-flex w-full min-h-[44px] justify-center items-center px-4 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition-transform disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
                       @click.prevent="openPreview(row)"
@@ -263,33 +262,32 @@
                       Xem lại
                     </button>
                     <p
-                      v-if="row.can_download && row.download_deadline_at"
+                      v-if="row.can_view && row.view_deadline_at"
                       class="text-xs text-gray-600 text-center leading-snug"
                     >
-                      <span class="font-medium text-gray-700">Hạn tải:</span>
+                      <span class="font-medium text-gray-700">Lưu đến:</span>
                       <time class="tabular-nums" :datetime="row.expires_at">{{
-                        row.download_deadline_at
+                        row.view_deadline_at
                       }}</time>
                     </p>
                     <p
-                      v-else-if="row.can_download && !row.download_deadline_at"
+                      v-else-if="row.can_view && !row.view_deadline_at"
                       class="text-xs text-gray-600 text-center leading-snug"
                     >
-                      Có thể tải không giới hạn thời gian (theo chính sách hiện
-                      tại).
+                      Không giới hạn thời gian lưu (theo chính sách hiện tại).
                     </p>
                     <p
                       v-else-if="
                         row.status === 'done' &&
-                        row.is_download_expired &&
-                        row.download_deadline_at
+                        row.is_view_expired &&
+                        row.view_deadline_at
                       "
                       class="text-xs text-amber-950 bg-amber-50 rounded-xl px-3 py-2.5 text-center border border-amber-100 leading-snug"
                     >
-                      <span class="font-semibold">Đã hết hạn tải</span>
+                      <span class="font-semibold">Đã hết hạn xem</span>
                       —
                       <time class="tabular-nums" :datetime="row.expires_at">{{
-                        row.download_deadline_at
+                        row.view_deadline_at
                       }}</time>
                     </p>
                     <p
@@ -307,7 +305,7 @@
                       Không xem lại được do lỗi xử lý.
                     </p>
                     <span
-                      v-else-if="!(row.can_download && row.output_url)"
+                      v-else-if="!(row.can_view && row.output_url)"
                       class="block text-center text-gray-400 text-xs py-2"
                       >—</span
                     >
@@ -339,7 +337,7 @@
 </template>
 
 <script setup>
-import { nextTick, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import Header from '@/Components/Layouts/Header.vue';
 import Breadcrumb from '@/Components/Profiles/Breadcrumb.vue';
 import Sidebar from '@/Components/Profiles/Sidebar.vue';
@@ -352,36 +350,56 @@ defineProps({
   },
 });
 
-const previewModalOpen = ref(false);
 const previewRow = ref(null);
 const previewVideoRef = ref(null);
 
-async function openPreview(row) {
-  if (!row?.can_download || !row.output_url) {
+/** Luôn ưu tiên view_route (cùng origin, server hỗ trợ Range) — cả iPad ở chế độ “desktop” cũng dùng được. */
+const previewVideoSrc = computed(() => {
+  const row = previewRow.value;
+  if (!row) {
+    return null;
+  }
+  if (row.view_route) {
+    return row.view_route;
+  }
+  return row.output_url;
+});
+
+function openPreview(row) {
+  if (!row?.can_view || !row.output_url) {
     return;
   }
   previewRow.value = row;
-  previewModalOpen.value = true;
-  await nextTick();
-  try {
-    previewVideoRef.value?.focus?.();
-  } catch {
-    // ignore
-  }
+  nextTick(() => {
+    const el = previewVideoRef.value;
+    if (el) {
+      try {
+        el.load();
+      } catch {
+        // ignore
+      }
+      const p = el.play?.();
+      if (p && typeof p.then === 'function') {
+        p.catch(() => {
+          // iOS: cần chạm nút phát
+        });
+      }
+    }
+    try {
+      el?.focus?.();
+    } catch {
+      // ignore
+    }
+  });
 }
 
 function closePreview() {
-  previewModalOpen.value = false;
   previewRow.value = null;
   try {
     previewVideoRef.value?.pause?.();
   } catch {
     // ignore
   }
-}
-
-function enterVideoFullscreen() {
-  previewVideoRef.value?.toggleFullscreen?.();
 }
 
 function statusClass(status) {
