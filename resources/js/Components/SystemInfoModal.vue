@@ -51,7 +51,7 @@
               <ul class="mt-3 space-y-2 text-base text-gray-700">
                 <li class="flex items-start gap-2">
                   <span class="text-blue-600 mt-0.5">•</span>
-                  <span>Tham gia nhóm Zalo để nhận hỗ trợ</span>
+                  <span>Tham gia nhóm Facebook để nhận hỗ trợ</span>
                 </li>
                 <li class="flex items-start gap-2">
                   <span class="text-blue-600 mt-0.5">•</span>
