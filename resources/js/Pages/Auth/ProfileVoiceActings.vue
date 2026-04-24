@@ -5,7 +5,7 @@
 
     <!-- Video preview full màn hình overlay -->
     <div
-      v-if="previewRow?.output_url && !previewRow.is_expired"
+      v-if="previewRow?.voice_acting_url && !previewRow.is_expired"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
     >
       <div class="relative w-full h-full flex items-center justify-center">
@@ -42,8 +42,7 @@
                 Danh sách lồng tiếng
               </h1>
               <p class="mt-1 text-sm text-gray-500 hidden md:block">
-                Trạng thái xử lý, thời gian tạo, bài học, story — và thời hạn
-                lưu video (nếu có) ở cột xem lại.
+                Trạng thái xử lý, thời gian tạo, bài học và story.
               </p>
               <p class="mt-1 text-xs text-gray-500 md:hidden leading-relaxed">
                 Mỗi thẻ là một bản ghi: trạng thái ở trên cùng, bấm
@@ -125,7 +124,9 @@
                       <div class="flex flex-col items-end gap-1">
                         <button
                           v-if="
-                            !row.is_expired && row.can_view && row.output_url
+                            !row.is_expired &&
+                            row.can_view &&
+                            row.voice_acting_url
                           "
                           type="button"
                           class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
@@ -139,24 +140,8 @@
                         >
                           Video đã hết hạn không thể xem lại
                         </p>
-                        <p
-                          v-else-if="row.can_view && row.view_deadline_at"
-                          class="text-[11px] sm:text-xs text-gray-500 max-w-[14rem] leading-snug text-right"
-                        >
-                          Lưu đến:
-                          <time :datetime="row.expires_at">{{
-                            row.view_deadline_at
-                          }}</time>
-                        </p>
-                        <p
-                          v-else-if="row.can_view && !row.view_deadline_at"
-                          class="text-[11px] sm:text-xs text-gray-500 max-w-[14rem] leading-snug text-right"
-                        >
-                          Không giới hạn thời gian lưu (theo chính sách hiện
-                          tại).
-                        </p>
                         <span
-                          v-else-if="!(row.can_view && row.output_url)"
+                          v-else-if="!(row.can_view && row.voice_acting_url)"
                           class="text-gray-400 text-xs"
                           >—</span
                         >
@@ -249,7 +234,9 @@
 
                   <div class="space-y-2 pt-2 border-t border-gray-100">
                     <button
-                      v-if="!row.is_expired && row.can_view && row.output_url"
+                      v-if="
+                        !row.is_expired && row.can_view && row.voice_acting_url
+                      "
                       type="button"
                       class="inline-flex w-full min-h-[44px] justify-center items-center px-4 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition-transform disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
                       @click.prevent="openPreview(row)"
@@ -261,21 +248,6 @@
                       class="text-xs text-amber-950 bg-amber-50 rounded-xl px-3 py-3 text-center border border-amber-100 leading-relaxed"
                     >
                       Video đã hết hạn không thể xem lại
-                    </p>
-                    <p
-                      v-else-if="row.can_view && row.view_deadline_at"
-                      class="text-xs text-gray-600 text-center leading-snug"
-                    >
-                      <span class="font-medium text-gray-700">Lưu đến:</span>
-                      <time class="tabular-nums" :datetime="row.expires_at">{{
-                        row.view_deadline_at
-                      }}</time>
-                    </p>
-                    <p
-                      v-else-if="row.can_view && !row.view_deadline_at"
-                      class="text-xs text-gray-600 text-center leading-snug"
-                    >
-                      Không giới hạn thời gian lưu (theo chính sách hiện tại).
                     </p>
                     <p
                       v-else-if="
@@ -292,7 +264,7 @@
                       Không xem lại được do lỗi xử lý.
                     </p>
                     <span
-                      v-else-if="!(row.can_view && row.output_url)"
+                      v-else-if="!(row.can_view && row.voice_acting_url)"
                       class="block text-center text-gray-400 text-xs py-2"
                       >—</span
                     >
@@ -346,11 +318,11 @@ const previewVideoSrc = computed(() => {
   if (!row) {
     return null;
   }
-  return row.output_url;
+  return row.voice_acting_url;
 });
 
 function openPreview(row) {
-  if (!row?.can_view || !row.output_url || row.is_expired) {
+  if (!row?.can_view || !row.voice_acting_url || row.is_expired) {
     return;
   }
   previewRow.value = row;

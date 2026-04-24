@@ -38,8 +38,6 @@ class ProfileVoiceActingController extends Controller
                 && $lesson
                 && $course;
             $tz = config('app.timezone');
-            $expiresAt = $rec->expires_at;
-            $viewDeadlineAt = $expiresAt?->timezone($tz)->format('d/m/Y H:i');
 
             return [
                 'id' => (string) $rec->id,
@@ -55,8 +53,6 @@ class ProfileVoiceActingController extends Controller
                 'error_message' => $rec->status === 'error'
                     ? mb_substr((string) ($rec->error_message ?? ''), 0, 240)
                     : null,
-                'expires_at' => $expiresAt?->toIso8601String(),
-                'view_deadline_at' => $viewDeadlineAt,
                 'is_expired' => (bool) $rec->is_expired,
             ];
         });
