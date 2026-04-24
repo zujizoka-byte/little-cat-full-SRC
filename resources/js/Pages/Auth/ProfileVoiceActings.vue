@@ -346,7 +346,7 @@ const previewVideoSrc = computed(() => {
   if (!row) {
     return null;
   }
-  return row.output_url;
+  return `/${row.output_url}`;
 });
 
 function openPreview(row) {
