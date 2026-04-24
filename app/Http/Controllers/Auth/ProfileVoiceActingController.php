@@ -37,14 +37,6 @@ class ProfileVoiceActingController extends Controller
                 && $rec->output_key
                 && $lesson
                 && $course;
-            $viewRoute = $canView
-                ? route('stories.voice-acting.recordings.view', [
-                    'course' => $course->slug,
-                    'lesson' => $lesson->id,
-                    'recording' => $rec->id,
-                ])
-                : null;
-
             $tz = config('app.timezone');
             $expiresAt = $rec->expires_at;
             $viewDeadlineAt = $expiresAt?->timezone($tz)->format('d/m/Y H:i');
@@ -59,7 +51,6 @@ class ProfileVoiceActingController extends Controller
                 'lesson_id' => $lesson ? (string) $lesson->id : null,
                 'output_url' => $canView ? (string) ($rec->output_url ?? '') : null,
                 'can_view' => $canView,
-                'view_route' => $viewRoute,
                 'error_message' => $rec->status === 'error'
                     ? mb_substr((string) ($rec->error_message ?? ''), 0, 240)
                     : null,

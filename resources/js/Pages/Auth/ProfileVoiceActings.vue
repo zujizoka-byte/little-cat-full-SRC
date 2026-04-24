@@ -340,14 +340,11 @@ defineProps({
 const previewRow = ref(null);
 const previewVideoRef = ref(null);
 
-/** Luôn ưu tiên view_route (cùng origin, server hỗ trợ Range) — cả iPad ở chế độ “desktop” cũng dùng được. */
+/** Safari iPhone ổn định hơn khi phát thẳng file public, tránh auth route -> redirect. */
 const previewVideoSrc = computed(() => {
   const row = previewRow.value;
   if (!row) {
     return null;
-  }
-  if (row.view_route) {
-    return row.view_route;
   }
   return row.output_url;
 });
