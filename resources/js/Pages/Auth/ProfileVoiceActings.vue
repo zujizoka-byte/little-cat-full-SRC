@@ -354,14 +354,12 @@
       </div>
 
       <div class="bg-black">
-        <video
+        <StoryVideoPlayer
           v-if="previewRow?.output_url"
           ref="previewVideoRef"
-          class="h-[52vh] w-full bg-black object-contain sm:h-[60vh]"
           :src="previewRow.output_url"
-          controls
-          playsinline
-          preload="metadata"
+          :autoplay="true"
+          :useAspectRatio="false"
         />
         <div
           v-else
@@ -404,6 +402,7 @@ import Header from '@/Components/Layouts/Header.vue';
 import Breadcrumb from '@/Components/Profiles/Breadcrumb.vue';
 import Sidebar from '@/Components/Profiles/Sidebar.vue';
 import Pagination from '@/Components/Pagination.vue';
+import StoryVideoPlayer from '@/Components/Stories/StoryVideoPlayer.vue';
 
 defineProps({
   recordings: {
@@ -441,25 +440,7 @@ function closePreview() {
 }
 
 function enterVideoFullscreen() {
-  const el = previewVideoRef.value;
-  if (!el) return;
-
-  if (typeof el.webkitEnterFullscreen === 'function') {
-    try {
-      el.webkitEnterFullscreen();
-      return;
-    } catch {
-      // ignore
-    }
-  }
-
-  if (typeof el.requestFullscreen === 'function') {
-    try {
-      el.requestFullscreen();
-    } catch {
-      // ignore
-    }
-  }
+  previewVideoRef.value?.toggleFullscreen?.();
 }
 
 function statusClass(status) {
