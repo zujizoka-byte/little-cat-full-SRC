@@ -13,6 +13,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Process\Process;
 
@@ -146,7 +147,9 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
         $publicKey = 'Stories/voice-acting-recordings/'.trim((string) $rec->user_id, '/').'/'.$base.'.mp4';
         $disk = 'public';
 
-        $stream = fopen($absMp4Path, 'r');
+        $this->prepareLocalPublicUploadTarget($publicKey, $absMp4Path);
+
+        $stream = fopen($absMp4Path, 'rb');
         $written = Storage::disk($disk)->put($publicKey, $stream, [
             'visibility' => 'public',
             'ContentType' => 'video/mp4',
@@ -210,6 +213,10 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
 
     private function notifySlackSuccess(string $publicUrl, string $diskName, string $objectKey, VoiceActingRecording $rec): void
     {
+        $completedAt = $this->formatAppDateTime(now());
+        $startedAt = $this->formatAppDateTime($rec->created_at);
+        $notificationUrl = $this->toNotificationUrl($publicUrl);
+
         $lines = [
             '*Voice acting — đã tạo video & upload xong*',
             '*Recording ID:* `'.$this->recordingId.'`',
@@ -217,7 +224,9 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
             '*Bài học:* '.$this->slackLessonDisplay($rec),
             '*Disk:* `'.$diskName.'`',
             '*Object key:* `'.VoiceActingSlack::truncate($objectKey, 900).'`',
-            '*URL:* '.$publicUrl,
+            '*Bắt đầu:* '.($startedAt ?? '—'),
+            '*Hoàn thành:* '.($completedAt ?? '—'),
+            '*URL:* '.$notificationUrl,
             '*App:* '.config('app.name').' (`'.config('app.env').'`)',
         ];
 
@@ -244,6 +253,42 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
         }
 
         VoiceActingSlack::sendText(implode("\n", $lines));
+    }
+
+    private function prepareLocalPublicUploadTarget(string $publicKey, string $absMp4Path): void
+    {
+        $targetDirectory = dirname(Storage::disk('public')->path($publicKey));
+
+        File::ensureDirectoryExists($targetDirectory, 0777, true);
+
+        @chmod($targetDirectory, 0777);
+        @chmod($absMp4Path, 0777);
+    }
+
+    private function toNotificationUrl(string $url): string
+    {
+        $trimmed = trim($url);
+
+        if ($trimmed === '') {
+            return '—';
+        }
+
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) {
+            return $trimmed;
+        }
+
+        return rtrim((string) config('app.url'), '/').'/'.ltrim($trimmed, '/');
+    }
+
+    private function formatAppDateTime($dateTime): ?string
+    {
+        if ($dateTime === null) {
+            return null;
+        }
+
+        return $dateTime->copy()
+            ->timezone((string) config('app.timezone'))
+            ->format('d/m/Y H:i:s');
     }
 
     private function slackUserDisplay(VoiceActingRecording $rec): string

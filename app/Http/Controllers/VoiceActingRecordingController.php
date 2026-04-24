@@ -47,12 +47,16 @@ class VoiceActingRecordingController extends Controller
 
         $lessonTitle = trim((string) $lesson->name) !== '' ? (string) $lesson->name : '`'.$lesson->id.'`';
         $courseTitle = trim((string) $course->name) !== '' ? (string) $course->name : '`'.$course->id.'`';
+        $startedAt = now()
+            ->timezone((string) config('app.timezone'))
+            ->format('d/m/Y H:i:s');
 
         $slackLines = [
             'Là User có tên là "'.$userDisplayName.'" vừa lồng tiếng xong và đang gửi yêu cầu xử lý video.',
             '*Recording ID:* `'.$rec->id.'`',
             '*Bài học:* '.$lessonTitle,
             '*Khóa học:* '.$courseTitle,
+            '*Bắt đầu:* '.$startedAt,
             '*App:* '.config('app.name').' (`'.config('app.env').'`)',
         ];
         VoiceActingSlack::sendText(implode("\n", $slackLines));
@@ -103,7 +107,7 @@ class VoiceActingRecordingController extends Controller
     {
         $this->assertRecordingFileAccessible($course, $lesson, $recording, $request);
 
-        return redirect()->away(PublicAssetUrl::forDisk(
+        return redirect(PublicAssetUrl::forDisk(
             (string) $recording->output_disk,
             (string) $recording->output_key
         ));

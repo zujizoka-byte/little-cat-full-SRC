@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
+            // Dùng path tương đối để cùng hoạt động trên host hiện tại
+            // (desktop, mobile, LAN IP, local domain...) mà không phụ thuộc APP_URL.
+            'url' => env('PUBLIC_STORAGE_URL', '/storage'),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
