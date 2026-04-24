@@ -63,7 +63,6 @@ Route::middleware('auth')->group(function () {
     Route::put('/stories/{course:slug}/{lesson:id}/history', [StoryController::class, 'updateStoryHistory'])->name('stories.history.update');
 
     Route::get('/media/videos/{video}', [MediaRedirectController::class, 'video'])->name('media.video');
-    Route::get('/media/voice-acting-recording/{voiceActingRecording}', [MediaRedirectController::class, 'voiceActingRecording'])->name('media.voice-acting-recording');
     Route::get('/media/videos/{video}/voice-acting', [MediaRedirectController::class, 'voiceActingVideo'])->name('media.video-voice-acting');
     Route::get('/media/videos/{video}/subtitle-vtt', [MediaRedirectController::class, 'videoSubtitleVtt'])->name('media.video-subtitle-vtt');
     Route::post('/media/videos/{video}/steps/bulk-update', [VideoStepController::class, 'bulkUpdate'])
@@ -101,3 +100,5 @@ Route::middleware('auth')->group(function () {
     // Bug report routes
     Route::post('/bug-reports', [App\Http\Controllers\BugReportController::class, 'store'])->name('bug-reports.store');
 });
+
+

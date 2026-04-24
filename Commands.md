@@ -21,10 +21,10 @@ php artisan vietnix:upload:folder "storage/app/public/Stories/littlefox/L2/Singl
 
 php artisan video:s3-demucs-voice-acting \
   --vietnix \
-  --prefix="Stories/littlefox/L1/Single Stories （68）/" \ 
+  --prefix="Stories/littlefox/L1/L1-Dino Buddies 48" \ 
   --disk=vietnix \
   --model=htdemucs \
-  --force
+
 
 artisan video:s3-demucs-voice-acting \               
   --vietnix \

@@ -141,10 +141,10 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
             return;
         }
 
+        // Voice acting user uploads are stored on the local public disk so the app
+        // can serve them directly on the current domain via /storage/...
         $publicKey = 'Stories/voice-acting-recordings/'.trim((string) $rec->user_id, '/').'/'.$base.'.mp4';
-
-        $hasS3Config = config('filesystems.disks.vietnix.key') && config('filesystems.disks.vietnix.secret');
-        $disk = app()->environment('local') ? 'public' : ($hasS3Config ? 'vietnix' : 'public');
+        $disk = 'public';
 
         $stream = fopen($absMp4Path, 'r');
         $written = Storage::disk($disk)->put($publicKey, $stream, [
