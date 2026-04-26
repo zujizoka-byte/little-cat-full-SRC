@@ -816,6 +816,45 @@ const handleSubtitleTrackLoaded = event => {
   }
 };
 
+/**
+ * Cầm điện thoại gần mặt thường làm cảm giác "zoom to". Một số thiết bị
+ * (nhiều Android + Chrome) cho phép `getCapabilities().zoom` — dùng giá trị
+ * zoom nhỏ nhất theo tài liệu = góc rộng tối đa khi phần cứng hỗ trợ.
+ * Safari / iOS thường không có, không ảnh hưởng nếu bỏ qua.
+ */
+const applyWidestOptionalCameraZoom = async videoTrack => {
+  if (!videoTrack || typeof videoTrack.getCapabilities !== 'function') {
+    return;
+  }
+  let caps;
+  try {
+    caps = videoTrack.getCapabilities();
+  } catch {
+    return;
+  }
+  const z = caps?.zoom;
+  if (!z || typeof z !== 'object') {
+    return;
+  }
+  const minZ = z.min;
+  const maxZ = z.max;
+  if (minZ == null || maxZ == null || minZ > maxZ) {
+    return;
+  }
+  if (minZ === maxZ) {
+    return;
+  }
+  try {
+    await videoTrack.applyConstraints({ advanced: [{ zoom: minZ }] });
+  } catch {
+    try {
+      await videoTrack.applyConstraints({ zoom: minZ });
+    } catch {
+      // bỏ qua — máy / trình duyệt không áp dụng được
+    }
+  }
+};
+
 const stopCamera = () => {
   const stream = cameraStream.value;
   if (stream) {
@@ -865,6 +904,11 @@ const startCamera = async () => {
     if (!cameraPreviewMobileRef.value && !cameraPreviewDesktopRef.value) {
       stream.getTracks().forEach(track => track.stop());
       return;
+    }
+
+    const videoTrack = stream.getVideoTracks?.()[0];
+    if (isNarrow && videoTrack) {
+      await applyWidestOptionalCameraZoom(videoTrack);
     }
 
     if (cameraPreviewMobileRef.value) {
