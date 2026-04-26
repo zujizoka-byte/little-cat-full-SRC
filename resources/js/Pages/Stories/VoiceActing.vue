@@ -189,13 +189,23 @@ const levelTagsForCourse = course => {
   return tags;
 };
 
-/** Ưu tiên URL thẳng tới S3 (voice_acting_stream_url) — ổn định hơn trên mobile. */
-const voiceActingVideoSrc = computed(
-  () =>
-    props.lesson?.video?.voice_acting_stream_url ||
-    props.lesson?.video?.voice_acting_public_url ||
-    ''
-);
+/**
+ * Listening dùng `public_url` (route app → 302 S3) và chạy ổn khi F5.
+ * Trên mobile, ưu tiên cùng kiểu `voice_acting_public_url` trước; URL S3 thẳng
+ * (`voice_acting_stream_url`) làm dự phòng. Desktop: giữ stream trước (ít bước hơn).
+ */
+const voiceActingVideoSrc = computed(() => {
+  const v = props.lesson?.video;
+  if (!v) {
+    return '';
+  }
+  const stream = v.voice_acting_stream_url || '';
+  const pub = v.voice_acting_public_url || '';
+  if (isMobile.value) {
+    return pub || stream;
+  }
+  return stream || pub;
+});
 
 const subtitleVttSrc = computed(() => {
   const raw = props.lesson?.video?.subtitle_vtt;

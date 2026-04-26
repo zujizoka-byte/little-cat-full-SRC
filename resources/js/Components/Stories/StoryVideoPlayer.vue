@@ -55,6 +55,8 @@
       :src="src"
       @loadstart="handleLoadStart"
       @loadedmetadata="handleLoadedMetadata"
+      @loadeddata="handleLoadedData"
+      @progress="handleBufferProgress"
       @canplay="handleLoaded"
       @error="handleError"
       @ended="$emit('ended')"
@@ -372,6 +374,8 @@ const forceHideControls = ref(false);
 const mouseIdleTimeout = ref(null);
 const isMouseIdle = ref(false);
 const loadErrorRetryCount = ref(0);
+/** Một số thiết bị (iOS) sau F5: canplay chậm/không tới; dùng load() hậu kiểm lần. */
+let nudgeLoadTimeoutId = 0;
 
 // Computed
 const progressPercent = computed(() => {
@@ -441,7 +445,25 @@ const handleLoadedMetadata = () => {
   }
 };
 
+const handleLoadedData = () => {
+  clearNudgeLoadTimeout();
+  isLoading.value = false;
+  if (videoRef.value) {
+    duration.value = videoRef.value.duration || 0;
+  }
+  setupCC();
+  playWhenReady();
+};
+
+const handleBufferProgress = () => {
+  const el = videoRef.value;
+  if (el && el.buffered && el.buffered.length > 0) {
+    isLoading.value = false;
+  }
+};
+
 const handleLoaded = () => {
+  clearNudgeLoadTimeout();
   isLoading.value = false;
   if (videoRef.value) {
     duration.value = videoRef.value.duration || 0;
@@ -472,8 +494,44 @@ watch(
   () => props.src,
   () => {
     loadErrorRetryCount.value = 0;
+    clearNudgeLoadTimeout();
+    if (typeof window !== 'undefined' && props.src) {
+      scheduleNudgeLoad();
+    }
   }
 );
+
+const clearNudgeLoadTimeout = () => {
+  if (nudgeLoadTimeoutId && typeof window !== 'undefined') {
+    clearTimeout(nudgeLoadTimeoutId);
+  }
+  nudgeLoadTimeoutId = 0;
+};
+
+const scheduleNudgeLoad = () => {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  clearNudgeLoadTimeout();
+  nudgeLoadTimeoutId = window.setTimeout(() => {
+    nudgeLoadTimeoutId = 0;
+    const el = videoRef.value;
+    if (!el || !props.src || !isLoading.value) {
+      return;
+    }
+    if (el.readyState >= 2) {
+      return;
+    }
+    if (el.error) {
+      return;
+    }
+    try {
+      el.load();
+    } catch {
+      // ignore
+    }
+  }, 1800);
+};
 
 const handleTimeUpdate = () => {
   if (videoRef.value) {
@@ -649,17 +707,28 @@ defineExpose({
 });
 
 onMounted(() => {
-  isLoading.value = true;
   document.addEventListener('fullscreenchange', handleFullscreenChange);
 
   nextTick(() => {
     requestAnimationFrame(() => {
+      const el = videoRef.value;
+      if (el) {
+        if (el.readyState >= 2) {
+          isLoading.value = false;
+          duration.value = el.duration || 0;
+          setupCC();
+        } else {
+          isLoading.value = true;
+        }
+        scheduleNudgeLoad();
+      }
       playWhenReady();
     });
   });
 });
 
 onBeforeUnmount(() => {
+  clearNudgeLoadTimeout();
   document.removeEventListener('fullscreenchange', handleFullscreenChange);
   clearTimeout(mouseIdleTimeout.value);
 });
