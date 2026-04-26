@@ -20,7 +20,7 @@
         :hide-controls="true"
         :disable-click-toggle="true"
         :use-aspect-ratio="!(fullscreenActive || isMobileLayout)"
-        :fit="isMobileLayout ? 'cover' : 'contain'"
+        fit="contain"
         :src="videoSrc"
         :retry-on-load-error="true"
       >
@@ -989,7 +989,6 @@ onBeforeUnmount(() => {
   playerRef.value?.pause?.();
 });
 </script>
-
 <style scoped>
 /*
  * Fullscreen: chỉ ép grid 50/50 ở mobile (cùng max-width: 767px như còn lại).
