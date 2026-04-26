@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Filesystem\PublicAssetUrl;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -31,6 +32,7 @@ class VoiceActingRecording extends Model
         'output_disk',
         'output_key',
         'output_url',
+        'output_webm_key',
         'expires_at',
     ];
 
@@ -41,6 +43,7 @@ class VoiceActingRecording extends Model
     protected $appends = [
         'is_expired',
         'voice_acting_url',
+        'voice_acting_webm_url',
     ];
 
     public function getIsExpiredAttribute(): bool
@@ -59,6 +62,21 @@ class VoiceActingRecording extends Model
 
         if ($disk !== '' && $key !== '') {
             return url($this->output_url);
+        }
+
+        return null;
+    }
+
+    /**
+     * URL file WebM nguồn (cùng output_disk) để phát trên trình duyệt hỗ trợ WebM.
+     */
+    public function getVoiceActingWebmUrlAttribute(): ?string
+    {
+        $disk = trim((string) ($this->output_disk ?? ''));
+        $key = trim((string) ($this->output_webm_key ?? ''));
+
+        if ($disk !== '' && $key !== '') {
+            return PublicAssetUrl::forDisk($disk, $key);
         }
 
         return null;

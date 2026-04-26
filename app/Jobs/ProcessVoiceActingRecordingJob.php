@@ -17,6 +17,11 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Process\Process;
 
+/**
+ * Convert WebM → MP4 + lưu công khai; trước đây được dispatch sau upload.
+ * Hiện {@see \App\Http\Controllers\VoiceActingRecordingController::store} lưu WebM
+ * trực tiếp — giữ class này để chạy thủ công / tích hợp sau nếu cần lại bước convert.
+ */
 class ProcessVoiceActingRecordingJob implements ShouldQueue
 {
     use Dispatchable;
@@ -142,10 +147,34 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
             return;
         }
 
-        // Voice acting user uploads are stored on the local public disk so the app
-        // can serve them directly on the current domain via /storage/...
-        $publicKey = 'Stories/voice-acting-recordings/'.trim((string) $rec->user_id, '/').'/'.$base.'.mp4';
+        // Bản gốc WebM: lưu công khai (giữ bản còn tệp tạm sẽ xoá) để phát ở profile.
+        $webmKey = 'Stories/voice-acting-recordings/'.trim((string) $rec->user_id, '/').'/'.$base.'.webm';
         $disk = 'public';
+
+        $this->prepareLocalPublicUploadTarget($webmKey, $absWebmPath);
+
+        $webmStream = fopen($absWebmPath, 'rb');
+        $writtenWebm = Storage::disk($disk)->put($webmKey, $webmStream, [
+            'visibility' => 'public',
+            'ContentType' => 'video/webm',
+        ]);
+        if (is_resource($webmStream)) {
+            fclose($webmStream);
+        }
+
+        if ($writtenWebm === false) {
+            $this->markRecordingError($rec, 'Upload webm công khai thất bại.');
+
+            return;
+        }
+
+        try {
+            Storage::disk($disk)->setVisibility($webmKey, 'public');
+        } catch (\Throwable) {
+        }
+
+        // MP4: chuẩn hoá / tương thích nhiều môi trường.
+        $publicKey = 'Stories/voice-acting-recordings/'.trim((string) $rec->user_id, '/').'/'.$base.'.mp4';
 
         $this->prepareLocalPublicUploadTarget($publicKey, $absMp4Path);
 
@@ -159,6 +188,10 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
         }
 
         if ($written === false) {
+            try {
+                Storage::disk($disk)->delete($webmKey);
+            } catch (\Throwable) {
+            }
             $this->markRecordingError($rec, 'Upload mp4 thất bại.');
 
             return;
@@ -172,6 +205,7 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
 
         $expiresAt = now()->addHours(24);
         DeleteVoiceActingRecordingJob::dispatch($disk, $publicKey)->delay($expiresAt);
+        DeleteVoiceActingRecordingJob::dispatch($disk, $webmKey)->delay($expiresAt);
 
         $publicUrl = PublicAssetUrl::forDisk($disk, $publicKey);
 
@@ -180,6 +214,8 @@ class ProcessVoiceActingRecordingJob implements ShouldQueue
             'output_disk' => $disk,
             'output_key' => $publicKey,
             'output_url' => $publicUrl,
+            'output_webm_key' => $webmKey,
+            'tmp_webm_path' => null,
             'expires_at' => $expiresAt,
         ]);
 

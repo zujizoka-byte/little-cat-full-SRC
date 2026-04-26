@@ -386,7 +386,7 @@
       </div>
     </div>
 
-    <!-- Đã gửi xử lý — hướng dẫn qua danh sách lồng tiếng -->
+    <!-- Sau khi lưu WebM — hướng dẫn mở danh sách lồng tiếng -->
     <div
       v-if="queuedFollowUpModalOpen"
       class="absolute inset-0 z-[70] flex items-center justify-center bg-black/70 p-4"
@@ -394,14 +394,14 @@
       <div class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">
-            Video lồng tiếng đang được xử lý
+            Đã lưu bản lồng tiếng
           </h3>
           <p class="mt-2 text-sm font-medium leading-relaxed text-slate-600">
-            Vui lòng về màn hình
+            Vào
             <span class="font-semibold text-slate-800"
               >Danh sách lồng tiếng</span
             >
-            (trang hồ sơ) để xem trạng thái hoặc xem lại video khi xử lý xong.
+            (trang hồ sơ) để xem lại video WebM bạn vừa lồng.
           </p>
         </div>
 
@@ -435,7 +435,8 @@
             Lưu video lồng tiếng?
           </h3>
           <p class="mt-1 text-sm font-medium text-slate-600">
-            Upload để server xử lý và nhận video MP4 khi hoàn tất.
+            Upload sẽ lưu bản ghi dạng WebM; bạn xem lại tại &quot;Danh sách
+            lồng tiếng&quot; trong hồ sơ.
           </p>
         </div>
 
@@ -467,7 +468,7 @@ import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import avatarDefault from '@/assets/img/avatar-default.png';
 import StoryVideoPlayer from '@/Components/Stories/StoryVideoPlayer.vue';
-import { useVoiceActingRecorder } from '@/composables/useVoiceActingRecorder';
+import { useVoiceActingRecorderClient } from '@/composables/useVoiceActingRecorderClient';
 import { useAlert } from '@/composables/useAlert';
 
 const props = defineProps({
@@ -506,7 +507,7 @@ const showGuide = ref(false);
 let stopOnEndedHandler = null;
 /** Upload WebM sau khi bấm Lưu — chặn thao tác khác trong lúc gửi file. */
 const uploadBusy = ref(false);
-/** Đã gửi xử lý — hiện hướng dẫn sang /profile/voice-actings. */
+/** Sau upload WebM thành công — hướng dẫn /profile/voice-actings. */
 const queuedFollowUpModalOpen = ref(false);
 const confirmModalOpen = ref(false);
 const pendingRecording = ref(null);
@@ -679,13 +680,15 @@ const {
   elapsedLabel: recordingElapsedLabel,
   startRecording,
   stopRecording,
-} = useVoiceActingRecorder({
+} = useVoiceActingRecorderClient({
   getMainVideo: () => playerRef.value?.getVideoElement?.() || null,
   getContainerElement: () => playerRef.value?.getContainerElement?.() || null,
   getCameraVideo: pickCameraPreviewVideo,
   getCameraEnabled: () => cameraEnabled.value,
   preferFullscreenOnMobile: true,
   mode: 'canvas',
+  /** Một file video+audio như flow cũ (upload server). Đặt true khi muốn thử tách video + dub. */
+  preferSplitRecording: false,
   includeVideoAudio: false,
   // Avoid aggressive browser audio processing (can cause speech gating).
   micEchoCancellation: false,

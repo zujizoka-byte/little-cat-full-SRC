@@ -1,10 +1,10 @@
 1. Assign voice-acting file to video
 
-php artisan video:assign-voice-acting --prefix="Stories/littlefox/L2/Magic Marker（73）" --dry-run
+php artisan video:assign-voice-acting --prefix="Stories/littlefox/L1/L1-ABC BOOK 26" --dry-run
 
 2. Upload file remove logo to S3
 
-php artisan vietnix:upload:folder "storage/app/public/Stories/littlefox/L2/Single Stories(67)" "Stories/littlefox/L2/Single Stories(67)/"
+php artisan vietnix:upload:folder "storage/app/public/Stories/littlefox/L1/L1-word families 20" "Stories/littlefox/L1/L1-word families 20"
 
 3. Remove logo
 

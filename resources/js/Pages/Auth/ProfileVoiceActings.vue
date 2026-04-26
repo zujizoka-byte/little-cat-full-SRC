@@ -5,7 +5,7 @@
 
     <!-- Video preview full màn hình overlay -->
     <div
-      v-if="previewRow?.voice_acting_url && !previewRow.is_expired"
+      v-if="previewUrlAvailable && !previewRow?.is_expired"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
     >
       <div
@@ -17,7 +17,7 @@
             :key="previewRow.id"
             ref="previewVideoRef"
             class="max-h-full w-full max-w-full object-contain bg-black"
-            :src="previewVideoSrc"
+            :src="previewRow.voice_acting_webm_url"
             autoplay
             controls
             playsinline
@@ -40,12 +40,12 @@
           <p
             class="text-[10px] font-semibold uppercase tracking-wide text-white/80 sm:text-xs"
           >
-            URL video
+            URL WebM
           </p>
           <p
             class="mt-1 select-all break-all text-xs leading-snug text-white sm:text-sm"
           >
-            {{ previewRow.voice_acting_url }}
+            {{ previewRow.voice_acting_webm_url }}
           </p>
         </div>
       </div>
@@ -145,7 +145,7 @@
                           v-if="
                             !row.is_expired &&
                             row.can_view &&
-                            row.voice_acting_url
+                            row.voice_acting_webm_url
                           "
                           type="button"
                           class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
@@ -160,7 +160,9 @@
                           Video đã hết hạn không thể xem lại
                         </p>
                         <span
-                          v-else-if="!(row.can_view && row.voice_acting_url)"
+                          v-else-if="
+                            !(row.can_view && row.voice_acting_webm_url)
+                          "
                           class="text-gray-400 text-xs"
                           >—</span
                         >
@@ -254,7 +256,9 @@
                   <div class="space-y-2 pt-2 border-t border-gray-100">
                     <button
                       v-if="
-                        !row.is_expired && row.can_view && row.voice_acting_url
+                        !row.is_expired &&
+                        row.can_view &&
+                        row.voice_acting_webm_url
                       "
                       type="button"
                       class="inline-flex w-full min-h-[44px] justify-center items-center px-4 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition-transform disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
@@ -283,7 +287,7 @@
                       Không xem lại được do lỗi xử lý.
                     </p>
                     <span
-                      v-else-if="!(row.can_view && row.voice_acting_url)"
+                      v-else-if="!(row.can_view && row.voice_acting_webm_url)"
                       class="block text-center text-gray-400 text-xs py-2"
                       >—</span
                     >
@@ -331,17 +335,16 @@ defineProps({
 const previewRow = ref(null);
 const previewVideoRef = ref(null);
 
-/** Safari iPhone ổn định hơn khi phát thẳng file public, tránh auth route -> redirect. */
-const previewVideoSrc = computed(() => {
+const previewUrlAvailable = computed(() => {
   const row = previewRow.value;
   if (!row) {
-    return null;
+    return false;
   }
-  return row.voice_acting_url;
+  return !!row.voice_acting_webm_url;
 });
 
 function openPreview(row) {
-  if (!row?.can_view || !row.voice_acting_url || row.is_expired) {
+  if (!row?.can_view || !row.voice_acting_webm_url || row.is_expired) {
     return;
   }
   previewRow.value = row;

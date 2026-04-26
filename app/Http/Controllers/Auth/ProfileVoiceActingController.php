@@ -34,7 +34,8 @@ class ProfileVoiceActingController extends Controller
             $canView = $rec->status === 'done'
                 && ! $rec->is_expired
                 && $rec->output_disk
-                && $rec->output_key
+                && $rec->output_webm_key
+                && (string) $rec->output_webm_key !== ''
                 && $lesson
                 && $course;
             $tz = config('app.timezone');
@@ -49,6 +50,7 @@ class ProfileVoiceActingController extends Controller
                 'course_slug' => $course?->slug,
                 'lesson_id' => $lesson ? (string) $lesson->id : null,
                 'voice_acting_url' => $canView ? $rec->voice_acting_url : null,
+                'voice_acting_webm_url' => $canView ? $rec->voice_acting_webm_url : null,
                 'can_view' => $canView,
                 'error_message' => $rec->status === 'error'
                     ? mb_substr((string) ($rec->error_message ?? ''), 0, 240)

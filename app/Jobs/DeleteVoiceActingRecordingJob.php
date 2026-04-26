@@ -9,6 +9,9 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * Xóa file công khai theo lịch; trước dispatch sau lưu voice acting. Giữ cho dùng lại.
+ */
 class DeleteVoiceActingRecordingJob implements ShouldQueue
 {
     use Dispatchable;
