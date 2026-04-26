@@ -33,21 +33,6 @@
             Đóng ✕
           </button>
         </div>
-        <div
-          class="shrink-0 border-t border-white/15 bg-black px-4 py-3 sm:py-4"
-          style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))"
-        >
-          <p
-            class="text-[10px] font-semibold uppercase tracking-wide text-white/80 sm:text-xs"
-          >
-            URL WebM
-          </p>
-          <p
-            class="mt-1 select-all break-all text-xs leading-snug text-white sm:text-sm"
-          >
-            {{ previewRow.voice_acting_webm_url }}
-          </p>
-        </div>
       </div>
     </div>
 

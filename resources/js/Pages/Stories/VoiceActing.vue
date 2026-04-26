@@ -10,6 +10,31 @@
       :subtitle-src="subtitleVttSrc"
       :user-avatar="userAvatar"
     />
+    <div
+      class="absolute inset-x-0 bottom-0 z-[95] border-t border-white/10 bg-black/90"
+      :style="{
+        paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
+        paddingTop: '0.5rem',
+        paddingLeft: '0.75rem',
+        paddingRight: '0.75rem',
+      }"
+    >
+      <div class="flex min-w-0 flex-nowrap items-center justify-end gap-2">
+        <LessonProgressCard
+          :course="course"
+          :lesson="displayLesson"
+          activity-key="voice_acting"
+          activity-label="Voice Acting"
+          @history-updated="updateLocalStoryHistory"
+        />
+        <StoryLessonBugReport
+          :course="course"
+          :lesson="lesson"
+          compact
+          class="shrink-0"
+        />
+      </div>
+    </div>
   </div>
 
   <!-- Desktop / Tablet view (existing layout) -->
@@ -96,13 +121,16 @@
               {{ lesson.name }}
             </h1>
           </div>
-          <LessonProgressCard
-            :course="course"
-            :lesson="displayLesson"
-            activity-key="voice_acting"
-            activity-label="Voice Acting"
-            @history-updated="updateLocalStoryHistory"
-          />
+          <div class="flex shrink-0 items-center gap-2">
+            <LessonProgressCard
+              :course="course"
+              :lesson="displayLesson"
+              activity-key="voice_acting"
+              activity-label="Voice Acting"
+              @history-updated="updateLocalStoryHistory"
+            />
+            <StoryLessonBugReport :course="course" :lesson="lesson" />
+          </div>
         </div>
 
         <StoryLearningSummary :course="course" :lesson="displayLesson" />
@@ -120,6 +148,7 @@ import StoryLesson from '@/Components/Stories/StoryLesson.vue';
 import LessonProgressCard from '@/Components/Stories/LessonProgressCard.vue';
 import StoryLearningSummary from '@/Components/Stories/StoryLearningSummary.vue';
 import StoryModeTabs from '@/Components/Stories/StoryModeTabs.vue';
+import StoryLessonBugReport from '@/Components/Stories/StoryLessonBugReport.vue';
 import StoryVoiceActingStudio from '@/Components/Stories/StoryVoiceActingStudio.vue';
 
 const props = defineProps({

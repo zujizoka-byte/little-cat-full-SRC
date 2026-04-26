@@ -435,8 +435,8 @@
             Lưu video lồng tiếng?
           </h3>
           <p class="mt-1 text-sm font-medium text-slate-600">
-            Upload sẽ lưu bản ghi dạng WebM; bạn xem lại tại &quot;Danh sách
-            lồng tiếng&quot; trong hồ sơ.
+            Hãy ở lại màn hình này và chờ quá trình hoàn tất để xem lại video
+            của bạn
           </p>
         </div>
 

@@ -87,13 +87,16 @@
           >
             {{ lesson.name }}
           </h1>
-          <LessonProgressCard
-            :course="course"
-            :lesson="displayLesson"
-            activity-key="quiz"
-            activity-label="Quiz"
-            @history-updated="updateLocalStoryHistory"
-          />
+          <div class="flex shrink-0 items-center gap-2">
+            <LessonProgressCard
+              :course="course"
+              :lesson="displayLesson"
+              activity-key="quiz"
+              activity-label="Quiz"
+              @history-updated="updateLocalStoryHistory"
+            />
+            <StoryLessonBugReport :course="course" :lesson="lesson" />
+          </div>
         </div>
 
         <StoryLearningSummary :course="course" :lesson="displayLesson" />
@@ -112,6 +115,7 @@ import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import StoryLesson from '@/Components/Stories/StoryLesson.vue';
 import LessonProgressCard from '@/Components/Stories/LessonProgressCard.vue';
 import StoryLearningSummary from '@/Components/Stories/StoryLearningSummary.vue';
+import StoryLessonBugReport from '@/Components/Stories/StoryLessonBugReport.vue';
 import StoryModeTabs from '@/Components/Stories/StoryModeTabs.vue';
 import QuizLessonImageSelection from '@/Components/Stories/QuizLessons/QuizLessonImageSelection.vue';
 import QuizLessonUnscrambleWord from '@/Components/Stories/QuizLessons/QuizLessonUnscrambleWord.vue';
