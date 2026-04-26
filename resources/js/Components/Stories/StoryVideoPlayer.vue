@@ -40,7 +40,7 @@
     <!-- Video Element -->
     <video
       ref="videoRef"
-      class="absolute inset-0 w-full h-full cursor-pointer"
+      class="absolute inset-0 w-full h-full"
       :class="[
         fit === 'cover' ? 'object-cover' : 'object-contain',
         isLoading ? 'opacity-0' : 'opacity-100',
