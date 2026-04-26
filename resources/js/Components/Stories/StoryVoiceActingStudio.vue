@@ -508,6 +508,15 @@ const props = defineProps({
 
 const { noticeError } = useAlert();
 
+// -----------------------------------------------------------------------------
+// Cấu hình camera lồng tiếng — zoom kỹ thuật số (khi thiết bị/trình duyệt hỗ trợ
+// getCapabilities().zoom, thường là Android + Chrome; Safari iOS thường bỏ qua).
+// Không tương đương chế độ 0,5x / 1x ống kính như app Camera, chỉ trượt min…max
+// trên cùng một luồng. Đổi số 0…1 tại đây rồi build lại.
+// -----------------------------------------------------------------------------
+/** 0 = zoom out tối đa (góc rộng nhất). 0.25 = hơi cận. 1 = zoom in tối đa. */
+const VOICE_ACTING_CAMERA_ZOOM_IN_LEVEL = 0;
+
 const cameraPreviewMobileRef = ref(null);
 const cameraPreviewDesktopRef = ref(null);
 const playerRef = ref(null);
@@ -830,13 +839,7 @@ const handleSubtitleTrackLoaded = event => {
   }
 };
 
-/**
- * Cầm điện thoại gần mặt thường làm cảm giác "zoom to". Một số thiết bị
- * (nhiều Android + Chrome) cho phép `getCapabilities().zoom` — dùng giá trị
- * zoom nhỏ nhất theo tài liệu = góc rộng tối đa khi phần cứng hỗ trợ.
- * Safari / iOS thường không có, không ảnh hưởng nếu bỏ qua.
- */
-const applyWidestOptionalCameraZoom = async videoTrack => {
+const applyOptionalCameraZoom = async (videoTrack, zoomInLevel = 0) => {
   if (!videoTrack || typeof videoTrack.getCapabilities !== 'function') {
     return;
   }
@@ -858,11 +861,23 @@ const applyWidestOptionalCameraZoom = async videoTrack => {
   if (minZ === maxZ) {
     return;
   }
+  const t = Math.max(0, Math.min(1, Number(zoomInLevel) || 0));
+  let targetZ = minZ + t * (maxZ - minZ);
+  if (z.step != null && z.step > 0) {
+    const n = Math.round((targetZ - minZ) / z.step);
+    targetZ = minZ + n * z.step;
+    if (targetZ < minZ) {
+      targetZ = minZ;
+    }
+    if (targetZ > maxZ) {
+      targetZ = maxZ;
+    }
+  }
   try {
-    await videoTrack.applyConstraints({ advanced: [{ zoom: minZ }] });
+    await videoTrack.applyConstraints({ advanced: [{ zoom: targetZ }] });
   } catch {
     try {
-      await videoTrack.applyConstraints({ zoom: minZ });
+      await videoTrack.applyConstraints({ zoom: targetZ });
     } catch {
       // bỏ qua — máy / trình duyệt không áp dụng được
     }
@@ -921,8 +936,11 @@ const startCamera = async () => {
     }
 
     const videoTrack = stream.getVideoTracks?.()[0];
-    if (isNarrow && videoTrack) {
-      await applyWidestOptionalCameraZoom(videoTrack);
+    if (videoTrack) {
+      await applyOptionalCameraZoom(
+        videoTrack,
+        VOICE_ACTING_CAMERA_ZOOM_IN_LEVEL
+      );
     }
 
     if (cameraPreviewMobileRef.value) {
