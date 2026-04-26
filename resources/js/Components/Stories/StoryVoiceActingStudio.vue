@@ -381,12 +381,12 @@
           />
         </svg>
         <p class="text-sm font-semibold text-slate-800">
-          Đang tải bản ghi lên server…
+          Đang xuất video của bạn...
         </p>
       </div>
     </div>
 
-    <!-- Sau khi lưu WebM — hướng dẫn mở danh sách lồng tiếng -->
+    <!-- Sau khi lưu WebM — thông báo đã xử lý xong -->
     <div
       v-if="queuedFollowUpModalOpen"
       class="absolute inset-0 z-[70] flex items-center justify-center bg-black/70 p-4"
@@ -397,11 +397,7 @@
             Đã lưu bản lồng tiếng
           </h3>
           <p class="mt-2 text-sm font-medium leading-relaxed text-slate-600">
-            Vào
-            <span class="font-semibold text-slate-800"
-              >Danh sách lồng tiếng</span
-            >
-            (trang hồ sơ) để xem lại video WebM bạn vừa lồng.
+            Bản lồng tiếng của bạn đã xử lý xong, bạn có thể xem nó bây giờ!
           </p>
         </div>
 
