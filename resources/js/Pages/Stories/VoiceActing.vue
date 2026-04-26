@@ -180,8 +180,12 @@ const levelTagsForCourse = course => {
   return tags;
 };
 
+/** Ưu tiên URL thẳng tới S3 (voice_acting_stream_url) — ổn định hơn trên mobile. */
 const voiceActingVideoSrc = computed(
-  () => props.lesson?.video?.voice_acting_public_url || ''
+  () =>
+    props.lesson?.video?.voice_acting_stream_url ||
+    props.lesson?.video?.voice_acting_public_url ||
+    ''
 );
 
 const subtitleVttSrc = computed(() => {

@@ -14,6 +14,7 @@
     >
       <StoryVideoPlayer
         v-if="videoSrc"
+        :key="voiceActingPlayerKey"
         ref="playerRef"
         :autoplay="false"
         :hide-controls="true"
@@ -21,6 +22,7 @@
         :use-aspect-ratio="!(fullscreenActive || isMobileLayout)"
         :fit="isMobileLayout ? 'cover' : 'contain'"
         :src="videoSrc"
+        :retry-on-load-error="true"
       >
         <track
           v-if="subtitleSrc"
@@ -526,6 +528,11 @@ const fullscreenActive = ref(false);
 const isMobileLayout = ref(false);
 
 const avatarSrc = computed(() => props.userAvatar || avatarDefault);
+
+/** Đổi lesson hoặc URL → reset hẳn player, tránh video kẹt buffer khi chuyển bài. */
+const voiceActingPlayerKey = computed(
+  () => `${String(props.lessonId)}::${props.videoSrc}`
+);
 
 const closeQueuedFollowUpModal = () => {
   queuedFollowUpModalOpen.value = false;

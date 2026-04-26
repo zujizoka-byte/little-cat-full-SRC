@@ -24,6 +24,7 @@ class Video extends Model
     protected $appends = [
         'public_url',
         'voice_acting_public_url',
+        'voice_acting_stream_url',
     ];
 
     public function lessons(): HasMany
@@ -53,6 +54,27 @@ class Video extends Model
         }
 
         return route('media.video-voice-acting', $this, absolute: true);
+    }
+
+    /**
+     * URL trực tiếp tới file trên S3 (hoặc public local), trùng nội dung mục tiêu của
+     * {@see MediaRedirectController::voiceActingVideo} nhưng không qua 302. Trên mobile
+     * (Safari/Chrome) <video> + Range request đôi khi lỗi khi src là route ứng dụng rồi
+     * redirect; dùng URL này cho player để ổn định hơn. Canvas + crossOrigin vẫn
+     * cần S3/ CDN trả CORS giống khi tải sau redirect.
+     */
+    public function getVoiceActingStreamUrlAttribute(): ?string
+    {
+        $voicePath = (string) ($this->voice_acting_file ?? '');
+        if ($voicePath === '') {
+            return null;
+        }
+
+        if (app()->environment('local') && Storage::disk('public')->exists($voicePath)) {
+            return Storage::disk('public')->url($voicePath);
+        }
+
+        return Storage::disk('vietnix')->url($voicePath);
     }
 
     public function getSubtitleVttAttribute(?string $value): ?string

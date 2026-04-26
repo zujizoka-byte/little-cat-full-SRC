@@ -322,7 +322,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, nextTick, computed } from 'vue';
+import {
+  ref,
+  onMounted,
+  onBeforeUnmount,
+  nextTick,
+  computed,
+  watch,
+} from 'vue';
 import { pauseOtherVideos } from '@/composables/useStoryExclusiveVideo';
 
 const props = defineProps({
@@ -334,6 +341,8 @@ const props = defineProps({
   disableClickToggle: { type: Boolean, default: false },
   useAspectRatio: { type: Boolean, default: true },
   fit: { type: String, default: 'contain' }, // contain|cover
+  /** Lồng tiếng: mobile thỉnh thoảng lỗi tải lần đầu — gọi `load()` thử thêm 1 lần. */
+  retryOnLoadError: { type: Boolean, default: false },
 });
 
 const emit = defineEmits([
@@ -362,6 +371,7 @@ const forceHideControls = ref(false);
 
 const mouseIdleTimeout = ref(null);
 const isMouseIdle = ref(false);
+const loadErrorRetryCount = ref(0);
 
 // Computed
 const progressPercent = computed(() => {
@@ -443,7 +453,27 @@ const handleLoaded = () => {
 
 const handleError = () => {
   isLoading.value = false;
+  const el = videoRef.value;
+  if (
+    props.retryOnLoadError &&
+    el &&
+    props.src &&
+    loadErrorRetryCount.value < 1
+  ) {
+    loadErrorRetryCount.value += 1;
+    isLoading.value = true;
+    nextTick(() => {
+      el.load();
+    });
+  }
 };
+
+watch(
+  () => props.src,
+  () => {
+    loadErrorRetryCount.value = 0;
+  }
+);
 
 const handleTimeUpdate = () => {
   if (videoRef.value) {
