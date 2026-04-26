@@ -4,12 +4,12 @@
     class="studio-root"
     :class="
       isMobileImmersiveMode
-        ? 'fixed inset-0 z-[90] h-[100dvh] w-screen overflow-hidden'
-        : 'relative grid min-h-[520px] h-[100dvh] grid-rows-2 bg-slate-100 md:block md:h-auto md:min-h-0'
+        ? 'fixed inset-0 z-[90] grid h-[100dvh] w-screen min-h-0 grid-rows-[1fr_1fr] overflow-hidden'
+        : 'relative grid min-h-[520px] h-[100dvh] grid-rows-[1fr_1fr] bg-slate-100 md:block md:h-auto md:min-h-0'
     "
   >
     <section
-      class="relative h-full border-b border-slate-200 bg-black md:border-b-0 md:h-auto"
+      class="relative min-h-0 overflow-hidden border-b border-slate-200 bg-black md:border-b-0 md:h-auto md:min-h-0"
       :class="fullscreenActive ? 'h-full' : 'md:aspect-video'"
     >
       <StoryVideoPlayer
@@ -235,62 +235,77 @@
       </div>
     </section>
 
-    <section class="relative h-full bg-slate-900 md:hidden">
-      <video
-        ref="cameraPreviewMobileRef"
-        class="h-full w-full object-cover"
-        muted
-        playsinline
-      />
-
-      <div v-if="!cameraEnabled" class="absolute inset-0">
-        <img :src="avatarSrc" alt="Avatar" class="h-full w-full object-cover" />
-        <div
-          class="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 bg-gradient-to-t from-black/80 to-transparent px-4 pb-6 pt-12"
-        >
-          <button
-            type="button"
-            class="flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg transition-colors hover:bg-emerald-500 active:scale-95"
-            @click="toggleCamera"
-          >
-            <svg
-              class="h-4 w-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14"
-              />
-              <rect x="3" y="6" width="12" height="12" rx="2" ry="2" />
-            </svg>
-            Bật camera live
-          </button>
-          <p class="text-xs text-white/70">
-            Nhấn để dùng camera khi lồng tiếng
-          </p>
-        </div>
-      </div>
-
+    <section
+      class="relative flex min-h-0 items-stretch justify-center bg-slate-900 md:hidden"
+    >
+      <!-- Khung 9:16 — trùng bố cục file ghi trên mobile -->
       <div
-        v-if="cameraEnabled"
-        class="absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/60 to-transparent pb-4 pt-8"
+        class="flex h-full min-h-0 w-full items-center justify-center bg-black px-0.5"
       >
-        <button
-          type="button"
-          class="rounded-full bg-rose-600 px-5 py-2 text-sm font-bold text-white shadow-lg transition-colors hover:bg-rose-500"
-          @click="toggleCamera"
+        <div
+          class="relative h-full w-auto min-w-0 max-w-full shrink-0 overflow-hidden rounded-sm bg-black shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] [aspect-ratio:9/16]"
         >
-          Tắt camera
-        </button>
+          <video
+            ref="cameraPreviewMobileRef"
+            class="absolute inset-0 h-full w-full object-cover"
+            muted
+            playsinline
+          />
+
+          <div v-if="!cameraEnabled" class="absolute inset-0">
+            <img
+              :src="avatarSrc"
+              alt="Avatar"
+              class="h-full w-full object-cover"
+            />
+            <div
+              class="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 bg-gradient-to-t from-black/80 to-transparent px-4 pb-6 pt-12"
+            >
+              <button
+                type="button"
+                class="flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg transition-colors hover:bg-emerald-500 active:scale-95"
+                @click="toggleCamera"
+              >
+                <svg
+                  class="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14"
+                  />
+                  <rect x="3" y="6" width="12" height="12" rx="2" ry="2" />
+                </svg>
+                Bật camera live
+              </button>
+              <p class="text-xs text-white/70">
+                Nhấn để dùng camera khi lồng tiếng
+              </p>
+            </div>
+          </div>
+
+          <div
+            v-if="cameraEnabled"
+            class="absolute inset-x-0 bottom-0 z-10 flex justify-center bg-gradient-to-t from-black/60 to-transparent pb-4 pt-8"
+          >
+            <button
+              type="button"
+              class="rounded-full bg-rose-600 px-5 py-2 text-sm font-bold text-white shadow-lg transition-colors hover:bg-rose-500"
+              @click="toggleCamera"
+            >
+              Tắt camera
+            </button>
+          </div>
+        </div>
       </div>
 
       <p
         v-if="cameraError"
-        class="absolute bottom-2 left-2 right-2 rounded-lg bg-amber-100 px-3 py-2 text-xs font-medium text-amber-900 sm:bottom-3 sm:left-3 sm:right-3"
+        class="pointer-events-none absolute bottom-2 left-2 right-2 z-20 rounded-lg bg-amber-100 px-3 py-2 text-xs font-medium text-amber-900 sm:bottom-3 sm:left-3 sm:right-3"
       >
         {{ cameraError }}
       </p>
@@ -678,7 +693,16 @@ const {
   stopRecording,
 } = useVoiceActingRecorderClient({
   getMainVideo: () => playerRef.value?.getVideoElement?.() || null,
-  getContainerElement: () => playerRef.value?.getContainerElement?.() || null,
+  /** Trên điện thoại, fullscreen phải là cả studio (2 hàng: video + camera), không phải chỉ vùng video. */
+  getContainerElement: () => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(max-width: 767px)').matches
+    ) {
+      return studioContainer.value || null;
+    }
+    return playerRef.value?.getContainerElement?.() || null;
+  },
   getCameraVideo: pickCameraPreviewVideo,
   getCameraEnabled: () => cameraEnabled.value,
   preferFullscreenOnMobile: true,
@@ -820,12 +844,22 @@ const startCamera = async () => {
   }
 
   try {
+    const isNarrow =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(max-width: 767px)').matches;
     const stream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: 'user',
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
-      },
+      video: isNarrow
+        ? {
+            facingMode: 'user',
+            width: { ideal: 1080 },
+            height: { ideal: 1920 },
+            aspectRatio: { ideal: 9 / 16 },
+          }
+        : {
+            facingMode: 'user',
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          },
       audio: false,
     });
 
@@ -879,17 +913,45 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* When the studio container itself is fullscreen, force a clean full-viewport layout
-   (avoid grid rows leaving empty space / black screen glitches). */
+/*
+ * Fullscreen: chỉ ép grid 50/50 ở mobile (cùng max-width: 767px như còn lại).
+ * Desktop / iPad: section camera có md:hidden nên không nằm trong grid; nếu dùng grid
+ * 2 hàng, chỉ còn 1 section sẽ chỉ cao 50% màn hình (lỗi).
+ */
 .studio-root:fullscreen {
-  display: block;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
   background: #000;
 }
 
-.studio-root:fullscreen > section {
-  height: 100%;
-  border-bottom: 0;
+@media (max-width: 767px) {
+  .studio-root:fullscreen {
+    display: grid;
+    min-height: 0;
+    grid-template-rows: 1fr 1fr;
+    grid-template-columns: 1fr;
+  }
+
+  .studio-root:fullscreen > section {
+    min-height: 0;
+    overflow: hidden;
+    height: auto;
+    border-bottom: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .studio-root:fullscreen {
+    display: block;
+  }
+
+  .studio-root:fullscreen > section {
+    min-height: 0;
+    overflow: hidden;
+    height: 100%;
+    border-bottom: 0;
+  }
 }
 </style>

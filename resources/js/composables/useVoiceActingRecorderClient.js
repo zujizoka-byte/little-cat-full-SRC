@@ -108,6 +108,41 @@ function fitDimensions(w, h, maxW, maxH) {
   };
 }
 
+/** object-fit: cover — video hoặc img vào hình chữ nhật đích */
+function drawImageMediaCover(ctx, el, dx, dy, dWidth, dHeight) {
+  if (!el) {
+    return false;
+  }
+  const isVideo = el instanceof HTMLVideoElement;
+  if (isVideo && el.readyState < 2) {
+    return false;
+  }
+  const nw = isVideo ? el.videoWidth || 0 : el.naturalWidth || el.width || 0;
+  const nh = isVideo ? el.videoHeight || 0 : el.naturalHeight || el.height || 0;
+  if (nw < 2 || nh < 2) {
+    return false;
+  }
+  const destAspect = dWidth / dHeight;
+  const srcAspect = nw / nh;
+  let sx;
+  let sy;
+  let sw;
+  let sh;
+  if (srcAspect > destAspect) {
+    sh = nh;
+    sw = nh * destAspect;
+    sx = (nw - sw) / 2;
+    sy = 0;
+  } else {
+    sw = nw;
+    sh = nw / destAspect;
+    sx = 0;
+    sy = (nh - sh) / 2;
+  }
+  ctx.drawImage(el, sx, sy, sw, sh, dx, dy, dWidth, dHeight);
+  return true;
+}
+
 // ============================================================================
 // useVoiceActingRecorderClient
 // ============================================================================
@@ -181,6 +216,9 @@ export function useVoiceActingRecorderClient(options) {
   }
   if (opt.audioBitsPerSecond === undefined) {
     opt.audioBitsPerSecond = 128000;
+  }
+  if (opt.mobile9x16Stacked === undefined) {
+    opt.mobile9x16Stacked = true;
   }
 
   let drawIntervalId = 0;
@@ -531,6 +569,32 @@ export function useVoiceActingRecorderClient(options) {
     }
   };
 
+  /** Mobile: canvas 9:16 — nửa trên video bài, nửa dưới camera (cover), file ghi đúng layout màn hình. */
+  const drawFrameMobile9x16 = (ctx, canvas, mainVideo, cameraVideo) => {
+    const w = canvas.width;
+    const h = canvas.height;
+    const h2 = h / 2;
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, w, h);
+    drawImageMediaCover(ctx, mainVideo, 0, 0, w, h2);
+    const canCam =
+      cameraVideo &&
+      cameraVideo.readyState >= 2 &&
+      options.getCameraEnabled?.() === true;
+    if (canCam) {
+      drawImageMediaCover(ctx, cameraVideo, 0, h2, w, h2);
+    } else {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, h2, w, h2);
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+    ctx.lineWidth = Math.max(1, Math.round(w / 540));
+    ctx.beginPath();
+    ctx.moveTo(0, h2);
+    ctx.lineTo(w, h2);
+    ctx.stroke();
+  };
+
   const finishRecordingFlow = async () => {
     if (useCombinedFallback && combinedRecorder) {
       const blob = new Blob(combinedChunks, {
@@ -660,12 +724,27 @@ export function useVoiceActingRecorderClient(options) {
         unlockOrientation();
         return false;
       }
-      const { width: cw, height: ch } = fitDimensions(
-        mainVideo.videoWidth,
-        mainVideo.videoHeight,
-        opt.maxCanvasWidth,
-        opt.maxCanvasHeight
-      );
+      const mobileStack9x16 =
+        opt.mobile9x16Stacked &&
+        typeof window !== 'undefined' &&
+        window.matchMedia('(max-width: 767px)').matches;
+
+      let cw;
+      let ch;
+      if (mobileStack9x16) {
+        const maxW = Math.min(1080, opt.maxCanvasWidth || 1280);
+        cw = Math.max(360, Math.round(maxW));
+        ch = Math.round((cw * 16) / 9);
+      } else {
+        const fitted = fitDimensions(
+          mainVideo.videoWidth,
+          mainVideo.videoHeight,
+          opt.maxCanvasWidth,
+          opt.maxCanvasHeight
+        );
+        cw = fitted.width;
+        ch = fitted.height;
+      }
       const canvas = document.createElement('canvas');
       canvas.width = cw;
       canvas.height = ch;
@@ -680,7 +759,11 @@ export function useVoiceActingRecorderClient(options) {
       const fps = Math.max(6, Math.min(60, opt.targetFps));
       const intervalMs = 1000 / fps;
       const tick = () => {
-        drawFrame(ctx, canvas, mainVideo, cameraVideo);
+        if (mobileStack9x16) {
+          drawFrameMobile9x16(ctx, canvas, mainVideo, cameraVideo);
+        } else {
+          drawFrame(ctx, canvas, mainVideo, cameraVideo);
+        }
       };
       tick();
       drawIntervalId = window.setInterval(tick, intervalMs);

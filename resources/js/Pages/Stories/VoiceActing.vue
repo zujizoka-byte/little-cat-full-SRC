@@ -10,31 +10,6 @@
       :subtitle-src="subtitleVttSrc"
       :user-avatar="userAvatar"
     />
-    <div
-      class="absolute inset-x-0 bottom-0 z-[95] border-t border-white/10 bg-black/90"
-      :style="{
-        paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
-        paddingTop: '0.5rem',
-        paddingLeft: '0.75rem',
-        paddingRight: '0.75rem',
-      }"
-    >
-      <div class="flex min-w-0 flex-nowrap items-center justify-end gap-2">
-        <LessonProgressCard
-          :course="course"
-          :lesson="displayLesson"
-          activity-key="voice_acting"
-          activity-label="Voice Acting"
-          @history-updated="updateLocalStoryHistory"
-        />
-        <StoryLessonBugReport
-          :course="course"
-          :lesson="lesson"
-          compact
-          class="shrink-0"
-        />
-      </div>
-    </div>
   </div>
 
   <!-- Desktop / Tablet view (existing layout) -->
