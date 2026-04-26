@@ -136,7 +136,16 @@ const studioRef = ref(null);
 const page = usePage();
 const userAvatar = computed(() => page.props.auth?.user?.avatar || '');
 const localStoryHistory = ref(props.lesson?.story_history ?? null);
-const isMobile = ref(false);
+
+/**
+ * Phải khớp viewport ngay từ frame đầu (không đợi onMounted). Nếu mặc định false,
+ * F5 trên điện thoại sẽ render nhánh desktop rồi mới chuyển mobile → hủy/tạo lại
+ * studio, video hay bị kẹt loading (Safari/WebKit).
+ */
+const isMobile = ref(
+  typeof window !== 'undefined' &&
+    window.matchMedia('(max-width: 767px)').matches
+);
 
 let mq = null;
 let mqHandler = null;

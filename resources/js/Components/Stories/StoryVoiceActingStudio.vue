@@ -525,7 +525,14 @@ const confirmModalOpen = ref(false);
 const pendingRecording = ref(null);
 const pendingMimeType = ref('video/webm');
 const fullscreenActive = ref(false);
-const isMobileLayout = ref(false);
+/** Cùng lý do VoiceActing.vue: gán đúng mobile trước paint, tránh layout/video lệch 1 frame. */
+const isMobileLayout = ref(
+  typeof window !== 'undefined' &&
+    window.matchMedia('(max-width: 767px)').matches
+);
+/** Listener matchMedia (gỡ khi unmount) */
+let layoutMediaQuery = null;
+let layoutMediaQueryHandler = null;
 
 const avatarSrc = computed(() => props.userAvatar || avatarDefault);
 
@@ -560,12 +567,12 @@ const syncFullscreenState = () => {
 onMounted(() => {
   syncFullscreenState();
   if (typeof window !== 'undefined') {
-    const mq = window.matchMedia('(max-width: 767px)');
-    const apply = () => {
-      isMobileLayout.value = !!mq.matches;
+    layoutMediaQuery = window.matchMedia('(max-width: 767px)');
+    layoutMediaQueryHandler = () => {
+      isMobileLayout.value = !!layoutMediaQuery?.matches;
     };
-    apply();
-    mq.addEventListener?.('change', apply);
+    layoutMediaQueryHandler();
+    layoutMediaQuery.addEventListener?.('change', layoutMediaQueryHandler);
   }
   if (typeof document !== 'undefined') {
     document.addEventListener('fullscreenchange', syncFullscreenState);
@@ -948,6 +955,9 @@ const toggleCamera = async () => {
 };
 
 onBeforeUnmount(() => {
+  layoutMediaQuery?.removeEventListener?.('change', layoutMediaQueryHandler);
+  layoutMediaQuery = null;
+  layoutMediaQueryHandler = null;
   if (typeof document !== 'undefined') {
     document.removeEventListener('fullscreenchange', syncFullscreenState);
   }
