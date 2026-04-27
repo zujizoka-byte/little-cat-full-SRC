@@ -41,6 +41,20 @@ function pickAudioMimeType() {
   return '';
 }
 
+/**
+ * Ràng buộc audio getUserMedia thống nhất (bật camera + thu âm cùng luồng hoặc chỉ mic).
+ *
+ * @param {object} options — thường truyền micEchoCancellation, micNoiseSuppression, …
+ */
+export function voiceActingMicAudioConstraints(options = {}) {
+  return {
+    echoCancellation: options.micEchoCancellation ?? false,
+    noiseSuppression: options.micNoiseSuppression ?? false,
+    autoGainControl: options.micAutoGainControl ?? false,
+    channelCount: options.micChannelCount ?? 1,
+  };
+}
+
 function estimateVideoBitsPerSecond(width, height, opts) {
   if (typeof opts.videoBitsPerSecond === 'function') {
     return opts.videoBitsPerSecond(width, height, opts);
@@ -140,6 +154,48 @@ function drawImageMediaCover(ctx, el, dx, dy, dWidth, dHeight) {
     sy = (nh - sh) / 2;
   }
   ctx.drawImage(el, sx, sy, sw, sh, dx, dy, dWidth, dHeight);
+  return true;
+}
+
+/**
+ * Mobile xếp chồng 9:16: thu nhỏ khung camera trong nửa dưới (0.55–1).
+ * Giá trị nhỏ hơn 1 = mặt nhỏ hơn / trông xa hơn; kích thước file canvas vẫn chuẩn 9:16.
+ */
+export const VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE = 0.83;
+
+/** object-fit: contain — hiện trọn khung nguồn, viền đen nếu tỷ lệ khác (mobile camera gần mặt). */
+function drawImageMediaContain(
+  ctx,
+  el,
+  dx,
+  dy,
+  dWidth,
+  dHeight,
+  frameScale = 1
+) {
+  if (!el) {
+    return false;
+  }
+  const isVideo = el instanceof HTMLVideoElement;
+  if (isVideo && el.readyState < 2) {
+    return false;
+  }
+  const nw = isVideo ? el.videoWidth || 0 : el.naturalWidth || el.width || 0;
+  const nh = isVideo ? el.videoHeight || 0 : el.naturalHeight || el.height || 0;
+  if (nw < 2 || nh < 2) {
+    return false;
+  }
+  const scale = Math.min(dWidth / nw, dHeight / nh);
+  let dw = Math.max(2, Math.round(nw * scale));
+  let dh = Math.max(2, Math.round(nh * scale));
+  const fs = Math.max(0.55, Math.min(1, Number(frameScale) || 1));
+  if (fs < 1) {
+    dw = Math.max(2, Math.round(dw * fs));
+    dh = Math.max(2, Math.round(dh * fs));
+  }
+  const ox = dx + Math.round((dWidth - dw) / 2);
+  const oy = dy + Math.round((dHeight - dh) / 2);
+  ctx.drawImage(el, 0, 0, nw, nh, ox, oy, dw, dh);
   return true;
 }
 
@@ -479,16 +535,26 @@ export function useVoiceActingRecorderClient(options) {
       audioContext.currentTime
     );
 
+    const sharedForMic =
+      typeof options.getSharedAudioMediaStream === 'function'
+        ? options.getSharedAudioMediaStream()
+        : null;
+    const sharedAudioOk =
+      sharedForMic?.getAudioTracks?.()?.some(t => t.readyState === 'live') ??
+      false;
+
+    let micSourceStream = null;
     try {
-      micStream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: options.micEchoCancellation ?? false,
-          noiseSuppression: options.micNoiseSuppression ?? false,
-          autoGainControl: options.micAutoGainControl ?? false,
-          channelCount: options.micChannelCount ?? 1,
-        },
-        video: false,
-      });
+      if (sharedAudioOk) {
+        /** Một số máy không cho mic thứ hai khi đã mở camera chỉ-video — dùng mic từ cùng luồng camera. */
+        micSourceStream = sharedForMic;
+      } else {
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: voiceActingMicAudioConstraints(options),
+          video: false,
+        });
+        micSourceStream = micStream;
+      }
     } catch (e) {
       teardownAudioGraph();
       throw e;
@@ -498,7 +564,7 @@ export function useVoiceActingRecorderClient(options) {
       await audioContext.resume();
     }
 
-    const micNode = audioContext.createMediaStreamSource(micStream);
+    const micNode = audioContext.createMediaStreamSource(micSourceStream);
     micNode.connect(gain);
     gain.connect(compressor);
     compressor.connect(dubDestination);
@@ -569,7 +635,7 @@ export function useVoiceActingRecorderClient(options) {
     }
   };
 
-  /** Mobile: canvas 9:16 — nửa trên video bài, nửa dưới camera (cover), file ghi đúng layout màn hình. */
+  /** Mobile: canvas 9:16 — nửa trên video bài (cover), nửa dưới camera (contain) để không cắt mặt khi cầm gần. */
   const drawFrameMobile9x16 = (ctx, canvas, mainVideo, cameraVideo) => {
     const w = canvas.width;
     const h = canvas.height;
@@ -582,7 +648,15 @@ export function useVoiceActingRecorderClient(options) {
       cameraVideo.readyState >= 2 &&
       options.getCameraEnabled?.() === true;
     if (canCam) {
-      drawImageMediaCover(ctx, cameraVideo, 0, h2, w, h2);
+      drawImageMediaContain(
+        ctx,
+        cameraVideo,
+        0,
+        h2,
+        w,
+        h2,
+        VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE
+      );
     } else {
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(0, h2, w, h2);
@@ -812,18 +886,23 @@ export function useVoiceActingRecorderClient(options) {
     }
     if (!dubInfo.dubStream) {
       try {
-        micStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: options.micEchoCancellation ?? false,
-            noiseSuppression: options.micNoiseSuppression ?? false,
-            autoGainControl: options.micAutoGainControl ?? false,
-            channelCount: options.micChannelCount ?? 1,
-          },
-          video: false,
-        });
-        dubInfo = {
-          dubStream: new MediaStream(Array.from(micStream.getAudioTracks())),
-        };
+        const shared = options.getSharedAudioMediaStream?.();
+        const sharedTracks =
+          shared?.getAudioTracks?.()?.filter(t => t.readyState === 'live') ??
+          [];
+        if (sharedTracks.length > 0) {
+          dubInfo = {
+            dubStream: new MediaStream(sharedTracks),
+          };
+        } else {
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: voiceActingMicAudioConstraints(options),
+            video: false,
+          });
+          dubInfo = {
+            dubStream: new MediaStream(Array.from(micStream.getAudioTracks())),
+          };
+        }
       } catch (e) {
         setRecordingError(
           e?.name === 'NotAllowedError'

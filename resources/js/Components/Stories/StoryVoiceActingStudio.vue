@@ -246,7 +246,8 @@
       >
         <video
           ref="cameraPreviewMobileRef"
-          class="absolute inset-0 z-0 h-full w-full min-h-0 min-w-0 object-cover"
+          class="absolute inset-0 z-0 h-full w-full min-h-0 min-w-0 object-contain"
+          :style="cameraPreviewMobileStyle"
           muted
           playsinline
         />
@@ -480,7 +481,11 @@ import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import avatarDefault from '@/assets/img/avatar-default.png';
 import StoryVideoPlayer from '@/Components/Stories/StoryVideoPlayer.vue';
-import { useVoiceActingRecorderClient } from '@/composables/useVoiceActingRecorderClient';
+import {
+  useVoiceActingRecorderClient,
+  VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE,
+  voiceActingMicAudioConstraints,
+} from '@/composables/useVoiceActingRecorderClient';
 import { useAlert } from '@/composables/useAlert';
 
 const props = defineProps({
@@ -544,6 +549,12 @@ let layoutMediaQuery = null;
 let layoutMediaQueryHandler = null;
 
 const avatarSrc = computed(() => props.userAvatar || avatarDefault);
+
+/** Khớp canvas ghi hình: thu nhỏ khung camera trong ô (mặt trông xa hơn), tổng layout vẫn 9:16. */
+const cameraPreviewMobileStyle = {
+  transform: `scale(${VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE})`,
+  transformOrigin: 'center center',
+};
 
 /** Đổi lesson hoặc URL → reset hẳn player, tránh video kẹt buffer khi chuyển bài. */
 const voiceActingPlayerKey = computed(
@@ -705,6 +716,14 @@ const pickCameraPreviewVideo = () => {
   return cameraPreviewMobileRef.value || cameraPreviewDesktopRef.value || null;
 };
 
+/** Dùng chung cho getUserMedia camera (video+audio) và recorder — tránh hai lần mở mic trên một số máy. */
+const voiceActingMicOpts = {
+  micEchoCancellation: false,
+  micNoiseSuppression: false,
+  micAutoGainControl: false,
+  micChannelCount: 1,
+};
+
 const {
   isSupported: isRecorderSupported,
   isRecording,
@@ -727,16 +746,20 @@ const {
   },
   getCameraVideo: pickCameraPreviewVideo,
   getCameraEnabled: () => cameraEnabled.value,
+  /** Khi webcam đã mở kèm mic (cùng luồng), recorder dùng audio từ đây thay vì getUserMedia chỉ-audio lần hai. */
+  getSharedAudioMediaStream: () =>
+    cameraEnabled.value && cameraStream.value ? cameraStream.value : null,
   preferFullscreenOnMobile: true,
   mode: 'canvas',
   /** Một file video+audio như flow cũ (upload server). Đặt true khi muốn thử tách video + dub. */
   preferSplitRecording: false,
   includeVideoAudio: false,
-  // Avoid aggressive browser audio processing (can cause speech gating).
-  micEchoCancellation: false,
-  micNoiseSuppression: false,
-  micAutoGainControl: false,
-  micChannelCount: 1,
+  ...voiceActingMicOpts,
+  /**
+   * Mic path: GainNode trước compressor (mặc định composable 1.25).
+   * Tăng nhẹ để tiếng video vọng vào mic rõ hơn; giọng cũng lớn tỷ lệ — tránh nói quá sát mic nếu bị méo.
+   */
+  micGain: 2.0,
   audioBitsPerSecond: 128000,
   onRecordingStarted: async () => {
     const videoEl = playerRef.value?.getVideoElement?.();
@@ -927,7 +950,7 @@ const startCamera = async () => {
             width: { ideal: 1280 },
             height: { ideal: 720 },
           },
-      audio: false,
+      audio: voiceActingMicAudioConstraints(voiceActingMicOpts),
     });
 
     if (!cameraPreviewMobileRef.value && !cameraPreviewDesktopRef.value) {
@@ -958,7 +981,7 @@ const startCamera = async () => {
   } catch (error) {
     cameraError.value =
       error?.name === 'NotAllowedError'
-        ? 'Ban da tu choi quyen camera. Hay cap quyen de long tieng.'
+        ? 'Ban da tu choi quyen camera hoac micro. Hay cap quyen de long tieng.'
         : 'Khong mo duoc camera. Vui long thu lai.';
   }
 };
