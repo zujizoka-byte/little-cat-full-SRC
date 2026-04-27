@@ -161,8 +161,8 @@ function drawImageMediaCover(ctx, el, dx, dy, dWidth, dHeight) {
  * Mobile xếp chồng 9:16: thu nhỏ khung camera trong nửa dưới (0.55–1).
  * Giá trị nhỏ hơn 1 = mặt nhỏ hơn / trông xa hơn; kích thước file canvas vẫn chuẩn 9:16.
  */
-/** 1 = tràn khung; <1 thu nhỏ có viền đen. */
-export const VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE = 1;
+/** Thu nhỏ khung mặt trong ô camera (0.55–1). <1 = mặt nhỏ hơn / trông xa hơn; có viền đen quanh nếu <1. */
+export const VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE = 0.83;
 
 /** object-fit: contain — hiện trọn khung nguồn, viền đen nếu tỷ lệ khác (mobile camera gần mặt). */
 function drawImageMediaContain(

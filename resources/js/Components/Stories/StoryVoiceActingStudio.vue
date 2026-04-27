@@ -483,6 +483,7 @@ import avatarDefault from '@/assets/img/avatar-default.png';
 import StoryVideoPlayer from '@/Components/Stories/StoryVideoPlayer.vue';
 import {
   useVoiceActingRecorderClient,
+  VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE,
   voiceActingMicAudioConstraints,
 } from '@/composables/useVoiceActingRecorderClient';
 import { useAlert } from '@/composables/useAlert';
@@ -549,9 +550,9 @@ let layoutMediaQueryHandler = null;
 
 const avatarSrc = computed(() => props.userAvatar || avatarDefault);
 
-/** Preview mobile: chỉ gương ngang — không scale (tránh viền đen do thu nhỏ). */
+/** Preview mobile: gương + scale (khớp canvas ghi hình). */
 const cameraPreviewMobileStyle = {
-  transform: 'scaleX(-1)',
+  transform: `scaleX(-1) scale(${VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE})`,
   transformOrigin: 'center center',
 };
 
