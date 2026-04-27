@@ -201,7 +201,8 @@ function drawImageMediaContain(
 }
 
 /**
- * Mobile camera trước: object-fit cover + gương ngang (scaleX -1), không xoay (0°).
+ * Mobile camera trước: object-fit contain (trọn khung cảm biến, không cắt trán/cằm khi cầm gần)
+ * + gương ngang; frameScale thu nhỏ thêm trong ô.
  */
 function drawMobileSelfieCamera(
   ctx,
@@ -235,29 +236,17 @@ function drawMobileSelfieCamera(
     ix = dx + Math.round((dWidth - iw) / 2);
     iy = dy + Math.round((dHeight - ih) / 2);
   }
-  const cx = ix + iw / 2;
-  const cy = iy + ih / 2;
-  const ar = iw / ih;
-  const sar = nw / nh;
-  let sx = 0;
-  let sy = 0;
-  let sw = nw;
-  let sh = nh;
-  if (sar > ar) {
-    sh = nh;
-    sw = Math.round(nh * ar);
-    sx = Math.round((nw - sw) / 2);
-    sy = 0;
-  } else {
-    sw = nw;
-    sh = Math.round(nw / ar);
-    sx = 0;
-    sy = Math.round((nh - sh) / 2);
-  }
+  const scale = Math.min(iw / nw, ih / nh);
+  let dw = Math.max(2, Math.round(nw * scale));
+  let dh = Math.max(2, Math.round(nh * scale));
+  const ox = ix + Math.round((iw - dw) / 2);
+  const oy = iy + Math.round((ih - dh) / 2);
+  const cx = ox + dw / 2;
+  const cy = oy + dh / 2;
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(-1, 1);
-  ctx.drawImage(el, sx, sy, sw, sh, -iw / 2, -ih / 2, iw, ih);
+  ctx.drawImage(el, 0, 0, nw, nh, -dw / 2, -dh / 2, dw, dh);
   ctx.restore();
   return true;
 }

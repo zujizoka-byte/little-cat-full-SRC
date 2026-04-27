@@ -246,7 +246,7 @@
       >
         <video
           ref="cameraPreviewMobileRef"
-          class="absolute inset-0 z-0 h-full w-full min-h-0 min-w-0 object-cover"
+          class="absolute inset-0 z-0 h-full w-full min-h-0 min-w-0 object-contain"
           :style="cameraPreviewMobileStyle"
           muted
           playsinline
