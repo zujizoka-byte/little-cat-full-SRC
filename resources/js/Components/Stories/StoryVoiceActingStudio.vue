@@ -4,13 +4,13 @@
     class="studio-root"
     :class="
       isMobileImmersiveMode
-        ? 'fixed inset-0 z-[90] grid h-[100dvh] w-screen min-h-0 grid-rows-[1fr_1fr] overflow-hidden'
-        : 'relative grid min-h-[520px] h-[100dvh] grid-rows-[1fr_1fr] bg-slate-100 md:block md:h-auto md:min-h-0'
+        ? 'fixed inset-0 z-[90] grid h-[100dvh] w-full max-w-[100vw] min-h-0 grid-rows-[minmax(0,50dvh)_minmax(0,50dvh)] overflow-hidden overflow-x-hidden'
+        : 'relative grid h-[100dvh] min-h-[520px] w-full max-w-[100vw] grid-rows-[minmax(0,50dvh)_minmax(0,50dvh)] overflow-x-hidden bg-slate-100 md:block md:h-auto md:min-h-0 md:max-w-none'
     "
   >
     <section
-      class="relative min-h-0 overflow-hidden border-b border-slate-200 bg-black md:border-b-0 md:h-auto md:min-h-0"
-      :class="fullscreenActive ? 'h-full' : 'md:aspect-video'"
+      class="relative h-full min-h-0 w-full min-w-0 overflow-hidden border-b border-slate-200 bg-black md:min-h-0 md:w-full md:border-b-0"
+      :class="fullscreenActive ? 'md:h-full' : 'md:h-auto md:aspect-video'"
     >
       <StoryVideoPlayer
         v-if="videoSrc"
@@ -238,11 +238,11 @@
     </section>
 
     <section
-      class="relative min-h-0 w-full min-w-0 overflow-hidden bg-slate-900 md:hidden"
+      class="relative h-full min-h-0 w-full min-w-0 max-w-[100vw] overflow-hidden bg-slate-900 md:hidden"
     >
-      <!-- Mobile: camera/avatar tràn toàn bộ chiều ngang nửa dưới (không khung 9:16 co giữa) -->
+      <!-- Mobile: camera full ngang × đúng 50% dọc màn hình (50dvh hàng dưới); zoom mặt giữ như VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE -->
       <div
-        class="relative h-full w-full min-h-0 min-w-0 overflow-hidden bg-black"
+        class="relative box-border h-full w-full min-h-0 min-w-0 max-w-[100vw] overflow-hidden bg-black"
       >
         <video
           ref="cameraPreviewMobileRef"
@@ -1029,9 +1029,12 @@ onBeforeUnmount(() => {
 @media (max-width: 767px) {
   .studio-root:fullscreen {
     display: grid;
+    width: 100%;
+    max-width: 100vw;
     min-height: 0;
-    grid-template-rows: 1fr 1fr;
-    grid-template-columns: 1fr;
+    height: 100dvh;
+    grid-template-rows: minmax(0, 50dvh) minmax(0, 50dvh);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .studio-root:fullscreen > section {
