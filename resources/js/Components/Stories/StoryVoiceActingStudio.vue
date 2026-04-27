@@ -246,10 +246,11 @@
       >
         <video
           ref="cameraPreviewMobileRef"
-          class="absolute inset-0 z-0 h-full w-full min-h-0 min-w-0 object-contain"
+          class="absolute z-0 min-h-0 min-w-0 object-contain"
           :style="cameraPreviewMobileStyle"
           muted
           playsinline
+          @loadedmetadata="onCameraPreviewMobileMetadata"
         />
 
         <div
@@ -475,7 +476,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import axios from 'axios';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
@@ -550,10 +551,76 @@ let layoutMediaQueryHandler = null;
 
 const avatarSrc = computed(() => props.userAvatar || avatarDefault);
 
-/** Khớp canvas ghi hình: thu nhỏ khung camera trong ô (mặt trông xa hơn), tổng layout vẫn 9:16. */
-const cameraPreviewMobileStyle = {
-  transform: `scale(${VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE})`,
-  transformOrigin: 'center center',
+/** true khi buffer camera có videoWidth > videoHeight (máy trả khung ngang dù cầm dọc). */
+const cameraMobileBufferLandscape = ref(false);
+
+const onCameraPreviewMobileMetadata = () => {
+  const v = cameraPreviewMobileRef.value;
+  if (!v || v.videoWidth < 2) {
+    return;
+  }
+  cameraMobileBufferLandscape.value = v.videoWidth > v.videoHeight;
+};
+
+/** Khớp canvas ghi hình: scale + xoay -90° khi buffer ngang. */
+const cameraPreviewMobileStyle = computed(() => {
+  const fs = VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE;
+  if (cameraMobileBufferLandscape.value) {
+    return {
+      left: '50%',
+      top: '50%',
+      right: 'auto',
+      bottom: 'auto',
+      width: '100%',
+      height: '100%',
+      objectFit: 'contain',
+      transform: `translate(-50%, -50%) rotate(-90deg) scale(${fs})`,
+      transformOrigin: 'center center',
+    };
+  }
+  return {
+    left: '0',
+    top: '0',
+    right: '0',
+    bottom: '0',
+    width: '100%',
+    height: '100%',
+    objectFit: 'contain',
+    transform: `scale(${fs})`,
+    transformOrigin: 'center center',
+  };
+});
+
+/** Khóa portrait khi bật camera mobile (user gesture); gỡ khi tắt camera. */
+let cameraOrientationLockHeld = false;
+
+const tryLockPortraitForVoiceCamera = async () => {
+  if (typeof window === 'undefined' || !window.screen?.orientation?.lock) {
+    return;
+  }
+  try {
+    await window.screen.orientation.lock('portrait');
+    cameraOrientationLockHeld = true;
+  } catch {
+    try {
+      await window.screen.orientation.lock('portrait-primary');
+      cameraOrientationLockHeld = true;
+    } catch {
+      // Một số trình duyệt chỉ lock được trong fullscreen — bỏ qua.
+    }
+  }
+};
+
+const unlockPortraitForVoiceCamera = () => {
+  if (!cameraOrientationLockHeld) {
+    return;
+  }
+  cameraOrientationLockHeld = false;
+  try {
+    window.screen.orientation?.unlock?.();
+  } catch {
+    // ignore
+  }
 };
 
 /** Đổi lesson hoặc URL → reset hẳn player, tránh video kẹt buffer khi chuyển bài. */
@@ -908,6 +975,9 @@ const applyOptionalCameraZoom = async (videoTrack, zoomInLevel = 0) => {
 };
 
 const stopCamera = () => {
+  unlockPortraitForVoiceCamera();
+  cameraMobileBufferLandscape.value = false;
+
   const stream = cameraStream.value;
   if (stream) {
     stream.getTracks().forEach(track => track.stop());
@@ -941,8 +1011,8 @@ const startCamera = async () => {
       video: isNarrow
         ? {
             facingMode: 'user',
-            width: { ideal: 1080 },
-            height: { ideal: 1920 },
+            width: { ideal: 720, max: 1080 },
+            height: { ideal: 1280, min: 640, max: 1920 },
             aspectRatio: { ideal: 9 / 16 },
           }
         : {
@@ -958,6 +1028,10 @@ const startCamera = async () => {
       return;
     }
 
+    if (isNarrow) {
+      await tryLockPortraitForVoiceCamera();
+    }
+
     const videoTrack = stream.getVideoTracks?.()[0];
     if (videoTrack) {
       await applyOptionalCameraZoom(
@@ -969,6 +1043,13 @@ const startCamera = async () => {
     if (cameraPreviewMobileRef.value) {
       cameraPreviewMobileRef.value.srcObject = stream;
       cameraPreviewMobileRef.value.play().catch(() => {});
+      await nextTick();
+      onCameraPreviewMobileMetadata();
+      cameraPreviewMobileRef.value.addEventListener(
+        'loadedmetadata',
+        onCameraPreviewMobileMetadata,
+        { once: true }
+      );
     }
 
     if (cameraPreviewDesktopRef.value) {

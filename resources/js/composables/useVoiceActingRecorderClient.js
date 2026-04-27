@@ -199,6 +199,52 @@ function drawImageMediaContain(
   return true;
 }
 
+/**
+ * Mobile: nhiều máy trả buffer camera trước (videoWidth > videoHeight) dù cầm dọc —
+ * xoay -90° khi vẽ để khớp khung dọc, nhìn trọn mặt trong ô 9:16.
+ */
+function drawImageMediaContainPortraitCamera(
+  ctx,
+  el,
+  dx,
+  dy,
+  dWidth,
+  dHeight,
+  frameScale = 1
+) {
+  if (!el) {
+    return false;
+  }
+  const isVideo = el instanceof HTMLVideoElement;
+  if (isVideo && el.readyState < 2) {
+    return false;
+  }
+  const nw = isVideo ? el.videoWidth || 0 : el.naturalWidth || el.width || 0;
+  const nh = isVideo ? el.videoHeight || 0 : el.naturalHeight || el.height || 0;
+  if (nw < 2 || nh < 2) {
+    return false;
+  }
+  const fs = Math.max(0.55, Math.min(1, Number(frameScale) || 1));
+  if (nw <= nh) {
+    return drawImageMediaContain(ctx, el, dx, dy, dWidth, dHeight, fs);
+  }
+  const scale = Math.min(dWidth / nh, dHeight / nw);
+  let wR = Math.max(2, Math.round(nh * scale));
+  let hR = Math.max(2, Math.round(nw * scale));
+  if (fs < 1) {
+    wR = Math.max(2, Math.round(wR * fs));
+    hR = Math.max(2, Math.round(hR * fs));
+  }
+  const cx = dx + dWidth / 2;
+  const cy = dy + dHeight / 2;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-Math.PI / 2);
+  ctx.drawImage(el, 0, 0, nw, nh, -wR / 2, -hR / 2, wR, hR);
+  ctx.restore();
+  return true;
+}
+
 // ============================================================================
 // useVoiceActingRecorderClient
 // ============================================================================
@@ -415,11 +461,7 @@ export function useVoiceActingRecorderClient(options) {
       try {
         await so.lock('portrait-primary');
       } catch {
-        try {
-          await so.lock('landscape');
-        } catch {
-          // ignore: một số trình duyệt cần fullscreen để lock
-        }
+        // Không fallback landscape — mobile lồng tiếng cần dọc để khớp camera/mặt.
       }
     }
   };
@@ -648,7 +690,7 @@ export function useVoiceActingRecorderClient(options) {
       cameraVideo.readyState >= 2 &&
       options.getCameraEnabled?.() === true;
     if (canCam) {
-      drawImageMediaContain(
+      drawImageMediaContainPortraitCamera(
         ctx,
         cameraVideo,
         0,
