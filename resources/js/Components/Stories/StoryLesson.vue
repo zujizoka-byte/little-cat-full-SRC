@@ -114,136 +114,172 @@
 
     <div
       ref="lessonListScrollEl"
-      class="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-y-contain pr-0.5 [-webkit-overflow-scrolling:touch]"
+      class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-0.5 [-webkit-overflow-scrolling:touch]"
     >
-      <Link
-        v-for="(lesson, lessonIndex) in course?.lessons || []"
-        :key="lesson.id"
-        :ref="el => setLessonLinkRef(el, lesson.id)"
-        :href="
-          route('stories.listening', { course: course.slug, lesson: lesson.id })
-        "
-        class="group/lesson block min-h-[48px] rounded-md border px-3 py-2.5 transition-colors sm:min-h-0 sm:py-2"
-        @click="stopAndResetAllVideos"
-        :class="
-          lesson.id === activeLessonId
-            ? [
-                'border-blue-200 bg-blue-50',
-                isLessonDone(lesson) ? 'border-b-2 border-b-emerald-500' : '',
-              ]
-            : [
-                'border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300',
-                isLessonDone(lesson) ? 'border-b-2 border-b-emerald-500' : '',
-              ]
-        "
+      <VueDraggable
+        v-model="localLessons"
+        :disabled="!canReorderLessons"
+        :animation="150"
+        :delay="reorderTouchDelayMs"
+        :delay-on-touch-only="true"
+        handle=".lesson-drag-handle"
+        ghost-class="story-lesson-drag-ghost"
+        class="space-y-2"
+        @end="persistLessonOrder"
       >
-        <div class="flex items-center gap-3 min-w-0">
-          <span
-            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-extrabold tabular-nums border-2 transition-colors"
-            :class="
-              lesson.id === activeLessonId
-                ? 'border-blue-500 bg-blue-500 text-white shadow-sm ring-2 ring-blue-200'
-                : 'border-gray-200 bg-gray-50 text-gray-700'
+        <div
+          v-for="(lesson, lessonIndex) in localLessons"
+          :key="lesson.id"
+          class="flex min-h-[48px] items-stretch overflow-hidden rounded-md border transition-colors sm:min-h-0"
+          :class="
+            isActiveLesson(lesson)
+              ? [
+                  'border-blue-200 bg-blue-50',
+                  isLessonDone(lesson) ? 'border-b-2 border-b-emerald-500' : '',
+                ]
+              : [
+                  'border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300',
+                  isLessonDone(lesson) ? 'border-b-2 border-b-emerald-500' : '',
+                ]
+          "
+        >
+          <button
+            v-if="canReorderLessons"
+            type="button"
+            class="lesson-drag-handle flex w-8 flex-shrink-0 touch-none items-center justify-center border-r border-gray-200/80 bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-600 active:cursor-grabbing sm:w-7"
+            aria-label="Kéo để sắp xếp bài (chỉ lưu cho tài khoản của bạn)"
+            title="Kéo để sắp xếp (chỉ bạn thấy)"
+            @click.prevent.stop
+          >
+            <svg
+              class="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <circle cx="9" cy="6" r="1.25" />
+              <circle cx="15" cy="6" r="1.25" />
+              <circle cx="9" cy="12" r="1.25" />
+              <circle cx="15" cy="12" r="1.25" />
+              <circle cx="9" cy="18" r="1.25" />
+              <circle cx="15" cy="18" r="1.25" />
+            </svg>
+          </button>
+          <Link
+            :ref="el => setLessonLinkRef(el, lesson.id)"
+            :href="
+              route('stories.listening', {
+                course: course.slug,
+                lesson: lesson.id,
+              })
             "
+            class="group/lesson block min-w-0 flex-1 px-3 py-2.5 sm:py-2"
+            @click="stopAndResetAllVideos"
           >
-            {{
-              lesson.order_number > 0 ? lesson.order_number : lessonIndex + 1
-            }}
-          </span>
-          <div
-            class="text-sm leading-snug text-gray-900 line-clamp-2 sm:text-base"
-          >
-            {{ lesson.name }}
-          </div>
-          <div class="relative ml-auto shrink-0 text-right">
-            <span
-              v-if="lesson.story_history?.is_done"
-              class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition-opacity group-hover/lesson:opacity-0"
-              aria-label="Done"
-              title="Done"
-            >
-              <svg
-                class="h-3.5 w-3.5"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                aria-hidden="true"
+            <div class="flex min-w-0 items-center gap-3">
+              <span
+                class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border-2 text-sm font-extrabold tabular-nums transition-colors"
+                :class="
+                  isActiveLesson(lesson)
+                    ? 'border-blue-500 bg-blue-500 text-white shadow-sm ring-2 ring-blue-200'
+                    : 'border-gray-200 bg-gray-50 text-gray-700'
+                "
               >
-                <path
-                  fill-rule="evenodd"
-                  d="M16.704 5.29a1 1 0 010 1.42l-7.2 7.2a1 1 0 01-1.415.005l-3.2-3.15a1 1 0 111.402-1.43l2.492 2.454 6.5-6.5a1 1 0 011.421 0z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-            </span>
-            <span
-              v-else
-              class="inline-flex items-center rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-700 transition-opacity group-hover/lesson:opacity-0"
-            >
-              {{ lessonProgressSummary(lesson) }}
-            </span>
-            <button
-              v-if="lesson.story_history?.is_done"
-              type="button"
-              class="absolute right-0 top-0 inline-flex h-6 w-6 items-center justify-center rounded-full border border-emerald-300 bg-white text-emerald-600 opacity-0 shadow-sm transition-opacity group-hover/lesson:opacity-100 hover:border-red-300 hover:text-red-500"
-              aria-label="Bỏ hoàn thành bài này"
-              title="Bỏ hoàn thành bài này"
-              @click.prevent.stop="setLessonDoneStatus(lesson, false)"
-            >
-              <svg
-                class="h-3.5 w-3.5"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                aria-hidden="true"
+                {{ lessonIndex + 1 }}
+              </span>
+              <div
+                class="line-clamp-2 text-sm leading-snug text-gray-900 sm:text-base"
               >
-                <path
-                  fill-rule="evenodd"
-                  d="M16.704 5.29a1 1 0 010 1.42l-7.2 7.2a1 1 0 01-1.415.005l-3.2-3.15a1 1 0 111.402-1.43l2.492 2.454 6.5-6.5a1 1 0 011.421 0z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-            </button>
-            <button
-              v-else
-              type="button"
-              class="absolute right-0 top-0 inline-flex h-6 w-6 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-500 opacity-0 shadow-sm transition-opacity group-hover/lesson:opacity-100 hover:border-emerald-300 hover:text-emerald-600"
-              aria-label="Hoàn thành bài này"
-              title="Hoàn thành bài này"
-              @click.prevent.stop="setLessonDoneStatus(lesson, true)"
-            >
-              <svg
-                class="h-3.5 w-3.5"
-                viewBox="0 0 20 20"
-                fill="none"
-                aria-hidden="true"
-              >
-                <rect
-                  x="3.5"
-                  y="3.5"
-                  width="13"
-                  height="13"
-                  rx="2"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                />
-              </svg>
-            </button>
-            <span
-              class="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover/lesson:opacity-100"
-            >
-              {{
-                lesson.story_history?.is_done
-                  ? 'Bỏ hoàn thành bài này'
-                  : 'Hoàn thành bài này'
-              }}
-            </span>
-          </div>
+                {{ lesson.name }}
+              </div>
+              <div class="relative ml-auto shrink-0 text-right">
+                <span
+                  v-if="lesson.story_history?.is_done"
+                  class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition-opacity group-hover/lesson:opacity-0"
+                  aria-label="Done"
+                  title="Done"
+                >
+                  <svg
+                    class="h-3.5 w-3.5"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.704 5.29a1 1 0 010 1.42l-7.2 7.2a1 1 0 01-1.415.005l-3.2-3.15a1 1 0 111.402-1.43l2.492 2.454 6.5-6.5a1 1 0 011.421 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                </span>
+                <span
+                  v-else
+                  class="inline-flex items-center rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-700 transition-opacity group-hover/lesson:opacity-0"
+                >
+                  {{ lessonProgressSummary(lesson) }}
+                </span>
+                <button
+                  v-if="lesson.story_history?.is_done"
+                  type="button"
+                  class="absolute right-0 top-0 inline-flex h-6 w-6 items-center justify-center rounded-full border border-emerald-300 bg-white text-emerald-600 opacity-0 shadow-sm transition-opacity group-hover/lesson:opacity-100 hover:border-red-300 hover:text-red-500"
+                  aria-label="Bỏ hoàn thành bài này"
+                  title="Bỏ hoàn thành bài này"
+                  @click.prevent.stop="setLessonDoneStatus(lesson, false)"
+                >
+                  <svg
+                    class="h-3.5 w-3.5"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.704 5.29a1 1 0 010 1.42l-7.2 7.2a1 1 0 01-1.415.005l-3.2-3.15a1 1 0 111.402-1.43l2.492 2.454 6.5-6.5a1 1 0 011.421 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                </button>
+                <button
+                  v-else
+                  type="button"
+                  class="absolute right-0 top-0 inline-flex h-6 w-6 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-500 opacity-0 shadow-sm transition-opacity group-hover/lesson:opacity-100 hover:border-emerald-300 hover:text-emerald-600"
+                  aria-label="Hoàn thành bài này"
+                  title="Hoàn thành bài này"
+                  @click.prevent.stop="setLessonDoneStatus(lesson, true)"
+                >
+                  <svg
+                    class="h-3.5 w-3.5"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="3.5"
+                      y="3.5"
+                      width="13"
+                      height="13"
+                      rx="2"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                  </svg>
+                </button>
+                <span
+                  class="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover/lesson:opacity-100"
+                >
+                  {{
+                    lesson.story_history?.is_done
+                      ? 'Bỏ hoàn thành bài này'
+                      : 'Hoàn thành bài này'
+                  }}
+                </span>
+              </div>
+            </div>
+          </Link>
         </div>
-      </Link>
+      </VueDraggable>
 
-      <div
-        v-if="!course?.lessons || course.lessons.length === 0"
-        class="text-sm text-gray-500"
-      >
+      <div v-if="!localLessons.length" class="text-sm text-gray-500">
         Chưa có lesson nào.
       </div>
     </div>
@@ -254,10 +290,15 @@
 import axios from 'axios';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import { VueDraggable } from 'vue-draggable-plus';
 import { route } from 'ziggy-js';
 import { useAlert } from '@/composables/useAlert';
+import { useStoryLessonOrder } from '@/composables/useStoryLessonOrder';
 import { stopAndResetAllVideos } from '@/composables/useStoryExclusiveVideo';
 import { useStoryVideoAutoNextLesson } from '@/composables/useStoryVideoAutoNextLesson';
+
+/** Tránh coi vuốt dọc trên mobile là kéo sắp xếp (Sortable). */
+const reorderTouchDelayMs = 140;
 
 const props = defineProps({
   course: {
@@ -265,7 +306,7 @@ const props = defineProps({
     required: true,
   },
   activeLessonId: {
-    type: String,
+    type: [String, Number],
     default: null,
   },
 });
@@ -273,6 +314,20 @@ const props = defineProps({
 const { autoNextLessonEnabled, toggleAutoNextLesson } =
   useStoryVideoAutoNextLesson();
 const { notice, error } = useAlert();
+
+const {
+  localLessons,
+  canReorderLessons,
+  lessonOrderSyncKey,
+  persistLessonOrder,
+} = useStoryLessonOrder(() => props.course);
+
+function isActiveLesson(lesson) {
+  if (props.activeLessonId == null || lesson == null) {
+    return false;
+  }
+  return String(lesson.id) === String(props.activeLessonId);
+}
 
 const storyTotalLessons = computed(() => {
   const lessons = props.course?.lessons;
@@ -395,7 +450,7 @@ async function setLessonDoneStatus(lesson, isDone) {
 }
 
 watch(
-  () => [props.activeLessonId, props.course?.lessons?.length],
+  () => [props.activeLessonId, lessonOrderSyncKey.value],
   () => {
     nextTick(() => {
       scrollActiveLessonIntoView();
@@ -421,5 +476,9 @@ onMounted(() => {
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+:deep(.story-lesson-drag-ghost) {
+  opacity: 0.65;
 }
 </style>

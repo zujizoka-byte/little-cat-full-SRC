@@ -7,11 +7,14 @@ use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Question;
 use App\Models\StoryHistory;
+use App\Models\StoryUserLessonOrder;
 use App\Support\VietnixLittlefoxStories;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class StoryController extends Controller
@@ -156,6 +159,7 @@ class StoryController extends Controller
             'tags',
         ]);
 
+        $this->applyUserLessonOrder($course, Auth::id());
         $this->attachStoryHistories($course);
 
         $levelTagSlugs = array_map(
@@ -224,6 +228,7 @@ class StoryController extends Controller
             $query->orderBy('step', 'asc');
         }]);
 
+        $this->applyUserLessonOrder($course, Auth::id());
         $this->attachStoryHistories($course, $lesson);
 
         return Inertia::render('Stories/Listening', [
@@ -250,6 +255,7 @@ class StoryController extends Controller
             $query->orderBy('step', 'asc');
         }]);
 
+        $this->applyUserLessonOrder($course, Auth::id());
         $this->attachStoryHistories($course, $lesson);
 
         return Inertia::render('Stories/Reading', [
@@ -274,6 +280,7 @@ class StoryController extends Controller
 
         $lesson->load('video');
 
+        $this->applyUserLessonOrder($course, Auth::id());
         $this->attachStoryHistories($course, $lesson);
 
         return Inertia::render('Stories/VoiceActing', [
@@ -321,11 +328,74 @@ class StoryController extends Controller
         // Set the questions relation on the quiz
         $quiz->setRelation('questions', $allQuestions);
 
+        $this->applyUserLessonOrder($course, Auth::id());
         $this->attachStoryHistories($course, $lesson);
 
         return Inertia::render('Stories/Quiz', [
             'course' => $course,
             'lesson' => $lesson,
+        ]);
+    }
+
+    public function updateLessonOrder(Request $request, Course $course): JsonResponse
+    {
+        $course->load([
+            'lessons' => function ($q) {
+                $q->orderByRaw('(order_number = 0)')
+                    ->orderBy('order_number')
+                    ->orderBy('created_at');
+            },
+        ]);
+
+        $canonicalIds = $course->lessons
+            ->map(static fn (Lesson $l) => (string) $l->getKey())
+            ->sort()
+            ->values()
+            ->all();
+
+        $data = $request->validate([
+            'lesson_ids' => ['required', 'array'],
+            'lesson_ids.*' => [
+                'string',
+                Rule::exists('lessons', 'id')
+                    ->where('course_id', $course->id)
+                    ->whereNull('deleted_at'),
+            ],
+        ]);
+
+        $incoming = array_values(
+            array_map(static fn ($id) => (string) $id, $data['lesson_ids'])
+        );
+        $incomingSorted = $incoming;
+        sort($incomingSorted);
+        $canonicalSorted = $canonicalIds;
+
+        if ($incomingSorted !== $canonicalSorted) {
+            return response()->json([
+                'message' => 'Danh sách bài học không khớp khóa học.',
+            ], 422);
+        }
+
+        $userId = $request->user()->id;
+
+        DB::transaction(function () use ($userId, $course, $incoming): void {
+            StoryUserLessonOrder::query()
+                ->where('user_id', $userId)
+                ->where('course_id', $course->id)
+                ->delete();
+
+            foreach ($incoming as $index => $lessonId) {
+                StoryUserLessonOrder::query()->create([
+                    'user_id' => $userId,
+                    'course_id' => $course->id,
+                    'lesson_id' => $lessonId,
+                    'order_number' => $index + 1,
+                ]);
+            }
+        });
+
+        return response()->json([
+            'message' => 'Đã lưu thứ tự bài học.',
         ]);
     }
 
@@ -354,6 +424,49 @@ class StoryController extends Controller
             'message' => 'Đã lưu tiến độ bài học.',
             'history' => $this->serializeStoryHistory($history),
         ]);
+    }
+
+    /**
+     * Áp thứ tự lesson do user kéo thả (per user + per course), không đổi DB lessons.
+     */
+    private function applyUserLessonOrder(Course $course, ?int $userId): void
+    {
+        if ($userId === null || !$course->relationLoaded('lessons')) {
+            return;
+        }
+
+        $saved = StoryUserLessonOrder::query()
+            ->where('user_id', $userId)
+            ->where('course_id', $course->id)
+            ->orderBy('order_number')
+            ->pluck('lesson_id')
+            ->map(static fn ($id) => (string) $id)
+            ->all();
+
+        if ($saved === []) {
+            return;
+        }
+        $byId = $course->lessons->keyBy(static fn (Lesson $l) => (string) $l->getKey());
+        $seen = [];
+        $ordered = collect();
+
+        foreach ($saved as $id) {
+            $key = (string) $id;
+            if (!$byId->has($key)) {
+                continue;
+            }
+            $ordered->push($byId->get($key));
+            $seen[$key] = true;
+        }
+
+        foreach ($course->lessons as $lesson) {
+            $key = (string) $lesson->getKey();
+            if (!isset($seen[$key])) {
+                $ordered->push($lesson);
+            }
+        }
+
+        $course->setRelation('lessons', $ordered);
     }
 
     private function attachStoryHistories(Course $course, ?Lesson $currentLesson = null): void

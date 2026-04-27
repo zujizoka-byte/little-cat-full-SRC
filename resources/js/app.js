@@ -30,8 +30,27 @@ createInertiaApp({
   },
 });
 
-/** Mọi lần Inertia bắt đầu visit: gỡ src video cũ để không còn phát chồng (Stories lesson, v.v.). */
-router.on('start', () => {
+/**
+ * Gỡ src video cũ khi đổi trang để không phát chồng.
+ * Bỏ qua khi chỉ merge `course` (sidebar Stories) — ví dụ sau kéo thả sắp bài;
+ * `router.reload({ only: ['course'] })` dùng preserveState nên không được reset player.
+ */
+function isCourseOnlySidebarInertiaVisit(visit) {
+  if (!visit || typeof visit !== 'object') {
+    return false;
+  }
+  if (!visit.preserveState) {
+    return false;
+  }
+  const { only } = visit;
+  return Array.isArray(only) && only.length === 1 && only[0] === 'course';
+}
+
+router.on('start', event => {
+  const visit = event.detail?.visit;
+  if (isCourseOnlySidebarInertiaVisit(visit)) {
+    return;
+  }
   stopAndResetAllVideos();
 });
 
