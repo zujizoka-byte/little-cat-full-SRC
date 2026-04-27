@@ -238,19 +238,18 @@
     </section>
 
     <section
-      class="relative h-full min-h-0 w-full min-w-0 max-w-[100vw] overflow-hidden bg-slate-900 md:hidden"
+      class="relative h-full min-h-0 w-full min-w-0 max-w-[100vw] overflow-hidden bg-black md:hidden"
     >
-      <!-- Mobile: camera full ngang × đúng 50% dọc màn hình (50dvh hàng dưới); zoom mặt giữ như VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE -->
+      <!-- Mobile: camera tràn hết ô nửa dưới (không khung 9:16 / flex căn giữa → tránh viền đen hai bên). -->
       <div
-        class="relative box-border h-full w-full min-h-0 min-w-0 max-w-[100vw] overflow-hidden bg-black"
+        class="relative isolate h-full w-full min-h-0 min-w-0 overflow-hidden bg-black"
       >
         <video
           ref="cameraPreviewMobileRef"
-          class="absolute z-0 min-h-0 min-w-0 object-contain"
+          class="absolute inset-0 z-0 h-full w-full min-h-0 min-w-0 object-cover"
           :style="cameraPreviewMobileStyle"
           muted
           playsinline
-          @loadedmetadata="onCameraPreviewMobileMetadata"
         />
 
         <div
@@ -294,7 +293,7 @@
 
         <div
           v-if="cameraEnabled"
-          class="absolute inset-x-0 bottom-0 z-10 flex w-full min-w-0 justify-center bg-gradient-to-t from-black/60 to-transparent pb-4 pt-8"
+          class="absolute inset-x-0 bottom-0 z-10 flex w-full min-w-0 justify-center bg-gradient-to-t from-black/60 to-transparent pb-[max(1rem,env(safe-area-inset-bottom))] pt-8"
         >
           <button
             type="button"
@@ -476,7 +475,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import axios from 'axios';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
@@ -484,7 +483,6 @@ import avatarDefault from '@/assets/img/avatar-default.png';
 import StoryVideoPlayer from '@/Components/Stories/StoryVideoPlayer.vue';
 import {
   useVoiceActingRecorderClient,
-  VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE,
   voiceActingMicAudioConstraints,
 } from '@/composables/useVoiceActingRecorderClient';
 import { useAlert } from '@/composables/useAlert';
@@ -551,45 +549,11 @@ let layoutMediaQueryHandler = null;
 
 const avatarSrc = computed(() => props.userAvatar || avatarDefault);
 
-/** true khi buffer camera có videoWidth > videoHeight (máy trả khung ngang dù cầm dọc). */
-const cameraMobileBufferLandscape = ref(false);
-
-const onCameraPreviewMobileMetadata = () => {
-  const v = cameraPreviewMobileRef.value;
-  if (!v || v.videoWidth < 2) {
-    return;
-  }
-  cameraMobileBufferLandscape.value = v.videoWidth > v.videoHeight;
+/** Preview mobile: chỉ gương ngang — không scale (tránh viền đen do thu nhỏ). */
+const cameraPreviewMobileStyle = {
+  transform: 'scaleX(-1)',
+  transformOrigin: 'center center',
 };
-
-/** Khớp canvas ghi hình: scale + xoay -90° khi buffer ngang. */
-const cameraPreviewMobileStyle = computed(() => {
-  const fs = VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE;
-  if (cameraMobileBufferLandscape.value) {
-    return {
-      left: '50%',
-      top: '50%',
-      right: 'auto',
-      bottom: 'auto',
-      width: '100%',
-      height: '100%',
-      objectFit: 'contain',
-      transform: `translate(-50%, -50%) rotate(-90deg) scale(${fs})`,
-      transformOrigin: 'center center',
-    };
-  }
-  return {
-    left: '0',
-    top: '0',
-    right: '0',
-    bottom: '0',
-    width: '100%',
-    height: '100%',
-    objectFit: 'contain',
-    transform: `scale(${fs})`,
-    transformOrigin: 'center center',
-  };
-});
 
 /** Khóa portrait khi bật camera mobile (user gesture); gỡ khi tắt camera. */
 let cameraOrientationLockHeld = false;
@@ -976,7 +940,6 @@ const applyOptionalCameraZoom = async (videoTrack, zoomInLevel = 0) => {
 
 const stopCamera = () => {
   unlockPortraitForVoiceCamera();
-  cameraMobileBufferLandscape.value = false;
 
   const stream = cameraStream.value;
   if (stream) {
@@ -1011,8 +974,8 @@ const startCamera = async () => {
       video: isNarrow
         ? {
             facingMode: 'user',
-            width: { ideal: 720, max: 1080 },
-            height: { ideal: 1280, min: 640, max: 1920 },
+            width: { ideal: 1080 },
+            height: { ideal: 1920, min: 720 },
             aspectRatio: { ideal: 9 / 16 },
           }
         : {
@@ -1043,13 +1006,6 @@ const startCamera = async () => {
     if (cameraPreviewMobileRef.value) {
       cameraPreviewMobileRef.value.srcObject = stream;
       cameraPreviewMobileRef.value.play().catch(() => {});
-      await nextTick();
-      onCameraPreviewMobileMetadata();
-      cameraPreviewMobileRef.value.addEventListener(
-        'loadedmetadata',
-        onCameraPreviewMobileMetadata,
-        { once: true }
-      );
     }
 
     if (cameraPreviewDesktopRef.value) {

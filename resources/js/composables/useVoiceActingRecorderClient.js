@@ -161,7 +161,8 @@ function drawImageMediaCover(ctx, el, dx, dy, dWidth, dHeight) {
  * Mobile xếp chồng 9:16: thu nhỏ khung camera trong nửa dưới (0.55–1).
  * Giá trị nhỏ hơn 1 = mặt nhỏ hơn / trông xa hơn; kích thước file canvas vẫn chuẩn 9:16.
  */
-export const VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE = 0.83;
+/** 1 = tràn khung; <1 thu nhỏ có viền đen. */
+export const VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE = 1;
 
 /** object-fit: contain — hiện trọn khung nguồn, viền đen nếu tỷ lệ khác (mobile camera gần mặt). */
 function drawImageMediaContain(
@@ -200,10 +201,9 @@ function drawImageMediaContain(
 }
 
 /**
- * Mobile: nhiều máy trả buffer camera trước (videoWidth > videoHeight) dù cầm dọc —
- * xoay -90° khi vẽ để khớp khung dọc, nhìn trọn mặt trong ô 9:16.
+ * Mobile camera trước: object-fit cover + gương ngang (scaleX -1), không xoay (0°).
  */
-function drawImageMediaContainPortraitCamera(
+function drawMobileSelfieCamera(
   ctx,
   el,
   dx,
@@ -225,22 +225,39 @@ function drawImageMediaContainPortraitCamera(
     return false;
   }
   const fs = Math.max(0.55, Math.min(1, Number(frameScale) || 1));
-  if (nw <= nh) {
-    return drawImageMediaContain(ctx, el, dx, dy, dWidth, dHeight, fs);
-  }
-  const scale = Math.min(dWidth / nh, dHeight / nw);
-  let wR = Math.max(2, Math.round(nh * scale));
-  let hR = Math.max(2, Math.round(nw * scale));
+  let ix = dx;
+  let iy = dy;
+  let iw = dWidth;
+  let ih = dHeight;
   if (fs < 1) {
-    wR = Math.max(2, Math.round(wR * fs));
-    hR = Math.max(2, Math.round(hR * fs));
+    iw = Math.max(2, Math.round(dWidth * fs));
+    ih = Math.max(2, Math.round(dHeight * fs));
+    ix = dx + Math.round((dWidth - iw) / 2);
+    iy = dy + Math.round((dHeight - ih) / 2);
   }
-  const cx = dx + dWidth / 2;
-  const cy = dy + dHeight / 2;
+  const cx = ix + iw / 2;
+  const cy = iy + ih / 2;
+  const ar = iw / ih;
+  const sar = nw / nh;
+  let sx = 0;
+  let sy = 0;
+  let sw = nw;
+  let sh = nh;
+  if (sar > ar) {
+    sh = nh;
+    sw = Math.round(nh * ar);
+    sx = Math.round((nw - sw) / 2);
+    sy = 0;
+  } else {
+    sw = nw;
+    sh = Math.round(nw / ar);
+    sx = 0;
+    sy = Math.round((nh - sh) / 2);
+  }
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.rotate(-Math.PI / 2);
-  ctx.drawImage(el, 0, 0, nw, nh, -wR / 2, -hR / 2, wR, hR);
+  ctx.scale(-1, 1);
+  ctx.drawImage(el, sx, sy, sw, sh, -iw / 2, -ih / 2, iw, ih);
   ctx.restore();
   return true;
 }
@@ -677,7 +694,7 @@ export function useVoiceActingRecorderClient(options) {
     }
   };
 
-  /** Mobile: canvas 9:16 — nửa trên video bài (cover), nửa dưới camera (contain) để không cắt mặt khi cầm gần. */
+  /** Mobile: canvas 9:16 — nửa trên video bài (cover), nửa dưới camera selfie full width, khung 9:16 (TikTok). */
   const drawFrameMobile9x16 = (ctx, canvas, mainVideo, cameraVideo) => {
     const w = canvas.width;
     const h = canvas.height;
@@ -690,13 +707,24 @@ export function useVoiceActingRecorderClient(options) {
       cameraVideo.readyState >= 2 &&
       options.getCameraEnabled?.() === true;
     if (canCam) {
-      drawImageMediaContainPortraitCamera(
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, h2, w, h2);
+      const idealCamH = Math.round((w * 16) / 9);
+      let camX = 0;
+      let camY = h2;
+      let camW = w;
+      let camH = h2;
+      if (idealCamH <= h2) {
+        camH = idealCamH;
+        camY = h2 + Math.floor((h2 - idealCamH) / 2);
+      }
+      drawMobileSelfieCamera(
         ctx,
         cameraVideo,
-        0,
-        h2,
-        w,
-        h2,
+        camX,
+        camY,
+        camW,
+        camH,
         VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE
       );
     } else {
