@@ -201,8 +201,8 @@ function drawImageMediaContain(
 }
 
 /**
- * Mobile camera trước: object-fit contain (trọn khung cảm biến, không cắt trán/cằm khi cầm gần)
- * + gương ngang; frameScale thu nhỏ thêm trong ô.
+ * Mobile camera trước: object-fit cover (khớp preview khi ô đúng 3:4) + gương ngang;
+ * frameScale thu nhỏ thêm trong ô.
  */
 function drawMobileSelfieCamera(
   ctx,
@@ -236,17 +236,18 @@ function drawMobileSelfieCamera(
     ix = dx + Math.round((dWidth - iw) / 2);
     iy = dy + Math.round((dHeight - ih) / 2);
   }
-  const scale = Math.min(iw / nw, ih / nh);
-  let dw = Math.max(2, Math.round(nw * scale));
-  let dh = Math.max(2, Math.round(nh * scale));
-  const ox = ix + Math.round((iw - dw) / 2);
-  const oy = iy + Math.round((ih - dh) / 2);
-  const cx = ox + dw / 2;
-  const cy = oy + dh / 2;
+  // object-fit: cover — khớp preview mobile (wrapper 3:4 + cover).
+  const scale = Math.max(iw / nw, ih / nh);
+  const sw = iw / scale;
+  const sh = ih / scale;
+  const sx = Math.max(0, Math.round((nw - sw) / 2));
+  const sy = Math.max(0, Math.round((nh - sh) / 2));
+  const cx = ix + iw / 2;
+  const cy = iy + ih / 2;
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(-1, 1);
-  ctx.drawImage(el, 0, 0, nw, nh, -dw / 2, -dh / 2, dw, dh);
+  ctx.drawImage(el, sx, sy, sw, sh, -iw / 2, -ih / 2, iw, ih);
   ctx.restore();
   return true;
 }
@@ -683,7 +684,7 @@ export function useVoiceActingRecorderClient(options) {
     }
   };
 
-  /** Mobile: canvas 9:16 — nửa trên video bài (cover), nửa dưới camera selfie full width, khung 9:16 (TikTok). */
+  /** Mobile: canvas 9:16 — nửa trên video bài (cover); nửa dưới camera 3:4 căn giữa (khớp preview iPhone). */
   const drawFrameMobile9x16 = (ctx, canvas, mainVideo, cameraVideo) => {
     const w = canvas.width;
     const h = canvas.height;
@@ -698,15 +699,14 @@ export function useVoiceActingRecorderClient(options) {
     if (canCam) {
       ctx.fillStyle = '#000000';
       ctx.fillRect(0, h2, w, h2);
-      const idealCamH = Math.round((w * 16) / 9);
-      let camX = 0;
-      let camY = h2;
-      let camW = w;
       let camH = h2;
-      if (idealCamH <= h2) {
-        camH = idealCamH;
-        camY = h2 + Math.floor((h2 - idealCamH) / 2);
+      let camW = Math.round((camH * 3) / 4);
+      if (camW > w) {
+        camW = w;
+        camH = Math.round((camW * 4) / 3);
       }
+      const camX = Math.floor((w - camW) / 2);
+      const camY = h2 + Math.floor((h2 - camH) / 2);
       drawMobileSelfieCamera(
         ctx,
         cameraVideo,

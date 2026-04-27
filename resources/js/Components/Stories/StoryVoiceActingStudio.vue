@@ -240,17 +240,23 @@
     <section
       class="relative h-full min-h-0 w-full min-w-0 max-w-[100vw] overflow-hidden bg-black md:hidden"
     >
-      <!-- Mobile: camera tràn hết ô nửa dưới (không khung 9:16 / flex căn giữa → tránh viền đen hai bên). -->
+      <!-- Mobile: khung 3:4 khớp camera trước iPhone/Safari (~4:3 dọc) — tránh cover trong ô lệch tỷ lệ gây zoom mặt. -->
       <div
-        class="relative isolate h-full w-full min-h-0 min-w-0 overflow-hidden bg-black"
+        class="relative isolate flex h-full w-full min-h-0 min-w-0 items-center justify-center overflow-hidden bg-black"
       >
-        <video
-          ref="cameraPreviewMobileRef"
-          class="absolute inset-0 z-0 h-full w-full min-h-0 min-w-0 object-contain"
-          :style="cameraPreviewMobileStyle"
-          muted
-          playsinline
-        />
+        <div
+          class="relative z-0 h-full w-auto max-w-full shrink-0 overflow-hidden bg-black [aspect-ratio:3/4]"
+        >
+          <video
+            ref="cameraPreviewMobileRef"
+            class="absolute inset-0 z-0 block h-full w-full min-h-0 min-w-0"
+            :style="cameraPreviewMobileStyle"
+            muted
+            autoplay
+            playsinline
+            webkit-playsinline
+          />
+        </div>
 
         <div
           v-if="!cameraEnabled"
@@ -550,8 +556,11 @@ let layoutMediaQueryHandler = null;
 
 const avatarSrc = computed(() => props.userAvatar || avatarDefault);
 
-/** Preview mobile: gương + scale (khớp canvas ghi hình). */
+/** Preview mobile: cover trong wrapper đúng 3:4 + gương + scale (khớp canvas). */
 const cameraPreviewMobileStyle = {
+  width: '100%',
+  height: '100%',
+  objectFit: 'cover',
   transform: `scaleX(-1) scale(${VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE})`,
   transformOrigin: 'center center',
 };
@@ -971,13 +980,14 @@ const startCamera = async () => {
     const isNarrow =
       typeof window !== 'undefined' &&
       window.matchMedia('(max-width: 767px)').matches;
+    // Mobile (đặc biệt iPhone/Safari): ép gần 3:4 (4:3 dọc) — giảm crop/zoom sai khi khung hiển thị lệch tỷ lệ.
     const stream = await navigator.mediaDevices.getUserMedia({
       video: isNarrow
         ? {
             facingMode: 'user',
-            width: { ideal: 1080 },
-            height: { ideal: 1920, min: 720 },
-            aspectRatio: { ideal: 9 / 16 },
+            aspectRatio: { ideal: 3 / 4 },
+            width: { ideal: 720, max: 1280 },
+            height: { ideal: 960, max: 1920 },
           }
         : {
             facingMode: 'user',
@@ -1002,6 +1012,20 @@ const startCamera = async () => {
         videoTrack,
         VOICE_ACTING_CAMERA_ZOOM_IN_LEVEL
       );
+      if (isNarrow && typeof window !== 'undefined') {
+        window.setTimeout(() => {
+          if (videoTrack.readyState !== 'live') {
+            return;
+          }
+          if (cameraStream.value?.getVideoTracks?.()[0] !== videoTrack) {
+            return;
+          }
+          applyOptionalCameraZoom(
+            videoTrack,
+            VOICE_ACTING_CAMERA_ZOOM_IN_LEVEL
+          ).catch(() => {});
+        }, 300);
+      }
     }
 
     if (cameraPreviewMobileRef.value) {
