@@ -252,6 +252,143 @@ function drawMobileSelfieCamera(
   return true;
 }
 
+// --- Burn-in phụ đề (canvas chỉ có pixel video; WebVTT không tự vào bản ghi) -----
+
+function stripVttCueText(raw) {
+  if (raw == null) {
+    return '';
+  }
+  return String(raw)
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .trim();
+}
+
+function cueTextsAtTime(track, videoEl) {
+  const t = Number(videoEl?.currentTime) || 0;
+  const lines = [];
+  try {
+    const active = track?.activeCues;
+    if (active && active.length > 0) {
+      for (let i = 0; i < active.length; i++) {
+        const c = active[i];
+        if (c?.text) {
+          lines.push(stripVttCueText(c.text));
+        }
+      }
+      const joined = lines.filter(Boolean).join('\n').trim();
+      if (joined) {
+        return joined;
+      }
+    }
+  } catch {
+    // fallback bên dưới
+  }
+  const cues = track?.cues;
+  if (!cues || cues.length === 0) {
+    return '';
+  }
+  const fb = [];
+  for (let i = 0; i < cues.length; i++) {
+    const c = cues[i];
+    if (c && t >= c.startTime && t < c.endTime && c.text) {
+      fb.push(stripVttCueText(c.text));
+    }
+  }
+  return fb.filter(Boolean).join('\n').trim();
+}
+
+function getActiveBurnInSubtitleText(videoEl) {
+  if (!videoEl || typeof videoEl !== 'object') {
+    return '';
+  }
+  try {
+    const tracks = videoEl.textTracks;
+    if (!tracks || tracks.length === 0) {
+      return '';
+    }
+    for (let i = 0; i < tracks.length; i++) {
+      const track = tracks[i];
+      if (!track || (track.kind !== 'subtitles' && track.kind !== 'captions')) {
+        continue;
+      }
+      if (track.mode === 'disabled') {
+        continue;
+      }
+      const text = cueTextsAtTime(track, videoEl);
+      if (text) {
+        return text;
+      }
+    }
+  } catch {
+    return '';
+  }
+  return '';
+}
+
+function wrapSubtitleLines(ctx, text, maxWidth) {
+  const lines = [];
+  const paragraphs = String(text).split(/\n/);
+  for (let p = 0; p < paragraphs.length; p++) {
+    const words = paragraphs[p].trim().split(/\s+/).filter(Boolean);
+    let line = '';
+    for (let w = 0; w < words.length; w++) {
+      const word = words[w];
+      const test = line ? `${line} ${word}` : word;
+      if (ctx.measureText(test).width <= maxWidth) {
+        line = test;
+      } else {
+        if (line) {
+          lines.push(line);
+        }
+        line = word;
+      }
+    }
+    if (line) {
+      lines.push(line);
+    }
+  }
+  return lines;
+}
+
+function drawBurnInSubtitlesInRect(ctx, rectX, rectY, rectW, rectH, text) {
+  const t = String(text || '').trim();
+  if (!t || rectW < 8 || rectH < 8) {
+    return;
+  }
+  const pad = Math.max(6, Math.round(rectW * 0.02));
+  const fontSize = Math.max(12, Math.min(52, Math.round(rectH * 0.052)));
+  ctx.save();
+  ctx.font = `600 ${fontSize}px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  const maxW = Math.max(48, rectW - pad * 2);
+  const lines = wrapSubtitleLines(ctx, t, maxW);
+  if (!lines.length) {
+    ctx.restore();
+    return;
+  }
+  const lineHeight = Math.round(fontSize * 1.28);
+  let y = rectY + rectH - pad;
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i];
+    const cx = rectX + rectW / 2;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(2, Math.round(fontSize * 0.14));
+    ctx.strokeStyle = 'rgba(0,0,0,0.9)';
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeText(line, cx, y);
+    ctx.fillText(line, cx, y);
+    y -= lineHeight;
+  }
+  ctx.restore();
+}
+
 // ============================================================================
 // useVoiceActingRecorderClient
 // ============================================================================
@@ -328,6 +465,9 @@ export function useVoiceActingRecorderClient(options) {
   }
   if (opt.mobile9x16Stacked === undefined) {
     opt.mobile9x16Stacked = true;
+  }
+  if (opt.burnInSubtitles === undefined) {
+    opt.burnInSubtitles = true;
   }
 
   let drawIntervalId = 0;
@@ -682,6 +822,10 @@ export function useVoiceActingRecorderClient(options) {
       ctx.strokeStyle = 'rgba(255,255,255,0.92)';
       ctx.stroke();
     }
+    if (opt.burnInSubtitles !== false && mainVideo) {
+      const txt = getActiveBurnInSubtitleText(mainVideo);
+      drawBurnInSubtitlesInRect(ctx, 0, 0, canvas.width, canvas.height, txt);
+    }
   };
 
   /** Mobile: canvas 9:16 — nửa trên video bài (cover); nửa dưới camera 3:4 căn giữa (khớp preview iPhone). */
@@ -692,6 +836,10 @@ export function useVoiceActingRecorderClient(options) {
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, w, h);
     drawImageMediaCover(ctx, mainVideo, 0, 0, w, h2);
+    if (opt.burnInSubtitles !== false && mainVideo) {
+      const txt = getActiveBurnInSubtitleText(mainVideo);
+      drawBurnInSubtitlesInRect(ctx, 0, 0, w, h2, txt);
+    }
     const canCam =
       cameraVideo &&
       cameraVideo.readyState >= 2 &&
@@ -856,6 +1004,25 @@ export function useVoiceActingRecorderClient(options) {
         await releaseWakeLock();
         unlockOrientation();
         return false;
+      }
+      if (opt.burnInSubtitles !== false) {
+        try {
+          const tracks = mainVideo.textTracks;
+          if (tracks?.length) {
+            for (let i = 0; i < tracks.length; i++) {
+              const tr = tracks[i];
+              if (
+                tr &&
+                (tr.kind === 'subtitles' || tr.kind === 'captions') &&
+                tr.mode === 'disabled'
+              ) {
+                tr.mode = 'hidden';
+              }
+            }
+          }
+        } catch {
+          // ignore
+        }
       }
       const mobileStack9x16 =
         opt.mobile9x16Stacked &&

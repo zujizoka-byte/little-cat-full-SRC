@@ -238,72 +238,80 @@
     </section>
 
     <section
-      class="relative h-full min-h-0 w-full min-w-0 max-w-[100vw] overflow-hidden bg-black md:hidden"
+      class="relative flex h-full min-h-0 w-full min-w-0 max-w-[100vw] flex-col overflow-hidden bg-black md:hidden"
     >
-      <!-- Mobile: khung 3:4 khớp camera trước iPhone/Safari (~4:3 dọc) — tránh cover trong ô lệch tỷ lệ gây zoom mặt. -->
+      <!-- Mobile: thẻ camera full vùng (edge-to-edge trong ô dưới) + bo góc; video vẫn trong ô 3:4 + cover để giữ full mặt. -->
       <div
-        class="relative isolate flex h-full w-full min-h-0 min-w-0 items-center justify-center overflow-hidden bg-black"
+        class="relative isolate flex min-h-0 min-w-0 flex-1 flex-col bg-black"
       >
         <div
-          class="relative z-0 h-full w-auto max-w-full shrink-0 overflow-hidden bg-black [aspect-ratio:3/4]"
+          class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-black shadow-md ring-1 ring-white/10"
         >
-          <video
-            ref="cameraPreviewMobileRef"
-            class="absolute inset-0 z-0 block h-full w-full min-h-0 min-w-0"
-            :style="cameraPreviewMobileStyle"
-            muted
-            autoplay
-            playsinline
-            webkit-playsinline
-          />
-        </div>
-
-        <div
-          v-if="!cameraEnabled"
-          class="absolute inset-0 z-[1] flex w-full min-w-0 flex-col"
-        >
-          <img
-            :src="avatarSrc"
-            alt="Avatar"
-            class="h-full w-full object-cover"
-          />
           <div
-            class="absolute inset-x-0 bottom-0 flex w-full min-w-0 flex-col items-center gap-2 bg-gradient-to-t from-black/80 to-transparent px-4 pb-6 pt-12"
+            class="flex h-full min-h-0 w-full flex-1 items-center justify-center"
           >
-            <button
-              type="button"
-              class="flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg transition-colors hover:bg-emerald-500 active:scale-95"
-              @click="toggleCamera"
+            <div
+              class="relative z-0 h-full w-auto max-w-full shrink-0 overflow-hidden bg-black [aspect-ratio:3/4]"
             >
-              <svg
-                class="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
+              <video
+                ref="cameraPreviewMobileRef"
+                class="absolute inset-0 z-0 block h-full w-full min-h-0 min-w-0"
+                :style="cameraPreviewMobileStyle"
+                muted
+                autoplay
+                playsinline
+                webkit-playsinline
+              />
+            </div>
+          </div>
+
+          <div
+            v-if="!cameraEnabled"
+            class="absolute inset-0 z-[1] flex w-full min-w-0 flex-col"
+          >
+            <img
+              :src="avatarSrc"
+              alt="Avatar"
+              class="h-full w-full object-cover"
+            />
+            <div
+              class="absolute inset-x-0 bottom-0 flex w-full min-w-0 flex-col items-center gap-2 bg-gradient-to-t from-black/80 to-transparent px-4 pb-6 pt-12"
+            >
+              <button
+                type="button"
+                class="flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg transition-colors hover:bg-emerald-500 active:scale-95"
+                @click="toggleCamera"
               >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14"
-                />
-                <rect x="3" y="6" width="12" height="12" rx="2" ry="2" />
-              </svg>
-              Bật camera live
-            </button>
-            <p class="text-center text-xs text-white/70">
-              Nhấn để dùng camera khi lồng tiếng
-            </p>
+                <svg
+                  class="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14"
+                  />
+                  <rect x="3" y="6" width="12" height="12" rx="2" ry="2" />
+                </svg>
+                Bật camera live
+              </button>
+              <p class="text-center text-xs text-white/70">
+                Nhấn để dùng camera khi lồng tiếng
+              </p>
+            </div>
           </div>
         </div>
 
         <div
           v-if="cameraEnabled"
-          class="absolute inset-x-0 bottom-0 z-10 flex w-full min-w-0 justify-center bg-gradient-to-t from-black/60 to-transparent pb-[max(1rem,env(safe-area-inset-bottom))] pt-8"
+          class="flex shrink-0 justify-center px-3 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]"
         >
           <button
             type="button"
-            class="rounded-full bg-rose-600 px-5 py-2 text-sm font-bold text-white shadow-lg transition-colors hover:bg-rose-500"
+            class="rounded-full bg-rose-600/95 px-3 py-1 text-[11px] font-semibold text-white shadow-md ring-1 ring-white/15 transition-colors hover:bg-rose-500"
             @click="toggleCamera"
           >
             Tắt camera
