@@ -15,6 +15,7 @@
         <div class="relative flex min-h-0 flex-1 items-center justify-center">
           <video
             :key="previewRow.id"
+            preload="metadata"
             ref="previewVideoRef"
             class="max-h-full w-full max-w-full object-contain bg-black"
             :src="previewRow.voice_acting_webm_url"
@@ -22,7 +23,6 @@
             controls
             playsinline
             webkit-playsinline="true"
-            preload="auto"
           ></video>
           <button
             type="button"
