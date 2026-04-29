@@ -1,0 +1,1613 @@
+<template>
+  <div
+    class="relative flex w-full flex-col items-center font-sans"
+    :class="
+      gameState === 'LEVEL_SELECT'
+        ? 'h-[100dvh] max-h-[100dvh] min-h-0 justify-start overflow-hidden py-1 sm:py-2'
+        : 'min-h-screen justify-center overflow-hidden'
+    "
+    :style="bgStyle"
+  >
+    <div
+      class="pointer-events-none absolute inset-0 overflow-hidden opacity-30"
+    >
+      <div
+        class="absolute left-10 top-10 animate-bounce text-6xl"
+        style="animation-duration: 3s"
+      >
+        ☁️
+      </div>
+      <div
+        class="absolute right-20 top-20 animate-bounce text-5xl"
+        style="animation-duration: 4s"
+      >
+        ✨
+      </div>
+      <div class="absolute bottom-20 left-20 animate-pulse text-4xl">🌈</div>
+      <div
+        class="absolute bottom-10 right-10 animate-bounce text-6xl"
+        style="animation-duration: 5s"
+      >
+        🎈
+      </div>
+      <div class="absolute left-1/4 top-1/2 animate-pulse text-5xl">⭐️</div>
+      <div
+        class="absolute right-1/4 top-1/3 animate-bounce text-4xl"
+        style="animation-duration: 3.5s"
+      >
+        🎨
+      </div>
+      <div
+        class="absolute inset-0"
+        style="
+          background-image: radial-gradient(
+            circle,
+            rgba(255, 255, 255, 0.4) 2px,
+            transparent 2px
+          );
+          background-size: 40px 40px;
+        "
+      />
+    </div>
+
+    <Transition name="tm-fade" mode="out-in">
+      <!-- LOBBY -->
+      <div
+        v-if="gameState === 'LOBBY'"
+        key="lobby"
+        class="z-10 flex max-w-2xl flex-col items-center px-6 text-center"
+      >
+        <div
+          class="relative mb-12 flex h-48 w-80 items-center justify-center rounded-[50px] border-8 border-yellow-300 bg-white shadow-[0_20px_0_rgba(0,0,0,0.05)] tm-bob"
+        >
+          <div
+            class="absolute -left-10 -top-10 flex h-24 w-24 -rotate-[15deg] items-center justify-center rounded-full border-4 border-white bg-pink-400 text-4xl font-bold text-white shadow-lg"
+          >
+            +
+          </div>
+          <div
+            class="absolute -bottom-8 -right-8 flex rotate-12 items-center justify-center rounded-3xl border-4 border-white bg-yellow-400 p-8 text-6xl shadow-xl"
+          >
+            🍦
+          </div>
+          <SparklesIcon class="h-20 w-20 text-blue-400" />
+        </div>
+        <h1
+          class="mb-6 text-5xl font-black tracking-tight text-blue-600 drop-shadow-[0_8px_0_rgba(0,0,0,0.1)] sm:text-7xl"
+        >
+          Math
+          <span class="text-pink-500 underline decoration-yellow-400"
+            >Kids!</span
+          >
+        </h1>
+        <button
+          type="button"
+          class="flex items-center gap-4 rounded-[40px] bg-gradient-to-b from-yellow-300 to-yellow-500 px-16 py-6 text-2xl font-black text-white shadow-[0_12px_0_rgb(202,138,4)] ring-8 ring-white/50 transition-all hover:scale-110 active:translate-y-2 active:scale-95 active:shadow-none sm:text-3xl"
+          @click="startGameSelect"
+        >
+          START!
+        </button>
+      </div>
+
+      <!-- LEVEL_SELECT -->
+      <div
+        v-else-if="gameState === 'LEVEL_SELECT'"
+        key="levels"
+        class="z-10 flex min-h-0 w-full max-w-[22rem] flex-1 flex-col items-stretch overflow-x-hidden px-3 pb-3 pt-2.5 sm:max-w-2xl sm:px-5 sm:pb-4 sm:pt-3 md:max-w-3xl md:px-6 lg:max-w-[56rem]"
+      >
+        <header class="mb-3 shrink-0 px-1 text-center sm:mb-4 md:mb-5">
+          <h2
+            class="px-1 text-[clamp(1.1rem,3.5vw,1.65rem)] font-bold uppercase leading-snug tracking-tight text-slate-800 sm:text-[1.85rem] md:text-[1.95rem]"
+          >
+            Pick Your Level!
+          </h2>
+        </header>
+
+        <div
+          class="grid min-h-0 w-full grid-cols-2 content-start gap-3 p-2 sm:grid-cols-3 sm:gap-3.5 sm:p-2.5 md:gap-4 md:p-3"
+        >
+          <div
+            v-for="lvl in levelKeys"
+            :key="lvl"
+            class="tm-level-card group/card relative flex min-h-[8.25rem] flex-col overflow-visible rounded-xl border border-slate-200/90 bg-white px-3 pb-3 pt-3.5 text-center shadow-sm transition-all hover:border-slate-300 hover:shadow-sm active:translate-y-px sm:min-h-[8.5rem] md:rounded-xl md:px-3.5 md:pb-3.5 md:pt-4"
+          >
+            <div
+              class="pointer-events-auto absolute left-2 right-2 top-2 z-20 flex items-start justify-between gap-2"
+            >
+              <label
+                class="flex cursor-pointer items-center gap-1 rounded-md bg-white/95 px-1 py-0.5 shadow-sm ring-1 ring-slate-200/90"
+                @click.stop
+              >
+                <input
+                  type="checkbox"
+                  class="h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-0"
+                  :checked="!!levelCompletedMap[lvl]"
+                  @change="onLevelCompletedCheckboxChange(lvl, $event)"
+                />
+                <span
+                  v-if="levelCompletedMap[lvl]"
+                  class="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-emerald-700"
+                >
+                  done
+                </span>
+                <span class="sr-only">Mark level {{ lvl }} as completed</span>
+              </label>
+              <div class="relative shrink-0">
+                <button
+                  type="button"
+                  class="rounded-full p-0.5 text-slate-500 outline-none ring-offset-1 transition-colors hover:bg-slate-100 hover:text-blue-600 focus-visible:ring-2 focus-visible:ring-blue-400"
+                  :aria-controls="'level-guide-' + lvl"
+                  :aria-expanded="openLevelGuide === lvl"
+                  @click.stop="toggleLevelGuide(lvl, $event)"
+                >
+                  <QuestionMarkCircleIcon class="h-5 w-5" aria-hidden="true" />
+                </button>
+                <div
+                  v-if="openLevelGuide === lvl"
+                  :id="'level-guide-' + lvl"
+                  role="tooltip"
+                  class="absolute right-0 top-full z-[40] mt-1.5 w-[min(18.5rem,calc(100vw-3rem))] whitespace-pre-line rounded-lg bg-slate-900 px-3 py-2 text-left text-sm font-medium leading-relaxed text-white shadow-lg ring-1 ring-white/10 sm:text-[0.95rem]"
+                >
+                  {{ getLevelGuideText(lvl) }}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="flex min-h-0 flex-1 flex-col items-center rounded-lg pt-7 text-center outline-none transition-colors hover:bg-slate-50/70 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 active:translate-y-px"
+              :aria-label="levelPickAriaLabel(lvl)"
+              @click="startLevel(lvl)"
+            >
+              <div
+                class="relative mx-auto mb-2 flex min-h-[3.75rem] w-full max-w-[11.5rem] items-end justify-center overflow-hidden rounded-lg sm:mb-2.5 sm:min-h-[4.35rem] md:max-w-[12rem]"
+              >
+                <img
+                  :src="catGameImg"
+                  alt=""
+                  role="presentation"
+                  decoding="async"
+                  class="pointer-events-none max-h-[5.35rem] w-auto max-w-[min(96%,11.5rem)] select-none object-contain transition-transform duration-200 group-hover/card:scale-[1.03] md:max-h-[5.85rem] md:max-w-[min(96%,12rem)]"
+                  :class="levelPickCatImageClasses(lvl)"
+                />
+              </div>
+              <h3
+                class="mt-0.5 text-[0.9375rem] font-bold uppercase leading-tight tracking-tight text-slate-800 sm:text-base md:text-[1.05rem]"
+              >
+                Level {{ lvl }}
+              </h3>
+            </button>
+          </div>
+        </div>
+
+        <footer class="mt-4 flex shrink-0 justify-center sm:mt-5">
+          <button
+            type="button"
+            class="inline-flex touch-manipulation items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold uppercase tracking-wide text-slate-700 shadow-sm outline-none transition-colors hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 sm:px-6 sm:text-base"
+            @click="gameState = 'LOBBY'"
+          >
+            <span aria-hidden="true">←</span>
+            GO BACK
+          </button>
+        </footer>
+      </div>
+
+      <!-- PLAYING -->
+      <div
+        v-else-if="gameState === 'PLAYING' && problem"
+        key="playing"
+        class="z-10 flex w-full max-w-5xl flex-col items-center px-4"
+      >
+        <div
+          class="mb-8 flex w-full flex-col gap-4 px-2 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div
+            class="flex items-center gap-3 rounded-full border border-white/40 bg-white/40 px-4 py-2 shadow-lg backdrop-blur-md sm:px-6"
+          >
+            <span class="text-2xl text-yellow-500">⭐</span>
+            <span class="text-lg font-black uppercase text-blue-700 sm:text-xl"
+              >SCORE: {{ sessionScore * 10 }}</span
+            >
+          </div>
+          <div
+            class="rounded-full border border-white bg-white/40 px-4 py-2 text-center font-black text-blue-700 sm:px-6"
+          >
+            {{ questionCount + 1 }} / {{ QUESTIONS_PER_SESSION }}
+          </div>
+          <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+            <button
+              v-if="showHintsToggleUi"
+              type="button"
+              :class="[
+                'rounded-full border border-white px-4 py-2 text-sm font-black transition-all sm:px-6',
+                showHints
+                  ? 'bg-yellow-400 text-white shadow-md'
+                  : 'bg-white/40 text-blue-700',
+              ]"
+              @click="showHints = !showHints"
+            >
+              {{ showHints ? 'HINTS ON' : 'HINTS OFF' }}
+            </button>
+            <div
+              class="rounded-full border border-white bg-white/40 px-4 py-2 text-sm font-black text-blue-700 sm:px-6"
+              :aria-label="'Current level ' + level"
+            >
+              LEVELS
+              <span class="tabular-nums text-blue-900">· {{ level }}</span>
+            </div>
+            <button
+              type="button"
+              class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white bg-white/40 text-blue-700 shadow-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-11 sm:w-11"
+              :aria-label="'History for level ' + level"
+              title="History"
+              @click="openLevelHistoryModal"
+            >
+              <ClockIcon class="h-6 w-6" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/70 bg-white/25 text-blue-700/85 shadow-sm backdrop-blur-[2px] transition-colors hover:bg-white/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 sm:h-11 sm:w-11"
+              aria-label="Back to level list"
+              title="Back to levels"
+              @click="goToLevelMainScreen"
+            >
+              <ArrowLeftIcon class="h-6 w-6 stroke-[1.75]" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="relative flex w-full flex-col items-center overflow-visible rounded-[48px] border-[12px] border-yellow-200 bg-white py-10 px-4 shadow-[0_25px_0_rgba(0,0,0,0.05)] shadow-2xl sm:rounded-[70px] sm:py-12 sm:px-8"
+        >
+          <div
+            v-if="showHints"
+            class="mb-12 flex scale-95 flex-wrap items-center justify-center gap-8 opacity-80 sm:gap-12"
+          >
+            <visual-rows
+              :count="problem.num1"
+              :icon="currentIcon"
+              :bg="currentColor"
+              label="Start"
+            />
+            <div
+              class="flex items-center justify-center text-5xl font-black text-blue-300"
+            >
+              {{ problem.operator }}
+            </div>
+            <visual-rows
+              :count="problem.num2"
+              :icon="currentIcon"
+              :bg="currentColor"
+              label="Then"
+            />
+            <div
+              class="flex items-center justify-center text-5xl font-black text-blue-300"
+            >
+              =
+            </div>
+            <visual-rows
+              :count="problem.result"
+              :icon="currentIcon"
+              :bg="currentColor"
+              label="Total"
+            />
+          </div>
+
+          <div
+            class="flex flex-wrap items-center justify-center gap-3 md:gap-8"
+          >
+            <div class="relative">
+              <div
+                v-if="problem.missingPart === 0"
+                :class="numBoxClasses(!!userAnswer)"
+              >
+                {{ userAnswer || '?' }}
+              </div>
+              <div
+                v-else
+                class="text-7xl font-black text-blue-600 drop-shadow-[0_4px_4px_white] sm:text-8xl md:text-[10rem]"
+              >
+                {{ problem.num1 }}
+              </div>
+            </div>
+            <div class="text-5xl font-black text-pink-500 md:text-6xl">
+              {{ problem.operator }}
+            </div>
+            <div class="relative">
+              <div
+                v-if="problem.missingPart === 1"
+                :class="numBoxClasses(!!userAnswer)"
+              >
+                {{ userAnswer || '?' }}
+              </div>
+              <div
+                v-else
+                class="text-7xl font-black text-green-600 drop-shadow-[0_4px_4px_white] sm:text-8xl md:text-[10rem]"
+              >
+                {{ problem.num2 }}
+              </div>
+            </div>
+            <div class="text-5xl font-black text-blue-500 md:text-6xl">=</div>
+            <div class="relative">
+              <div
+                v-if="problem.missingPart === 2"
+                :class="numBoxClasses(!!userAnswer)"
+              >
+                {{ userAnswer || '?' }}
+              </div>
+              <div
+                v-else
+                class="text-7xl font-black text-blue-700 drop-shadow-[0_4px_4px_white] sm:text-8xl md:text-[10rem]"
+              >
+                {{ problem.result }}
+              </div>
+            </div>
+          </div>
+
+          <Transition name="tm-pop">
+            <div
+              v-if="feedback"
+              class="absolute inset-x-0 -bottom-6 z-50 flex justify-center sm:-bottom-8"
+            >
+              <div class="text-7xl drop-shadow-2xl sm:text-8xl">
+                {{ feedbackEmoji }}
+              </div>
+            </div>
+          </Transition>
+        </div>
+
+        <div
+          v-if="!feedback"
+          class="mt-10 grid w-full max-w-md grid-cols-6 gap-1 px-1 sm:max-w-lg sm:gap-1.5 sm:px-2 md:max-w-xl md:gap-2"
+        >
+          <button
+            v-for="opt in problem.options"
+            :key="opt"
+            type="button"
+            :class="optionBtnClass(opt)"
+            @click="pickOption(opt)"
+          >
+            {{ opt }}
+          </button>
+        </div>
+
+        <div class="mt-10 flex min-h-0 items-center gap-3 sm:gap-4">
+          <template v-if="!feedback">
+            <button
+              type="button"
+              class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-4 border-white bg-yellow-400 shadow-xl transition-transform hover:scale-110 active:scale-90 md:h-20 md:w-20"
+              @click="repeatQuestion"
+            >
+              <SpeakerWaveIcon class="h-9 w-9 text-white md:h-10 md:w-10" />
+            </button>
+            <button
+              type="button"
+              :disabled="!userAnswer"
+              class="inline-flex h-16 min-w-[7.5rem] items-center justify-center rounded-full bg-gradient-to-b from-green-400 to-green-600 px-6 text-base font-black text-white shadow-[0_6px_0_rgb(22,101,52)] ring-4 ring-white/50 transition-all hover:scale-[1.02] disabled:grayscale sm:min-w-[8.5rem] sm:px-8 sm:text-lg active:translate-y-[3px] active:shadow-none md:h-20 md:min-w-[9.5rem] md:px-10 md:text-xl"
+              @click="checkAnswer"
+            >
+              CHECK!
+            </button>
+          </template>
+        </div>
+      </div>
+
+      <!-- SUMMARY -->
+      <div
+        v-else-if="gameState === 'SUMMARY'"
+        key="summary"
+        class="relative z-10 flex w-full max-w-xl flex-col items-center rounded-[40px] border-8 border-white/50 bg-white/40 p-8 text-center shadow-2xl backdrop-blur-2xl sm:rounded-[60px] sm:p-12"
+        :aria-busy="isSavingServerHistory"
+      >
+        <Transition name="tm-fade">
+          <div
+            v-if="isSavingServerHistory"
+            class="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 rounded-[32px] bg-white/92 px-4 text-center backdrop-blur-sm sm:rounded-[52px]"
+            role="status"
+          >
+            <ArrowPathIcon
+              class="h-14 w-14 shrink-0 animate-spin text-blue-600 sm:h-16 sm:w-16"
+              aria-hidden="true"
+            />
+            <p
+              class="max-w-[18rem] text-sm font-bold leading-snug text-blue-950 sm:text-base"
+            >
+              Đang lưu lịch sử làm bài...
+            </p>
+          </div>
+        </Transition>
+        <h2
+          class="mb-4 text-4xl font-black uppercase tracking-tight text-blue-700 sm:text-6xl"
+        >
+          Finished!
+        </h2>
+        <div
+          class="w-full rounded-[40px] border-4 border-white bg-white/60 p-8 sm:p-10"
+        >
+          <span class="text-6xl font-black text-pink-500 sm:text-7xl"
+            >{{ sessionScore * 10 }} Points</span
+          >
+          <p
+            class="mt-3 text-2xl font-black tabular-nums text-blue-900 sm:text-3xl"
+          >
+            {{ sessionScore }} / {{ QUESTIONS_PER_SESSION }}
+          </p>
+          <p
+            class="mt-2 text-[0.65rem] font-semibold uppercase tracking-wide text-blue-900/55 sm:text-xs"
+          >
+            Correct answers / total questions
+          </p>
+        </div>
+        <div class="mt-8 flex w-full max-w-md flex-col gap-3 sm:gap-4">
+          <button
+            type="button"
+            class="inline-flex w-full items-center justify-center gap-3 rounded-[3rem] bg-gradient-to-br from-pink-400 to-pink-600 px-6 py-5 text-xl font-black uppercase tracking-wide text-white shadow-xl ring-4 ring-white/50 transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:scale-100 active:scale-[0.98] sm:gap-4 sm:py-6 sm:text-2xl"
+            :disabled="isSavingServerHistory"
+            aria-label="View saved round history for this level"
+            @click="openLevelHistoryModal"
+          >
+            <EyeIcon
+              class="h-8 w-8 shrink-0 sm:h-9 sm:w-9"
+              aria-hidden="true"
+            />
+            View result
+          </button>
+          <button
+            type="button"
+            class="inline-flex w-full items-center justify-center rounded-[3rem] border-4 border-emerald-400/90 bg-gradient-to-b from-emerald-400 to-emerald-600 px-6 py-4 text-lg font-black uppercase tracking-wide text-white shadow-lg ring-2 ring-white/40 transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:scale-100 active:scale-[0.98] sm:py-5 sm:text-xl"
+            :disabled="isSavingServerHistory"
+            @click="continueSameLevelNewRound"
+          >
+            Continue
+          </button>
+          <button
+            type="button"
+            class="inline-flex w-full items-center justify-center rounded-[3rem] border-4 border-slate-300 bg-white/90 px-6 py-4 text-lg font-black uppercase tracking-wide text-slate-800 shadow-md transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-45 active:scale-[0.98] sm:py-5 sm:text-xl"
+            :disabled="isSavingServerHistory"
+            @click="goToLevelMainScreen"
+          >
+            Main screen
+          </button>
+        </div>
+      </div>
+    </Transition>
+
+    <Teleport to="body">
+      <Transition name="tm-fade">
+        <div
+          v-if="showLevelHistoryModal"
+          class="fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto bg-black/55 p-3 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tm-history-title"
+          @click.self="closeLevelHistoryModal"
+        >
+          <div class="relative w-full max-w-md" @click.stop>
+            <div
+              class="max-h-[min(85vh,32rem)] flex flex-col rounded-3xl border-4 border-white/80 bg-gradient-to-b from-slate-50 to-white shadow-2xl"
+            >
+              <div
+                class="flex shrink-0 items-start justify-between gap-3 rounded-t-[1.35rem] border-b border-slate-200 bg-white/95 px-4 py-4 sm:px-5"
+              >
+                <div>
+                  <h2
+                    id="tm-history-title"
+                    class="text-lg font-black uppercase tracking-tight text-blue-900 sm:text-xl"
+                  >
+                    Level {{ level }} history
+                  </h2>
+                  <p
+                    class="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500"
+                  >
+                    {{ levelHistoryAttemptsCount }}
+                    {{ levelHistoryAttemptsCount === 1 ? 'round' : 'rounds' }}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="rounded-full border border-slate-200 bg-white p-2 text-slate-600 transition-colors hover:bg-slate-50"
+                  aria-label="Close"
+                  @click="closeLevelHistoryModal"
+                >
+                  <XMarkIcon class="h-6 w-6" aria-hidden="true" />
+                </button>
+              </div>
+              <div
+                class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 sm:px-4 sm:py-4"
+              >
+                <div
+                  v-if="levelHistoryLoading"
+                  class="flex flex-col items-center justify-center gap-3 px-4 py-10 text-sm font-semibold text-slate-600"
+                  role="status"
+                >
+                  <ArrowPathIcon
+                    class="h-10 w-10 animate-spin text-blue-600"
+                    aria-hidden="true"
+                  />
+                  Đang tải lịch sử...
+                </div>
+                <p
+                  v-else-if="!gameSlug.trim()"
+                  class="rounded-2xl border border-dashed border-amber-200 bg-amber-50/70 px-4 py-8 text-center text-sm font-semibold text-amber-900"
+                  lang="vi"
+                >
+                  Mở trò chơi từ trang Games (đăng nhập) để xem lịch sử đã lưu
+                  trên hệ thống.
+                </p>
+                <p
+                  v-else-if="levelHistoryLoadError"
+                  class="rounded-2xl border border-dashed border-rose-200 bg-rose-50/70 px-4 py-8 text-center text-sm font-semibold text-rose-800"
+                  lang="vi"
+                >
+                  {{ levelHistoryLoadError }}
+                </p>
+                <template v-else-if="levelHistoryList.length > 0">
+                  <div class="space-y-2.5">
+                    <article
+                      v-for="(row, idx) in levelHistoryList"
+                      :key="String(row.id || idx)"
+                      class="rounded-2xl border border-slate-200/90 bg-white px-3 py-3 text-sm shadow-sm sm:px-4"
+                    >
+                      <div
+                        class="flex flex-wrap items-baseline justify-between gap-2 gap-y-1"
+                      >
+                        <span class="font-black text-blue-950">
+                          Round {{ levelHistoryList.length - idx }}
+                        </span>
+                        <time
+                          class="text-xs font-semibold uppercase tracking-wide text-slate-500 sm:text-[0.8rem]"
+                          :datetime="row.created_at"
+                        >
+                          {{ formatAttemptTime(row.created_at) }}
+                        </time>
+                      </div>
+                      <dl
+                        class="mt-2 grid grid-cols-3 gap-x-2 gap-y-2 text-xs sm:text-sm"
+                      >
+                        <div
+                          class="rounded-lg bg-yellow-50/90 px-2 py-1.5 text-center ring-1 ring-yellow-100"
+                        >
+                          <dt
+                            class="font-bold uppercase tracking-wide text-yellow-900/75"
+                          >
+                            Points
+                          </dt>
+                          <dd
+                            class="text-lg font-black tabular-nums text-yellow-700 sm:text-xl"
+                          >
+                            {{ row.total_points }}
+                          </dd>
+                        </div>
+                        <div
+                          class="rounded-lg bg-emerald-50/90 px-2 py-1.5 text-center ring-1 ring-emerald-100"
+                        >
+                          <dt
+                            class="font-bold uppercase tracking-wide text-emerald-800/75"
+                          >
+                            Correct
+                          </dt>
+                          <dd
+                            class="text-lg font-black tabular-nums text-emerald-700 sm:text-xl"
+                          >
+                            {{ row.total_correct }}
+                          </dd>
+                        </div>
+                        <div
+                          class="rounded-lg bg-rose-50/90 px-2 py-1.5 text-center ring-1 ring-rose-100"
+                        >
+                          <dt
+                            class="font-bold uppercase tracking-wide text-rose-900/75"
+                          >
+                            Wrong
+                          </dt>
+                          <dd
+                            class="text-lg font-black tabular-nums text-rose-700 sm:text-xl"
+                          >
+                            {{ row.total_failed }}
+                          </dd>
+                        </div>
+                      </dl>
+                    </article>
+                  </div>
+                </template>
+                <p
+                  v-else
+                  class="rounded-2xl border border-dashed border-slate-200 bg-white/60 px-4 py-8 text-center text-sm font-semibold text-slate-600"
+                  lang="en"
+                >
+                  No rounds saved for this level on the server yet. Finish one
+                  full round on this level (while logged in) to save here.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+  </div>
+</template>
+
+<script setup>
+/**
+ * Vue port of `tiny-math-adventure/src/components/MathGame.tsx`.
+ * Logic (levels, RNG,SpeechSynthesisUtterance, timings, scoring) preserved.
+ */
+import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import catGameImg from '@/assets/img/cat-game.png';
+import confetti from 'canvas-confetti';
+import {
+  ArrowLeftIcon,
+  ClockIcon,
+  EyeIcon,
+  QuestionMarkCircleIcon,
+  SparklesIcon,
+} from '@heroicons/vue/24/outline';
+import {
+  ArrowPathIcon,
+  SpeakerWaveIcon,
+  XMarkIcon,
+} from '@heroicons/vue/24/solid';
+
+import { useMathLittleCatServerHistory } from '@/Components/Games/useMathLittleCatServerHistory';
+
+const props = defineProps({
+  game: {
+    type: Object,
+    default: null,
+  },
+});
+
+const gameSlug = computed(() =>
+  props.game && typeof props.game.slug === 'string'
+    ? props.game.slug.trim()
+    : ''
+);
+
+const { resetRoundLog, recordQuestionAttempt, persistCompletedRoundIfReady } =
+  useMathLittleCatServerHistory(() => gameSlug.value);
+
+/** Match React `VisualCounter`: hide visual grid when count exceeds 20. */
+const VisualRows = {
+  name: 'VisualRows',
+  props: {
+    count: { type: Number, required: true },
+    icon: { type: String, required: true },
+    bg: { type: String, required: true },
+    label: { type: String, default: '' },
+  },
+  setup(props) {
+    return () => {
+      if (props.count > 20) {
+        return null;
+      }
+      const n = Math.max(0, props.count);
+      const cells = [];
+      for (let i = 0; i < n; i++) {
+        cells.push(
+          h(
+            'span',
+            {
+              key: i,
+              class: 'text-3xl tm-counter-pop inline-block opacity-90',
+              style: { animationDelay: `${i * 0.05}s` },
+            },
+            props.icon
+          )
+        );
+      }
+      return h('div', { class: 'flex flex-col items-center gap-2' }, [
+        h(
+          'div',
+          {
+            class: `grid grid-cols-5 gap-2 p-4 rounded-2xl ${props.bg} bg-opacity-20 border-2 border-dashed border-white/50 min-h-[120px] min-w-[180px] place-content-center`,
+          },
+          n > 0
+            ? cells
+            : [
+                h(
+                  'span',
+                  { class: 'text-xs font-bold italic text-slate-300' },
+                  '0'
+                ),
+              ]
+        ),
+        props.label
+          ? h(
+              'span',
+              { class: 'text-sm font-bold capitalize text-slate-600' },
+              props.label
+            )
+          : null,
+      ]);
+    };
+  },
+};
+
+const bgStyle = {
+  background:
+    'radial-gradient(circle at top left, #FFD7E8 0%, #E0F2FF 50%, #E8FDE8 100%)',
+};
+
+const LEVEL_CONFIG = {
+  1: {
+    name: 'Level 1',
+    desc: '1-6 Standard',
+    icon: '🐣',
+    min: 1,
+    max: 6,
+    resultOnly: true,
+  },
+  2: {
+    name: 'Level 2',
+    desc: '1-6 Hidden',
+    icon: '🔍',
+    min: 1,
+    max: 6,
+    hiddenOnly: true,
+  },
+  3: {
+    name: 'Level 3',
+    desc: '6-10 Standard',
+    icon: '🐥',
+    min: 6,
+    max: 10,
+    resultOnly: true,
+  },
+  4: {
+    name: 'Level 4',
+    desc: '6-10 Hidden',
+    icon: '🕵️',
+    min: 6,
+    max: 10,
+    hiddenOnly: true,
+  },
+  5: {
+    name: 'Level 5',
+    desc: '10-20 Standard',
+    icon: '🐓',
+    min: 10,
+    max: 20,
+    resultOnly: true,
+  },
+  6: {
+    name: 'Level 6',
+    desc: '10-20 Hidden',
+    icon: '🎓',
+    min: 10,
+    max: 20,
+    hiddenOnly: true,
+  },
+  7: {
+    name: 'Level 7',
+    desc: '20-100 Basic',
+    icon: '🐉',
+    min: 20,
+    max: 100,
+    resultOnly: true,
+    noRegrouping: true,
+  },
+  8: {
+    name: 'Level 8',
+    desc: '20-100 Hidden',
+    icon: '🏰',
+    min: 20,
+    max: 100,
+    hiddenOnly: true,
+    noRegrouping: true,
+  },
+  9: {
+    name: 'Level 9',
+    desc: '20-100 Expert',
+    icon: '⚔️',
+    min: 20,
+    max: 100,
+    hiddenOnly: true,
+    regroupingOnly: true,
+  },
+};
+
+const QUESTIONS_PER_SESSION = 20;
+
+const FUN_COLORS = [
+  'bg-pink-400',
+  'bg-blue-400',
+  'bg-green-400',
+  'bg-yellow-400',
+  'bg-purple-400',
+  'bg-orange-400',
+  'bg-cyan-400',
+];
+const FUN_ICONS = ['🍎', '⭐️', '🐶', '🦄', '🌈', '🍦', '🎈', '🍭'];
+
+const levelKeys = Object.keys(LEVEL_CONFIG);
+
+const LEVEL_COMPLETED_STORAGE_KEY =
+  'MathLittleCat9LevelKinerGrade2_levelsCompleted';
+
+function loadLevelCompletedMap() {
+  if (typeof window === 'undefined') {
+    return {};
+  }
+  try {
+    const raw = window.localStorage?.getItem(LEVEL_COMPLETED_STORAGE_KEY);
+    if (!raw) {
+      return {};
+    }
+    const o = JSON.parse(raw);
+    if (o && typeof o === 'object') {
+      return /** @type {Record<string, boolean>} */ (
+        Object.fromEntries(Object.entries(o).filter(([, v]) => v === true))
+      );
+    }
+  } catch {
+    //
+  }
+  return {};
+}
+
+function persistLevelCompletedMap(/** @type {Record<string, boolean>} */ map) {
+  try {
+    window.localStorage?.setItem(
+      LEVEL_COMPLETED_STORAGE_KEY,
+      JSON.stringify(map)
+    );
+  } catch {
+    //
+  }
+}
+
+/** User-checked “I finished this level” flags (per browser). */
+const levelCompletedMap = ref(loadLevelCompletedMap());
+
+/** Only show the level guide tooltip when the icon is clicked. */
+const openLevelGuide = ref(/** @type {null | string} */ (null));
+
+function setLevelCompleted(levelKey, /** @type {boolean} */ checked) {
+  const next = { ...levelCompletedMap.value };
+  if (checked) {
+    next[levelKey] = true;
+  } else {
+    delete next[levelKey];
+  }
+  levelCompletedMap.value = next;
+  persistLevelCompletedMap(next);
+}
+
+function onLevelCompletedCheckboxChange(levelKey, /** @type {Event} */ event) {
+  event.stopPropagation();
+  const t = /** @type {HTMLInputElement} */ (event.target);
+  setLevelCompleted(levelKey, t.checked);
+}
+
+function closeLevelGuide() {
+  openLevelGuide.value = null;
+}
+
+function toggleLevelGuide(levelKey, /** @type {Event} */ event) {
+  event?.stopPropagation?.();
+  const k = String(levelKey);
+  openLevelGuide.value = openLevelGuide.value === k ? null : k;
+}
+
+function onDocumentPointerDownForLevelGuide(e) {
+  // Click outside => close; click on the icon uses @click.stop so it won't reach here.
+  if (openLevelGuide.value === null) return;
+  closeLevelGuide();
+}
+
+function onLevelGuideKeydown(e) {
+  if (e.key === 'Escape') {
+    closeLevelGuide();
+  }
+}
+
+/** Tooltip copy: what math patterns this level uses (English). */
+function getLevelGuideText(levelKey) {
+  const c = LEVEL_CONFIG[levelKey];
+  const { min, max, noRegrouping, regroupingOnly } = c;
+  const span = `from ${min} to ${max}`;
+  let s = `Addition and subtraction with numbers ${span}.`;
+
+  switch (String(levelKey)) {
+    case '1':
+      s += '\nExample: 2 + 3 = ? or 6 - 1 = ?';
+      break;
+    case '2':
+      s += '\nExamples: ? + 3 = 5, 2 + ? = 5, 5 - ? = 2';
+      break;
+    case '3':
+      s += '\nExample: 7 + 2 = ? or 10 - 3 = ?';
+      break;
+    case '4':
+      s += '\nExamples: ? + 2 = 8, 6 + ? = 9, 9 - ? = 3';
+      break;
+    case '5':
+      s += '\nExample: 12 + 5 = ? or 18 - 4 = ?';
+      break;
+    case '6':
+      s += '\nExamples: ? + 6 = 15, 13 + ? = 19, 20 - ? = 11';
+      break;
+    case '7':
+      s += '\nExamples: 34 + 25 = ? or 58 - 24 = ?';
+      break;
+    case '8':
+      s += '\nExamples: ? + 23 = 57, 41 + ? = 68, 73 - ? = 31';
+      break;
+    case '9':
+      s += '\nExamples: ? + 18 = 45, 27 + ? = 52, 61 - ? = 34';
+      break;
+    default:
+      s += '\nExample: 2 + 3 = ?';
+      break;
+  }
+
+  if (noRegrouping) {
+    s += '\nProblems stay within each column (no regrouping across tens).';
+  }
+  if (regroupingOnly) {
+    s += '\nIncludes regrouping (carrying or borrowing) across tens.';
+  }
+  return s;
+}
+
+function levelPickAriaLabel(levelKey) {
+  const cfg = LEVEL_CONFIG[levelKey];
+  const completed = levelCompletedMap.value[levelKey];
+  const suffix = completed ? ' Marked completed.' : '';
+  return `Level ${levelKey}: ${cfg.desc}. Tap to play.${suffix}`;
+}
+
+/** @typedef {'LOBBY'|'LEVEL_SELECT'|'PLAYING'|'SUMMARY'} GameState */
+
+const gameState = ref(/** @type {GameState} */ ('LOBBY'));
+/** @typedef {'1'|'2'|'3'|'4'|'5'|'6'|'7'|'8'|'9'} LevelKey */
+const level = ref(/** @type {LevelKey} */ ('1'));
+const problem = ref(null);
+const sessionScore = ref(0);
+const questionCount = ref(0);
+const userAnswer = ref('');
+/** @typedef {'CORRECT'|'WRONG'|null} Feedback */
+const feedback = ref(/** @type {Feedback} */ (null));
+const currentIcon = ref(FUN_ICONS[0]);
+const currentColor = ref(FUN_COLORS[0]);
+const showHints = ref(true);
+
+/** Overlay trên màn Victory khi đang POST /games/:slug/histories. */
+const isSavingServerHistory = ref(false);
+
+/** Level 7+: hide HINTS button; hints strip follows `showHints` (forced off for 7+). */
+const showHintsToggleUi = computed(() => parseInt(String(level.value), 10) < 7);
+
+const showLevelHistoryModal = ref(false);
+/** Rows from GET /games/:slug/histories?level=… (newest first). */
+const levelHistoryList = ref([]);
+const levelHistoryLoading = ref(false);
+const levelHistoryLoadError = ref('');
+
+async function fetchLevelHistoriesFromServer() {
+  const slug = gameSlug.value?.trim();
+  levelHistoryLoadError.value = '';
+  levelHistoryList.value = [];
+  if (!slug || typeof window === 'undefined' || !window.axios?.get) {
+    levelHistoryLoading.value = false;
+    return;
+  }
+  levelHistoryLoading.value = true;
+  try {
+    const { data } = await window.axios.get(
+      `/games/${encodeURIComponent(slug)}/histories`,
+      {
+        params: { level: String(level.value) },
+      }
+    );
+    levelHistoryList.value = Array.isArray(data?.histories)
+      ? data.histories
+      : [];
+  } catch (err) {
+    levelHistoryList.value = [];
+    if (typeof import.meta !== 'undefined' && import.meta.env?.DEV) {
+      console.error('[MathLittleCat history] load failed:', err);
+    }
+    levelHistoryLoadError.value =
+      err?.response?.data?.message ||
+      'Không tải được lịch sử. Vui lòng thử lại.';
+  } finally {
+    levelHistoryLoading.value = false;
+  }
+}
+
+const levelHistoryAttemptsCount = computed(() => levelHistoryList.value.length);
+
+function formatAttemptTime(ts) {
+  try {
+    const d = new Date(ts);
+    if (!Number.isFinite(d.getTime())) {
+      return '';
+    }
+    const pad = /** @param {number} */ n => String(n).padStart(2, '0');
+    const day = pad(d.getDate());
+    const month = pad(d.getMonth() + 1);
+    const year = d.getFullYear();
+    const hours = pad(d.getHours());
+    const minutes = pad(d.getMinutes());
+    return `Date: ${day}/${month}/${year} ${hours}:${minutes}`;
+  } catch {
+    return '';
+  }
+}
+
+function openLevelHistoryModal() {
+  showLevelHistoryModal.value = true;
+  void fetchLevelHistoriesFromServer();
+}
+
+function closeLevelHistoryModal() {
+  showLevelHistoryModal.value = false;
+}
+
+function onHistoryModalKeydown(e) {
+  if (e.key === 'Escape') {
+    closeLevelHistoryModal();
+  }
+}
+
+watch(showLevelHistoryModal, visible => {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  if (visible) {
+    window.addEventListener('keydown', onHistoryModalKeydown);
+  } else {
+    window.removeEventListener('keydown', onHistoryModalKeydown);
+  }
+});
+
+let advanceTimerId = null;
+
+/** Problem fingerprints already used in current play-through (same level session). Cleared when starting a level. */
+let sessionProblemFingerprints = new Set();
+
+function problemFingerprint(num1, num2, operator, missingPart) {
+  return `${operator}:${num1}:${num2}:${missingPart}`;
+}
+
+function clearAdvanceTimer() {
+  if (advanceTimerId !== null) {
+    window.clearTimeout(advanceTimerId);
+    advanceTimerId = null;
+  }
+}
+
+onMounted(() => {
+  try {
+    /** Legacy client-only key — history is server-only now */
+    window.localStorage?.removeItem?.(
+      'MathLittleCat9LevelKinerGrade2_levelAttempts'
+    );
+  } catch {
+    //
+  }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pointerdown', onDocumentPointerDownForLevelGuide);
+    window.addEventListener('keydown', onLevelGuideKeydown);
+  }
+});
+
+onBeforeUnmount(() => {
+  clearAdvanceTimer();
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('keydown', onHistoryModalKeydown);
+    window.removeEventListener(
+      'pointerdown',
+      onDocumentPointerDownForLevelGuide
+    );
+    window.removeEventListener('keydown', onLevelGuideKeydown);
+  }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+});
+
+/**
+ * @param {string} text
+ * @param {{ onEnd?: () => void }} [options] — `onEnd` runs after this utterance finishes (or if speech API is missing).
+ */
+function speak(text, options = {}) {
+  const onEnd = typeof options.onEnd === 'function' ? options.onEnd : null;
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    if (onEnd) {
+      onEnd();
+    }
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const voices = window.speechSynthesis.getVoices();
+  const bestVoice =
+    voices.find(v => v.lang === 'en-US' && v.name.includes('Google')) ||
+    voices.find(v => v.lang === 'en-US' && v.name.includes('Natural')) ||
+    voices.find(v => v.lang.startsWith('en-US')) ||
+    voices.find(v => v.lang.startsWith('en'));
+  if (bestVoice) {
+    utterance.voice = bestVoice;
+    utterance.lang = 'en-US';
+  }
+  utterance.rate = 0.7;
+  utterance.pitch = 1;
+  if (onEnd) {
+    utterance.onend = () => {
+      onEnd();
+    };
+    utterance.onerror = () => {
+      onEnd();
+    };
+  }
+  window.speechSynthesis.speak(utterance);
+}
+
+const ONES = [
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+];
+const TEENS = [
+  'ten',
+  'eleven',
+  'twelve',
+  'thirteen',
+  'fourteen',
+  'fifteen',
+  'sixteen',
+  'seventeen',
+  'eighteen',
+  'nineteen',
+];
+const TENS = [
+  '',
+  '',
+  'twenty',
+  'thirty',
+  'forty',
+  'fifty',
+  'sixty',
+  'seventy',
+  'eighty',
+  'ninety',
+];
+
+/** Cardinal words for integers 0–999 (speech-friendly for kids). */
+function numToEnglishWord(n) {
+  const x = Number(n);
+  if (!Number.isFinite(x)) {
+    return String(n);
+  }
+  const rounded = Math.trunc(Math.abs(x));
+  const neg = x < 0;
+  let s = _numToEnglishWordNonNegative(rounded);
+  if (neg && rounded !== 0) {
+    s = `minus ${s}`;
+  }
+  return s;
+}
+
+function _numToEnglishWordNonNegative(n) {
+  if (n < 10) {
+    return ONES[n];
+  }
+  if (n < 20) {
+    return TEENS[n - 10];
+  }
+  if (n < 100) {
+    const t = Math.floor(n / 10);
+    const o = n % 10;
+    if (o === 0) {
+      return TENS[t];
+    }
+    return `${TENS[t]} ${ONES[o]}`;
+  }
+  if (n < 1000) {
+    const h = Math.floor(n / 100);
+    const rest = n % 100;
+    if (rest === 0) {
+      return `${ONES[h]} hundred`;
+    }
+    return `${ONES[h]} hundred ${_numToEnglishWordNonNegative(rest)}`;
+  }
+  return String(n);
+}
+
+function capitalizeWord(w) {
+  if (!w) {
+    return '';
+  }
+  return w.charAt(0).toUpperCase() + w.slice(1);
+}
+
+/**
+ * Natural English prompts for kindergarten-style math cues.
+ * - Hidden first: "What plus two equals five?"
+ * - Hidden second: "Two plus what equals five?"
+ * - Result missing: "Two minus one equals?"
+ */
+function speechPromptForProblem(pr) {
+  const { num1: n1, num2: n2, result: rs, operator, missingPart } = pr;
+  const a = numToEnglishWord(n1);
+  const b = numToEnglishWord(n2);
+  const r = numToEnglishWord(rs);
+
+  if (missingPart === 0) {
+    return operator === '+'
+      ? `What plus ${b} equals ${r}?`
+      : `What minus ${b} equals ${r}?`;
+  }
+  if (missingPart === 1) {
+    return operator === '+'
+      ? `${capitalizeWord(a)} plus what equals ${r}?`
+      : `${capitalizeWord(a)} minus what equals ${r}?`;
+  }
+  return operator === '+'
+    ? `${capitalizeWord(a)} plus ${b} equals?`
+    : `${capitalizeWord(a)} minus ${b} equals?`;
+}
+
+function generateProblem(currentLevelKey) {
+  const cfg = LEVEL_CONFIG[currentLevelKey];
+  const { min, max, noRegrouping, regroupingOnly, hiddenOnly, resultOnly } =
+    cfg;
+
+  let num1 = 0;
+  let num2 = 0;
+  let result = 0;
+  let operator = '+';
+  let missingPart = 0;
+
+  const maxDedupPasses = 400;
+  for (let pass = 0; pass < maxDedupPasses; pass++) {
+    operator = Math.random() > 0.5 ? '+' : '-';
+    let valid = false;
+    let attempts = 0;
+    while (!valid && attempts < 100) {
+      attempts++;
+      if (operator === '+') {
+        result = Math.floor(Math.random() * (max - min + 1)) + min;
+        num1 = Math.floor(Math.random() * (result - 1)) + 1;
+        num2 = result - num1;
+        if (noRegrouping) {
+          valid = (num1 % 10) + (num2 % 10) < 10;
+        } else if (regroupingOnly) {
+          valid = (num1 % 10) + (num2 % 10) >= 10;
+        } else {
+          valid = true;
+        }
+      } else {
+        num1 = Math.floor(Math.random() * (max - min + 1)) + min;
+        num2 = Math.floor(Math.random() * (num1 - 1)) + 1;
+        result = num1 - num2;
+        if (noRegrouping) {
+          valid = num1 % 10 >= num2 % 10;
+        } else if (regroupingOnly) {
+          valid = num1 % 10 < num2 % 10;
+        } else {
+          valid = true;
+        }
+      }
+    }
+
+    if (resultOnly) {
+      missingPart = 2;
+    } else if (hiddenOnly) {
+      missingPart = Math.random() > 0.5 ? 0 : 1;
+    } else {
+      missingPart = Math.floor(Math.random() * 3);
+    }
+
+    const fp = problemFingerprint(num1, num2, operator, missingPart);
+    if (!sessionProblemFingerprints.has(fp) || pass === maxDedupPasses - 1) {
+      sessionProblemFingerprints.add(fp);
+      break;
+    }
+  }
+
+  const targetValue =
+    missingPart === 0 ? num1 : missingPart === 1 ? num2 : result;
+
+  const optionsSet = new Set([targetValue]);
+  const offset = max > 20 ? 15 : 10;
+  const rangeMin = Math.max(0, targetValue - offset);
+  const rangeMax = targetValue + offset;
+  while (optionsSet.size < 6) {
+    const distractor =
+      Math.floor(Math.random() * (rangeMax - rangeMin + 1)) + rangeMin;
+    if (distractor >= 0 && distractor <= max + 10) {
+      optionsSet.add(distractor);
+    }
+  }
+
+  const options = Array.from(optionsSet).sort(() => Math.random() - 0.5);
+
+  problem.value = {
+    num1,
+    num2,
+    operator,
+    result,
+    missingPart,
+    targetValue,
+    options,
+  };
+  currentIcon.value = FUN_ICONS[Math.floor(Math.random() * FUN_ICONS.length)];
+  currentColor.value =
+    FUN_COLORS[Math.floor(Math.random() * FUN_COLORS.length)];
+  userAnswer.value = '';
+  feedback.value = null;
+
+  const textToSpeak = speechPromptForProblem({
+    num1,
+    num2,
+    operator,
+    result,
+    missingPart,
+  });
+
+  clearAdvanceTimer();
+  advanceTimerId = window.setTimeout(() => {
+    advanceTimerId = null;
+    speak(textToSpeak);
+  }, 600);
+}
+
+function repeatQuestion() {
+  if (!problem.value) {
+    return;
+  }
+  speak(speechPromptForProblem(problem.value));
+}
+
+function startLevel(selectedLevelKey) {
+  clearAdvanceTimer();
+  level.value = selectedLevelKey;
+  gameState.value = 'PLAYING';
+  sessionScore.value = 0;
+  questionCount.value = 0;
+  sessionProblemFingerprints.clear();
+  resetRoundLog();
+  const levelNum = parseInt(selectedLevelKey, 10);
+  if (levelNum >= 7) {
+    showHints.value = false;
+  } else {
+    showHints.value = levelNum < 5;
+  }
+  generateProblem(selectedLevelKey);
+}
+
+function startGameSelect() {
+  clearAdvanceTimer();
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  gameState.value = 'LEVEL_SELECT';
+}
+
+/** Từ màn Finished: làm vòng mới cùng level (danh sách câu random mới). */
+function continueSameLevelNewRound() {
+  if (isSavingServerHistory.value) {
+    return;
+  }
+  if (showLevelHistoryModal.value) {
+    closeLevelHistoryModal();
+  }
+  startLevel(level.value);
+}
+
+/** Về màn danh sách level (Pick Your Level). */
+function goToLevelMainScreen() {
+  if (isSavingServerHistory.value) {
+    return;
+  }
+  if (showLevelHistoryModal.value) {
+    closeLevelHistoryModal();
+  }
+  startGameSelect();
+}
+
+function pickOption(opt) {
+  userAnswer.value = String(opt);
+  const n = parseInt(String(opt), 10);
+  speak(Number.isFinite(n) ? numToEnglishWord(n) : String(opt));
+}
+
+function checkAnswer() {
+  if (!problem.value || feedback.value) {
+    return;
+  }
+  const numericAnswer = parseInt(userAnswer.value, 10);
+  if (Number.isNaN(numericAnswer)) {
+    return;
+  }
+
+  clearAdvanceTimer();
+
+  /** Câu cuối / đủ X câu: trả lời đúng thì chờ đọc xong "Great job!" rồi mới sang màn Finished (không dùng timeout ngắn). */
+  const isLastQuestionOfRound =
+    questionCount.value + 1 >= QUESTIONS_PER_SESSION;
+
+  if (numericAnswer === problem.value.targetValue) {
+    feedback.value = 'CORRECT';
+    sessionScore.value += 1;
+    confetti({
+      particleCount: 100,
+      spread: 70,
+      origin: { y: 0.6 },
+      colors: ['#FF69B4', '#87CEEB', '#98FB98'],
+    });
+    if (isLastQuestionOfRound) {
+      speak('Great job!', {
+        onEnd: () => {
+          nextQuestion();
+        },
+      });
+    } else {
+      speak('Great job!');
+      advanceTimerId = window.setTimeout(() => {
+        advanceTimerId = null;
+        nextQuestion();
+      }, 2500);
+    }
+  } else {
+    feedback.value = 'WRONG';
+    advanceTimerId = window.setTimeout(() => {
+      advanceTimerId = null;
+      nextQuestion();
+    }, 2500);
+  }
+
+  if (problem.value && feedback.value) {
+    recordQuestionAttempt(problem.value, userAnswer.value, feedback.value);
+  }
+}
+
+function nextQuestion() {
+  if (gameState.value !== 'PLAYING') {
+    return;
+  }
+
+  /** Đủ X câu → Victory + lưu server */
+  const isRoundComplete = questionCount.value + 1 >= QUESTIONS_PER_SESSION;
+  if (isRoundComplete) {
+    finalizeRoundVictoryScreenAndPersist();
+    return;
+  }
+
+  questionCount.value += 1;
+  feedback.value = null;
+  generateProblem(level.value);
+}
+
+/** Victory + POST game history (server DB only). */
+function finalizeRoundVictoryScreenAndPersist() {
+  gameState.value = 'SUMMARY';
+  feedback.value = null;
+  void persistServerRoundOnVictory();
+}
+
+async function persistServerRoundOnVictory() {
+  const needServerSave = Boolean(gameSlug.value?.trim());
+  if (needServerSave) {
+    isSavingServerHistory.value = true;
+  }
+  try {
+    await persistCompletedRoundIfReady({
+      slug: gameSlug.value,
+      level: level.value,
+      questionsPerSession: QUESTIONS_PER_SESSION,
+      sessionScore: sessionScore.value,
+    });
+  } finally {
+    isSavingServerHistory.value = false;
+  }
+  if (showLevelHistoryModal.value && gameSlug.value?.trim()) {
+    void fetchLevelHistoriesFromServer();
+  }
+  speak(`You  have  completed`);
+}
+
+const feedbackEmoji = computed(() =>
+  feedback.value === 'CORRECT' ? '😍' : '☹️'
+);
+
+/** Cat mascot image height on level picker: smallest at L1 → largest at L9. */
+function levelPickCatImageClasses(levelKey) {
+  const i = parseInt(levelKey, 10) - 1;
+  const tiers = [
+    'h-[2.3rem] sm:h-[2.65rem]',
+    'h-[2.55rem] sm:h-[2.9rem]',
+    'h-[2.8rem] sm:h-[3.2rem]',
+    'h-[3.1rem] sm:h-[3.5rem]',
+    'h-[3.4rem] sm:h-[3.85rem]',
+    'h-[3.75rem] sm:h-[4.2rem]',
+    'h-[4.1rem] sm:h-[4.6rem]',
+    'h-[4.5rem] sm:h-[5rem]',
+    'h-[4.9rem] sm:h-[5.45rem]',
+  ];
+  return tiers[i >= 0 && i < 9 ? i : 0] ?? tiers[0];
+}
+
+function numBoxClasses(filled) {
+  return [
+    'flex items-center justify-center rounded-[40px] border-8 border-dashed border-blue-400 shadow-inner font-black',
+    'h-28 w-28 text-5xl md:h-40 md:w-40 md:text-8xl sm:h-32 sm:w-32 sm:text-7xl',
+    filled ? 'bg-white/60 text-blue-600' : 'bg-white/20 text-blue-300',
+  ].join(' ');
+}
+
+function optionBtnClass(opt) {
+  const s = String(opt);
+  const sel = userAnswer.value === s;
+  return [
+    'flex h-12 w-full min-w-0 max-w-full items-center justify-center rounded-2xl border-[5px] bg-white px-0.5 text-lg font-black leading-none text-blue-800 shadow-lg transition-all hover:scale-[1.04] active:scale-95 sm:h-14 sm:rounded-[1.65rem] sm:text-2xl md:h-[3.75rem] md:rounded-[2rem] md:text-3xl md:border-[6px]',
+    sel
+      ? 'z-[1] scale-105 -translate-y-1 border-yellow-400 bg-yellow-50 shadow-[0_8px_0_rgb(234,179,8)] sm:scale-105'
+      : 'border-blue-50 shadow-[0_6px_0_rgba(0,0,0,0.05)]',
+  ].join(' ');
+}
+</script>
+
+<style scoped>
+.tm-bob {
+  animation: tm-bob 2.8s ease-in-out infinite;
+}
+@keyframes tm-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes tm-counter-pop {
+  from {
+    transform: scale(0.5) rotate(-12deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+.tm-counter-pop {
+  animation: tm-counter-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.tm-fade-enter-active,
+.tm-fade-leave-active {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+.tm-fade-enter-from,
+.tm-fade-leave-to {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+.tm-pop-enter-active,
+.tm-pop-leave-active {
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tm-pop-enter-from,
+.tm-pop-leave-to {
+  opacity: 0;
+  transform: scale(0.6);
+}
+</style>

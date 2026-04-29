@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\ProfileVoiceActingController;
 use App\Http\Controllers\Community\CommunityQuestionController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\GameHistoryController;
 use App\Http\Controllers\HomePageController;
 use App\Http\Controllers\MediaRedirectController;
 use App\Http\Controllers\NarrationController;
@@ -98,8 +99,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/bank-questions/{question}', [CommunityQuestionController::class, 'update'])->name('bank-questions.update');
     Route::get('/test-question/{question}', [CommunityQuestionController::class, 'test'])->name('bank-questions.test');
 
+    Route::get('/games/{game:slug}/histories', [GameHistoryController::class, 'index'])
+        ->name('games.histories.index');
+
+    Route::post('/games/{game:slug}/histories', [GameHistoryController::class, 'store'])
+        ->name('games.histories.store');
+
     // Bug report routes
     Route::post('/bug-reports', [App\Http\Controllers\BugReportController::class, 'store'])->name('bug-reports.store');
 });
-
-
