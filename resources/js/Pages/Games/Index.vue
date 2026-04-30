@@ -57,6 +57,8 @@
         :price-label="confirmPriceLabel"
         :can-buy="confirmCanBuy"
         :block-message="confirmBlockMessage"
+        :block-link-href="confirmBlockLinkHref"
+        :block-link-label="confirmBlockLinkLabel"
         @close="closeConfirmPayment"
         @buy="onConfirmBuy"
       />
@@ -113,6 +115,8 @@ const selectedGame = ref(null);
 
 const showConfirmPayment = ref(false);
 const confirmBlockMessage = ref('');
+const confirmBlockLinkHref = ref('');
+const confirmBlockLinkLabel = ref('Đăng nhập');
 
 const showPaymentModal = ref(false);
 const paymentLoading = ref(false);
@@ -195,6 +199,8 @@ function closePaymentModal() {
 function closeConfirmPayment() {
   showConfirmPayment.value = false;
   confirmBlockMessage.value = '';
+  confirmBlockLinkHref.value = '';
+  confirmBlockLinkLabel.value = 'Đăng nhập';
 }
 
 async function pollPaymentUntilPaid() {
@@ -272,6 +278,7 @@ async function onConfirmBuy() {
 const openGame = async game => {
   selectedGame.value = game || null;
   confirmBlockMessage.value = '';
+  confirmBlockLinkHref.value = '';
   paymentError.value = '';
 
   const slug = String(game?.slug || '').trim();
@@ -291,6 +298,8 @@ const openGame = async game => {
   } catch (err) {
     if (err?.response?.status === 401) {
       confirmBlockMessage.value = 'Vui lòng đăng nhập để mua và chơi game này.';
+      confirmBlockLinkHref.value = route('login');
+      confirmBlockLinkLabel.value = 'Đăng nhập';
     }
   }
 

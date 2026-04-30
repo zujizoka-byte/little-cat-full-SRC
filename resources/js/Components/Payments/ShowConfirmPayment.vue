@@ -40,7 +40,16 @@
             class="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800"
             lang="vi"
           >
-            {{ blockMessage }}
+            <div class="flex flex-col gap-2">
+              <div>{{ blockMessage }}</div>
+              <a
+                v-if="blockLinkHref"
+                :href="blockLinkHref"
+                class="inline-flex w-fit items-center justify-center rounded-lg bg-rose-600 px-3 py-2 text-xs font-black text-white shadow-sm transition hover:bg-rose-700"
+              >
+                {{ blockLinkLabel }}
+              </a>
+            </div>
           </div>
 
           <div
@@ -114,6 +123,8 @@ defineProps({
   priceLabel: { type: String, default: '' },
   canBuy: { type: Boolean, default: true },
   blockMessage: { type: String, default: '' },
+  blockLinkHref: { type: String, default: '' },
+  blockLinkLabel: { type: String, default: 'Đăng nhập' },
 });
 
 const emit = defineEmits(['close', 'buy']);
