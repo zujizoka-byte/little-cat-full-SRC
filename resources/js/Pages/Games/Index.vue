@@ -50,6 +50,30 @@
         </div>
       </div>
 
+      <ShowConfirmPayment
+        :open="showConfirmPayment"
+        :product-name="confirmProductName"
+        :product-detail="confirmProductDetail"
+        :price-label="confirmPriceLabel"
+        :can-buy="confirmCanBuy"
+        :block-message="confirmBlockMessage"
+        @close="closeConfirmPayment"
+        @buy="onConfirmBuy"
+      />
+
+      <QrPaymentModal
+        :open="showPaymentModal"
+        :loading="paymentLoading"
+        :error="paymentError"
+        :qr-image-url="paymentQrImageUrl"
+        :sepay-checkout="paymentSepayCheckout"
+        :amount-label="paymentAmountVndLabel"
+        :transfer-content="paymentTransferContent"
+        :expires-at-label="paymentExpiresAtLabel"
+        title="Thanh toán để mở game"
+        @close="closePaymentModal"
+      />
+
       <div v-if="games.length === 0" class="py-12 text-center sm:py-20">
         <div
           class="mx-auto max-w-md rounded-2xl border border-gray-100 bg-white px-4 py-10 sm:p-12"
@@ -72,8 +96,11 @@
 <script setup>
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
+import { computed, ref } from 'vue';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import SeoHead from '@/Components/SeoHead.vue';
+import QrPaymentModal from '@/Components/Payments/QrPaymentModal.vue';
+import ShowConfirmPayment from '@/Components/Payments/ShowConfirmPayment.vue';
 
 const props = defineProps({
   games: {
@@ -82,8 +109,192 @@ const props = defineProps({
   },
 });
 
-const openGame = game => {
-  router.visit(route('games.show', game.slug));
+const selectedGame = ref(null);
+
+const showConfirmPayment = ref(false);
+const confirmBlockMessage = ref('');
+
+const showPaymentModal = ref(false);
+const paymentLoading = ref(false);
+const paymentError = ref('');
+const paymentSepayCheckout = ref(null);
+const paymentQrImageUrl = ref('');
+const paymentTransferContent = ref('');
+const paymentAmountVnd = ref(0);
+const paymentOrderId = ref('');
+const paymentExpiresAtIso = ref('');
+
+let paymentPollTimerId = null;
+let paymentPollIntervalMs = 5000;
+
+const formatVnd = amount => {
+  const n = typeof amount === 'number' ? amount : Number(amount);
+  const safe = Number.isFinite(n) ? Math.round(n) : 0;
+  return safe.toLocaleString('vi-VN');
+};
+
+const confirmProductName = computed(() => {
+  const n =
+    selectedGame.value && typeof selectedGame.value.name === 'string'
+      ? selectedGame.value.name.trim()
+      : '';
+  return n || 'Game';
+});
+
+const confirmProductDetail = computed(() => {
+  const slug =
+    selectedGame.value && typeof selectedGame.value.slug === 'string'
+      ? selectedGame.value.slug.trim()
+      : '';
+  return slug ? `Mã: ${slug}` : '';
+});
+
+const confirmPriceLabel = computed(() => {
+  const raw = selectedGame.value?.price ?? 0;
+  const n = Number(raw);
+  if (Number.isFinite(n) && n > 0) return `${formatVnd(n)} VND`;
+  return 'Xác định khi thanh toán';
+});
+
+const confirmCanBuy = computed(
+  () => !String(confirmBlockMessage.value || '').trim()
+);
+
+const paymentAmountVndLabel = computed(() => {
+  if (!paymentAmountVnd.value) return '';
+  return `${formatVnd(paymentAmountVnd.value)} VND`;
+});
+
+const paymentExpiresAtLabel = computed(() => {
+  const iso = String(paymentExpiresAtIso.value || '').trim();
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  try {
+    return d.toLocaleString('vi-VN');
+  } catch {
+    return iso;
+  }
+});
+
+function stopPaymentPolling() {
+  if (paymentPollTimerId !== null && typeof window !== 'undefined') {
+    window.clearInterval(paymentPollTimerId);
+  }
+  paymentPollTimerId = null;
+}
+
+function closePaymentModal() {
+  showPaymentModal.value = false;
+  paymentLoading.value = false;
+  paymentError.value = '';
+  paymentSepayCheckout.value = null;
+  stopPaymentPolling();
+}
+
+function closeConfirmPayment() {
+  showConfirmPayment.value = false;
+  confirmBlockMessage.value = '';
+}
+
+async function pollPaymentUntilPaid() {
+  if (typeof window === 'undefined' || !window.axios?.get) return;
+  const orderId = String(paymentOrderId.value || '').trim();
+  if (!orderId) return;
+  try {
+    const { data } = await window.axios.get(
+      `/api/orders/${encodeURIComponent(orderId)}/status`
+    );
+    if (data?.status === 'PAID') {
+      closePaymentModal();
+      const slug = selectedGame.value?.slug;
+      if (slug) router.visit(route('games.show', slug));
+      return;
+    }
+    if (data?.status === 'EXPIRED') {
+      paymentError.value = 'Đơn thanh toán đã hết hạn. Vui lòng thử lại.';
+      stopPaymentPolling();
+    }
+  } catch (err) {
+    // keep polling
+  }
+}
+
+async function requestGamePayment() {
+  const slug = String(selectedGame.value?.slug || '').trim();
+  if (!slug || typeof window === 'undefined' || !window.axios?.post) return;
+
+  paymentLoading.value = true;
+  paymentError.value = '';
+  stopPaymentPolling();
+
+  try {
+    const { data } = await window.axios.post('/api/orders/checkout', null, {
+      params: {
+        type: 'game',
+        slug,
+        return_to: window.location?.href || '/games',
+      },
+    });
+    paymentOrderId.value = String(data?.order?.id || '');
+    paymentSepayCheckout.value = data?.sepay_checkout || null;
+    paymentQrImageUrl.value = String(data?.qr?.qr_image_url || '');
+    paymentTransferContent.value = String(data?.qr?.transfer_content || '');
+    paymentAmountVnd.value = Number(data?.order?.amount || 0);
+    paymentExpiresAtIso.value = String(data?.order?.expires_at || '');
+    paymentPollIntervalMs = Number(data?.poll_interval_ms || 5000) || 5000;
+
+    paymentLoading.value = false;
+
+    // SePay static QR flow: poll until PAID. Payment Gateway redirects away — no poll.
+    if (!data?.sepay_checkout?.action_url) {
+      paymentPollTimerId = window.setInterval(
+        () => void pollPaymentUntilPaid(),
+        Math.max(1500, paymentPollIntervalMs)
+      );
+      void pollPaymentUntilPaid();
+    }
+  } catch (err) {
+    paymentLoading.value = false;
+    paymentError.value =
+      err?.response?.data?.message ||
+      'Không tạo được mã thanh toán. Vui lòng thử lại.';
+  }
+}
+
+async function onConfirmBuy() {
+  showConfirmPayment.value = false;
+  confirmBlockMessage.value = '';
+  showPaymentModal.value = true;
+  await requestGamePayment();
+}
+
+const openGame = async game => {
+  selectedGame.value = game || null;
+  confirmBlockMessage.value = '';
+  paymentError.value = '';
+
+  const slug = String(game?.slug || '').trim();
+  if (!slug) return;
+
+  // First try access check (requires auth)
+  try {
+    if (typeof window !== 'undefined' && window.axios?.get) {
+      const { data } = await window.axios.get(
+        `/api/games/${encodeURIComponent(slug)}/access`
+      );
+      if (data?.hasAccess) {
+        router.visit(route('games.show', slug));
+        return;
+      }
+    }
+  } catch (err) {
+    if (err?.response?.status === 401) {
+      confirmBlockMessage.value = 'Vui lòng đăng nhập để mua và chơi game này.';
+    }
+  }
+
+  showConfirmPayment.value = true;
 };
 </script>
 

@@ -88,8 +88,8 @@
             Quizs
           </Link>
           <Link
-            :href="route('games.index')"
-            title="Games"
+            :href="route('maths.index')"
+            title="Maths"
             class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
           >
             <svg
@@ -105,7 +105,7 @@
                 d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 00-1 1v1a2 2 0 11-4 0v-1a1 1 0 00-1-1H7a1 1 0 01-1-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"
               />
             </svg>
-            Games
+            Maths
           </Link>
         </nav>
 

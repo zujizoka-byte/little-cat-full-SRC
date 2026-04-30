@@ -24,12 +24,13 @@ class OrderController extends Controller
     public function checkout(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'type' => ['required', 'string', 'in:game'],
+            'type' => ['required', 'string', 'in:math,course,book'],
             'slug' => ['required_if:type,game', 'string'],
+            'return_to' => ['nullable', 'string', 'max:2048'],
         ]);
 
         return match ($data['type']) {
-            'game' => $this->createForGameSlug($request, (string) $data['slug']),
+            'math' => $this->createForGameSlug($request, (string) $data['slug']),
             default => response()->json(['message' => 'Unsupported order type'], 422),
         };
     }
@@ -42,7 +43,7 @@ class OrderController extends Controller
             amount: $this->resolveGameAmountVnd($game),
             description: 'Pay to unlock game: '.$game->slug,
             meta: ['game_slug' => $game->slug],
-            nextUrl: route('games.show', ['game' => $game->slug]),
+            nextUrl: route('maths.show', ['game' => $game->slug]),
         );
     }
 
@@ -126,12 +127,14 @@ class OrderController extends Controller
         ];
 
         try {
+            $returnTo = $this->sanitizeReturnToUrl((string) $request->input('return_to', ''));
             $checkout = $this->sepayService->buildPaymentGatewayCheckout(
                 invoiceNumber: $order->invoice_number,
                 amountVnd: (int) round((float) $order->amount),
                 description: (string) ($order->description ?? 'Payment'),
                 customerId: (string) $user->id,
                 nextReturnUrl: $nextUrl,
+                returnToUrl: $returnTo,
             );
 
             if ($checkout !== null) {
@@ -172,6 +175,38 @@ class OrderController extends Controller
         $payload['sepay_checkout'] = null;
 
         return response()->json($payload, 201);
+    }
+
+    /**
+     * Only allow returning to current app (absolute URL).
+     * Frontend can pass window.location.href; we normalize and validate it.
+     */
+    private function sanitizeReturnToUrl(string $raw): ?string
+    {
+        $raw = trim($raw);
+        if ($raw === '') {
+            return null;
+        }
+
+        $appUrl = rtrim((string) config('app.url'), '/');
+        if ($appUrl === '') {
+            return null;
+        }
+
+        // Accept relative paths like "/maths" or "/maths#pricing"
+        if (str_starts_with($raw, '/')) {
+            return $appUrl.$raw;
+        }
+
+        // Accept only absolute URLs within the same app.
+        if (! filter_var($raw, FILTER_VALIDATE_URL)) {
+            return null;
+        }
+        if (! str_starts_with($raw, $appUrl)) {
+            return null;
+        }
+
+        return $raw;
     }
 
     private function resolveGameAmountVnd(Game $game): float

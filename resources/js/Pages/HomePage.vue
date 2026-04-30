@@ -203,7 +203,7 @@
                   </div>
                 </Link>
                 <Link
-                  href="/games/toan-tach-gop"
+                  href="/maths"
                   class="rounded-2xl bg-white/10 border border-white/15 px-4 py-4 hover:bg-white/15 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
                 >
                   <div class="flex items-center gap-4">
@@ -229,7 +229,7 @@
                         />
                       </svg>
                     </div>
-                    <p class="text-base text-white/95 leading-tight">Game</p>
+                    <p class="text-base text-white/95 leading-tight">Maths</p>
                   </div>
                 </Link>
               </div>
@@ -252,13 +252,11 @@
 
       <!-- Banner: phương pháp học toàn diện -->
       <section class="bg-white">
-        <div class="mx-auto">
-          <img
-            src="/storage/homepage/banner.png"
-            alt="Phương pháp học toàn diện — phát triển 4 kỹ năng cốt lõi"
-            class="h-auto w-full"
-            loading="eager"
-            decoding="async"
+        <div class="mx-auto w-full overflow-hidden">
+          <HeroInner
+            :registerLabel="`Xem ngay`"
+            :register-href="route('maths.index')"
+            :qtypesHref="`/maths#qtypes`"
           />
         </div>
       </section>
@@ -288,7 +286,7 @@
             <div class="flex min-h-0 flex-col lg:col-span-7">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <Link
-                  href="/games"
+                  href="/maths"
                   class="rounded-3xl bg-white border border-gray-200 p-6 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-sky-300"
                 >
                   <div
@@ -320,7 +318,7 @@
                 </Link>
 
                 <Link
-                  href="/games"
+                  href="/maths"
                   class="rounded-3xl bg-white border border-gray-200 p-6 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-emerald-300"
                 >
                   <div
@@ -361,7 +359,7 @@
                 </Link>
 
                 <Link
-                  href="/games"
+                  href="/maths"
                   class="rounded-3xl bg-white border border-gray-200 p-6 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-violet-300"
                 >
                   <div
@@ -397,7 +395,7 @@
                 </Link>
 
                 <Link
-                  href="/games"
+                  href="/maths"
                   class="rounded-3xl bg-white border border-gray-200 p-6 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-amber-300"
                 >
                   <div
@@ -448,6 +446,7 @@
 
 <script setup>
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
+import HeroInner from '@/Components/Maths/HeroInner.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';

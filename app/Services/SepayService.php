@@ -28,6 +28,7 @@ class SepayService
         string $description,
         string $customerId,
         string $nextReturnUrl,
+        ?string $returnToUrl = null,
     ): ?array {
         $usePg = (bool) config('sepay.use_payment_gateway', false);
         $merchantId = (string) config('sepay.merchant_id', '');
@@ -43,9 +44,14 @@ class SepayService
 
         $client = new SePayClient($merchantId, $secretKey, $env);
 
-        $successUrl = route('payments.success').'?'.http_build_query(['next' => $nextReturnUrl]);
-        $errorUrl = route('payments.error').'?'.http_build_query(['next' => $nextReturnUrl]);
-        $cancelUrl = route('payments.cancel').'?'.http_build_query(['next' => $nextReturnUrl]);
+        $q = ['next' => $nextReturnUrl];
+        if (is_string($returnToUrl) && $returnToUrl !== '') {
+            $q['return_to'] = $returnToUrl;
+        }
+
+        $successUrl = route('payments.success').'?'.http_build_query($q);
+        $errorUrl = route('payments.error').'?'.http_build_query($q);
+        $cancelUrl = route('payments.cancel').'?'.http_build_query($q);
 
         $paymentMethod = (string) config('sepay.checkout_payment_method', 'BANK_TRANSFER');
 

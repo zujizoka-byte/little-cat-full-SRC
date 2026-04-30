@@ -107,7 +107,7 @@ defineProps({
   title: { type: String, default: 'Xác nhận thanh toán' },
   subtitle: {
     type: String,
-    default: 'Bạn sắp mua quyền truy cập nội dung trả phí.',
+    default: 'Hãy kiểm tra thông tin lại một lần nữa trước khi thanh toán!',
   },
   productName: { type: String, default: '' },
   productDetail: { type: String, default: '' },

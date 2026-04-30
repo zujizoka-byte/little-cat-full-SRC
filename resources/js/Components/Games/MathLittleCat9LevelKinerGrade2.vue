@@ -183,7 +183,7 @@
           <button
             type="button"
             class="inline-flex touch-manipulation items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold uppercase tracking-wide text-slate-700 shadow-sm outline-none transition-colors hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 sm:px-6 sm:text-base"
-            @click="gameState = 'LOBBY'"
+            @click="goBackToLobby"
           >
             <span aria-hidden="true">←</span>
             GO BACK
@@ -223,7 +223,7 @@
                   ? 'bg-yellow-400 text-white shadow-md'
                   : 'bg-white/40 text-blue-700',
               ]"
-              @click="showHints = !showHints"
+              @click="toggleHints"
             >
               {{ showHints ? 'HINTS ON' : 'HINTS OFF' }}
             </button>
@@ -609,43 +609,42 @@
                     </article>
                   </div>
                 </template>
-                <p
+                <div
                   v-else
-                  class="rounded-2xl border border-dashed border-slate-200 bg-white/60 px-4 py-8 text-center text-sm font-semibold text-slate-600"
-                  lang="en"
+                  class="rounded-2xl border border-dashed border-slate-200 bg-white/60 px-4 py-8 text-center"
+                  lang="vi"
                 >
-                  No rounds saved for this level on the server yet. Finish one
-                  full round on this level (while logged in) to save here.
-                </p>
+                  <div
+                    class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500"
+                    aria-hidden="true"
+                  >
+                    <svg
+                      class="h-6 w-6"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M9 5h6m-6 4h6m-7 4h8m-9 8h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+                      />
+                    </svg>
+                  </div>
+                  <p class="mt-3 text-sm font-black text-slate-700">
+                    Chưa có dữ liệu lịch sử
+                  </p>
+                  <p class="mt-1 text-xs font-semibold text-slate-600">
+                    Làm xong 1 lượt ở level này (khi đã đăng nhập) để lưu lại.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </Transition>
     </Teleport>
-
-    <ShowConfirmPayment
-      :open="showConfirmPayment"
-      :product-name="confirmProductName"
-      :product-detail="confirmProductDetail"
-      :price-label="confirmPriceLabel"
-      :can-buy="confirmCanBuy"
-      :block-message="confirmBlockMessage"
-      @close="closeConfirmPayment"
-      @buy="onConfirmBuy"
-    />
-
-    <QrPaymentModal
-      :open="showPaymentModal"
-      :loading="paymentLoading"
-      :error="paymentError"
-      :qr-image-url="paymentQrImageUrl"
-      :sepay-checkout="paymentSepayCheckout"
-      :amount-label="paymentAmountVndLabel"
-      :transfer-content="paymentTransferContent"
-      :expires-at-label="paymentExpiresAtLabel"
-      @close="closePaymentModal"
-    />
   </div>
 </template>
 
@@ -671,8 +670,7 @@ import {
 } from '@heroicons/vue/24/solid';
 
 import { useMathLittleCatServerHistory } from '@/Components/Games/useMathLittleCatServerHistory';
-import QrPaymentModal from '@/Components/Payments/QrPaymentModal.vue';
-import ShowConfirmPayment from '@/Components/Payments/ShowConfirmPayment.vue';
+import mouseSoundUrl from '@/assets/audio/mouse-sound.mp3';
 
 const props = defineProps({
   game: {
@@ -689,40 +687,6 @@ const gameSlug = computed(() =>
   props.game && typeof props.game.slug === 'string'
     ? props.game.slug.trim()
     : ''
-);
-
-const showConfirmPayment = ref(false);
-const confirmBlockMessage = ref('');
-
-const confirmProductName = computed(() => {
-  const n =
-    props.game && typeof props.game.name === 'string'
-      ? props.game.name.trim()
-      : '';
-  return n || 'Game';
-});
-
-const confirmProductDetail = computed(() => {
-  const slug = gameSlug.value;
-  if (!slug) return '';
-  return `Mã: ${slug}`;
-});
-
-const confirmPriceLabel = computed(() => {
-  const raw = props.game?.price;
-  const n = Number(raw ?? 0);
-  if (Number.isFinite(n) && n > 0) {
-    try {
-      return new Intl.NumberFormat('vi-VN').format(Math.round(n)) + ' VND';
-    } catch {
-      return String(Math.round(n)) + ' VND';
-    }
-  }
-  return 'Xác định khi thanh toán';
-});
-
-const confirmCanBuy = computed(
-  () => !String(confirmBlockMessage.value || '').trim()
 );
 
 const { resetRoundLog, recordQuestionAttempt, persistCompletedRoundIfReady } =
@@ -1046,187 +1010,36 @@ const levelHistoryList = ref([]);
 const levelHistoryLoading = ref(false);
 const levelHistoryLoadError = ref('');
 
-// --- Payments (SePay QR) ---
-const showPaymentModal = ref(false);
-const paymentLoading = ref(false);
-const paymentError = ref('');
-const paymentOrderId = ref('');
-const paymentQrImageUrl = ref('');
-/** When set, modal POSTs to SePay Payment Gateway (official checkout). */
-const paymentSepayCheckout = ref(null);
-const paymentTransferContent = ref('');
-const paymentAmountVnd = ref(0);
-const paymentExpiresAtIso = ref('');
-let paymentPollTimerId = null;
-let paymentPollIntervalMs = 5000;
-
-const paymentAmountVndLabel = computed(() => {
-  const n = Number(paymentAmountVnd.value || 0);
-  if (!Number.isFinite(n) || n <= 0) return '';
+const mouseClickAudio = ref(null);
+function playMouseClick() {
   try {
-    return new Intl.NumberFormat('vi-VN').format(n) + ' VND';
+    if (typeof window === 'undefined') return;
+    if (!mouseClickAudio.value) {
+      mouseClickAudio.value = new Audio(mouseSoundUrl);
+      mouseClickAudio.value.preload = 'auto';
+      mouseClickAudio.value.volume = 0.9;
+    }
+    mouseClickAudio.value.currentTime = 0;
+    void mouseClickAudio.value.play();
   } catch {
-    return String(n) + ' VND';
-  }
-});
-
-const paymentExpiresAtLabel = computed(() => {
-  const raw = String(paymentExpiresAtIso.value || '').trim();
-  if (!raw) return '';
-  try {
-    const d = new Date(raw);
-    if (!Number.isFinite(d.getTime())) return '';
-    return d.toLocaleString('vi-VN');
-  } catch {
-    return '';
-  }
-});
-
-function stopPaymentPolling() {
-  if (paymentPollTimerId !== null && typeof window !== 'undefined') {
-    window.clearInterval(paymentPollTimerId);
-  }
-  paymentPollTimerId = null;
-}
-
-function closePaymentModal() {
-  showPaymentModal.value = false;
-  paymentLoading.value = false;
-  paymentError.value = '';
-  paymentSepayCheckout.value = null;
-  stopPaymentPolling();
-}
-
-function closeConfirmPayment() {
-  showConfirmPayment.value = false;
-  confirmBlockMessage.value = '';
-}
-
-async function onConfirmBuy() {
-  showConfirmPayment.value = false;
-  confirmBlockMessage.value = '';
-  showPaymentModal.value = true;
-  await requestGamePayment();
-}
-
-async function pollPaymentUntilPaid() {
-  if (typeof window === 'undefined' || !window.axios?.get) return;
-  const orderId = String(paymentOrderId.value || '').trim();
-  if (!orderId) return;
-  try {
-    const { data } = await window.axios.get(
-      `/api/orders/${encodeURIComponent(orderId)}/status`
-    );
-    if (data?.status === 'PAID') {
-      closePaymentModal();
-      startGameSelect();
-      return;
-    }
-    if (data?.status === 'EXPIRED') {
-      paymentError.value =
-        'Đơn thanh toán đã hết hạn. Vui lòng bấm START để tạo QR mới.';
-      stopPaymentPolling();
-    }
-  } catch (err) {
-    // Keep polling; transient errors can happen.
-    if (typeof import.meta !== 'undefined' && import.meta.env?.DEV) {
-      console.error('[MathLittleCat payment] poll failed:', err);
-    }
+    // ignore autoplay / decode errors
   }
 }
 
-async function onStartClick() {
-  const slug = gameSlug.value?.trim();
-  if (!slug || typeof window === 'undefined' || !window.axios?.get) {
-    startGameSelect();
-    return;
-  }
-
-  paymentError.value = '';
-
-  const preloadedHasAccess =
-    props.gameAccess && typeof props.gameAccess.hasAccess === 'boolean'
-      ? props.gameAccess.hasAccess
-      : null;
-  const preloadedCanPurchase =
-    props.gameAccess && typeof props.gameAccess.canPurchase === 'boolean'
-      ? props.gameAccess.canPurchase
-      : null;
-
-  if (preloadedHasAccess === true) {
-    startGameSelect();
-    return;
-  }
-
-  if (preloadedCanPurchase === false) {
-    confirmBlockMessage.value =
-      String(props.gameAccess?.reason || '').trim() ||
-      'Bạn không có quyền mua game này.';
-    showConfirmPayment.value = true;
-    return;
-  }
-
-  // Fallback: if no preloaded flags are provided, check via API.
-  if (preloadedHasAccess === null) {
-    try {
-      const { data } = await window.axios.get(
-        `/api/games/${encodeURIComponent(slug)}/access`
-      );
-      if (data?.hasAccess) {
-        startGameSelect();
-        return;
-      }
-    } catch (err) {
-      if (typeof import.meta !== 'undefined' && import.meta.env?.DEV) {
-        console.error('[MathLittleCat payment] access check failed:', err);
-      }
-    }
-  }
-
-  confirmBlockMessage.value = '';
-  showConfirmPayment.value = true;
+function toggleHints() {
+  playMouseClick();
+  showHints.value = !showHints.value;
 }
 
-async function requestGamePayment() {
-  const slug = gameSlug.value?.trim();
-  if (!slug || typeof window === 'undefined' || !window.axios?.post) {
-    return;
-  }
+function goBackToLobby() {
+  playMouseClick();
+  gameState.value = 'LOBBY';
+}
 
-  paymentLoading.value = true;
-  paymentError.value = '';
-  stopPaymentPolling();
-
-  try {
-    const { data } = await window.axios.post('/api/orders/checkout', null, {
-      params: { type: 'game', slug },
-    });
-    paymentOrderId.value = String(data?.order?.id || '');
-    paymentSepayCheckout.value = data?.sepay_checkout || null;
-    paymentQrImageUrl.value = String(data?.qr?.qr_image_url || '');
-    paymentTransferContent.value = String(data?.qr?.transfer_content || '');
-    paymentAmountVnd.value = Number(data?.order?.amount || 0);
-    paymentExpiresAtIso.value = String(data?.order?.expires_at || '');
-    paymentPollIntervalMs = Number(data?.poll_interval_ms || 5000) || 5000;
-
-    paymentLoading.value = false;
-
-    // SePay static QR + bank webhook: poll until PAID. SePay Payment Gateway checkout redirects away — IPN updates order; no poll.
-    if (!data?.sepay_checkout?.action_url) {
-      paymentPollTimerId = window.setInterval(
-        () => {
-          void pollPaymentUntilPaid();
-        },
-        Math.max(1500, paymentPollIntervalMs)
-      );
-      void pollPaymentUntilPaid();
-    }
-  } catch (err) {
-    paymentLoading.value = false;
-    paymentError.value =
-      err?.response?.data?.message ||
-      'Không tạo được mã thanh toán. Vui lòng thử lại.';
-  }
+function onStartClick() {
+  // This page is only reachable after access is granted (route aborts 403 otherwise).
+  playMouseClick();
+  startGameSelect();
 }
 
 async function fetchLevelHistoriesFromServer() {
@@ -1282,6 +1095,7 @@ function formatAttemptTime(ts) {
 }
 
 function openLevelHistoryModal() {
+  playMouseClick();
   showLevelHistoryModal.value = true;
   void fetchLevelHistoriesFromServer();
 }
@@ -1343,7 +1157,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearAdvanceTimer();
-  stopPaymentPolling();
   if (typeof window !== 'undefined') {
     window.removeEventListener('keydown', onHistoryModalKeydown);
     window.removeEventListener(
@@ -1619,6 +1432,7 @@ function repeatQuestion() {
 }
 
 function startLevel(selectedLevelKey) {
+  playMouseClick();
   clearAdvanceTimer();
   level.value = selectedLevelKey;
   gameState.value = 'PLAYING';
@@ -1656,6 +1470,7 @@ function continueSameLevelNewRound() {
 
 /** Về màn danh sách level (Pick Your Level). */
 function goToLevelMainScreen() {
+  playMouseClick();
   if (isSavingServerHistory.value) {
     return;
   }

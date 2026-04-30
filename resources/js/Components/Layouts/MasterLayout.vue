@@ -81,11 +81,8 @@
       <slot />
     </div>
 
-    <!-- System Info Modal (Global) -->
-    <SystemInfoModal
-      :show="showSystemInfoModal"
-      @close="handleSystemInfoClose"
-    />
+    <!-- Math Info Modal (Global) -->
+    <MathProgramPromotion :disabled="isVoiceActingPage" />
 
     <!-- Zalo Join Group Modal (Global) -->
     <ZaloJoinGroupModal />
@@ -97,9 +94,9 @@ import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import Header from './Header.vue';
 import ImpersonationBanner from '@/Components/ImpersonationBanner.vue';
-import SystemInfoModal from '@/Components/SystemInfoModal.vue';
 import ZaloJoinGroupModal from '@/Components/Layouts/ZaloJoinGroupModal.vue';
 import { useMobileSidebarDrawer } from '@/composables/useMobileSidebarDrawer';
+import MathProgramPromotion from '@/Components/Maths/MathProgramPromotion.vue';
 
 const props = defineProps({
   /** Khi true: chỉ nội dung chính, không sidebar / drawer (vd. Stories Show). */
@@ -112,6 +109,15 @@ const props = defineProps({
 const page = usePage();
 const currentRoute = page.url;
 const currentLessonName = computed(() => page.props?.lesson?.name ?? null);
+const isVoiceActingPage = computed(() => {
+  const url = String(page.url || '');
+  const comp = String(page.component || '');
+  return (
+    comp === 'Stories/VoiceActing' ||
+    url.includes('/voice-acting') ||
+    url.startsWith('/profile/voice-actings')
+  );
+});
 
 const { isOpen, open, close } = useMobileSidebarDrawer();
 

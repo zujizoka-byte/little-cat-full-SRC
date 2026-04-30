@@ -17,10 +17,14 @@
 <body>
     @php
         $nextRaw = request()->query('next');
+        $returnToRaw = request()->query('return_to');
         $appUrl = rtrim((string) config('app.url'), '/');
         $nextOk = is_string($nextRaw)
             && str_starts_with($nextRaw, $appUrl)
             && filter_var($nextRaw, FILTER_VALIDATE_URL);
+        $returnToOk = is_string($returnToRaw)
+            && str_starts_with($returnToRaw, $appUrl)
+            && filter_var($returnToRaw, FILTER_VALIDATE_URL);
     @endphp
     <div class="card">
         <h1>Thanh toán thất bại</h1>
@@ -28,6 +32,9 @@
         <div class="actions">
             @if ($nextOk)
                 <a href="{{ $nextRaw }}">Quay lại game</a>
+            @endif
+            @if ($returnToOk)
+                <a href="{{ $returnToRaw }}">Quay lại trang thanh toán</a>
             @endif
             <a href="{{ url('/') }}">Về trang chủ</a>
         </div>
