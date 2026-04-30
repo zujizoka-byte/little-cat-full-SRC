@@ -3,11 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Game;
+use App\Services\CanUseLittleCatService;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class GameController extends Controller
 {
+    public function __construct(
+        private readonly CanUseLittleCatService $canUseLittleCatService,
+    ) {
+    }
+
     public function index(): Response
     {
         $games = Game::query()
@@ -37,6 +43,7 @@ class GameController extends Controller
 
         return Inertia::render('Games/Show', [
             'game' => $game,
+            'gameAccess' => $this->canUseLittleCatService->canUseGameService($game),
         ]);
     }
 }

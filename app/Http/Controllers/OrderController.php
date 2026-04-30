@@ -1,0 +1,201 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Game;
+use App\Models\Order;
+use App\Services\SepayService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+use SePay\Exceptions\ValidationException as SePayValidationException;
+
+class OrderController extends Controller
+{
+    public function __construct(
+        private readonly SepayService $sepayService,
+    ) {}
+
+    /**
+     * POST /api/orders/checkout?type=game&slug=...
+     * Query params (future types may add different keys).
+     */
+    public function checkout(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'type' => ['required', 'string', 'in:game'],
+            'slug' => ['required_if:type,game', 'string'],
+        ]);
+
+        return match ($data['type']) {
+            'game' => $this->createForGameSlug($request, (string) $data['slug']),
+            default => response()->json(['message' => 'Unsupported order type'], 422),
+        };
+    }
+
+    private function createForGame(Request $request, Game $game): JsonResponse
+    {
+        return $this->createForOrderable(
+            request: $request,
+            orderable: $game,
+            amount: $this->resolveGameAmountVnd($game),
+            description: 'Pay to unlock game: '.$game->slug,
+            meta: ['game_slug' => $game->slug],
+            nextUrl: route('games.show', ['game' => $game->slug]),
+        );
+    }
+
+    public function status(Request $request, Order $order): JsonResponse
+    {
+        abort_if((string) $order->user_id !== (string) $request->user()->id, 403);
+
+        // Auto-expire PENDING orders.
+        if ($order->status === 'PENDING' && $order->expires_at instanceof Carbon && $order->expires_at->isPast()) {
+            $order->status = 'EXPIRED';
+            $order->save();
+        }
+
+        return response()->json([
+            'id' => $order->getKey(),
+            'status' => $order->status,
+            'paid_at' => optional($order->paid_at)->toISOString(),
+            'expires_at' => optional($order->expires_at)->toISOString(),
+        ]);
+    }
+
+    private function createForGameSlug(Request $request, string $slug): JsonResponse
+    {
+        $game = Game::query()->where('slug', $slug)->firstOrFail();
+
+        return $this->createForGame($request, $game);
+    }
+
+    /**
+     * @param  array<string, mixed>  $meta
+     */
+    private function createForOrderable(
+        Request $request,
+        mixed $orderable,
+        float $amount,
+        string $description,
+        array $meta,
+        string $nextUrl,
+    ): JsonResponse {
+        $user = $request->user();
+
+        $expireMinutes = (int) config('sepay.payment_expire_minutes', 15);
+        $now = now();
+        $expiresAt = $now->copy()->addMinutes(max(1, $expireMinutes));
+
+        // Reuse an existing non-expired PENDING order if any.
+        $existing = Order::query()
+            ->where('user_id', $user->id)
+            ->where('orderable_type', $orderable->getMorphClass())
+            ->where('orderable_id', $orderable->getKey())
+            ->where('status', 'PENDING')
+            ->where(function ($q) use ($now) {
+                $q->whereNull('expires_at')->orWhere('expires_at', '>', $now);
+            })
+            ->latest('created_at')
+            ->first();
+
+        $order = $existing ?: Order::create([
+            'user_id' => $user->id,
+            'orderable_type' => $orderable->getMorphClass(),
+            'orderable_id' => $orderable->getKey(),
+            'invoice_number' => $this->newInvoiceNumber(),
+            'status' => 'PENDING',
+            'currency' => 'VND',
+            'amount' => $amount,
+            'description' => $description,
+            'meta' => $meta,
+            'expires_at' => $expiresAt,
+        ]);
+
+        $payload = [
+            'order' => [
+                'id' => $order->getKey(),
+                'invoice_number' => $order->invoice_number,
+                'status' => $order->status,
+                'currency' => $order->currency,
+                'amount' => $order->amount,
+                'expires_at' => optional($order->expires_at)->toISOString(),
+            ],
+            'poll_interval_ms' => (int) config('sepay.frontend_payment_poll_interval_ms', 5000),
+        ];
+
+        try {
+            $checkout = $this->sepayService->buildPaymentGatewayCheckout(
+                invoiceNumber: $order->invoice_number,
+                amountVnd: (int) round((float) $order->amount),
+                description: (string) ($order->description ?? 'Payment'),
+                customerId: (string) $user->id,
+                nextReturnUrl: $nextUrl,
+            );
+
+            if ($checkout !== null) {
+                $payload['sepay_checkout'] = [
+                    'action_url' => $checkout['action_url'],
+                    'fields' => $checkout['fields'],
+                ];
+                $payload['qr'] = null;
+
+                return response()->json($payload, 201);
+            }
+        } catch (SePayValidationException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        // SePay static QR (https://qr.sepay.vn/img) when Payment Gateway checkout is not used.
+        $bankCode = (string) config('sepay.qr_bank_code', '');
+        $accountNumber = (string) config('sepay.qr_account_number', '');
+        $accountName = (string) config('sepay.qr_account_name', '');
+
+        $qrImageUrl = null;
+        if ($bankCode !== '' && $accountNumber !== '') {
+            $qrImageUrl = $this->sepayService->buildQrUrl($order->invoice_number, (float) $order->amount);
+        }
+
+        $payload['qr'] = [
+            'provider' => 'sepay',
+            'bank_code' => $bankCode,
+            'bank_name' => (string) config('sepay.qr_bank_name', ''),
+            'account_number' => $accountNumber,
+            'account_name' => $accountName,
+            'transfer_content' => $order->invoice_number,
+            'qr_image_url' => $qrImageUrl,
+        ];
+
+        $payload['sepay_checkout'] = null;
+
+        return response()->json($payload, 201);
+    }
+
+    private function resolveGameAmountVnd(Game $game): float
+    {
+        $fixed = (int) config('sepay.fixed_payment_amount_vnd', 0);
+        if ($fixed > 0) {
+            return (float) $fixed;
+        }
+
+        $price = (float) ($game->price ?? 0);
+        if ($price > 0) {
+            return $price;
+        }
+
+        return (float) config('sepay.default_game_amount_vnd', 10000);
+    }
+
+    private function newInvoiceNumber(): string
+    {
+        if (config('sepay.test_invoice_use_timestamp')) {
+            return 'INV-'.time();
+        }
+
+        return 'INV-'.(string) Str::ulid();
+    }
+}
+

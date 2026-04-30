@@ -19,6 +19,11 @@ class Game extends Model
         'component_name',
         'seo_title',
         'seo_description',
+        'price',
+    ];
+
+    protected $casts = [
+        'price' => 'decimal:2',
     ];
 
     public function getRouteKeyName(): string

@@ -22,6 +22,8 @@ require __DIR__.'/auth.php';
 require __DIR__.'/admin.php';
 // Media routes
 require __DIR__.'/media.php';
+// Payment routes
+require __DIR__.'/payment.php';
 
 Route::get('/', [HomePageController::class, 'index'])->name('home.page');
 

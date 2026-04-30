@@ -9,6 +9,7 @@
       :is="resolvedGameComponent"
       v-if="resolvedGameComponent"
       :game="game"
+      :gameAccess="gameAccess"
     />
 
     <div
@@ -33,6 +34,10 @@ const props = defineProps({
   game: {
     type: Object,
     required: true,
+  },
+  gameAccess: {
+    type: Object,
+    default: null,
   },
 });
 

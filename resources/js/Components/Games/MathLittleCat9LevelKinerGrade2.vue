@@ -83,7 +83,7 @@
         <button
           type="button"
           class="flex items-center gap-4 rounded-[40px] bg-gradient-to-b from-yellow-300 to-yellow-500 px-16 py-6 text-2xl font-black text-white shadow-[0_12px_0_rgb(202,138,4)] ring-8 ring-white/50 transition-all hover:scale-110 active:translate-y-2 active:scale-95 active:shadow-none sm:text-3xl"
-          @click="startGameSelect"
+          @click="onStartClick"
         >
           START!
         </button>
@@ -623,6 +623,29 @@
         </div>
       </Transition>
     </Teleport>
+
+    <ShowConfirmPayment
+      :open="showConfirmPayment"
+      :product-name="confirmProductName"
+      :product-detail="confirmProductDetail"
+      :price-label="confirmPriceLabel"
+      :can-buy="confirmCanBuy"
+      :block-message="confirmBlockMessage"
+      @close="closeConfirmPayment"
+      @buy="onConfirmBuy"
+    />
+
+    <QrPaymentModal
+      :open="showPaymentModal"
+      :loading="paymentLoading"
+      :error="paymentError"
+      :qr-image-url="paymentQrImageUrl"
+      :sepay-checkout="paymentSepayCheckout"
+      :amount-label="paymentAmountVndLabel"
+      :transfer-content="paymentTransferContent"
+      :expires-at-label="paymentExpiresAtLabel"
+      @close="closePaymentModal"
+    />
   </div>
 </template>
 
@@ -648,9 +671,15 @@ import {
 } from '@heroicons/vue/24/solid';
 
 import { useMathLittleCatServerHistory } from '@/Components/Games/useMathLittleCatServerHistory';
+import QrPaymentModal from '@/Components/Payments/QrPaymentModal.vue';
+import ShowConfirmPayment from '@/Components/Payments/ShowConfirmPayment.vue';
 
 const props = defineProps({
   game: {
+    type: Object,
+    default: null,
+  },
+  gameAccess: {
     type: Object,
     default: null,
   },
@@ -660,6 +689,40 @@ const gameSlug = computed(() =>
   props.game && typeof props.game.slug === 'string'
     ? props.game.slug.trim()
     : ''
+);
+
+const showConfirmPayment = ref(false);
+const confirmBlockMessage = ref('');
+
+const confirmProductName = computed(() => {
+  const n =
+    props.game && typeof props.game.name === 'string'
+      ? props.game.name.trim()
+      : '';
+  return n || 'Game';
+});
+
+const confirmProductDetail = computed(() => {
+  const slug = gameSlug.value;
+  if (!slug) return '';
+  return `Mã: ${slug}`;
+});
+
+const confirmPriceLabel = computed(() => {
+  const raw = props.game?.price;
+  const n = Number(raw ?? 0);
+  if (Number.isFinite(n) && n > 0) {
+    try {
+      return new Intl.NumberFormat('vi-VN').format(Math.round(n)) + ' VND';
+    } catch {
+      return String(Math.round(n)) + ' VND';
+    }
+  }
+  return 'Xác định khi thanh toán';
+});
+
+const confirmCanBuy = computed(
+  () => !String(confirmBlockMessage.value || '').trim()
 );
 
 const { resetRoundLog, recordQuestionAttempt, persistCompletedRoundIfReady } =
@@ -983,6 +1046,189 @@ const levelHistoryList = ref([]);
 const levelHistoryLoading = ref(false);
 const levelHistoryLoadError = ref('');
 
+// --- Payments (SePay QR) ---
+const showPaymentModal = ref(false);
+const paymentLoading = ref(false);
+const paymentError = ref('');
+const paymentOrderId = ref('');
+const paymentQrImageUrl = ref('');
+/** When set, modal POSTs to SePay Payment Gateway (official checkout). */
+const paymentSepayCheckout = ref(null);
+const paymentTransferContent = ref('');
+const paymentAmountVnd = ref(0);
+const paymentExpiresAtIso = ref('');
+let paymentPollTimerId = null;
+let paymentPollIntervalMs = 5000;
+
+const paymentAmountVndLabel = computed(() => {
+  const n = Number(paymentAmountVnd.value || 0);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  try {
+    return new Intl.NumberFormat('vi-VN').format(n) + ' VND';
+  } catch {
+    return String(n) + ' VND';
+  }
+});
+
+const paymentExpiresAtLabel = computed(() => {
+  const raw = String(paymentExpiresAtIso.value || '').trim();
+  if (!raw) return '';
+  try {
+    const d = new Date(raw);
+    if (!Number.isFinite(d.getTime())) return '';
+    return d.toLocaleString('vi-VN');
+  } catch {
+    return '';
+  }
+});
+
+function stopPaymentPolling() {
+  if (paymentPollTimerId !== null && typeof window !== 'undefined') {
+    window.clearInterval(paymentPollTimerId);
+  }
+  paymentPollTimerId = null;
+}
+
+function closePaymentModal() {
+  showPaymentModal.value = false;
+  paymentLoading.value = false;
+  paymentError.value = '';
+  paymentSepayCheckout.value = null;
+  stopPaymentPolling();
+}
+
+function closeConfirmPayment() {
+  showConfirmPayment.value = false;
+  confirmBlockMessage.value = '';
+}
+
+async function onConfirmBuy() {
+  showConfirmPayment.value = false;
+  confirmBlockMessage.value = '';
+  showPaymentModal.value = true;
+  await requestGamePayment();
+}
+
+async function pollPaymentUntilPaid() {
+  if (typeof window === 'undefined' || !window.axios?.get) return;
+  const orderId = String(paymentOrderId.value || '').trim();
+  if (!orderId) return;
+  try {
+    const { data } = await window.axios.get(
+      `/api/orders/${encodeURIComponent(orderId)}/status`
+    );
+    if (data?.status === 'PAID') {
+      closePaymentModal();
+      startGameSelect();
+      return;
+    }
+    if (data?.status === 'EXPIRED') {
+      paymentError.value =
+        'Đơn thanh toán đã hết hạn. Vui lòng bấm START để tạo QR mới.';
+      stopPaymentPolling();
+    }
+  } catch (err) {
+    // Keep polling; transient errors can happen.
+    if (typeof import.meta !== 'undefined' && import.meta.env?.DEV) {
+      console.error('[MathLittleCat payment] poll failed:', err);
+    }
+  }
+}
+
+async function onStartClick() {
+  const slug = gameSlug.value?.trim();
+  if (!slug || typeof window === 'undefined' || !window.axios?.get) {
+    startGameSelect();
+    return;
+  }
+
+  paymentError.value = '';
+
+  const preloadedHasAccess =
+    props.gameAccess && typeof props.gameAccess.hasAccess === 'boolean'
+      ? props.gameAccess.hasAccess
+      : null;
+  const preloadedCanPurchase =
+    props.gameAccess && typeof props.gameAccess.canPurchase === 'boolean'
+      ? props.gameAccess.canPurchase
+      : null;
+
+  if (preloadedHasAccess === true) {
+    startGameSelect();
+    return;
+  }
+
+  if (preloadedCanPurchase === false) {
+    confirmBlockMessage.value =
+      String(props.gameAccess?.reason || '').trim() ||
+      'Bạn không có quyền mua game này.';
+    showConfirmPayment.value = true;
+    return;
+  }
+
+  // Fallback: if no preloaded flags are provided, check via API.
+  if (preloadedHasAccess === null) {
+    try {
+      const { data } = await window.axios.get(
+        `/api/games/${encodeURIComponent(slug)}/access`
+      );
+      if (data?.hasAccess) {
+        startGameSelect();
+        return;
+      }
+    } catch (err) {
+      if (typeof import.meta !== 'undefined' && import.meta.env?.DEV) {
+        console.error('[MathLittleCat payment] access check failed:', err);
+      }
+    }
+  }
+
+  confirmBlockMessage.value = '';
+  showConfirmPayment.value = true;
+}
+
+async function requestGamePayment() {
+  const slug = gameSlug.value?.trim();
+  if (!slug || typeof window === 'undefined' || !window.axios?.post) {
+    return;
+  }
+
+  paymentLoading.value = true;
+  paymentError.value = '';
+  stopPaymentPolling();
+
+  try {
+    const { data } = await window.axios.post('/api/orders/checkout', null, {
+      params: { type: 'game', slug },
+    });
+    paymentOrderId.value = String(data?.order?.id || '');
+    paymentSepayCheckout.value = data?.sepay_checkout || null;
+    paymentQrImageUrl.value = String(data?.qr?.qr_image_url || '');
+    paymentTransferContent.value = String(data?.qr?.transfer_content || '');
+    paymentAmountVnd.value = Number(data?.order?.amount || 0);
+    paymentExpiresAtIso.value = String(data?.order?.expires_at || '');
+    paymentPollIntervalMs = Number(data?.poll_interval_ms || 5000) || 5000;
+
+    paymentLoading.value = false;
+
+    // SePay static QR + bank webhook: poll until PAID. SePay Payment Gateway checkout redirects away — IPN updates order; no poll.
+    if (!data?.sepay_checkout?.action_url) {
+      paymentPollTimerId = window.setInterval(
+        () => {
+          void pollPaymentUntilPaid();
+        },
+        Math.max(1500, paymentPollIntervalMs)
+      );
+      void pollPaymentUntilPaid();
+    }
+  } catch (err) {
+    paymentLoading.value = false;
+    paymentError.value =
+      err?.response?.data?.message ||
+      'Không tạo được mã thanh toán. Vui lòng thử lại.';
+  }
+}
+
 async function fetchLevelHistoriesFromServer() {
   const slug = gameSlug.value?.trim();
   levelHistoryLoadError.value = '';
@@ -1097,6 +1343,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearAdvanceTimer();
+  stopPaymentPolling();
   if (typeof window !== 'undefined') {
     window.removeEventListener('keydown', onHistoryModalKeydown);
     window.removeEventListener(
