@@ -342,24 +342,24 @@
           <div class="feat-icon-wrap fi1">🖼️</div>
           <div class="feat-title">Gợi Ý Hình Ảnh</div>
           <div class="feat-desc">
-            Khinh khí cầu, chú chó, kẹo, cầu vồng — hình ảnh dễ thương giúp bé
-            hình dung phép tính trực quan.
+            Sử dụng hình ảnh để giúp các bạn mới làm quen với các con số dễ dàng
+            hiểu và làm bài hơn!
           </div>
         </div>
         <div class="feat-card reveal" style="transition-delay: 0.1s">
           <div class="feat-icon-wrap fi2">⭐</div>
           <div class="feat-title">Chấm điểm tự động</div>
           <div class="feat-desc">
-            Mỗi câu đúng nhận sao thưởng. 15 câu mỗi lượt — bé luôn có mục tiêu
-            để phấn đấu!
+            Hệ thống chấm điểm tự động giúp ba mẹ kiểm tra lại bài của con một
+            cách dễ ràng!
           </div>
         </div>
         <div class="feat-card reveal" style="transition-delay: 0.2s">
           <div class="feat-icon-wrap fi3">🔊</div>
-          <div class="feat-title">Âm Thanh Vui Nhộn</div>
+          <div class="feat-title">Kết hợp học tiếng anh</div>
           <div class="feat-desc">
-            Phản hồi âm thanh tức thì khi đúng/sai. Bật tắt tự do — phù hợp cả
-            khi học yên tĩnh.
+            Chương trình sẽ đọc câu hỏi và đọc số khi chọn giúp con học tiếng
+            anh một cách tự nhiên
           </div>
         </div>
         <div class="feat-card reveal" style="transition-delay: 0.3s">
