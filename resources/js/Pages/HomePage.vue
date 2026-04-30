@@ -264,6 +264,12 @@
       <!-- Mini games -->
       <section id="games" class="bg-gray-50">
         <div class="mx-auto py-12 sm:py-16">
+          <p
+            class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-gradient-to-r from-amber-50 to-rose-50 px-4 py-2 text-[15px] font-bold text-amber-900 shadow-sm ring-1 ring-amber-100/70 sm:text-base"
+          >
+            <span class="text-lg" aria-hidden="true">🔔</span>
+            Nội dung sẽ có trong thời gian sắp tới
+          </p>
           <div
             class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:items-stretch lg:min-h-0"
           >
