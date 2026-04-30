@@ -31,7 +31,7 @@
         <p>Cảm ơn bạn. Giao dịch đã được ghi nhận.</p>
         <div class="actions">
             @if ($nextOk)
-                <a href="{{ $nextRaw }}">Quay lại game</a>
+                <a href="{{ $nextRaw }}">Bắt đầu học bài</a>
             @endif
             @if ($returnToOk)
                 <a href="{{ $returnToRaw }}">Quay lại trang thanh toán</a>

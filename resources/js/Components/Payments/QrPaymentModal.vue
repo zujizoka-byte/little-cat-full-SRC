@@ -72,22 +72,6 @@
           </div>
 
           <div v-else class="mt-4">
-            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-              <img
-                v-if="qrImageUrl"
-                :src="qrImageUrl"
-                alt="Payment QR"
-                class="mx-auto w-full max-w-[260px] rounded-xl bg-white p-2 shadow-sm"
-              />
-              <div
-                v-else
-                class="text-center text-sm font-semibold text-slate-700"
-              >
-                Chưa cấu hình SePay QR (thiếu SEPAY_QR_BANK_CODE /
-                SEPAY_QR_ACCOUNT_NUMBER).
-              </div>
-            </div>
-
             <div
               class="mt-3 space-y-2 rounded-2xl border border-slate-200 bg-white p-3"
             >
@@ -127,8 +111,7 @@
               class="mt-3 rounded-2xl border border-dashed border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900"
               lang="vi"
             >
-              Lưu ý: Vui lòng chuyển đúng <b>nội dung</b> để hệ thống tự xác
-              nhận qua webhook SePay.
+              Lưu ý: Vui lòng quét mã QRCode sau khi hiển thị trên màn hình!
             </div>
           </div>
         </div>
