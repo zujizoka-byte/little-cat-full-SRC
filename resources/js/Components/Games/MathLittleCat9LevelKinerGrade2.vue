@@ -633,10 +633,11 @@
                     </svg>
                   </div>
                   <p class="mt-3 text-sm font-black text-slate-700">
-                    Chưa có dữ liệu lịch sử
+                    No history yet
                   </p>
                   <p class="mt-1 text-xs font-semibold text-slate-600">
-                    Làm xong 1 lượt ở level này (khi đã đăng nhập) để lưu lại.
+                    Finish one full round on this level (while logged in) to
+                    save it here.
                   </p>
                 </div>
               </div>

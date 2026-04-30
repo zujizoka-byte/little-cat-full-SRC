@@ -58,6 +58,13 @@
               >
                 Xem video đã lồng tiếng
               </Link>
+              <Link
+                v-if="hasPaidOrder"
+                :href="route('profile.orders')"
+                class="inline-flex w-full items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-900 transition hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:ring-offset-2 sm:w-auto"
+              >
+                Đơn hàng của bạn
+              </Link>
             </div>
           </div>
         </div>
@@ -459,4 +466,5 @@ import { route } from 'ziggy-js';
 
 const page = usePage();
 const user = page.props.auth?.user || null;
+const hasPaidOrder = Boolean(page.props?.hasPaidOrder);
 </script>

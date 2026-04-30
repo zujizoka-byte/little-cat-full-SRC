@@ -75,6 +75,7 @@ Route::middleware('auth')->group(function () {
         ->name('media.video-steps.bulk-update');
     // Profile routes
     Route::get('/profile', [App\Http\Controllers\Auth\ProfileController::class, 'show'])->name('profile.show');
+    Route::get('/profile/orders', [App\Http\Controllers\Auth\ProfileController::class, 'orders'])->name('profile.orders');
     Route::post('/profile/update', [App\Http\Controllers\Auth\ProfileController::class, 'updateProfile'])->name('profile.updateProfile');
 
     // Password setting routes

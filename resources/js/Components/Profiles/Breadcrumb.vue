@@ -88,6 +88,10 @@ const currentPageTitle = computed(() => {
     return 'Danh sách lồng tiếng';
   }
 
+  if (currentRoute.includes('/profile/orders')) {
+    return 'Đơn hàng của bạn';
+  }
+
   if (
     currentRoute.startsWith('/profile') &&
     !currentRoute.startsWith('/profile/voice-actings')

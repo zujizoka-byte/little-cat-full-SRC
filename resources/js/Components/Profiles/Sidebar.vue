@@ -64,6 +64,25 @@
           Thông tin của bạn
         </Link>
         <Link
+          :href="route('profile.orders')"
+          :class="getMenuClasses('profile.orders')"
+        >
+          <svg
+            class="w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 5h6m-6 4h6m-7 4h8m-9 8h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+            />
+          </svg>
+          Đơn hàng của bạn
+        </Link>
+        <Link
           :href="route('password.setting.show')"
           :class="getMenuClasses('password.setting.show')"
         >
@@ -175,6 +194,10 @@ const isActive = routeName => {
 
   if (routeName === 'profile.report') {
     return currentRoute.includes('/profile-report');
+  }
+
+  if (routeName === 'profile.orders') {
+    return currentRoute.startsWith('/profile/orders');
   }
 
   return false;
