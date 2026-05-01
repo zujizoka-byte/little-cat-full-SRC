@@ -1,104 +1,11 @@
 <template>
   <div
     v-if="problem"
-    class="min-h-screen bg-sky-50 px-4 py-2 font-sans text-slate-800 sm:px-8 sm:py-4"
+    class="px-4 py-2 font-sans text-slate-800 sm:px-8 sm:py-4"
   >
     <div class="mx-auto flex w-full max-w-2xl flex-col items-center">
-      <div class="mb-8 flex w-full flex-wrap justify-center gap-3">
-        <div
-          class="flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
-        >
-          <button
-            v-for="d in difficulties"
-            :key="d.value"
-            type="button"
-            class="rounded-lg px-4 py-2 text-sm font-bold transition-all"
-            :class="
-              difficulty === d.value
-                ? 'bg-sky-500 text-white shadow-md'
-                : 'text-slate-500 hover:bg-slate-50'
-            "
-            @click="difficulty = d.value"
-          >
-            {{ d.label }}
-          </button>
-        </div>
-
-        <div
-          class="flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
-        >
-          <button
-            type="button"
-            class="rounded-lg px-4 py-2 text-sm font-bold transition-all"
-            :class="
-              mode === 'decompose'
-                ? 'bg-orange-500 text-white shadow-md'
-                : 'text-slate-500 hover:bg-slate-50'
-            "
-            @click="mode = 'decompose'"
-          >
-            Tách Số
-          </button>
-          <button
-            type="button"
-            class="rounded-lg px-4 py-2 text-sm font-bold transition-all"
-            :class="
-              mode === 'compose'
-                ? 'bg-green-500 text-white shadow-md'
-                : 'text-slate-500 hover:bg-slate-50'
-            "
-            @click="mode = 'compose'"
-          >
-            Gộp Số
-          </button>
-        </div>
-
-        <div class="flex p-1">
-          <label
-            for="hint-toggle"
-            class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2"
-          >
-            <span class="text-sm font-bold text-slate-600">Có gợi ý</span>
-            <input
-              id="hint-toggle"
-              v-model="showHintIcons"
-              type="checkbox"
-              class="peer sr-only"
-            />
-            <span
-              class="relative h-7 w-12 rounded-full bg-slate-300 transition-colors peer-checked:bg-emerald-500"
-            >
-              <span
-                class="absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"
-              />
-            </span>
-          </label>
-        </div>
-
-        <div
-          class="flex items-center gap-4 rounded-full border-2 border-sky-100 bg-white px-5 py-2 shadow-sm"
-        >
-          <div class="flex flex-col items-center">
-            <span
-              class="text-[10px] font-bold uppercase tracking-wider text-slate-400"
-              >Điểm số</span
-            >
-            <span class="text-xl font-black text-sky-600">{{ score }}</span>
-          </div>
-          <div class="h-8 w-px bg-sky-100" />
-          <div class="flex flex-col items-center">
-            <span
-              class="text-[10px] font-bold uppercase tracking-wider text-slate-400"
-              >Lượt chơi</span
-            >
-            <span class="text-xl font-black text-orange-500">{{
-              playCount
-            }}</span>
-          </div>
-        </div>
-      </div>
-
-      <main class="flex w-full max-w-2xl flex-col items-center">
+      <!-- MAIN GAME -->
+      <main class="flex w-full flex-1 flex-col items-center">
         <div ref="problemAreaRef" class="relative w-full py-4">
           <svg
             class="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible"
@@ -275,7 +182,12 @@
               v-for="num in numberButtons"
               :key="num"
               type="button"
-              class="h-12 rounded-xl border-2 border-slate-200 bg-white text-xl font-bold shadow-sm transition-colors hover:border-sky-400 hover:text-sky-600"
+              class="h-12 rounded-xl border-2 text-xl font-bold shadow-sm transition-colors"
+              :class="
+                userInput === String(num)
+                  ? 'border-sky-500 bg-sky-100 text-sky-700'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-sky-400 hover:text-sky-600'
+              "
               @click="handleNumberClick(num)"
             >
               {{ num }}
@@ -312,17 +224,8 @@
           v-if="feedback"
           class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center"
         >
-          <div
-            class="flex flex-col items-center gap-4 rounded-3xl p-8 shadow-2xl"
-            :class="feedback === 'correct' ? 'bg-green-500' : 'bg-red-500'"
-          >
-            <template v-if="feedback === 'correct'">
-              <span class="text-3xl font-black text-white">Good Job!</span>
-            </template>
-            <template v-else>
-              <span class="text-7xl text-white">❌</span>
-              <span class="text-3xl font-black text-white">Try again!</span>
-            </template>
+          <div class="text-[8rem] drop-shadow-2xl sm:text-[10rem]">
+            {{ feedback === 'correct' ? '😍' : '☹️' }}
           </div>
         </div>
       </Transition>
@@ -342,6 +245,23 @@ import {
 import { useFireworks } from '@/composables/useFireworks';
 import { useAnswerSound } from '@/composables/useAnswerSound';
 
+const props = defineProps({
+  showHints: {
+    type: Boolean,
+    default: true,
+  },
+  mode: {
+    type: String,
+    required: true,
+  },
+  difficulty: {
+    type: String,
+    required: true,
+  },
+});
+
+const emit = defineEmits(['correct', 'wrong', 'next']);
+
 const fruits = [
   { emoji: '🍎', color: 'text-red-500' },
   { emoji: '🍒', color: 'text-rose-500' },
@@ -350,21 +270,10 @@ const fruits = [
   { emoji: '🍌', color: 'text-yellow-500' },
 ];
 
-const difficulties = [
-  { value: 'easy', label: 'Dễ' },
-  { value: 'medium', label: 'Vừa' },
-  { value: 'hard', label: 'Khó' },
-  { value: 'expert', label: 'Siêu khó' },
-];
-
-const mode = ref('decompose');
-const difficulty = ref('easy');
 const problem = ref(null);
+const usedProblems = ref(new Set());
 const userInput = ref('');
 const feedback = ref(null);
-const score = ref(0);
-const playCount = ref(0);
-const showHintIcons = ref(true);
 const numberButtons = ref([]);
 const fruitType = ref(fruits[0]);
 const problemAreaRef = ref(null);
@@ -372,13 +281,12 @@ const part1BoxRef = ref(null);
 const part2BoxRef = ref(null);
 const totalBoxRef = ref(null);
 const triangleLines = ref([]);
-const HINT_ICON_STORAGE_KEY = 'addition-subtraction-show-hint-icons';
 let resizeObserver = null;
 const fireworks = useFireworks();
 const { playAnswerSound } = useAnswerSound();
 
 const visibleFruitCount = (target, count) => {
-  if (showHintIcons.value) {
+  if (props.showHints) {
     return count;
   }
 
@@ -406,13 +314,13 @@ const getCorrectAnswer = p => {
 
 const buildNumberButtons = p => {
   const max =
-    difficulty.value === 'easy'
+    props.difficulty === 'easy'
       ? 9
-      : difficulty.value === 'medium'
+      : props.difficulty === 'medium'
         ? 10
-        : difficulty.value === 'hard'
+        : props.difficulty === 'hard'
           ? 20
-          : 40;
+          : 50;
 
   const answer = getCorrectAnswer(p);
   const values = new Set([answer]);
@@ -450,30 +358,42 @@ const maxWidthClass = (count, compact) => {
 const generateProblem = () => {
   let min, max;
 
-  if (difficulty.value === 'easy') {
-    min = 2;
-    max = 5;
-  } else if (difficulty.value === 'medium') {
-    min = 5;
+  if (props.difficulty === 'easy') {
+    min = 1;
+    max = 6;
+  } else if (props.difficulty === 'medium') {
+    min = 6;
     max = 10;
-  } else if (difficulty.value === 'hard') {
+  } else if (props.difficulty === 'hard') {
     min = 10;
     max = 20;
   } else {
     min = 20;
-    max = 40;
+    max = 50;
   }
 
-  const total = Math.floor(Math.random() * (max - min + 1)) + min;
-  const part1 = Math.floor(Math.random() * (total - 1)) + 1;
-  const part2 = total - part1;
+  let attempts = 0;
+  let total, part1, part2, missing;
 
-  const missing =
-    mode.value === 'compose'
-      ? 'total'
-      : Math.random() > 0.5
-        ? 'part1'
-        : 'part2';
+  while (attempts < 50) {
+    total = Math.floor(Math.random() * (max - min + 1)) + min;
+    part1 = Math.floor(Math.random() * (total - 1)) + 1;
+    part2 = total - part1;
+
+    missing =
+      props.mode === 'compose'
+        ? 'total'
+        : Math.random() > 0.5
+          ? 'part1'
+          : 'part2';
+
+    const sig = `${total}-${part1}-${part2}-${missing}`;
+    if (!usedProblems.value.has(sig) || attempts === 49) {
+      usedProblems.value.add(sig);
+      break;
+    }
+    attempts++;
+  }
 
   problem.value = { total, part1, part2, missing };
   userInput.value = '';
@@ -492,8 +412,6 @@ const checkAnswer = () => {
     return;
   }
 
-  playCount.value += 1;
-
   let isCorrect = false;
   if (problem.value.missing === 'total') {
     isCorrect = answer === problem.value.total;
@@ -507,7 +425,7 @@ const checkAnswer = () => {
 
   if (isCorrect) {
     feedback.value = 'correct';
-    score.value += 10;
+    emit('correct');
     playAnswerSound(true);
 
     fireworks.burstAt(window.innerWidth / 2, window.innerHeight * 0.6, {
@@ -517,6 +435,7 @@ const checkAnswer = () => {
     });
 
     setTimeout(() => {
+      emit('next');
       generateProblem();
     }, 1500);
 
@@ -524,14 +443,16 @@ const checkAnswer = () => {
   }
 
   feedback.value = 'wrong';
+  emit('wrong');
   playAnswerSound(false);
   setTimeout(() => {
-    feedback.value = null;
-  }, 1000);
+    emit('next');
+    generateProblem();
+  }, 2500);
 };
 
 const handleNumberClick = num => {
-  if (feedback.value === 'correct') {
+  if (feedback.value) {
     return;
   }
   userInput.value = String(num);
@@ -586,17 +507,13 @@ const scheduleTriangleUpdate = () => {
   }, 100);
 };
 
-watch([mode, difficulty], () => {
-  generateProblem();
-});
-
-watch(showHintIcons, value => {
-  try {
-    localStorage.setItem(HINT_ICON_STORAGE_KEY, value ? 'true' : 'false');
-  } catch (error) {
-    // Ignore localStorage failures and keep in-memory preference.
+watch(
+  () => [props.mode, props.difficulty],
+  () => {
+    usedProblems.value.clear();
+    generateProblem();
   }
-});
+);
 
 watch([problem, userInput], () => {
   nextTick(() => {
@@ -605,15 +522,6 @@ watch([problem, userInput], () => {
 });
 
 onMounted(() => {
-  try {
-    const saved = localStorage.getItem(HINT_ICON_STORAGE_KEY);
-    if (saved !== null) {
-      showHintIcons.value = saved === 'true';
-    }
-  } catch (error) {
-    // Ignore localStorage failures and fallback to default behavior.
-  }
-
   generateProblem();
 
   window.addEventListener('resize', scheduleTriangleUpdate);

@@ -103,80 +103,113 @@
           </h2>
         </header>
 
-        <div
-          class="grid min-h-0 w-full grid-cols-2 content-start gap-3 p-2 sm:grid-cols-3 sm:gap-3.5 sm:p-2.5 md:gap-4 md:p-3"
-        >
-          <div
-            v-for="lvl in levelKeys"
-            :key="lvl"
-            class="tm-level-card group/card relative flex min-h-[8.25rem] flex-col overflow-visible rounded-xl border border-slate-200/90 bg-white px-3 pb-3 pt-3.5 text-center shadow-sm transition-all hover:border-slate-300 hover:shadow-sm active:translate-y-px sm:min-h-[8.5rem] md:rounded-xl md:px-3.5 md:pb-3.5 md:pt-4"
+        <div class="mb-4 flex flex-wrap justify-center gap-2 px-2 sm:gap-3">
+          <button
+            v-for="group in levelGroups"
+            :key="group.title"
+            type="button"
+            class="rounded-full px-4 py-2 text-sm font-bold shadow-sm transition-all sm:px-6 sm:py-2.5 sm:text-base"
+            :class="
+              activeTab === group.title
+                ? 'bg-sky-500 text-white shadow-md'
+                : 'bg-white/80 text-slate-600 hover:bg-white'
+            "
+            @click="activeTab = group.title"
           >
-            <div
-              class="pointer-events-auto absolute left-2 right-2 top-2 z-20 flex items-start justify-between gap-2"
-            >
-              <label
-                class="flex cursor-pointer items-center gap-1 rounded-md bg-white/95 px-1 py-0.5 shadow-sm ring-1 ring-slate-200/90"
-                @click.stop
+            {{ group.title }}
+          </button>
+        </div>
+
+        <div
+          class="flex w-full flex-1 flex-col gap-6 overflow-y-auto px-1 pb-2 custom-scrollbar sm:px-2 md:gap-8"
+        >
+          <template v-for="group in levelGroups" :key="group.title">
+            <div v-if="activeTab === group.title" class="flex flex-col">
+              <div
+                class="grid w-full grid-cols-2 content-start gap-3 p-1 sm:grid-cols-3 sm:gap-3.5 sm:p-1.5 md:gap-4"
               >
-                <input
-                  type="checkbox"
-                  class="h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-0"
-                  :checked="!!levelCompletedMap[lvl]"
-                  @change="onLevelCompletedCheckboxChange(lvl, $event)"
-                />
-                <span
-                  v-if="levelCompletedMap[lvl]"
-                  class="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-emerald-700"
-                >
-                  done
-                </span>
-                <span class="sr-only">Mark level {{ lvl }} as completed</span>
-              </label>
-              <div class="relative shrink-0">
-                <button
-                  type="button"
-                  class="rounded-full p-0.5 text-slate-500 outline-none ring-offset-1 transition-colors hover:bg-slate-100 hover:text-blue-600 focus-visible:ring-2 focus-visible:ring-blue-400"
-                  :aria-controls="'level-guide-' + lvl"
-                  :aria-expanded="openLevelGuide === lvl"
-                  @click.stop="toggleLevelGuide(lvl, $event)"
-                >
-                  <QuestionMarkCircleIcon class="h-5 w-5" aria-hidden="true" />
-                </button>
                 <div
-                  v-if="openLevelGuide === lvl"
-                  :id="'level-guide-' + lvl"
-                  role="tooltip"
-                  class="absolute right-0 top-full z-[40] mt-1.5 w-[min(18.5rem,calc(100vw-3rem))] whitespace-pre-line rounded-lg bg-slate-900 px-3 py-2 text-left text-sm font-medium leading-relaxed text-white shadow-lg ring-1 ring-white/10 sm:text-[0.95rem]"
+                  v-for="lvl in group.keys"
+                  :key="lvl"
+                  class="tm-level-card group/card relative flex min-h-[8.25rem] flex-col overflow-visible rounded-xl border border-slate-200/90 bg-white px-3 pb-3 pt-3.5 text-center shadow-sm transition-all hover:border-slate-300 hover:shadow-sm active:translate-y-px sm:min-h-[8.5rem] md:rounded-xl md:px-3.5 md:pb-3.5 md:pt-4"
                 >
-                  {{ getLevelGuideText(lvl) }}
+                  <div
+                    class="pointer-events-auto absolute left-2 right-2 top-2 z-20 flex items-start justify-between gap-2"
+                  >
+                    <label
+                      class="flex cursor-pointer items-center gap-1 rounded-md bg-white/95 px-1 py-0.5 shadow-sm ring-1 ring-slate-200/90"
+                      @click.stop
+                    >
+                      <input
+                        type="checkbox"
+                        class="h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-0"
+                        :checked="!!levelCompletedMap[lvl]"
+                        @change="onLevelCompletedCheckboxChange(lvl, $event)"
+                      />
+                      <span
+                        v-if="levelCompletedMap[lvl]"
+                        class="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-emerald-700"
+                      >
+                        done
+                      </span>
+                      <span class="sr-only"
+                        >Mark level {{ lvl }} as completed</span
+                      >
+                    </label>
+                    <div
+                      v-if="!LEVEL_CONFIG[lvl]?.isTachGop"
+                      class="relative shrink-0"
+                    >
+                      <button
+                        type="button"
+                        class="rounded-full p-0.5 text-slate-500 outline-none ring-offset-1 transition-colors hover:bg-slate-100 hover:text-blue-600 focus-visible:ring-2 focus-visible:ring-blue-400"
+                        :aria-controls="'level-guide-' + lvl"
+                        :aria-expanded="openLevelGuide === lvl"
+                        @click.stop="toggleLevelGuide(lvl, $event)"
+                      >
+                        <QuestionMarkCircleIcon
+                          class="h-5 w-5"
+                          aria-hidden="true"
+                        />
+                      </button>
+                      <div
+                        v-if="openLevelGuide === lvl"
+                        :id="'level-guide-' + lvl"
+                        role="tooltip"
+                        class="absolute right-0 top-full z-[40] mt-1.5 w-[min(18.5rem,calc(100vw-3rem))] whitespace-pre-line rounded-lg bg-slate-900 px-3 py-2 text-left text-sm font-medium leading-relaxed text-white shadow-lg ring-1 ring-white/10 sm:text-[0.95rem]"
+                      >
+                        {{ getLevelGuideText(lvl) }}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    class="flex min-h-0 flex-1 flex-col items-center rounded-lg pt-7 text-center outline-none transition-colors hover:bg-slate-50/70 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 active:translate-y-px"
+                    :aria-label="levelPickAriaLabel(lvl)"
+                    @click="startLevel(lvl)"
+                  >
+                    <div
+                      class="relative mx-auto mb-2 flex min-h-[3.75rem] w-full max-w-[11.5rem] items-end justify-center overflow-hidden rounded-lg sm:mb-2.5 sm:min-h-[4.35rem] md:max-w-[12rem]"
+                    >
+                      <img
+                        :src="catGameImg"
+                        alt=""
+                        role="presentation"
+                        decoding="async"
+                        class="pointer-events-none max-h-[5.35rem] w-auto max-w-[min(96%,11.5rem)] select-none object-contain transition-transform duration-200 group-hover/card:scale-[1.03] md:max-h-[5.85rem] md:max-w-[min(96%,12rem)]"
+                        :class="levelPickCatImageClasses(lvl)"
+                      />
+                    </div>
+                    <h3
+                      class="mt-0.5 text-[0.9375rem] font-bold uppercase leading-tight tracking-tight text-slate-800 sm:text-base md:text-[1.05rem]"
+                    >
+                      {{ LEVEL_CONFIG[lvl]?.name || 'Level ' + lvl }}
+                    </h3>
+                  </button>
                 </div>
               </div>
             </div>
-            <button
-              type="button"
-              class="flex min-h-0 flex-1 flex-col items-center rounded-lg pt-7 text-center outline-none transition-colors hover:bg-slate-50/70 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 active:translate-y-px"
-              :aria-label="levelPickAriaLabel(lvl)"
-              @click="startLevel(lvl)"
-            >
-              <div
-                class="relative mx-auto mb-2 flex min-h-[3.75rem] w-full max-w-[11.5rem] items-end justify-center overflow-hidden rounded-lg sm:mb-2.5 sm:min-h-[4.35rem] md:max-w-[12rem]"
-              >
-                <img
-                  :src="catGameImg"
-                  alt=""
-                  role="presentation"
-                  decoding="async"
-                  class="pointer-events-none max-h-[5.35rem] w-auto max-w-[min(96%,11.5rem)] select-none object-contain transition-transform duration-200 group-hover/card:scale-[1.03] md:max-h-[5.85rem] md:max-w-[min(96%,12rem)]"
-                  :class="levelPickCatImageClasses(lvl)"
-                />
-              </div>
-              <h3
-                class="mt-0.5 text-[0.9375rem] font-bold uppercase leading-tight tracking-tight text-slate-800 sm:text-base md:text-[1.05rem]"
-              >
-                Level {{ lvl }}
-              </h3>
-            </button>
-          </div>
+          </template>
         </div>
 
         <footer class="mt-4 flex shrink-0 justify-center sm:mt-5">
@@ -228,7 +261,20 @@
               {{ showHints ? 'HINTS ON' : 'HINTS OFF' }}
             </button>
             <div
-              class="rounded-full border border-white bg-white/40 px-4 py-2 text-sm font-black text-blue-700 sm:px-6"
+              v-if="LEVEL_CONFIG[level]?.isTachGop"
+              class="rounded-full border border-white bg-white/40 px-4 py-2 text-sm font-black uppercase text-blue-700 sm:px-6"
+              :aria-label="'Current mode ' + LEVEL_CONFIG[level]?.name"
+            >
+              {{
+                LEVEL_CONFIG[level].mode === 'decompose' ? 'Tách Số' : 'Gộp Số'
+              }}
+              <span class="tabular-nums text-blue-900">
+                ({{ LEVEL_CONFIG[level].name.split(' ')[1] }})
+              </span>
+            </div>
+            <div
+              v-else
+              class="rounded-full border border-white bg-white/40 px-4 py-2 text-sm font-black text-blue-700 sm:px-6 uppercase"
               :aria-label="'Current level ' + level"
             >
               LEVELS
@@ -255,140 +301,152 @@
           </div>
         </div>
 
-        <div
-          class="relative flex w-full flex-col items-center overflow-visible rounded-[48px] border-[12px] border-yellow-200 bg-white py-10 px-4 shadow-[0_25px_0_rgba(0,0,0,0.05)] shadow-2xl sm:rounded-[70px] sm:py-12 sm:px-8"
-        >
+        <AdditionAndSubtraction
+          v-if="LEVEL_CONFIG[level]?.isTachGop"
+          :show-hints="showHints"
+          :mode="LEVEL_CONFIG[level]?.mode"
+          :difficulty="LEVEL_CONFIG[level]?.difficulty"
+          @correct="handleTachGopCorrect"
+          @wrong="handleTachGopWrong"
+          @next="handleTachGopNext"
+        />
+
+        <template v-else>
           <div
-            v-if="showHints"
-            class="mb-12 flex scale-95 flex-wrap items-center justify-center gap-8 opacity-80 sm:gap-12"
+            class="relative flex w-full flex-col items-center overflow-visible rounded-[48px] border-[12px] border-yellow-200 bg-white py-10 px-4 shadow-[0_25px_0_rgba(0,0,0,0.05)] shadow-2xl sm:rounded-[70px] sm:py-12 sm:px-8"
           >
-            <visual-rows
-              :count="problem.num1"
-              :icon="currentIcon"
-              :bg="currentColor"
-              label="Start"
-            />
             <div
-              class="flex items-center justify-center text-5xl font-black text-blue-300"
+              v-if="showHints"
+              class="mb-12 flex scale-95 flex-wrap items-center justify-center gap-8 opacity-80 sm:gap-12"
             >
-              {{ problem.operator }}
+              <visual-rows
+                :count="problem.num1"
+                :icon="currentIcon"
+                :bg="currentColor"
+                label="Start"
+              />
+              <div
+                class="flex items-center justify-center text-5xl font-black text-blue-300"
+              >
+                {{ problem.operator }}
+              </div>
+              <visual-rows
+                :count="problem.num2"
+                :icon="currentIcon"
+                :bg="currentColor"
+                label="Then"
+              />
+              <div
+                class="flex items-center justify-center text-5xl font-black text-blue-300"
+              >
+                =
+              </div>
+              <visual-rows
+                :count="problem.result"
+                :icon="currentIcon"
+                :bg="currentColor"
+                label="Total"
+              />
             </div>
-            <visual-rows
-              :count="problem.num2"
-              :icon="currentIcon"
-              :bg="currentColor"
-              label="Then"
-            />
+
             <div
-              class="flex items-center justify-center text-5xl font-black text-blue-300"
+              class="flex flex-wrap items-center justify-center gap-3 md:gap-8"
             >
-              =
+              <div class="relative">
+                <div
+                  v-if="problem.missingPart === 0"
+                  :class="numBoxClasses(!!userAnswer)"
+                >
+                  {{ userAnswer || '?' }}
+                </div>
+                <div
+                  v-else
+                  class="text-7xl font-black text-blue-600 drop-shadow-[0_4px_4px_white] sm:text-8xl md:text-[10rem]"
+                >
+                  {{ problem.num1 }}
+                </div>
+              </div>
+              <div class="text-5xl font-black text-pink-500 md:text-6xl">
+                {{ problem.operator }}
+              </div>
+              <div class="relative">
+                <div
+                  v-if="problem.missingPart === 1"
+                  :class="numBoxClasses(!!userAnswer)"
+                >
+                  {{ userAnswer || '?' }}
+                </div>
+                <div
+                  v-else
+                  class="text-7xl font-black text-green-600 drop-shadow-[0_4px_4px_white] sm:text-8xl md:text-[10rem]"
+                >
+                  {{ problem.num2 }}
+                </div>
+              </div>
+              <div class="text-5xl font-black text-blue-500 md:text-6xl">=</div>
+              <div class="relative">
+                <div
+                  v-if="problem.missingPart === 2"
+                  :class="numBoxClasses(!!userAnswer)"
+                >
+                  {{ userAnswer || '?' }}
+                </div>
+                <div
+                  v-else
+                  class="text-7xl font-black text-blue-700 drop-shadow-[0_4px_4px_white] sm:text-8xl md:text-[10rem]"
+                >
+                  {{ problem.result }}
+                </div>
+              </div>
             </div>
-            <visual-rows
-              :count="problem.result"
-              :icon="currentIcon"
-              :bg="currentColor"
-              label="Total"
-            />
+
+            <Transition name="tm-pop">
+              <div
+                v-if="feedback"
+                class="absolute inset-x-0 -bottom-6 z-50 flex justify-center sm:-bottom-8"
+              >
+                <div class="text-7xl drop-shadow-2xl sm:text-8xl">
+                  {{ feedbackEmoji }}
+                </div>
+              </div>
+            </Transition>
           </div>
 
           <div
-            class="flex flex-wrap items-center justify-center gap-3 md:gap-8"
+            v-if="!feedback"
+            class="mt-10 grid w-full max-w-md grid-cols-6 gap-1 px-1 sm:max-w-lg sm:gap-1.5 sm:px-2 md:max-w-xl md:gap-2"
           >
-            <div class="relative">
-              <div
-                v-if="problem.missingPart === 0"
-                :class="numBoxClasses(!!userAnswer)"
-              >
-                {{ userAnswer || '?' }}
-              </div>
-              <div
-                v-else
-                class="text-7xl font-black text-blue-600 drop-shadow-[0_4px_4px_white] sm:text-8xl md:text-[10rem]"
-              >
-                {{ problem.num1 }}
-              </div>
-            </div>
-            <div class="text-5xl font-black text-pink-500 md:text-6xl">
-              {{ problem.operator }}
-            </div>
-            <div class="relative">
-              <div
-                v-if="problem.missingPart === 1"
-                :class="numBoxClasses(!!userAnswer)"
-              >
-                {{ userAnswer || '?' }}
-              </div>
-              <div
-                v-else
-                class="text-7xl font-black text-green-600 drop-shadow-[0_4px_4px_white] sm:text-8xl md:text-[10rem]"
-              >
-                {{ problem.num2 }}
-              </div>
-            </div>
-            <div class="text-5xl font-black text-blue-500 md:text-6xl">=</div>
-            <div class="relative">
-              <div
-                v-if="problem.missingPart === 2"
-                :class="numBoxClasses(!!userAnswer)"
-              >
-                {{ userAnswer || '?' }}
-              </div>
-              <div
-                v-else
-                class="text-7xl font-black text-blue-700 drop-shadow-[0_4px_4px_white] sm:text-8xl md:text-[10rem]"
-              >
-                {{ problem.result }}
-              </div>
-            </div>
+            <button
+              v-for="opt in problem.options"
+              :key="opt"
+              type="button"
+              :class="optionBtnClass(opt)"
+              @click="pickOption(opt)"
+            >
+              {{ opt }}
+            </button>
           </div>
 
-          <Transition name="tm-pop">
-            <div
-              v-if="feedback"
-              class="absolute inset-x-0 -bottom-6 z-50 flex justify-center sm:-bottom-8"
-            >
-              <div class="text-7xl drop-shadow-2xl sm:text-8xl">
-                {{ feedbackEmoji }}
-              </div>
-            </div>
-          </Transition>
-        </div>
-
-        <div
-          v-if="!feedback"
-          class="mt-10 grid w-full max-w-md grid-cols-6 gap-1 px-1 sm:max-w-lg sm:gap-1.5 sm:px-2 md:max-w-xl md:gap-2"
-        >
-          <button
-            v-for="opt in problem.options"
-            :key="opt"
-            type="button"
-            :class="optionBtnClass(opt)"
-            @click="pickOption(opt)"
-          >
-            {{ opt }}
-          </button>
-        </div>
-
-        <div class="mt-10 flex min-h-0 items-center gap-3 sm:gap-4">
-          <template v-if="!feedback">
-            <button
-              type="button"
-              class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-4 border-white bg-yellow-400 shadow-xl transition-transform hover:scale-110 active:scale-90 md:h-20 md:w-20"
-              @click="repeatQuestion"
-            >
-              <SpeakerWaveIcon class="h-9 w-9 text-white md:h-10 md:w-10" />
-            </button>
-            <button
-              type="button"
-              :disabled="!userAnswer"
-              class="inline-flex h-16 min-w-[7.5rem] items-center justify-center rounded-full bg-gradient-to-b from-green-400 to-green-600 px-6 text-base font-black text-white shadow-[0_6px_0_rgb(22,101,52)] ring-4 ring-white/50 transition-all hover:scale-[1.02] disabled:grayscale sm:min-w-[8.5rem] sm:px-8 sm:text-lg active:translate-y-[3px] active:shadow-none md:h-20 md:min-w-[9.5rem] md:px-10 md:text-xl"
-              @click="checkAnswer"
-            >
-              CHECK!
-            </button>
-          </template>
-        </div>
+          <div class="mt-10 flex min-h-0 items-center gap-3 sm:gap-4">
+            <template v-if="!feedback">
+              <button
+                type="button"
+                class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-4 border-white bg-yellow-400 shadow-xl transition-transform hover:scale-110 active:scale-90 md:h-20 md:w-20"
+                @click="repeatQuestion"
+              >
+                <SpeakerWaveIcon class="h-9 w-9 text-white md:h-10 md:w-10" />
+              </button>
+              <button
+                type="button"
+                :disabled="!userAnswer"
+                class="inline-flex h-16 min-w-[7.5rem] items-center justify-center rounded-full bg-gradient-to-b from-green-400 to-green-600 px-6 text-base font-black text-white shadow-[0_6px_0_rgb(22,101,52)] ring-4 ring-white/50 transition-all hover:scale-[1.02] disabled:grayscale sm:min-w-[8.5rem] sm:px-8 sm:text-lg active:translate-y-[3px] active:shadow-none md:h-20 md:min-w-[9.5rem] md:px-10 md:text-xl"
+                @click="checkAnswer"
+              >
+                CHECK!
+              </button>
+            </template>
+          </div>
+        </template>
       </div>
 
       <!-- SUMMARY -->
@@ -493,7 +551,15 @@
                     id="tm-history-title"
                     class="text-lg font-black uppercase tracking-tight text-blue-900 sm:text-xl"
                   >
-                    Level {{ level }} history
+                    <template v-if="LEVEL_CONFIG[level]?.isTachGop">
+                      {{
+                        LEVEL_CONFIG[level].mode === 'decompose'
+                          ? 'Tách Số'
+                          : 'Gộp Số'
+                      }}
+                      ({{ LEVEL_CONFIG[level].name.split(' ')[1] }}) History
+                    </template>
+                    <template v-else> Level {{ level }} history </template>
                   </h2>
                   <p
                     class="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500"
@@ -670,6 +736,7 @@ import {
   XMarkIcon,
 } from '@heroicons/vue/24/solid';
 
+import AdditionAndSubtraction from './AdditionAndSubtraction.vue';
 import { useMathLittleCatServerHistory } from '@/Components/Games/useMathLittleCatServerHistory';
 import mouseSoundUrl from '@/assets/audio/mouse-sound.mp3';
 
@@ -831,6 +898,70 @@ const LEVEL_CONFIG = {
     hiddenOnly: true,
     regroupingOnly: true,
   },
+  10: {
+    name: 'Tách 1-6',
+    desc: 'Phạm vi 1-6',
+    icon: '🧩',
+    isTachGop: true,
+    mode: 'decompose',
+    difficulty: 'easy',
+  },
+  11: {
+    name: 'Tách 6-10',
+    desc: 'Phạm vi 6-10',
+    icon: '🧩',
+    isTachGop: true,
+    mode: 'decompose',
+    difficulty: 'medium',
+  },
+  12: {
+    name: 'Tách 10-20',
+    desc: 'Phạm vi 10-20',
+    icon: '🧩',
+    isTachGop: true,
+    mode: 'decompose',
+    difficulty: 'hard',
+  },
+  13: {
+    name: 'Tách 20-50',
+    desc: 'Phạm vi 20-50',
+    icon: '🧩',
+    isTachGop: true,
+    mode: 'decompose',
+    difficulty: 'expert',
+  },
+  14: {
+    name: 'Gộp 1-6',
+    desc: 'Phạm vi 1-6',
+    icon: '➕',
+    isTachGop: true,
+    mode: 'compose',
+    difficulty: 'easy',
+  },
+  15: {
+    name: 'Gộp 6-10',
+    desc: 'Phạm vi 6-10',
+    icon: '➕',
+    isTachGop: true,
+    mode: 'compose',
+    difficulty: 'medium',
+  },
+  16: {
+    name: 'Gộp 10-20',
+    desc: 'Phạm vi 10-20',
+    icon: '➕',
+    isTachGop: true,
+    mode: 'compose',
+    difficulty: 'hard',
+  },
+  17: {
+    name: 'Gộp 20-50',
+    desc: 'Phạm vi 20-50',
+    icon: '➕',
+    isTachGop: true,
+    mode: 'compose',
+    difficulty: 'expert',
+  },
 };
 
 const QUESTIONS_PER_SESSION = 20;
@@ -847,6 +978,23 @@ const FUN_COLORS = [
 const FUN_ICONS = ['🍎', '⭐️', '🐶', '🦄', '🌈', '🍦', '🎈', '🍭'];
 
 const levelKeys = Object.keys(LEVEL_CONFIG);
+
+const levelGroups = computed(() => {
+  const standardKeys = levelKeys.filter(k => !LEVEL_CONFIG[k].isTachGop);
+  const tachKeys = levelKeys.filter(
+    k => LEVEL_CONFIG[k].isTachGop && LEVEL_CONFIG[k].mode === 'decompose'
+  );
+  const gopKeys = levelKeys.filter(
+    k => LEVEL_CONFIG[k].isTachGop && LEVEL_CONFIG[k].mode === 'compose'
+  );
+  return [
+    { title: 'Toán từ 3-8 tuổi', keys: standardKeys, color: 'text-blue-800' },
+    { title: 'Toán Tách Số', keys: tachKeys, color: 'text-orange-600' },
+    { title: 'Toán Gộp Số', keys: gopKeys, color: 'text-green-600' },
+  ];
+});
+
+const activeTab = ref('Toán từ 3-8 tuổi');
 
 const LEVEL_COMPLETED_STORAGE_KEY =
   'MathLittleCat9LevelKinerGrade2_levelsCompleted';
@@ -1322,6 +1470,12 @@ function speechPromptForProblem(pr) {
 
 function generateProblem(currentLevelKey) {
   const cfg = LEVEL_CONFIG[currentLevelKey];
+
+  if (cfg.isTachGop) {
+    problem.value = { isTachGop: true };
+    return;
+  }
+
   const { min, max, noRegrouping, regroupingOnly, hiddenOnly, resultOnly } =
     cfg;
 
@@ -1537,6 +1691,22 @@ function checkAnswer() {
   }
 }
 
+function handleTachGopCorrect() {
+  sessionScore.value++;
+  recordQuestionAttempt({ type: 'tachgop' }, 'correct', 'CORRECT');
+}
+
+function handleTachGopWrong() {
+  recordQuestionAttempt({ type: 'tachgop' }, 'wrong', 'WRONG');
+}
+
+function handleTachGopNext() {
+  questionCount.value++;
+  if (questionCount.value >= QUESTIONS_PER_SESSION) {
+    finalizeRoundVictoryScreenAndPersist();
+  }
+}
+
 function nextQuestion() {
   if (gameState.value !== 'PLAYING') {
     return;
@@ -1627,25 +1797,30 @@ function optionBtnClass(opt) {
 .tm-bob {
   animation: tm-bob 2.8s ease-in-out infinite;
 }
+
 @keyframes tm-bob {
   0%,
   100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(-8px);
   }
 }
+
 @keyframes tm-counter-pop {
   from {
     transform: scale(0.5) rotate(-12deg);
     opacity: 0;
   }
+
   to {
     transform: scale(1) rotate(0);
     opacity: 1;
   }
 }
+
 .tm-counter-pop {
   animation: tm-counter-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
@@ -1656,6 +1831,7 @@ function optionBtnClass(opt) {
     opacity 0.25s ease,
     transform 0.25s ease;
 }
+
 .tm-fade-enter-from,
 .tm-fade-leave-to {
   opacity: 0;
@@ -1668,6 +1844,7 @@ function optionBtnClass(opt) {
     opacity 0.22s ease,
     transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+
 .tm-pop-enter-from,
 .tm-pop-leave-to {
   opacity: 0;
