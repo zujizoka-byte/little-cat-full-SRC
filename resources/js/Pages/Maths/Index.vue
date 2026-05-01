@@ -222,38 +222,47 @@
           <div class="lv-card lvc1 reveal">
             <span class="lv-icon">🌱</span><span class="lv-num">Lv. 1</span
             ><span class="lv-range">0 – 6</span>
+            <span class="lv-desc">Không ẩn số</span>
           </div>
           <div class="lv-card lvc2 reveal" style="transition-delay: 0.06s">
             <span class="lv-icon">🌿</span><span class="lv-num">Lv. 2</span
             ><span class="lv-range">0 – 6</span>
+            <span class="lv-desc">Có ẩn số</span>
           </div>
           <div class="lv-card lvc3 reveal" style="transition-delay: 0.12s">
             <span class="lv-icon">🌳</span><span class="lv-num">Lv. 3</span
-            ><span class="lv-range">0 – 6</span>
+            ><span class="lv-range">6 – 10</span>
+            <span class="lv-desc">Không ẩn số</span>
           </div>
           <div class="lv-card lvc4 reveal" style="transition-delay: 0.18s">
             <span class="lv-icon">🚀</span><span class="lv-num">Lv. 4</span
-            ><span class="lv-range">0 – 20</span>
+            ><span class="lv-range">6 – 10</span>
+            <span class="lv-desc">Có ẩn số</span>
           </div>
           <div class="lv-card lvc5 reveal" style="transition-delay: 0.24s">
             <span class="lv-icon">⚡</span><span class="lv-num">Lv. 5</span
-            ><span class="lv-range">0 – 20</span>
+            ><span class="lv-range">10 – 20</span>
+            <span class="lv-desc">Không ẩn số</span>
           </div>
           <div class="lv-card lvc6 reveal" style="transition-delay: 0.3s">
             <span class="lv-icon">🌟</span><span class="lv-num">Lv. 6</span
-            ><span class="lv-range">0 – 20</span>
+            ><span class="lv-range">10 – 20</span>
+            <span class="lv-desc">Có ẩn số</span>
           </div>
           <div class="lv-card lvc7 reveal" style="transition-delay: 0.36s">
             <span class="lv-icon">🔥</span><span class="lv-num">Lv. 7</span
-            ><span class="lv-range">0 – 100</span>
+            ><span class="lv-range">20 – 100</span>
+            <span class="lv-desc">Không ẩn số, không có nhớ</span>
           </div>
           <div class="lv-card lvc8 reveal" style="transition-delay: 0.42s">
             <span class="lv-icon">💎</span><span class="lv-num">Lv. 8</span
-            ><span class="lv-range">0 – 100</span>
+            ><span class="lv-range">20 – 100</span>
+            <span class="lv-desc">Có ẩn số, không có nhớ</span>
           </div>
           <div class="lv-card lvc9 reveal" style="transition-delay: 0.48s">
             <span class="lv-icon">👑</span><span class="lv-num">Lv. 9</span
-            ><span class="lv-range">0 – 100</span>
+            ><span class="lv-range">20 – 100</span>
+            <span class="lv-desc">Có ẩn số, có nhớ hàng chục</span>
           </div>
         </div>
 
@@ -1892,6 +1901,14 @@ section {
   color: #aaa;
   display: block;
   margin-top: 3px;
+}
+.lv-desc {
+  font-size: 11px;
+  font-weight: 700;
+  color: #888;
+  display: block;
+  margin-top: 6px;
+  line-height: 1.35;
 }
 .levels-right h3 {
   font-family: 'Nunito', sans-serif;

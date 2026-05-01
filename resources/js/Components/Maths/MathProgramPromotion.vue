@@ -106,6 +106,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import HeroInner from '@/Components/Maths/HeroInner.vue';
 
@@ -113,6 +114,8 @@ const props = defineProps({
   /** If true, global promo is disabled for this page. */
   disabled: { type: Boolean, default: false },
 });
+
+const page = usePage();
 
 const DISMISSED_KEY = 'promotion_math_program_dismissed';
 const AUTO_CLOSE_SECONDS = 5;
@@ -128,8 +131,20 @@ const qtypesHref = computed(() => `${route('maths.index')}#pricing`);
 const registerLabel = computed(() => 'Đăng ký ngay!');
 const qtypesLabel = computed(() => 'Xem lộ trình!');
 
+const isMathKidsPlayPage = computed(() => {
+  const url = String(page.url || '');
+  // Landing: /maths — play screen: /maths/{slug}
+  return (
+    url.startsWith('/maths/') && url !== '/maths' && !url.startsWith('/maths?')
+  );
+});
+
 const showReopenButton = computed(
-  () => !props.disabled && dismissed.value && !open.value
+  () =>
+    !props.disabled &&
+    !isMathKidsPlayPage.value &&
+    dismissed.value &&
+    !open.value
 );
 
 function stopTimer() {
@@ -165,6 +180,7 @@ function openFromButton() {
 
 function openAutoOnce() {
   if (props.disabled) return;
+  if (isMathKidsPlayPage.value) return;
   if (dismissed.value) return;
   open.value = true;
   openedByUser.value = false;
@@ -183,6 +199,17 @@ onMounted(() => {
   }
   openAutoOnce();
 });
+
+watch(
+  () => page.url,
+  () => {
+    if (isMathKidsPlayPage.value) {
+      open.value = false;
+      openedByUser.value = false;
+      stopTimer();
+    }
+  }
+);
 
 watch(
   () => open.value,
