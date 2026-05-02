@@ -93,6 +93,8 @@
                 :steps="lesson.video?.video_steps ?? []"
                 :video-src="lesson.video?.public_url ?? ''"
                 :initial-translations="translations"
+                translatable-type="lesson"
+                :translatable-id="lesson.id"
               />
               <StoryReadingImage
                 v-else

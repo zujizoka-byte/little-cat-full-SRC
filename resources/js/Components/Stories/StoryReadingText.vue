@@ -67,7 +67,7 @@
               />
             </svg>
           </button>
-          <span class="break-words">
+          <span class="break-words select-none">
             <template
               v-for="(token, tokenIndex) in tokenize(line.text)"
               :key="`token-${lineIndex}-${tokenIndex}`"
@@ -75,10 +75,18 @@
               <button
                 v-if="isWord(token)"
                 type="button"
-                class="inline rounded px-0.5 text-left transition-colors hover:bg-amber-200/60 hover:text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1"
-                @click="onWordClick(token, $event)"
-                @mouseenter="onWordMouseEnter(token, $event)"
-                @mouseleave="onWordMouseLeave"
+                class="inline rounded px-0.5 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1"
+                :class="
+                  tooltip.visible && tooltip.word === token.toLowerCase()
+                    ? 'bg-amber-200/60 text-amber-950'
+                    : 'hover:bg-amber-200/60 hover:text-amber-950'
+                "
+                style="touch-action: manipulation"
+                @pointerdown="onWordPointerDown(token, line.text, $event)"
+                @pointerup="onWordPointerUp"
+                @pointercancel="onWordPointerCancel"
+                @click="onWordClick(token, line.text, $event)"
+                @contextmenu.prevent
               >
                 {{ token }}
               </button>
@@ -192,9 +200,21 @@ const props = defineProps({
     type: Object,
     default: () => ({}),
   },
+  translatableType: {
+    type: String,
+    default: '',
+  },
+  translatableId: {
+    type: String,
+    default: '',
+  },
 });
 
-const { translate, getCached } = useWordTranslation(props.initialTranslations);
+const { translate, getCached } = useWordTranslation(
+  props.initialTranslations,
+  props.translatableType,
+  props.translatableId
+);
 
 const tooltip = reactive({
   visible: false,
@@ -205,48 +225,65 @@ const tooltip = reactive({
   y: 0,
 });
 
-let hoverTimer = null;
-let hideTimer = null;
+// Long press state
+let longPressTimer = null;
+let longPressActivated = false;
+const LONG_PRESS_DELAY = 400;
 
-const showTooltipForWord = async (word, rect) => {
-  const key = word.toLowerCase();
+const showTooltipForWord = async (word, sentence, rect) => {
   tooltip.x = rect.left + rect.width / 2;
   tooltip.y = rect.top;
-  tooltip.word = key;
+  tooltip.word = word.toLowerCase();
   tooltip.visible = true;
 
-  const cached = getCached(word);
+  const cached = getCached(word, sentence);
   if (cached !== undefined) {
     tooltip.loading = false;
     tooltip.translation = cached;
   } else {
     tooltip.loading = true;
     tooltip.translation = null;
-    tooltip.translation = await translate(word);
+    tooltip.translation = await translate(word, sentence);
     tooltip.loading = false;
   }
 };
 
-const onWordMouseEnter = (word, event) => {
-  clearTimeout(hideTimer);
-  clearTimeout(hoverTimer);
+const onWordPointerDown = (word, sentence, event) => {
+  if (event.button !== 0) return;
+
+  longPressActivated = false;
+  clearTimeout(longPressTimer);
+
   const rect = event.currentTarget.getBoundingClientRect();
-  hoverTimer = setTimeout(() => showTooltipForWord(word, rect), 150);
+  longPressTimer = setTimeout(() => {
+    longPressActivated = true;
+    showTooltipForWord(word, sentence, rect);
+  }, LONG_PRESS_DELAY);
 };
 
-const onWordMouseLeave = () => {
-  clearTimeout(hoverTimer);
-  hideTimer = setTimeout(() => {
-    tooltip.visible = false;
-  }, 200);
+const onWordPointerUp = () => {
+  clearTimeout(longPressTimer);
+  longPressTimer = null;
 };
 
-const hideTooltip = () => {
-  tooltip.visible = false;
+const onWordPointerCancel = () => {
+  clearTimeout(longPressTimer);
+  longPressTimer = null;
+  longPressActivated = false;
 };
 
-const onWordClick = (word, event) => {
+const onWordClick = (word, sentence, event) => {
   event.stopPropagation();
+
+  if (longPressActivated) {
+    longPressActivated = false;
+    return;
+  }
+
+  // Hide tooltip when tapping a different word to play audio
+  if (tooltip.visible) {
+    tooltip.visible = false;
+  }
 
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
@@ -255,17 +292,10 @@ const onWordClick = (word, event) => {
     utterance.rate = 0.8;
     window.speechSynthesis.speak(utterance);
   }
+};
 
-  // Touch devices: toggle tooltip on tap (no hover available)
-  if (window.matchMedia('(hover: none)').matches) {
-    if (tooltip.visible && tooltip.word === word.toLowerCase()) {
-      tooltip.visible = false;
-    } else {
-      clearTimeout(hoverTimer);
-      clearTimeout(hideTimer);
-      showTooltipForWord(word, event.currentTarget.getBoundingClientRect());
-    }
-  }
+const hideTooltip = () => {
+  tooltip.visible = false;
 };
 
 const audioRef = ref(null);
@@ -339,7 +369,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   if (audioRef.value) audioRef.value.pause();
   document.removeEventListener('click', hideTooltip);
-  clearTimeout(hoverTimer);
-  clearTimeout(hideTimer);
+  clearTimeout(longPressTimer);
 });
 </script>

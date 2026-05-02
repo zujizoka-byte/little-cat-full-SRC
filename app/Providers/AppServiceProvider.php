@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Lesson;
 use App\Queue\Failed\InsertOrIgnoreUuidFailedJobProvider;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -20,6 +22,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Relation::morphMap([
+            'lesson' => Lesson::class,
+        ]);
+
         // Ghi đè binding sau QueueServiceProvider (deferrable) để luôn dùng insertOrIgnore,
         // tránh trùng uuid khi race / duplicate failed log (extend() không đảm bảo chạy sau binding).
         $this->app->booted(function () {

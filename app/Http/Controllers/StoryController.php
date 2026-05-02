@@ -537,26 +537,12 @@ class StoryController extends Controller
 
     private function extractTranslations(Lesson $lesson): array
     {
-        $steps = $lesson->video?->videoSteps ?? collect();
-
-        $words = collect($steps)
-            ->flatMap(function ($step) {
-                preg_match_all('/[\p{L}\p{N}\'\']+/u', (string) ($step->content ?? ''), $matches);
-
-                return array_map('mb_strtolower', $matches[0]);
-            })
-            ->unique()
-            ->values()
-            ->all();
-
-        if (empty($words)) {
-            return [];
-        }
-
-        return WordTranslation::whereIn('word', $words)
+        return WordTranslation::where('translatable_type', 'lesson')
+            ->where('translatable_id', $lesson->id)
             ->where('source_lang', 'en')
             ->where('target_lang', 'vi')
-            ->pluck('translation', 'word')
+            ->get(['word', 'sentence', 'translation'])
+            ->mapWithKeys(fn ($t) => [$t->word . '|' . $t->sentence => $t->translation])
             ->all();
     }
 }
