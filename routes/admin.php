@@ -27,6 +27,7 @@ use App\Http\Controllers\Admin\Topics\EditTopicController as TopicEditController
 use App\Http\Controllers\Admin\Topics\ListTopicController;
 use App\Http\Controllers\Admin\Topics\StoreTopicController;
 use App\Http\Controllers\Admin\Topics\UpdateTopicController as TopicUpdateController;
+use App\Http\Controllers\Admin\Orders\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\Users\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -90,6 +91,14 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('quizzes', [StoreQuizController::class, 'store'])->name('quizzes.store');
     Route::get('quizzes/{quiz}/edit', [QuizEditController::class, 'edit'])->name('quizzes.edit');
     Route::put('quizzes/{quiz}', [QuizUpdateController::class, 'update'])->name('quizzes.update');
+
+    // Orders (payments / game access)
+    Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/users/search', [AdminOrderController::class, 'searchUsers'])
+        ->name('orders.users-search');
+    Route::get('orders/create', [AdminOrderController::class, 'create'])->name('orders.create');
+    Route::post('orders', [AdminOrderController::class, 'store'])->name('orders.store');
+    Route::patch('orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
 
     // User Management
     Route::resource('users', UserController::class);

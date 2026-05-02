@@ -79,6 +79,13 @@
             />
 
             <SidebarItem
+              :href="route('admin.orders.index')"
+              :active="route().current('admin.orders.*')"
+              label="Đơn hàng"
+              :icon="ClipboardDocumentListIcon"
+            />
+
+            <SidebarItem
               :href="route('admin.exam-results.index')"
               :active="route().current('admin.exam-results.*')"
               label="Lịch sử làm bài"
@@ -131,6 +138,7 @@ import {
   CogIcon,
   ClockIcon,
   TagIcon,
+  ClipboardDocumentListIcon,
 } from '@heroicons/vue/24/outline';
 
 // Props for counts (would come from backend)
