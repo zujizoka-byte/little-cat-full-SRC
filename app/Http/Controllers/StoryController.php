@@ -8,6 +8,7 @@ use App\Models\Lesson;
 use App\Models\Question;
 use App\Models\StoryHistory;
 use App\Models\StoryUserLessonOrder;
+use App\Models\WordTranslation;
 use App\Support\VietnixLittlefoxStories;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -261,6 +262,7 @@ class StoryController extends Controller
         return Inertia::render('Stories/Reading', [
             'course' => $course,
             'lesson' => $lesson,
+            'translations' => $this->extractTranslations($lesson),
         ]);
     }
 
@@ -531,6 +533,31 @@ class StoryController extends Controller
             'started_at' => $history->started_at?->toIso8601String(),
             'done_at' => $history->done_at?->toIso8601String(),
         ];
+    }
+
+    private function extractTranslations(Lesson $lesson): array
+    {
+        $steps = $lesson->video?->videoSteps ?? collect();
+
+        $words = collect($steps)
+            ->flatMap(function ($step) {
+                preg_match_all('/[\p{L}\p{N}\'\']+/u', (string) ($step->content ?? ''), $matches);
+
+                return array_map('mb_strtolower', $matches[0]);
+            })
+            ->unique()
+            ->values()
+            ->all();
+
+        if (empty($words)) {
+            return [];
+        }
+
+        return WordTranslation::whereIn('word', $words)
+            ->where('source_lang', 'en')
+            ->where('target_lang', 'vi')
+            ->pluck('translation', 'word')
+            ->all();
     }
 }
 

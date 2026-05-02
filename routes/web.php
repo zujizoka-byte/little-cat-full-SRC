@@ -11,6 +11,7 @@ use App\Http\Controllers\MathsController;
 use App\Http\Controllers\MediaRedirectController;
 use App\Http\Controllers\NarrationController;
 use App\Http\Controllers\PollyController;
+use App\Http\Controllers\TranslateController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuizResultController;
 use App\Http\Controllers\StoryController;
@@ -42,14 +43,14 @@ Route::get('/stories/{course:slug}', [StoryController::class, 'show'])->name('st
 Route::get('/media/courses/{course:slug}/image', [MediaRedirectController::class, 'courseImage'])
     ->name('media.course-image');
 
-Route::post('/api/polly/synthesize', [PollyController::class, 'synthesize']);
-
 Route::post('/impersonation/leave', [ImpersonationController::class, 'leave'])
     ->middleware('auth')
     ->name('impersonation.leave');
 
 Route::middleware('auth')->group(function () {
     Route::patch('/api/narrations/{narration}', [NarrationController::class, 'update']);
+    Route::post('/api/polly/synthesize', [PollyController::class, 'synthesize']);
+    Route::post('/api/translate', [TranslateController::class, 'translate'])->name('api.translate');
 
     Route::get('/stories/{course:slug}/{lesson:id}', [StoryController::class, 'listening'])->name('stories.listening');
     Route::get('/stories/{course:slug}/{lesson:id}/reading', [StoryController::class, 'reading'])->name('stories.reading');

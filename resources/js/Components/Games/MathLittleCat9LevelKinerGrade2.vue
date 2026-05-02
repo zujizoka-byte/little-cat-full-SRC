@@ -1145,13 +1145,55 @@ const userAnswer = ref('');
 const feedback = ref(/** @type {Feedback} */ (null));
 const currentIcon = ref(FUN_ICONS[0]);
 const currentColor = ref(FUN_COLORS[0]);
-const showHints = ref(true);
+
+/** Một giá trị cho toàn game; đọc/ghi localStorage để giữ sau reload / đổi level. */
+const HINTS_STORAGE_KEY = 'mathLittleCat9_hints_enabled_v1';
+
+function readHintsPreference() {
+  if (typeof window === 'undefined') {
+    return true;
+  }
+  try {
+    const raw = window.localStorage.getItem(HINTS_STORAGE_KEY);
+    if (raw === '0' || raw === 'false') {
+      return false;
+    }
+    if (raw === '1' || raw === 'true') {
+      return true;
+    }
+  } catch {
+    //
+  }
+  return true;
+}
+
+function persistHintsPreference(/** @type {boolean} */ value) {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  try {
+    window.localStorage.setItem(HINTS_STORAGE_KEY, value ? '1' : '0');
+  } catch {
+    //
+  }
+}
+
+const showHints = ref(readHintsPreference());
 
 /** Overlay trên màn Victory khi đang POST /games/:slug/histories. */
 const isSavingServerHistory = ref(false);
 
-/** Level 7+: hide HINTS button; hints strip follows `showHints` (forced off for 7+). */
-const showHintsToggleUi = computed(() => parseInt(String(level.value), 10) < 7);
+/**
+ * Level 1–6: có nút HINTS. Level 7–9 (chuẩn): ẩn nút (trạng thái bật/tắt vẫn theo localStorage).
+ * Level Tách/Gộp (10–17): luôn có nút. ON/OFF lưu 1 lần, mọi level + reload cùng dùng.
+ */
+const showHintsToggleUi = computed(() => {
+  const cfg = LEVEL_CONFIG[level.value];
+  if (cfg?.isTachGop) {
+    return true;
+  }
+  return parseInt(String(level.value), 10) < 7;
+});
 
 const showLevelHistoryModal = ref(false);
 /** Rows from GET /games/:slug/histories?level=… (newest first). */
@@ -1178,6 +1220,7 @@ function playMouseClick() {
 function toggleHints() {
   playMouseClick();
   showHints.value = !showHints.value;
+  persistHintsPreference(showHints.value);
 }
 
 function goBackToLobby() {
@@ -1595,12 +1638,6 @@ function startLevel(selectedLevelKey) {
   questionCount.value = 0;
   sessionProblemFingerprints.clear();
   resetRoundLog();
-  const levelNum = parseInt(selectedLevelKey, 10);
-  if (levelNum >= 7) {
-    showHints.value = false;
-  } else {
-    showHints.value = levelNum < 5;
-  }
   generateProblem(selectedLevelKey);
 }
 

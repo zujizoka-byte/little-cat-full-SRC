@@ -92,6 +92,7 @@
                 v-if="readingMode === 'text'"
                 :steps="lesson.video?.video_steps ?? []"
                 :video-src="lesson.video?.public_url ?? ''"
+                :initial-translations="translations"
               />
               <StoryReadingImage
                 v-else
@@ -162,6 +163,10 @@ import StoryReadingImage from '@/Components/Stories/StoryReadingImage.vue';
 const props = defineProps({
   course: Object,
   lesson: Object,
+  translations: {
+    type: Object,
+    default: () => ({}),
+  },
 });
 
 const activeTab = 'reading';

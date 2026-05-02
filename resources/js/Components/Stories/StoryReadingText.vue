@@ -76,7 +76,9 @@
                 v-if="isWord(token)"
                 type="button"
                 class="inline rounded px-0.5 text-left transition-colors hover:bg-amber-200/60 hover:text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1"
-                @click="onWordClick(token)"
+                @click="onWordClick(token, $event)"
+                @mouseenter="onWordMouseEnter(token, $event)"
+                @mouseleave="onWordMouseLeave"
               >
                 {{ token }}
               </button>
@@ -91,11 +93,91 @@
       </div>
     </div>
   </div>
+
+  <Teleport to="body">
+    <Transition
+      enter-active-class="transition duration-150 ease-out"
+      enter-from-class="opacity-0 scale-95"
+      enter-to-class="opacity-100 scale-100"
+      leave-active-class="transition duration-100 ease-in"
+      leave-from-class="opacity-100 scale-100"
+      leave-to-class="opacity-0 scale-95"
+    >
+      <div
+        v-if="tooltip.visible"
+        class="pointer-events-none fixed z-50 origin-bottom"
+        :style="{
+          left: tooltip.x + 'px',
+          top: tooltip.y + 'px',
+          transform: 'translateX(-50%) translateY(calc(-100% - 10px))',
+        }"
+      >
+        <div
+          class="relative min-w-28 rounded-2xl bg-white px-4 py-3 text-center shadow-xl ring-1 ring-black/10"
+        >
+          <div
+            v-if="tooltip.loading"
+            class="flex items-center justify-center gap-1.5 py-0.5"
+          >
+            <svg
+              class="h-4 w-4 animate-spin text-sky-400"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              />
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+              />
+            </svg>
+            <span class="text-sm text-gray-400">Đang dịch...</span>
+          </div>
+          <div
+            v-else
+            class="text-base font-bold leading-snug text-sky-600 sm:text-lg"
+          >
+            {{ tooltip.translation ?? '—' }}
+          </div>
+          <!-- Arrow: outer border triangle + inner white fill -->
+          <div
+            class="absolute left-1/2 top-full -translate-x-1/2"
+            style="
+              width: 0;
+              height: 0;
+              border-left: 8px solid transparent;
+              border-right: 8px solid transparent;
+              border-top: 8px solid rgba(0, 0, 0, 0.1);
+            "
+          />
+          <div
+            class="absolute left-1/2 -translate-x-1/2"
+            style="
+              top: calc(100% - 1px);
+              width: 0;
+              height: 0;
+              border-left: 7px solid transparent;
+              border-right: 7px solid transparent;
+              border-top: 7px solid white;
+            "
+          />
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
 </template>
 
 <script setup>
-import { computed, ref, onBeforeUnmount } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { parseToSeconds } from '@/utils/time.js';
+import { useWordTranslation } from '@/composables/useWordTranslation.js';
 
 const props = defineProps({
   steps: {
@@ -106,7 +188,85 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  initialTranslations: {
+    type: Object,
+    default: () => ({}),
+  },
 });
+
+const { translate, getCached } = useWordTranslation(props.initialTranslations);
+
+const tooltip = reactive({
+  visible: false,
+  loading: false,
+  translation: null,
+  word: '',
+  x: 0,
+  y: 0,
+});
+
+let hoverTimer = null;
+let hideTimer = null;
+
+const showTooltipForWord = async (word, rect) => {
+  const key = word.toLowerCase();
+  tooltip.x = rect.left + rect.width / 2;
+  tooltip.y = rect.top;
+  tooltip.word = key;
+  tooltip.visible = true;
+
+  const cached = getCached(word);
+  if (cached !== undefined) {
+    tooltip.loading = false;
+    tooltip.translation = cached;
+  } else {
+    tooltip.loading = true;
+    tooltip.translation = null;
+    tooltip.translation = await translate(word);
+    tooltip.loading = false;
+  }
+};
+
+const onWordMouseEnter = (word, event) => {
+  clearTimeout(hideTimer);
+  clearTimeout(hoverTimer);
+  const rect = event.currentTarget.getBoundingClientRect();
+  hoverTimer = setTimeout(() => showTooltipForWord(word, rect), 150);
+};
+
+const onWordMouseLeave = () => {
+  clearTimeout(hoverTimer);
+  hideTimer = setTimeout(() => {
+    tooltip.visible = false;
+  }, 200);
+};
+
+const hideTooltip = () => {
+  tooltip.visible = false;
+};
+
+const onWordClick = (word, event) => {
+  event.stopPropagation();
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(word + '.');
+    utterance.lang = 'en-US';
+    utterance.rate = 0.8;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // Touch devices: toggle tooltip on tap (no hover available)
+  if (window.matchMedia('(hover: none)').matches) {
+    if (tooltip.visible && tooltip.word === word.toLowerCase()) {
+      tooltip.visible = false;
+    } else {
+      clearTimeout(hoverTimer);
+      clearTimeout(hideTimer);
+      showTooltipForWord(word, event.currentTarget.getBoundingClientRect());
+    }
+  }
+};
 
 const audioRef = ref(null);
 const playingIndex = ref(null);
@@ -172,21 +332,14 @@ const tokenize = line => {
 
 const isWord = token => /^[\p{L}\p{N}'']+$/u.test(token);
 
-const onWordClick = word => {
-  if (!('speechSynthesis' in window)) return;
-
-  window.speechSynthesis.cancel();
-
-  // Append a period so the engine treats it as a complete word, not a letter/abbreviation
-  const utterance = new SpeechSynthesisUtterance(word + '.');
-  utterance.lang = 'en-US';
-  utterance.rate = 0.8;
-  window.speechSynthesis.speak(utterance);
-};
+onMounted(() => {
+  document.addEventListener('click', hideTooltip);
+});
 
 onBeforeUnmount(() => {
-  if (audioRef.value) {
-    audioRef.value.pause();
-  }
+  if (audioRef.value) audioRef.value.pause();
+  document.removeEventListener('click', hideTooltip);
+  clearTimeout(hoverTimer);
+  clearTimeout(hideTimer);
 });
 </script>
