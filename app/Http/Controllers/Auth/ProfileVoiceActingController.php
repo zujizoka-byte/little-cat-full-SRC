@@ -73,6 +73,7 @@ class ProfileVoiceActingController extends Controller
             'processing' => 'Đang xử lý',
             'done' => 'Hoàn thành',
             'error' => 'Lỗi',
+            'expired' => 'Đã hết hạn',
             default => $status,
         };
     }

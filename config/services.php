@@ -75,5 +75,7 @@ return [
         'ffmpeg_timeout' => (int) env('VOICE_ACTING_FFMPEG_TIMEOUT', 1800),
         'job_overhead_seconds' => (int) env('VOICE_ACTING_JOB_OVERHEAD_SECONDS', 900),
         'overlap_lock_seconds' => (int) env('VOICE_ACTING_OVERLAP_LOCK_SECONDS', 604800),
+        /** Bản ghi done có created_at cũ hơn N ngày sẽ bị batch expire (mặc định 2). */
+        'retention_days' => (int) env('VOICE_ACTING_RETENTION_DAYS', 2),
     ],
 ];

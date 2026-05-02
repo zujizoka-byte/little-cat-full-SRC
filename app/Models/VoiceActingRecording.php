@@ -48,6 +48,10 @@ class VoiceActingRecording extends Model
 
     public function getIsExpiredAttribute(): bool
     {
+        if ($this->status === 'expired') {
+            return true;
+        }
+
         if ($this->expires_at === null) {
             return false;
         }
@@ -88,9 +92,10 @@ class VoiceActingRecording extends Model
      */
     public function scopeNotExpired(Builder $query): Builder
     {
-        return $query->where(function (Builder $q) {
-            $q->whereNull('expires_at')
-                ->orWhere('expires_at', '>', Carbon::now());
-        });
+        return $query->where('status', '!=', 'expired')
+            ->where(function (Builder $q) {
+                $q->whereNull('expires_at')
+                    ->orWhere('expires_at', '>', Carbon::now());
+            });
     }
 }
