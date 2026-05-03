@@ -2,122 +2,101 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\WordTranslation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 class TranslateController extends Controller
 {
     public function translate(Request $request): JsonResponse
     {
-        $data = $request->validate([
-            'word' => ['required', 'string', 'max:100'],
-            'sentence' => ['nullable', 'string', 'max:500'],
-            'translatable_type' => ['required', 'string', 'max:50'],
-            'translatable_id' => ['required', 'string', 'max:26'],
-        ]);
+        $word = mb_strtolower(trim(
+            $request->validate(['word' => ['required', 'string', 'max:100']])['word']
+        ));
 
-        $word = mb_strtolower(trim($data['word']));
-        $sentence = isset($data['sentence']) ? trim($data['sentence']) : null;
-        $sentenceHash = $sentence ? md5($sentence) : '';
-        $translatableType = $data['translatable_type'];
-        $translatableId = $data['translatable_id'];
+        $cacheKey = "word_trans.en.vi.{$word}";
 
-        $cached = WordTranslation::where('translatable_type', $translatableType)
-            ->where('translatable_id', $translatableId)
-            ->where('word', $word)
-            ->where('source_lang', 'en')
-            ->where('target_lang', 'vi')
-            ->where('sentence_hash', $sentenceHash)
-            ->first();
-
-        if ($cached) {
-            return response()->json(['translation' => $cached->translation]);
+        $cached = Cache::get($cacheKey);
+        if ($cached !== null) {
+            return response()->json($cached);
         }
 
-        $apiKey = config('services.google.translation_key');
+        $result = $this->fetchFromGoogle($word);
 
-        if (!$apiKey) {
-            return response()->json(['translation' => null], 503);
+        if ($result) {
+            Cache::put($cacheKey, $result, now()->addDays(30));
         }
 
-        $translation = $sentence
-            ? $this->translateWithContext($word, $sentence, $apiKey)
-            : $this->translateWord($word, $apiKey);
-
-        if (!$translation) {
-            return response()->json(['translation' => null]);
-        }
-
-        WordTranslation::create([
-            'translatable_type' => $translatableType,
-            'translatable_id' => $translatableId,
-            'word' => $word,
-            'sentence' => $sentence ?? '',
-            'source_lang' => 'en',
-            'target_lang' => 'vi',
-            'sentence_hash' => $sentenceHash,
-            'translation' => $translation,
-        ]);
-
-        return response()->json(['translation' => $translation]);
+        return response()->json($result ?? ['translation' => null, 'alternatives' => []]);
     }
 
-    private function translateWithContext(string $word, string $sentence, string $apiKey): ?string
+    private function fetchFromGoogle(string $word): ?array
     {
-        // Wrap the first occurrence of the word in <b> tags (case-insensitive)
-        $markedSentence = preg_replace_callback(
-            '/(?<!\p{L})' . preg_quote($word, '/') . '(?!\p{L})/iu',
-            fn ($m) => '<b>' . $m[0] . '</b>',
-            $sentence,
-            1
-        );
+        $url = 'https://translate.googleapis.com/translate_a/single?'
+            . http_build_query(['client' => 'gtx', 'sl' => 'en', 'tl' => 'vi', 'dj' => '1', 'q' => $word])
+            . '&dt=t&dt=bd';
 
-        $response = Http::get('https://translation.googleapis.com/language/translate/v2', [
-            'key' => $apiKey,
-            'q' => $markedSentence,
-            'source' => 'en',
-            'target' => 'vi',
-            'format' => 'html',
-        ]);
+        $response = Http::timeout(5)->get($url);
 
         if (!$response->successful()) {
             return null;
         }
 
-        $translatedHtml = $response->json('data.translations.0.translatedText');
+        $data = $response->json();
+        $dict = $data['dict'] ?? [];
 
-        if (!$translatedHtml) {
+        // sentences[0].trans is Google's chosen primary — same as the big text on translate.google.com
+        $primary = trim($data['sentences'][0]['trans'] ?? '');
+
+        if ($primary === '') {
             return null;
         }
 
-        // Extract the translated word from between <b> tags
-        if (preg_match('/<b[^>]*>(.*?)<\/b>/iu', $translatedHtml, $m)) {
-            $extracted = trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-            if ($extracted !== '') {
-                return $extracted;
+        $alternatives = $this->extractAlternatives($dict, $primary);
+
+        return ['translation' => $primary, 'alternatives' => $alternatives];
+    }
+
+    private function extractAlternatives(array $dict, string $primary): array
+    {
+        $alternatives = [];
+
+        foreach ($dict as $group) {
+            foreach ($group['entry'] ?? [] as $entry) {
+                $term = trim($entry['word'] ?? '');
+                if ($term === '' || mb_strtolower($term) === mb_strtolower($primary)) {
+                    continue;
+                }
+
+                $alternatives[] = [
+                    'pos' => $this->mapPos((string) ($group['pos'] ?? '')),
+                    'term' => $term,
+                    'tags' => array_slice($entry['reverse_translation'] ?? [], 0, 4),
+                ];
+
+                if (count($alternatives) >= 3) {
+                    break 2;
+                }
             }
         }
 
-        // Fallback: translate the word without context
-        return $this->translateWord($word, $apiKey);
+        return $alternatives;
     }
 
-    private function translateWord(string $word, string $apiKey): ?string
+    private function mapPos(string $pos): string
     {
-        $response = Http::get('https://translation.googleapis.com/language/translate/v2', [
-            'key' => $apiKey,
-            'q' => $word,
-            'source' => 'en',
-            'target' => 'vi',
-            'format' => 'text',
-        ]);
-
-        if (!$response->successful()) {
-            return null;
-        }
-
-        return $response->json('data.translations.0.translatedText');
+        return match (true) {
+            str_contains($pos, 'noun') => 'danh từ',
+            str_contains($pos, 'verb') => 'động từ',
+            str_contains($pos, 'adjective') => 'tính từ',
+            str_contains($pos, 'adverb') => 'trạng từ',
+            str_contains($pos, 'preposition') => 'giới từ',
+            str_contains($pos, 'conjunction') => 'liên từ',
+            str_contains($pos, 'pronoun') => 'đại từ',
+            str_contains($pos, 'interjection'), str_contains($pos, 'exclamation') => 'thán từ',
+            str_contains($pos, 'article') => 'mạo từ',
+            default => $pos,
+        };
     }
 }

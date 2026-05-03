@@ -77,15 +77,17 @@
                 type="button"
                 class="inline rounded px-0.5 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1"
                 :class="
-                  tooltip.visible && tooltip.word === token.toLowerCase()
+                  activeTokenKey === `${lineIndex}-${tokenIndex}`
                     ? 'bg-amber-200/60 text-amber-950'
                     : 'hover:bg-amber-200/60 hover:text-amber-950'
                 "
                 style="touch-action: manipulation"
-                @pointerdown="onWordPointerDown(token, line.text, $event)"
+                @pointerdown="
+                  onWordPointerDown(token, lineIndex, tokenIndex, $event)
+                "
                 @pointerup="onWordPointerUp"
                 @pointercancel="onWordPointerCancel"
-                @click="onWordClick(token, line.text, $event)"
+                @click="onWordClick(token, $event)"
                 @contextmenu.prevent
               >
                 {{ token }}
@@ -121,7 +123,7 @@
         }"
       >
         <div
-          class="relative min-w-28 rounded-2xl bg-white px-4 py-3 text-center shadow-xl ring-1 ring-black/10"
+          class="relative min-w-32 rounded-2xl bg-white px-4 py-3 text-center shadow-xl ring-1 ring-black/10"
         >
           <div
             v-if="tooltip.loading"
@@ -148,12 +150,36 @@
             </svg>
             <span class="text-sm text-gray-400">Đang dịch...</span>
           </div>
-          <div
-            v-else
-            class="text-base font-bold leading-snug text-sky-600 sm:text-lg"
-          >
-            {{ tooltip.translation ?? '—' }}
-          </div>
+          <template v-else>
+            <div
+              class="text-base font-bold leading-snug text-sky-600 sm:text-lg"
+            >
+              {{ tooltip.translation ?? '—' }}
+            </div>
+            <template v-if="tooltip.alternatives.length">
+              <div class="my-2 h-px bg-gray-100" />
+              <div class="space-y-1.5 text-left">
+                <div
+                  v-for="alt in tooltip.alternatives"
+                  :key="alt.term"
+                  class="flex flex-wrap items-baseline gap-x-1.5 gap-y-1"
+                >
+                  <span class="text-sm font-semibold text-gray-800">{{
+                    alt.term
+                  }}</span>
+                  <span class="text-xs text-gray-400">{{ alt.pos }}</span>
+                  <div v-if="alt.tags?.length" class="flex flex-wrap gap-1">
+                    <span
+                      v-for="tag in alt.tags"
+                      :key="tag"
+                      class="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-500"
+                      >{{ tag }}</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </template>
+          </template>
           <!-- Arrow: outer border triangle + inner white fill -->
           <div
             class="absolute left-1/2 top-full -translate-x-1/2"
@@ -196,30 +222,15 @@ const props = defineProps({
     type: String,
     default: '',
   },
-  initialTranslations: {
-    type: Object,
-    default: () => ({}),
-  },
-  translatableType: {
-    type: String,
-    default: '',
-  },
-  translatableId: {
-    type: String,
-    default: '',
-  },
 });
 
-const { translate, getCached } = useWordTranslation(
-  props.initialTranslations,
-  props.translatableType,
-  props.translatableId
-);
+const { translate, getCached } = useWordTranslation();
 
 const tooltip = reactive({
   visible: false,
   loading: false,
   translation: null,
+  alternatives: [],
   word: '',
   x: 0,
   y: 0,
@@ -229,35 +240,42 @@ const tooltip = reactive({
 let longPressTimer = null;
 let longPressActivated = false;
 const LONG_PRESS_DELAY = 400;
+const activeTokenKey = ref(null);
 
-const showTooltipForWord = async (word, sentence, rect) => {
+const showTooltipForWord = async (word, rect) => {
   tooltip.x = rect.left + rect.width / 2;
   tooltip.y = rect.top;
   tooltip.word = word.toLowerCase();
   tooltip.visible = true;
 
-  const cached = getCached(word, sentence);
+  const cached = getCached(word);
   if (cached !== undefined) {
     tooltip.loading = false;
-    tooltip.translation = cached;
+    tooltip.translation = cached.translation;
+    tooltip.alternatives = cached.alternatives ?? [];
   } else {
     tooltip.loading = true;
     tooltip.translation = null;
-    tooltip.translation = await translate(word, sentence);
+    tooltip.alternatives = [];
+    const result = await translate(word);
+    tooltip.translation = result.translation;
+    tooltip.alternatives = result.alternatives ?? [];
     tooltip.loading = false;
   }
 };
 
-const onWordPointerDown = (word, sentence, event) => {
+const onWordPointerDown = (word, lineIndex, tokenIndex, event) => {
   if (event.button !== 0) return;
 
   longPressActivated = false;
   clearTimeout(longPressTimer);
 
+  const key = `${lineIndex}-${tokenIndex}`;
   const rect = event.currentTarget.getBoundingClientRect();
   longPressTimer = setTimeout(() => {
     longPressActivated = true;
-    showTooltipForWord(word, sentence, rect);
+    activeTokenKey.value = key;
+    showTooltipForWord(word, rect);
   }, LONG_PRESS_DELAY);
 };
 
@@ -272,7 +290,7 @@ const onWordPointerCancel = () => {
   longPressActivated = false;
 };
 
-const onWordClick = (word, sentence, event) => {
+const onWordClick = (word, event) => {
   event.stopPropagation();
 
   if (longPressActivated) {
@@ -283,6 +301,7 @@ const onWordClick = (word, sentence, event) => {
   // Hide tooltip when tapping a different word to play audio
   if (tooltip.visible) {
     tooltip.visible = false;
+    activeTokenKey.value = null;
   }
 
   if ('speechSynthesis' in window) {
@@ -296,6 +315,7 @@ const onWordClick = (word, sentence, event) => {
 
 const hideTooltip = () => {
   tooltip.visible = false;
+  activeTokenKey.value = null;
 };
 
 const audioRef = ref(null);
