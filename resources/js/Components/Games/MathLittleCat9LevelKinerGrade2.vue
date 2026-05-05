@@ -101,7 +101,7 @@
           <h2
             class="px-1 text-[clamp(1.1rem,3.5vw,1.65rem)] font-bold uppercase leading-snug tracking-tight text-slate-800 sm:text-[1.85rem] md:text-[1.95rem]"
           >
-            Pick Your Level!
+            Math program for ages 3–8
           </h2>
         </header>
 
@@ -236,9 +236,13 @@
         class="z-10 flex w-full max-w-5xl flex-col items-center px-4"
       >
         <div
-          class="mb-4 flex w-full flex-col gap-3 px-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+          :class="[
+            'mb-4 flex w-full flex-col gap-3 px-2 sm:flex-row sm:items-center sm:gap-4',
+            isTeachingSequence ? 'sm:justify-end' : 'sm:justify-between',
+          ]"
         >
           <div
+            v-if="!isTeachingSequence"
             class="flex items-center gap-3 rounded-full border border-white/40 bg-white/40 px-4 py-2 shadow-lg backdrop-blur-md sm:px-6"
           >
             <span class="text-2xl text-yellow-500">⭐</span>
@@ -247,11 +251,17 @@
             >
           </div>
           <div
+            v-if="!isTeachingSequence"
             class="rounded-full border border-white bg-white/40 px-4 py-2 text-center font-black text-blue-700 sm:px-6"
           >
             {{ questionCount + 1 }} / {{ QUESTIONS_PER_SESSION }}
           </div>
-          <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+          <div
+            :class="[
+              'flex flex-wrap items-center gap-2 sm:justify-end',
+              isTeachingSequence ? 'self-end justify-end' : '',
+            ]"
+          >
             <button
               v-if="showHintsToggleUi"
               type="button"
@@ -293,6 +303,7 @@
               <span class="tabular-nums text-blue-900">· {{ level }}</span>
             </div>
             <button
+              v-if="!isTeachingSequence"
               type="button"
               class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white bg-white/40 text-blue-700 shadow-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-11 sm:w-11"
               :aria-label="'History for level ' + level"
@@ -763,6 +774,7 @@ import AdditionAndSubtraction from './AdditionAndSubtraction.vue';
 import MathematicsOfQuantity from './MathematicsOfQuantity.vue';
 import { useMathLittleCatServerHistory } from '@/Components/Games/useMathLittleCatServerHistory';
 import mouseSoundUrl from '@/assets/audio/mouse-sound.mp3';
+import { useAnswerSound } from '@/composables/useAnswerSound';
 
 const props = defineProps({
   game: {
@@ -783,6 +795,8 @@ const gameSlug = computed(() =>
 
 const { resetRoundLog, recordQuestionAttempt, persistCompletedRoundIfReady } =
   useMathLittleCatServerHistory(() => gameSlug.value);
+
+const { playAnswerSoundAsync } = useAnswerSound();
 
 /** Match React `VisualCounter`: hide visual grid when count exceeds 20. */
 const VisualRows = {
@@ -1051,13 +1065,19 @@ const levelGroups = computed(() => {
   );
   return [
     { title: 'Toán về lượng', keys: quantityKeys, color: 'text-pink-600' },
-    { title: 'Toán từ 3-8 tuổi', keys: standardKeys, color: 'text-blue-800' },
+    { title: '9 levels toán', keys: standardKeys, color: 'text-blue-800' },
     { title: 'Toán Tách Số', keys: tachKeys, color: 'text-orange-600' },
     { title: 'Toán Gộp Số', keys: gopKeys, color: 'text-green-600' },
   ];
 });
 
 const activeTab = ref('Toán về lượng');
+
+const isTeachingSequence = computed(
+  () =>
+    LEVEL_CONFIG[level.value]?.isQuantity &&
+    LEVEL_CONFIG[level.value]?.mode === 'sequence'
+);
 
 const LEVEL_COMPLETED_STORAGE_KEY =
   'MathLittleCat9LevelKinerGrade2_levelsCompleted';
@@ -1735,16 +1755,21 @@ function checkAnswer() {
     });
     if (isLastQuestionOfRound) {
       speak('Great job!', {
-        onEnd: () => {
+        onEnd: async () => {
+          await playAnswerSoundAsync(true);
           nextQuestion();
         },
       });
     } else {
-      speak('Great job!');
-      advanceTimerId = window.setTimeout(() => {
-        advanceTimerId = null;
-        nextQuestion();
-      }, 2500);
+      speak('Great job!', {
+        onEnd: async () => {
+          await playAnswerSoundAsync(true);
+          advanceTimerId = window.setTimeout(() => {
+            advanceTimerId = null;
+            nextQuestion();
+          }, 2500);
+        },
+      });
     }
   } else {
     feedback.value = 'WRONG';

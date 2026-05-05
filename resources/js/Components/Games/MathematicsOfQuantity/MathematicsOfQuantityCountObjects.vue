@@ -83,6 +83,7 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue';
+import confetti from 'canvas-confetti';
 import { useAnswerSound } from '@/composables/useAnswerSound';
 import {
   EMOJI_SETS,
@@ -96,7 +97,7 @@ import {
 
 const emit = defineEmits(['correct', 'wrong', 'next']);
 
-const { playAnswerSound } = useAnswerSound();
+const { playAnswerSoundAsync } = useAnswerSound();
 const { speak } = useSpeech();
 
 const problem = ref(null);
@@ -158,16 +159,29 @@ function buildCount() {
 }
 
 function onCorrect() {
-  playAnswerSound(true);
   feedback.value = 'CORRECT';
   locked.value = true;
   emit('correct');
-  advanceTimer = setTimeout(() => {
-    feedback.value = null;
-    emit('next');
-    resetRound();
-    buildCount();
-  }, 1300);
+  const startedAt = performance.now();
+  confetti({
+    particleCount: 100,
+    spread: 70,
+    origin: { y: 0.6 },
+    colors: ['#FF69B4', '#87CEEB', '#98FB98'],
+  });
+  speak('Great job!', {
+    onEnd: async () => {
+      await playAnswerSoundAsync(true);
+      const elapsed = performance.now() - startedAt;
+      const remain = Math.max(0, 1300 - elapsed);
+      advanceTimer = setTimeout(() => {
+        feedback.value = null;
+        emit('next');
+        resetRound();
+        buildCount();
+      }, remain);
+    },
+  });
 }
 
 function pickCount(opt) {
@@ -176,24 +190,27 @@ function pickCount(opt) {
   countSelected.value = opt;
 }
 
-function checkCount() {
+async function checkCount() {
   if (locked.value || countSelected.value === null) return;
   const opt = countSelected.value;
   if (opt === problem.value.count) {
     answerState[opt] = 'correct';
     onCorrect();
   } else {
-    playAnswerSound(false);
     answerState[opt] = 'wrong';
     feedback.value = 'WRONG';
     locked.value = true;
     emit('wrong');
+    const startedAt = performance.now();
+    await playAnswerSoundAsync(false);
+    const elapsed = performance.now() - startedAt;
+    const remain = Math.max(0, 1300 - elapsed);
     advanceTimer = setTimeout(() => {
       feedback.value = null;
       emit('next');
       resetRound();
       buildCount();
-    }, 1300);
+    }, remain);
   }
 }
 

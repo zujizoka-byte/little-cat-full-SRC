@@ -137,12 +137,13 @@ import {
   ref,
 } from 'vue';
 import { Stage, Layer, Line } from 'vue-konva';
+import confetti from 'canvas-confetti';
 import { useAnswerSound } from '@/composables/useAnswerSound';
 import { EMOJI_SETS, rnd, shuf, useSpeech } from './utils';
 
 const emit = defineEmits(['correct', 'wrong', 'next']);
 
-const { playAnswerSound } = useAnswerSound();
+const { playAnswerSoundAsync } = useAnswerSound();
 const { speak } = useSpeech();
 
 const questionText = ref('Match each group to its number! 🔗');
@@ -235,15 +236,28 @@ function buildMatch() {
 }
 
 function onCorrect() {
-  playAnswerSound(true);
   feedback.value = 'CORRECT';
   locked.value = true;
   emit('correct');
-  advanceTimer = setTimeout(() => {
-    feedback.value = null;
-    emit('next');
-    buildMatch();
-  }, 1300);
+  const startedAt = performance.now();
+  confetti({
+    particleCount: 100,
+    spread: 70,
+    origin: { y: 0.6 },
+    colors: ['#FF69B4', '#87CEEB', '#98FB98'],
+  });
+  speak('Great job!', {
+    onEnd: async () => {
+      await playAnswerSoundAsync(true);
+      const elapsed = performance.now() - startedAt;
+      const remain = Math.max(0, 1300 - elapsed);
+      advanceTimer = setTimeout(() => {
+        feedback.value = null;
+        emit('next');
+        buildMatch();
+      }, remain);
+    },
+  });
 }
 
 function onMatchBlock(bi) {
@@ -358,15 +372,19 @@ function checkMatch() {
       .map(([, di]) => di);
     matchWrongBlocks.value = wrongBis;
     matchWrongNums.value = wrongDis;
-    playAnswerSound(false);
     feedback.value = 'WRONG';
     locked.value = true;
     emit('wrong');
-    advanceTimer = setTimeout(() => {
-      feedback.value = null;
-      emit('next');
-      buildMatch();
-    }, 1300);
+    const startedAt = performance.now();
+    playAnswerSoundAsync(false).then(() => {
+      const elapsed = performance.now() - startedAt;
+      const remain = Math.max(0, 1300 - elapsed);
+      advanceTimer = setTimeout(() => {
+        feedback.value = null;
+        emit('next');
+        buildMatch();
+      }, remain);
+    });
   }
 }
 

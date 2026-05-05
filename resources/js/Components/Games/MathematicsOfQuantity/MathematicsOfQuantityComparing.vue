@@ -124,12 +124,13 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import confetti from 'canvas-confetti';
 import { useAnswerSound } from '@/composables/useAnswerSound';
 import { rnd, rndEmoji, useSpeech } from './utils';
 
 const emit = defineEmits(['correct', 'wrong', 'next']);
 
-const { playAnswerSound } = useAnswerSound();
+const { playAnswerSoundAsync } = useAnswerSound();
 const { speak } = useSpeech();
 
 const MAX_ROUNDS = 20;
@@ -209,15 +210,28 @@ function speakQuestion() {
 }
 
 function onCorrect() {
-  playAnswerSound(true);
   feedback.value = 'CORRECT';
   locked.value = true;
   emit('correct');
-  advanceTimer = setTimeout(() => {
-    feedback.value = null;
-    emit('next');
-    buildCompare();
-  }, 1300);
+  const startedAt = performance.now();
+  confetti({
+    particleCount: 100,
+    spread: 70,
+    origin: { y: 0.6 },
+    colors: ['#FF69B4', '#87CEEB', '#98FB98'],
+  });
+  speak('Great job!', {
+    onEnd: async () => {
+      await playAnswerSoundAsync(true);
+      const elapsed = performance.now() - startedAt;
+      const remain = Math.max(0, 1300 - elapsed);
+      advanceTimer = setTimeout(() => {
+        feedback.value = null;
+        emit('next');
+        buildCompare();
+      }, remain);
+    },
+  });
 }
 
 function pickOp(op) {
@@ -242,16 +256,20 @@ function checkAnswer() {
     return;
   }
 
-  playAnswerSound(false);
   wrongOp.value = op;
   feedback.value = 'WRONG';
   locked.value = true;
   emit('wrong');
-  advanceTimer = setTimeout(() => {
-    feedback.value = null;
-    emit('next');
-    buildCompare();
-  }, 1300);
+  const startedAt = performance.now();
+  playAnswerSoundAsync(false).then(() => {
+    const elapsed = performance.now() - startedAt;
+    const remain = Math.max(0, 1300 - elapsed);
+    advanceTimer = setTimeout(() => {
+      feedback.value = null;
+      emit('next');
+      buildCompare();
+    }, remain);
+  });
 }
 
 function opBtnClass(op) {

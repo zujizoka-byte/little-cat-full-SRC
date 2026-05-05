@@ -101,7 +101,7 @@ async function playIntro() {
     // tiny pause so it feels like "pop-pop-pop"
     await new Promise(r => setTimeout(r, 120));
   }
-  if (introRunId.value === runId) {
+  if (!cancelled && introRunId.value === runId) {
     activeN.value = null;
     isPlayingIntro.value = false;
     fireworks.burstTopCenter({
@@ -145,6 +145,11 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   cancelled = true;
+  introRunId.value++;
+  isPlayingIntro.value = false;
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
 });
 </script>
 

@@ -80,12 +80,13 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import confetti from 'canvas-confetti';
 import { useAnswerSound } from '@/composables/useAnswerSound';
 import { genChoices6, rnd, useSpeech } from './utils';
 
 const emit = defineEmits(['correct', 'wrong', 'next']);
 
-const { playAnswerSound } = useAnswerSound();
+const { playAnswerSoundAsync } = useAnswerSound();
 const { speak } = useSpeech();
 
 const MAX_ROUNDS = 20;
@@ -154,34 +155,50 @@ function pickNumber(n) {
 }
 
 function onCorrect() {
-  playAnswerSound(true);
   feedback.value = 'CORRECT';
   locked.value = true;
   emit('correct');
-  advanceTimer = setTimeout(() => {
-    feedback.value = null;
-    emit('next');
-    buildProblem();
-  }, 1300);
+  const startedAt = performance.now();
+  confetti({
+    particleCount: 100,
+    spread: 70,
+    origin: { y: 0.6 },
+    colors: ['#FF69B4', '#87CEEB', '#98FB98'],
+  });
+  speak('Great job!', {
+    onEnd: async () => {
+      await playAnswerSoundAsync(true);
+      const elapsed = performance.now() - startedAt;
+      const remain = Math.max(0, 1300 - elapsed);
+      advanceTimer = setTimeout(() => {
+        feedback.value = null;
+        emit('next');
+        buildProblem();
+      }, remain);
+    },
+  });
 }
 
-function checkAnswer() {
+async function checkAnswer() {
   if (!checkEnabled.value) return;
   if (selected.value === problem.value.ans) {
     onCorrect();
     return;
   }
 
-  playAnswerSound(false);
   wrongSelected.value = selected.value;
   feedback.value = 'WRONG';
   locked.value = true;
   emit('wrong');
+  const startedAt = performance.now();
+  await playAnswerSoundAsync(false);
+  const elapsed = performance.now() - startedAt;
+  const remain = Math.max(0, 1300 - elapsed);
   advanceTimer = setTimeout(() => {
     feedback.value = null;
     emit('next');
     buildProblem();
-  }, 1300);
+  }, remain);
 }
 
 function keyBtnClass(n) {
