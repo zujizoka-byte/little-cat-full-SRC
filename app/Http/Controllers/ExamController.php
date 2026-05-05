@@ -33,7 +33,7 @@ class ExamController extends Controller
                         ->limit(1);
                 },
             ])
-            ->orderBy('id', 'desc');
+            ->orderBy('id', 'asc');
 
         if ($segment !== 'all') {
             $quizzesQuery->whereHas('subject', function ($query) use ($segment) {
