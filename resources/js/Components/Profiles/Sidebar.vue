@@ -179,6 +179,7 @@ const isActive = routeName => {
     return (
       currentRoute.startsWith('/profile') &&
       !currentRoute.startsWith('/profile/voice-actings') &&
+      !currentRoute.startsWith('/profile/orders') &&
       !currentRoute.includes('/password-setting') &&
       !currentRoute.includes('/profile-report')
     );

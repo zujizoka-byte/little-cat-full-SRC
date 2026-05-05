@@ -12,6 +12,46 @@ export function useAnswerSound() {
     });
   };
 
+  const playAudioAsync = audio => {
+    return new Promise(resolve => {
+      audio.currentTime = 0;
+
+      const cleanup = () => {
+        audio.removeEventListener('ended', onEnded);
+        audio.removeEventListener('error', onError);
+        if (timeoutId) {
+          clearTimeout(timeoutId);
+          timeoutId = null;
+        }
+      };
+
+      const onEnded = () => {
+        cleanup();
+        resolve();
+      };
+
+      const onError = () => {
+        cleanup();
+        resolve();
+      };
+
+      // Fallback: never block UI forever if audio never fires ended/error.
+      let timeoutId = setTimeout(() => {
+        cleanup();
+        resolve();
+      }, 2000);
+
+      audio.addEventListener('ended', onEnded, { once: true });
+      audio.addEventListener('error', onError, { once: true });
+
+      audio.play().catch(error => {
+        console.error('Error playing answer sound:', error);
+        cleanup();
+        resolve();
+      });
+    });
+  };
+
   const playCorrectSound = () => {
     playAudio(rightAnswerAudio);
   };
@@ -29,9 +69,17 @@ export function useAnswerSound() {
     playWrongSound();
   };
 
+  const playCorrectSoundAsync = () => playAudioAsync(rightAnswerAudio);
+  const playWrongSoundAsync = () => playAudioAsync(wrongAnswerAudio);
+  const playAnswerSoundAsync = isCorrect =>
+    isCorrect ? playCorrectSoundAsync() : playWrongSoundAsync();
+
   return {
     playCorrectSound,
     playWrongSound,
     playAnswerSound,
+    playCorrectSoundAsync,
+    playWrongSoundAsync,
+    playAnswerSoundAsync,
   };
 }
