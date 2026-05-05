@@ -4,7 +4,9 @@
     :class="
       gameState === 'LEVEL_SELECT'
         ? 'h-[100dvh] max-h-[100dvh] min-h-0 justify-start overflow-hidden py-1 sm:py-2'
-        : 'min-h-screen justify-center overflow-hidden'
+        : gameState === 'PLAYING'
+          ? 'min-h-screen justify-start overflow-hidden pt-3 sm:pt-4'
+          : 'min-h-screen justify-center overflow-hidden'
     "
     :style="bgStyle"
   >
@@ -157,7 +159,10 @@
                       >
                     </label>
                     <div
-                      v-if="!LEVEL_CONFIG[lvl]?.isTachGop"
+                      v-if="
+                        !LEVEL_CONFIG[lvl]?.isTachGop &&
+                        !LEVEL_CONFIG[lvl]?.isQuantity
+                      "
                       class="relative shrink-0"
                     >
                       <button
@@ -231,7 +236,7 @@
         class="z-10 flex w-full max-w-5xl flex-col items-center px-4"
       >
         <div
-          class="mb-8 flex w-full flex-col gap-4 px-2 sm:flex-row sm:items-center sm:justify-between"
+          class="mb-4 flex w-full flex-col gap-3 px-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
         >
           <div
             class="flex items-center gap-3 rounded-full border border-white/40 bg-white/40 px-4 py-2 shadow-lg backdrop-blur-md sm:px-6"
@@ -261,7 +266,14 @@
               {{ showHints ? 'HINTS ON' : 'HINTS OFF' }}
             </button>
             <div
-              v-if="LEVEL_CONFIG[level]?.isTachGop"
+              v-if="LEVEL_CONFIG[level]?.isQuantity"
+              class="rounded-full border border-white bg-white/40 px-4 py-2 text-sm font-black uppercase text-blue-700 sm:px-6"
+              :aria-label="'Current mode ' + LEVEL_CONFIG[level]?.name"
+            >
+              {{ LEVEL_CONFIG[level].name }}
+            </div>
+            <div
+              v-else-if="LEVEL_CONFIG[level]?.isTachGop"
               class="rounded-full border border-white bg-white/40 px-4 py-2 text-sm font-black uppercase text-blue-700 sm:px-6"
               :aria-label="'Current mode ' + LEVEL_CONFIG[level]?.name"
             >
@@ -301,8 +313,16 @@
           </div>
         </div>
 
+        <MathematicsOfQuantity
+          v-if="LEVEL_CONFIG[level]?.isQuantity"
+          :mode="LEVEL_CONFIG[level]?.mode"
+          @correct="handleQuantityCorrect"
+          @wrong="handleQuantityWrong"
+          @next="handleQuantityNext"
+        />
+
         <AdditionAndSubtraction
-          v-if="LEVEL_CONFIG[level]?.isTachGop"
+          v-else-if="LEVEL_CONFIG[level]?.isTachGop"
           :show-hints="showHints"
           :mode="LEVEL_CONFIG[level]?.mode"
           :difficulty="LEVEL_CONFIG[level]?.difficulty"
@@ -551,7 +571,10 @@
                     id="tm-history-title"
                     class="text-lg font-black uppercase tracking-tight text-blue-900 sm:text-xl"
                   >
-                    <template v-if="LEVEL_CONFIG[level]?.isTachGop">
+                    <template v-if="LEVEL_CONFIG[level]?.isQuantity">
+                      {{ LEVEL_CONFIG[level].name }} History
+                    </template>
+                    <template v-else-if="LEVEL_CONFIG[level]?.isTachGop">
                       {{
                         LEVEL_CONFIG[level].mode === 'decompose'
                           ? 'Tách Số'
@@ -737,6 +760,7 @@ import {
 } from '@heroicons/vue/24/solid';
 
 import AdditionAndSubtraction from './AdditionAndSubtraction.vue';
+import MathematicsOfQuantity from './MathematicsOfQuantity.vue';
 import { useMathLittleCatServerHistory } from '@/Components/Games/useMathLittleCatServerHistory';
 import mouseSoundUrl from '@/assets/audio/mouse-sound.mp3';
 
@@ -823,6 +847,41 @@ const bgStyle = {
 };
 
 const LEVEL_CONFIG = {
+  q1: {
+    name: 'Number Sequence',
+    desc: 'Learn 0–9',
+    icon: '🔢',
+    isQuantity: true,
+    mode: 'sequence',
+  },
+  q2: {
+    name: 'Counting',
+    desc: 'Count objects',
+    icon: '🐾',
+    isQuantity: true,
+    mode: 'count',
+  },
+  q3: {
+    name: 'Matching',
+    desc: 'Match groups to numbers',
+    icon: '🔗',
+    isQuantity: true,
+    mode: 'match',
+  },
+  q4: {
+    name: 'Comparing',
+    desc: 'More or fewer?',
+    icon: '⚖️',
+    isQuantity: true,
+    mode: 'compare',
+  },
+  q5: {
+    name: 'Sorting',
+    desc: 'Fewest to most',
+    icon: '🔄',
+    isQuantity: true,
+    mode: 'sort',
+  },
   1: {
     name: 'Level 1',
     desc: '1-6 Standard',
@@ -980,7 +1039,10 @@ const FUN_ICONS = ['🍎', '⭐️', '🐶', '🦄', '🌈', '🍦', '🎈', '�
 const levelKeys = Object.keys(LEVEL_CONFIG);
 
 const levelGroups = computed(() => {
-  const standardKeys = levelKeys.filter(k => !LEVEL_CONFIG[k].isTachGop);
+  const quantityKeys = levelKeys.filter(k => LEVEL_CONFIG[k].isQuantity);
+  const standardKeys = levelKeys.filter(
+    k => !LEVEL_CONFIG[k].isTachGop && !LEVEL_CONFIG[k].isQuantity
+  );
   const tachKeys = levelKeys.filter(
     k => LEVEL_CONFIG[k].isTachGop && LEVEL_CONFIG[k].mode === 'decompose'
   );
@@ -988,6 +1050,7 @@ const levelGroups = computed(() => {
     k => LEVEL_CONFIG[k].isTachGop && LEVEL_CONFIG[k].mode === 'compose'
   );
   return [
+    { title: 'Mới bắt đầu', keys: quantityKeys, color: 'text-pink-600' },
     { title: 'Toán từ 3-8 tuổi', keys: standardKeys, color: 'text-blue-800' },
     { title: 'Toán Tách Số', keys: tachKeys, color: 'text-orange-600' },
     { title: 'Toán Gộp Số', keys: gopKeys, color: 'text-green-600' },
@@ -1064,7 +1127,7 @@ function toggleLevelGuide(levelKey, /** @type {Event} */ event) {
   openLevelGuide.value = openLevelGuide.value === k ? null : k;
 }
 
-function onDocumentPointerDownForLevelGuide(e) {
+function onDocumentPointerDownForLevelGuide() {
   // Click outside => close; click on the icon uses @click.stop so it won't reach here.
   if (openLevelGuide.value === null) return;
   closeLevelGuide();
@@ -1145,55 +1208,13 @@ const userAnswer = ref('');
 const feedback = ref(/** @type {Feedback} */ (null));
 const currentIcon = ref(FUN_ICONS[0]);
 const currentColor = ref(FUN_COLORS[0]);
-
-/** Một giá trị cho toàn game; đọc/ghi localStorage để giữ sau reload / đổi level. */
-const HINTS_STORAGE_KEY = 'mathLittleCat9_hints_enabled_v1';
-
-function readHintsPreference() {
-  if (typeof window === 'undefined') {
-    return true;
-  }
-  try {
-    const raw = window.localStorage.getItem(HINTS_STORAGE_KEY);
-    if (raw === '0' || raw === 'false') {
-      return false;
-    }
-    if (raw === '1' || raw === 'true') {
-      return true;
-    }
-  } catch {
-    //
-  }
-  return true;
-}
-
-function persistHintsPreference(/** @type {boolean} */ value) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-  try {
-    window.localStorage.setItem(HINTS_STORAGE_KEY, value ? '1' : '0');
-  } catch {
-    //
-  }
-}
-
-const showHints = ref(readHintsPreference());
+const showHints = ref(true);
 
 /** Overlay trên màn Victory khi đang POST /games/:slug/histories. */
 const isSavingServerHistory = ref(false);
 
-/**
- * Level 1–6: có nút HINTS. Level 7–9 (chuẩn): ẩn nút (trạng thái bật/tắt vẫn theo localStorage).
- * Level Tách/Gộp (10–17): luôn có nút. ON/OFF lưu 1 lần, mọi level + reload cùng dùng.
- */
-const showHintsToggleUi = computed(() => {
-  const cfg = LEVEL_CONFIG[level.value];
-  if (cfg?.isTachGop) {
-    return true;
-  }
-  return parseInt(String(level.value), 10) < 7;
-});
+/** Level 7+: hide HINTS button; hints strip follows `showHints` (forced off for 7+). */
+const showHintsToggleUi = computed(() => parseInt(String(level.value), 10) < 7);
 
 const showLevelHistoryModal = ref(false);
 /** Rows from GET /games/:slug/histories?level=… (newest first). */
@@ -1220,7 +1241,6 @@ function playMouseClick() {
 function toggleHints() {
   playMouseClick();
   showHints.value = !showHints.value;
-  persistHintsPreference(showHints.value);
 }
 
 function goBackToLobby() {
@@ -1514,6 +1534,11 @@ function speechPromptForProblem(pr) {
 function generateProblem(currentLevelKey) {
   const cfg = LEVEL_CONFIG[currentLevelKey];
 
+  if (cfg.isQuantity) {
+    problem.value = { isQuantity: true };
+    return;
+  }
+
   if (cfg.isTachGop) {
     problem.value = { isTachGop: true };
     return;
@@ -1638,6 +1663,12 @@ function startLevel(selectedLevelKey) {
   questionCount.value = 0;
   sessionProblemFingerprints.clear();
   resetRoundLog();
+  const levelNum = parseInt(selectedLevelKey, 10);
+  if (levelNum >= 7) {
+    showHints.value = false;
+  } else {
+    showHints.value = levelNum < 5;
+  }
   generateProblem(selectedLevelKey);
 }
 
@@ -1738,6 +1769,22 @@ function handleTachGopWrong() {
 }
 
 function handleTachGopNext() {
+  questionCount.value++;
+  if (questionCount.value >= QUESTIONS_PER_SESSION) {
+    finalizeRoundVictoryScreenAndPersist();
+  }
+}
+
+function handleQuantityCorrect() {
+  sessionScore.value++;
+  recordQuestionAttempt({ type: 'quantity' }, 'correct', 'CORRECT');
+}
+
+function handleQuantityWrong() {
+  recordQuestionAttempt({ type: 'quantity' }, 'wrong', 'WRONG');
+}
+
+function handleQuantityNext() {
   questionCount.value++;
   if (questionCount.value >= QUESTIONS_PER_SESSION) {
     finalizeRoundVictoryScreenAndPersist();
