@@ -855,32 +855,32 @@ const LEVEL_CONFIG = {
     mode: 'sequence',
   },
   q2: {
+    name: 'Missing number',
+    desc: 'Find the missing number',
+    icon: '❓',
+    isQuantity: true,
+    mode: 'sort',
+  },
+  q3: {
     name: 'Counting',
     desc: 'Count objects',
     icon: '🐾',
     isQuantity: true,
     mode: 'count',
   },
-  q3: {
+  q4: {
     name: 'Matching',
     desc: 'Match groups to numbers',
     icon: '🔗',
     isQuantity: true,
     mode: 'match',
   },
-  q4: {
+  q5: {
     name: 'Comparing',
     desc: 'More or fewer?',
     icon: '⚖️',
     isQuantity: true,
     mode: 'compare',
-  },
-  q5: {
-    name: 'Sorting',
-    desc: 'Fewest to most',
-    icon: '🔄',
-    isQuantity: true,
-    mode: 'sort',
   },
   1: {
     name: 'Level 1',
@@ -1050,14 +1050,14 @@ const levelGroups = computed(() => {
     k => LEVEL_CONFIG[k].isTachGop && LEVEL_CONFIG[k].mode === 'compose'
   );
   return [
-    { title: 'Mới bắt đầu', keys: quantityKeys, color: 'text-pink-600' },
+    { title: 'Toán về lượng', keys: quantityKeys, color: 'text-pink-600' },
     { title: 'Toán từ 3-8 tuổi', keys: standardKeys, color: 'text-blue-800' },
     { title: 'Toán Tách Số', keys: tachKeys, color: 'text-orange-600' },
     { title: 'Toán Gộp Số', keys: gopKeys, color: 'text-green-600' },
   ];
 });
 
-const activeTab = ref('Toán từ 3-8 tuổi');
+const activeTab = ref('Toán về lượng');
 
 const LEVEL_COMPLETED_STORAGE_KEY =
   'MathLittleCat9LevelKinerGrade2_levelsCompleted';
