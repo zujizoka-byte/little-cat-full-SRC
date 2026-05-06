@@ -1,5 +1,6 @@
 // Shared helpers for MathematicsOfQuantity mini-games.
 import { onBeforeUnmount } from 'vue';
+import confetti from 'canvas-confetti';
 
 export const EMOJI_SETS = [
   // Kid-friendly animals
@@ -156,15 +157,120 @@ export function pluralize(word) {
   return word + 's';
 }
 
+/** Correct-answer celebration; lighter on low-core devices (older tablets). */
+/**
+ * After CHECK → correct: keep feedback visible at least `min` ms, but never wait
+ * longer than `max` ms before advancing (iOS speech often stalls; avoids UI freeze).
+ */
+export const QTY_ADV_MIN_VISIBLE_MS = 420;
+export const QTY_ADV_MAX_WAIT_MS = 880;
+
+/**
+ * @param {(text: string, opts?: object) => void} speak from useSpeech()
+ * @param {() => void} onAdvance clear feedback + emit next + build problem
+ */
+export function armQuantityCorrectAdvance(speak, onAdvance) {
+  const t0 =
+    typeof performance !== 'undefined' && typeof performance.now === 'function'
+      ? performance.now()
+      : Date.now();
+  let settled = false;
+  let capTimer = null;
+  let advanceTimerId = null;
+
+  const go = () => {
+    if (settled) return;
+    settled = true;
+    if (capTimer != null) {
+      clearTimeout(capTimer);
+      capTimer = null;
+    }
+    const elapsed =
+      (typeof performance !== 'undefined' &&
+      typeof performance.now === 'function'
+        ? performance.now()
+        : Date.now()) - t0;
+    const remain = Math.max(0, QTY_ADV_MIN_VISIBLE_MS - elapsed);
+    advanceTimerId = window.setTimeout(onAdvance, remain);
+  };
+
+  capTimer = window.setTimeout(go, QTY_ADV_MAX_WAIT_MS);
+  speak('Great job!', {
+    fallbackMs: QTY_ADV_MAX_WAIT_MS,
+    onEnd: go,
+  });
+
+  return {
+    cancel() {
+      if (capTimer != null) {
+        clearTimeout(capTimer);
+        capTimer = null;
+      }
+      if (advanceTimerId != null) {
+        clearTimeout(advanceTimerId);
+        advanceTimerId = null;
+      }
+    },
+  };
+}
+
+export function burstQuantityConfetti() {
+  let particleCount = 72;
+  let spread = 68;
+  if (typeof navigator !== 'undefined') {
+    const cores = navigator.hardwareConcurrency;
+    if (typeof cores === 'number' && cores <= 2) {
+      particleCount = 36;
+      spread = 56;
+    }
+    const ua = navigator.userAgent || '';
+    // Older iOS WebKit: lighter burst to avoid GPU jank (e.g. iPad 2 era).
+    if (/iPad|iPhone|iPod/.test(ua) && /OS [4-9]_|OS 10_/.test(ua)) {
+      particleCount = Math.min(particleCount, 32);
+      spread = Math.min(spread, 54);
+    }
+  }
+  confetti({
+    particleCount,
+    spread,
+    origin: { y: 0.6 },
+    colors: ['#FF69B4', '#87CEEB', '#98FB98'],
+  });
+}
+
 export function useSpeech() {
   /**
    * @param {string} text
-   * @param {{ onEnd?: () => void }} [options]
+   * @param {{ onEnd?: () => void, fallbackMs?: number | null }} [options]
+   * `fallbackMs`: if `onEnd` is set, also call it after this many ms when the
+   * browser never fires `onend` (common on older WebKit). Default 5000; pass `null` to disable.
    */
   function speak(text, options = {}) {
     const onEnd = typeof options.onEnd === 'function' ? options.onEnd : null;
+    const fallbackMsRaw = options.fallbackMs;
+    const fallbackMs = !onEnd
+      ? null
+      : fallbackMsRaw === null
+        ? null
+        : typeof fallbackMsRaw === 'number'
+          ? fallbackMsRaw
+          : 5000;
+
+    let finished = false;
+    let fallbackTimer = null;
+
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (fallbackTimer !== null) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+      onEnd();
+    };
+
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      if (onEnd) onEnd();
+      if (onEnd) finish();
       return;
     }
     window.speechSynthesis.cancel();
@@ -182,8 +288,11 @@ export function useSpeech() {
     utterance.rate = 0.7;
     utterance.pitch = 1;
     if (onEnd) {
-      utterance.onend = () => onEnd();
-      utterance.onerror = () => onEnd();
+      utterance.onend = finish;
+      utterance.onerror = finish;
+      if (fallbackMs !== null && fallbackMs > 0) {
+        fallbackTimer = setTimeout(finish, fallbackMs);
+      }
     }
     window.speechSynthesis.speak(utterance);
   }

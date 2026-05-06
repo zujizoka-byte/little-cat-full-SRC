@@ -80,9 +80,14 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import confetti from 'canvas-confetti';
 import { useAnswerSound } from '@/composables/useAnswerSound';
-import { genChoices6, rnd, useSpeech } from './utils';
+import {
+  armQuantityCorrectAdvance,
+  burstQuantityConfetti,
+  genChoices6,
+  rnd,
+  useSpeech,
+} from './utils';
 
 const emit = defineEmits(['correct', 'wrong', 'next']);
 
@@ -99,12 +104,15 @@ const locked = ref(false);
 const selected = ref(null);
 const wrongSelected = ref(null);
 let advanceTimer = null;
+let correctAdvanceArm = null;
 
 const checkEnabled = computed(
   () => !locked.value && !feedback.value && selected.value !== null
 );
 
 function resetRound() {
+  correctAdvanceArm?.cancel();
+  correctAdvanceArm = null;
   feedback.value = null;
   locked.value = false;
   selected.value = null;
@@ -158,24 +166,12 @@ function onCorrect() {
   feedback.value = 'CORRECT';
   locked.value = true;
   emit('correct');
-  const startedAt = performance.now();
-  confetti({
-    particleCount: 100,
-    spread: 70,
-    origin: { y: 0.6 },
-    colors: ['#FF69B4', '#87CEEB', '#98FB98'],
-  });
-  speak('Great job!', {
-    onEnd: async () => {
-      await playAnswerSoundAsync(true);
-      const elapsed = performance.now() - startedAt;
-      const remain = Math.max(0, 1300 - elapsed);
-      advanceTimer = setTimeout(() => {
-        feedback.value = null;
-        emit('next');
-        buildProblem();
-      }, remain);
-    },
+  burstQuantityConfetti();
+  correctAdvanceArm?.cancel();
+  correctAdvanceArm = armQuantityCorrectAdvance(speak, () => {
+    feedback.value = null;
+    emit('next');
+    buildProblem();
   });
 }
 
@@ -191,9 +187,12 @@ async function checkAnswer() {
   locked.value = true;
   emit('wrong');
   const startedAt = performance.now();
-  await playAnswerSoundAsync(false);
+  await Promise.race([
+    playAnswerSoundAsync(false),
+    new Promise(resolve => setTimeout(resolve, 720)),
+  ]);
   const elapsed = performance.now() - startedAt;
-  const remain = Math.max(0, 1300 - elapsed);
+  const remain = Math.max(0, 400 - elapsed);
   advanceTimer = setTimeout(() => {
     feedback.value = null;
     emit('next');
