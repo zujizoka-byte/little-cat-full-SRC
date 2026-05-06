@@ -166,8 +166,7 @@ function onCorrect() {
     colors: ['#FF69B4', '#87CEEB', '#98FB98'],
   });
   speak('Great job!', {
-    onEnd: async () => {
-      await playAnswerSoundAsync(true);
+    onEnd: () => {
       const elapsed = performance.now() - startedAt;
       const remain = Math.max(0, 1300 - elapsed);
       advanceTimer = setTimeout(() => {
