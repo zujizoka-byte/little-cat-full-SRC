@@ -774,7 +774,6 @@ import AdditionAndSubtraction from './AdditionAndSubtraction.vue';
 import MathematicsOfQuantity from './MathematicsOfQuantity.vue';
 import { useMathLittleCatServerHistory } from '@/Components/Games/useMathLittleCatServerHistory';
 import mouseSoundUrl from '@/assets/audio/mouse-sound.mp3';
-import { useAnswerSound } from '@/composables/useAnswerSound';
 
 const props = defineProps({
   game: {
@@ -795,8 +794,6 @@ const gameSlug = computed(() =>
 
 const { resetRoundLog, recordQuestionAttempt, persistCompletedRoundIfReady } =
   useMathLittleCatServerHistory(() => gameSlug.value);
-
-const { playAnswerSoundAsync } = useAnswerSound();
 
 /** Match React `VisualCounter`: hide visual grid when count exceeds 20. */
 const VisualRows = {
@@ -1755,15 +1752,13 @@ function checkAnswer() {
     });
     if (isLastQuestionOfRound) {
       speak('Great job!', {
-        onEnd: async () => {
-          await playAnswerSoundAsync(true);
+        onEnd: () => {
           nextQuestion();
         },
       });
     } else {
       speak('Great job!', {
-        onEnd: async () => {
-          await playAnswerSoundAsync(true);
+        onEnd: () => {
           advanceTimerId = window.setTimeout(() => {
             advanceTimerId = null;
             nextQuestion();
