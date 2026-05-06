@@ -137,9 +137,15 @@ import {
   ref,
 } from 'vue';
 import { Stage, Layer, Line } from 'vue-konva';
-import confetti from 'canvas-confetti';
 import { useAnswerSound } from '@/composables/useAnswerSound';
-import { EMOJI_SETS, rnd, shuf, useSpeech } from './utils';
+import {
+  armQuantityCorrectAdvance,
+  burstQuantityConfetti,
+  EMOJI_SETS,
+  rnd,
+  shuf,
+  useSpeech,
+} from './utils';
 
 const emit = defineEmits(['correct', 'wrong', 'next']);
 
@@ -183,6 +189,7 @@ const matchWrongBlocks = ref([]);
 const matchWrongNums = ref([]);
 
 let advanceTimer = null;
+let correctAdvanceArm = null;
 
 const MAX_ROUNDS = 20;
 const roundNo = ref(0);
@@ -202,6 +209,8 @@ function drawEmojis(n) {
 }
 
 function resetRound() {
+  correctAdvanceArm?.cancel();
+  correctAdvanceArm = null;
   feedback.value = null;
   locked.value = false;
   matchSelBlock.value = null;
@@ -239,23 +248,12 @@ function onCorrect() {
   feedback.value = 'CORRECT';
   locked.value = true;
   emit('correct');
-  const startedAt = performance.now();
-  confetti({
-    particleCount: 100,
-    spread: 70,
-    origin: { y: 0.6 },
-    colors: ['#FF69B4', '#87CEEB', '#98FB98'],
-  });
-  speak('Great job!', {
-    onEnd: () => {
-      const elapsed = performance.now() - startedAt;
-      const remain = Math.max(0, 1300 - elapsed);
-      advanceTimer = setTimeout(() => {
-        feedback.value = null;
-        emit('next');
-        buildMatch();
-      }, remain);
-    },
+  burstQuantityConfetti();
+  correctAdvanceArm?.cancel();
+  correctAdvanceArm = armQuantityCorrectAdvance(speak, () => {
+    feedback.value = null;
+    emit('next');
+    buildMatch();
   });
 }
 
@@ -375,9 +373,12 @@ function checkMatch() {
     locked.value = true;
     emit('wrong');
     const startedAt = performance.now();
-    playAnswerSoundAsync(false).then(() => {
+    Promise.race([
+      playAnswerSoundAsync(false),
+      new Promise(resolve => setTimeout(resolve, 720)),
+    ]).then(() => {
       const elapsed = performance.now() - startedAt;
-      const remain = Math.max(0, 1300 - elapsed);
+      const remain = Math.max(0, 400 - elapsed);
       advanceTimer = setTimeout(() => {
         feedback.value = null;
         emit('next');
@@ -450,10 +451,12 @@ onMounted(() => {
   nextTick(() => {
     if (konvaContainer.value) {
       konvaWidth.value = konvaContainer.value.offsetWidth;
-      konvaResizeObserver = new ResizeObserver(entries => {
-        konvaWidth.value = entries[0]?.contentRect.width ?? konvaWidth.value;
-      });
-      konvaResizeObserver.observe(konvaContainer.value);
+      if (typeof ResizeObserver !== 'undefined') {
+        konvaResizeObserver = new ResizeObserver(entries => {
+          konvaWidth.value = entries[0]?.contentRect.width ?? konvaWidth.value;
+        });
+        konvaResizeObserver.observe(konvaContainer.value);
+      }
     }
   });
 });
