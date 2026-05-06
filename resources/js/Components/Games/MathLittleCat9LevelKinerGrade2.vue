@@ -3,7 +3,7 @@
     class="relative flex w-full flex-col items-center font-sans"
     :class="
       gameState === 'LEVEL_SELECT'
-        ? 'h-[100dvh] max-h-[100dvh] min-h-0 justify-start overflow-hidden py-1 sm:py-2'
+        ? 'min-h-screen justify-start overflow-visible py-1 sm:py-2'
         : gameState === 'PLAYING'
           ? 'min-h-screen justify-start overflow-hidden pt-3 sm:pt-4'
           : 'min-h-screen justify-center overflow-hidden'
@@ -95,7 +95,7 @@
       <div
         v-else-if="gameState === 'LEVEL_SELECT'"
         key="levels"
-        class="z-10 flex min-h-0 w-full max-w-[22rem] flex-1 flex-col items-stretch overflow-x-hidden px-3 pb-3 pt-2.5 sm:max-w-2xl sm:px-5 sm:pb-4 sm:pt-3 md:max-w-3xl md:px-6 lg:max-w-[56rem]"
+        class="z-10 flex w-full max-w-[22rem] flex-col items-stretch overflow-x-hidden px-3 pb-6 pt-2.5 sm:max-w-2xl sm:px-5 sm:pb-8 sm:pt-3 md:max-w-3xl md:px-6 lg:max-w-[56rem]"
       >
         <header class="mb-3 shrink-0 px-1 text-center sm:mb-4 md:mb-5">
           <h2
@@ -122,9 +122,7 @@
           </button>
         </div>
 
-        <div
-          class="flex w-full flex-1 flex-col gap-6 overflow-y-auto px-1 pb-2 custom-scrollbar sm:px-2 md:gap-8"
-        >
+        <div class="flex w-full flex-col gap-6 px-1 pb-2 sm:px-2 md:gap-8">
           <template v-for="group in levelGroups" :key="group.title">
             <div v-if="activeTab === group.title" class="flex flex-col">
               <div
@@ -236,6 +234,7 @@
         class="z-10 flex w-full max-w-5xl flex-col items-center px-4"
       >
         <div
+          class="tm-playing-topbar"
           :class="[
             'mb-4 flex w-full flex-col gap-3 px-2 sm:flex-row sm:items-center sm:gap-4',
             isTeachingSequence ? 'sm:justify-end' : 'sm:justify-between',
@@ -243,7 +242,7 @@
         >
           <div
             v-if="!isTeachingSequence"
-            class="flex items-center gap-3 rounded-full border border-white/40 bg-white/40 px-4 py-2 shadow-lg backdrop-blur-md sm:px-6"
+            class="tm-score-pill flex items-center gap-3 rounded-full border border-white/40 bg-white/40 px-4 py-2 shadow-lg backdrop-blur-md sm:px-6"
           >
             <span class="text-2xl text-yellow-500">⭐</span>
             <span class="text-lg font-black uppercase text-blue-700 sm:text-xl"
@@ -252,11 +251,12 @@
           </div>
           <div
             v-if="!isTeachingSequence"
-            class="rounded-full border border-white bg-white/40 px-4 py-2 text-center font-black text-blue-700 sm:px-6"
+            class="tm-progress-pill rounded-full border border-white bg-white/40 px-4 py-2 text-center font-black text-blue-700 sm:px-6"
           >
             {{ questionCount + 1 }} / {{ QUESTIONS_PER_SESSION }}
           </div>
           <div
+            class="tm-controls-row"
             :class="[
               'flex flex-wrap items-center gap-2 sm:justify-end',
               isTeachingSequence ? 'self-end justify-end' : '',
@@ -305,7 +305,7 @@
             <button
               v-if="!isTeachingSequence"
               type="button"
-              class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white bg-white/40 text-blue-700 shadow-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-11 sm:w-11"
+              class="tm-history-btn inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white bg-white/40 text-blue-700 shadow-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-11 sm:w-11"
               :aria-label="'History for level ' + level"
               title="History"
               @click="openLevelHistoryModal"
@@ -314,7 +314,7 @@
             </button>
             <button
               type="button"
-              class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/70 bg-white/25 text-blue-700/85 shadow-sm backdrop-blur-[2px] transition-colors hover:bg-white/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 sm:h-11 sm:w-11"
+              class="tm-back-btn inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/70 bg-white/25 text-blue-700/85 shadow-sm backdrop-blur-[2px] transition-colors hover:bg-white/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 sm:h-11 sm:w-11"
               aria-label="Back to level list"
               title="Back to levels"
               @click="goToLevelMainScreen"
@@ -344,46 +344,47 @@
 
         <template v-else>
           <div
-            class="relative flex w-full flex-col items-center overflow-visible rounded-[48px] border-[12px] border-yellow-200 bg-white py-10 px-4 shadow-[0_25px_0_rgba(0,0,0,0.05)] shadow-2xl sm:rounded-[70px] sm:py-12 sm:px-8"
+            class="relative flex w-full flex-col items-center overflow-visible rounded-[48px] border-[12px] border-yellow-200 bg-white px-3 py-6 shadow-[0_25px_0_rgba(0,0,0,0.05)] shadow-2xl sm:rounded-[70px] sm:px-8 sm:py-12 max-md:landscape:py-5"
           >
             <div
               v-if="showHints"
-              class="mb-12 flex scale-95 flex-wrap items-center justify-center gap-8 opacity-80 sm:gap-12"
+              class="mb-6 w-full max-w-full scale-95 overflow-hidden px-1 opacity-80 sm:mb-10 sm:overflow-visible sm:px-0 max-md:landscape:mb-4"
             >
-              <visual-rows
-                :count="problem.num1"
-                :icon="currentIcon"
-                :bg="currentColor"
-                label="Start"
-              />
               <div
-                class="flex items-center justify-center text-5xl font-black text-blue-300"
+                class="tm-hints-row flex w-full min-w-0 items-center justify-center gap-3 flex-wrap sm:gap-8 sm:flex-wrap md:flex-nowrap md:gap-8"
               >
-                {{ problem.operator }}
+                <visual-rows
+                  :count="problem.num1"
+                  :icon="currentIcon"
+                  :bg="currentColor"
+                />
+                <div
+                  class="flex items-center justify-center font-black text-blue-300 text-[clamp(2.25rem,7vw,3.25rem)]"
+                >
+                  {{ problem.operator }}
+                </div>
+                <visual-rows
+                  :count="problem.num2"
+                  :icon="currentIcon"
+                  :bg="currentColor"
+                />
+                <div
+                  class="flex items-center justify-center font-black text-blue-300 text-[clamp(2.25rem,7vw,3.25rem)]"
+                >
+                  =
+                </div>
+                <visual-rows
+                  :count="problem.result"
+                  :icon="currentIcon"
+                  :bg="currentColor"
+                />
               </div>
-              <visual-rows
-                :count="problem.num2"
-                :icon="currentIcon"
-                :bg="currentColor"
-                label="Then"
-              />
-              <div
-                class="flex items-center justify-center text-5xl font-black text-blue-300"
-              >
-                =
-              </div>
-              <visual-rows
-                :count="problem.result"
-                :icon="currentIcon"
-                :bg="currentColor"
-                label="Total"
-              />
             </div>
 
             <div
-              class="flex flex-wrap items-center justify-center gap-3 md:gap-8"
+              class="mx-auto flex w-full items-center justify-center gap-2 sm:gap-3 md:gap-4"
             >
-              <div class="relative">
+              <div class="relative flex items-center justify-center">
                 <div
                   v-if="problem.missingPart === 0"
                   :class="numBoxClasses(!!userAnswer)"
@@ -392,15 +393,17 @@
                 </div>
                 <div
                   v-else
-                  class="text-7xl font-black text-blue-600 drop-shadow-[0_4px_4px_white] sm:text-8xl md:text-[10rem]"
+                  class="font-black text-blue-600 drop-shadow-[0_4px_4px_white] text-[clamp(2.75rem,9vw,6rem)] md:text-[10rem] max-md:landscape:text-[clamp(2.5rem,7vw,4.75rem)]"
                 >
                   {{ problem.num1 }}
                 </div>
               </div>
-              <div class="text-5xl font-black text-pink-500 md:text-6xl">
+              <div
+                class="font-black text-pink-500 text-[clamp(2.1rem,7vw,3.75rem)] md:text-6xl max-md:landscape:text-[clamp(2rem,6vw,3.25rem)]"
+              >
                 {{ problem.operator }}
               </div>
-              <div class="relative">
+              <div class="relative flex items-center justify-center">
                 <div
                   v-if="problem.missingPart === 1"
                   :class="numBoxClasses(!!userAnswer)"
@@ -409,13 +412,17 @@
                 </div>
                 <div
                   v-else
-                  class="text-7xl font-black text-green-600 drop-shadow-[0_4px_4px_white] sm:text-8xl md:text-[10rem]"
+                  class="font-black text-green-600 drop-shadow-[0_4px_4px_white] text-[clamp(2.75rem,9vw,6rem)] md:text-[10rem] max-md:landscape:text-[clamp(2.5rem,7vw,4.75rem)]"
                 >
                   {{ problem.num2 }}
                 </div>
               </div>
-              <div class="text-5xl font-black text-blue-500 md:text-6xl">=</div>
-              <div class="relative">
+              <div
+                class="font-black text-blue-500 text-[clamp(2.1rem,7vw,3.75rem)] md:text-6xl max-md:landscape:text-[clamp(2rem,6vw,3.25rem)]"
+              >
+                =
+              </div>
+              <div class="relative flex items-center justify-center">
                 <div
                   v-if="problem.missingPart === 2"
                   :class="numBoxClasses(!!userAnswer)"
@@ -424,7 +431,7 @@
                 </div>
                 <div
                   v-else
-                  class="text-7xl font-black text-blue-700 drop-shadow-[0_4px_4px_white] sm:text-8xl md:text-[10rem]"
+                  class="font-black text-blue-700 drop-shadow-[0_4px_4px_white] text-[clamp(2.75rem,9vw,6rem)] md:text-[10rem] max-md:landscape:text-[clamp(2.5rem,7vw,4.75rem)]"
                 >
                   {{ problem.result }}
                 </div>
@@ -817,37 +824,45 @@ const VisualRows = {
             'span',
             {
               key: i,
-              class: 'text-3xl tm-counter-pop inline-block opacity-90',
+              class:
+                'tm-counter-pop inline-block opacity-90 text-2xl sm:text-3xl',
               style: { animationDelay: `${i * 0.05}s` },
             },
             props.icon
           )
         );
       }
-      return h('div', { class: 'flex flex-col items-center gap-2' }, [
-        h(
-          'div',
-          {
-            class: `grid grid-cols-5 gap-2 p-4 rounded-2xl ${props.bg} bg-opacity-20 border-2 border-dashed border-white/50 min-h-[120px] min-w-[180px] place-content-center`,
-          },
-          n > 0
-            ? cells
-            : [
-                h(
-                  'span',
-                  { class: 'text-xs font-bold italic text-slate-300' },
-                  '0'
-                ),
-              ]
-        ),
-        props.label
-          ? h(
-              'span',
-              { class: 'text-sm font-bold capitalize text-slate-600' },
-              props.label
-            )
-          : null,
-      ]);
+      return h(
+        'div',
+        { class: 'flex flex-col items-center gap-1.5 sm:gap-2' },
+        [
+          h(
+            'div',
+            {
+              class: `grid grid-cols-5 place-content-center rounded-2xl border-2 border-dashed border-white/50 ${props.bg} bg-opacity-20 p-2 gap-1 min-h-[78px] min-w-[118px] sm:p-3 sm:gap-2 sm:min-h-[104px] sm:min-w-[156px] md:min-w-[150px] md:min-h-[96px]`,
+            },
+            n > 0
+              ? cells
+              : [
+                  h(
+                    'span',
+                    { class: 'text-xs font-bold italic text-slate-300' },
+                    '0'
+                  ),
+                ]
+          ),
+          props.label
+            ? h(
+                'span',
+                {
+                  class:
+                    'text-xs font-bold capitalize text-slate-600 sm:text-sm',
+                },
+                props.label
+              )
+            : null,
+        ]
+      );
     };
   },
 };
@@ -1401,14 +1416,34 @@ onBeforeUnmount(() => {
 
 /**
  * @param {string} text
- * @param {{ onEnd?: () => void }} [options] — `onEnd` runs after this utterance finishes (or if speech API is missing).
+ * @param {{ onEnd?: () => void, fallbackMs?: number | null }} [options]
+ * `onEnd` runs after this utterance finishes. `fallbackMs` ensures `onEnd`
+ * still runs on older iOS WebKit where `onend` may never fire.
  */
 function speak(text, options = {}) {
   const onEnd = typeof options.onEnd === 'function' ? options.onEnd : null;
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-    if (onEnd) {
-      onEnd();
+  const fallbackMsRaw = options.fallbackMs;
+  const fallbackMs = !onEnd
+    ? null
+    : fallbackMsRaw === null
+      ? null
+      : typeof fallbackMsRaw === 'number'
+        ? fallbackMsRaw
+        : 5000;
+
+  let finished = false;
+  let fallbackTimer = null;
+  const finish = () => {
+    if (!onEnd || finished) return;
+    finished = true;
+    if (fallbackTimer !== null) {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = null;
     }
+    onEnd();
+  };
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    finish();
     return;
   }
   window.speechSynthesis.cancel();
@@ -1426,15 +1461,18 @@ function speak(text, options = {}) {
   utterance.rate = 0.7;
   utterance.pitch = 1;
   if (onEnd) {
-    utterance.onend = () => {
-      onEnd();
-    };
-    utterance.onerror = () => {
-      onEnd();
-    };
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    if (fallbackMs !== null && fallbackMs > 0) {
+      fallbackTimer = setTimeout(finish, fallbackMs);
+    }
   }
   window.speechSynthesis.speak(utterance);
 }
+
+const CORRECT_MIN_VISIBLE_MS = 420;
+const CORRECT_MAX_WAIT_MS = 880;
+const WRONG_MAX_WAIT_MS = 900;
 
 const ONES = [
   'zero',
@@ -1750,28 +1788,36 @@ function checkAnswer() {
       origin: { y: 0.6 },
       colors: ['#FF69B4', '#87CEEB', '#98FB98'],
     });
-    if (isLastQuestionOfRound) {
-      speak('Great job!', {
-        onEnd: () => {
-          nextQuestion();
-        },
-      });
-    } else {
-      speak('Great job!', {
-        onEnd: () => {
-          advanceTimerId = window.setTimeout(() => {
-            advanceTimerId = null;
-            nextQuestion();
-          }, 2500);
-        },
-      });
-    }
+    const startedAt = performance.now();
+    let advanced = false;
+
+    const scheduleAdvance = () => {
+      if (advanced) return;
+      advanced = true;
+      const elapsed = performance.now() - startedAt;
+      const remain = Math.max(0, CORRECT_MIN_VISIBLE_MS - elapsed);
+      advanceTimerId = window.setTimeout(() => {
+        advanceTimerId = null;
+        nextQuestion();
+      }, remain);
+    };
+
+    // Hard cap: never freeze if speech onend doesn't fire (older iOS).
+    advanceTimerId = window.setTimeout(() => {
+      advanceTimerId = null;
+      scheduleAdvance();
+    }, CORRECT_MAX_WAIT_MS);
+
+    speak('Great job!', {
+      fallbackMs: CORRECT_MAX_WAIT_MS,
+      onEnd: scheduleAdvance,
+    });
   } else {
     feedback.value = 'WRONG';
     advanceTimerId = window.setTimeout(() => {
       advanceTimerId = null;
       nextQuestion();
-    }, 2500);
+    }, WRONG_MAX_WAIT_MS);
   }
 
   if (problem.value && feedback.value) {
@@ -1879,8 +1925,8 @@ function levelPickCatImageClasses(levelKey) {
 
 function numBoxClasses(filled) {
   return [
-    'flex items-center justify-center rounded-[40px] border-8 border-dashed border-blue-400 shadow-inner font-black',
-    'h-28 w-28 text-5xl md:h-40 md:w-40 md:text-8xl sm:h-32 sm:w-32 sm:text-7xl',
+    'flex items-center justify-center border-8 border-dashed border-blue-400 shadow-inner font-black rounded-[28px] sm:rounded-[40px] max-md:landscape:rounded-[24px]',
+    'h-20 w-20 text-4xl sm:h-28 sm:w-28 sm:text-6xl md:h-40 md:w-40 md:text-8xl max-md:landscape:h-[4.25rem] max-md:landscape:w-[4.25rem] max-md:landscape:text-4xl',
     filled ? 'bg-white/60 text-blue-600' : 'bg-white/20 text-blue-300',
   ].join(' ');
 }
@@ -1953,5 +1999,70 @@ function optionBtnClass(opt) {
 .tm-pop-leave-to {
   opacity: 0;
   transform: scale(0.6);
+}
+
+/* Mobile-only: keep hints blocks + signs aligned, no horizontal scroll. */
+@media (max-width: 639.98px) and (orientation: portrait) {
+  .tm-hints-row {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    transform: none;
+    transform-origin: center;
+  }
+}
+
+@media (max-width: 639.98px) and (orientation: landscape) {
+  .tm-hints-row {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    transform: scale(0.82);
+    transform-origin: center;
+  }
+}
+
+/* Mobile portrait: save vertical space in the top bar. */
+@media (max-width: 639.98px) and (orientation: portrait) {
+  .tm-playing-topbar {
+    margin-bottom: 0.6rem;
+    gap: 0.5rem;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .tm-score-pill,
+  .tm-progress-pill {
+    padding: 0.35rem 0.65rem;
+    border-radius: 9999px;
+  }
+
+  .tm-score-pill span:first-child {
+    font-size: 1.15rem;
+  }
+
+  .tm-score-pill span:last-child {
+    font-size: 0.95rem;
+  }
+
+  .tm-progress-pill {
+    font-size: 0.95rem;
+    padding: 0.35rem 0.65rem;
+  }
+
+  .tm-controls-row {
+    gap: 0.4rem;
+  }
+
+  .tm-history-btn,
+  .tm-back-btn {
+    height: 2.25rem;
+    width: 2.25rem;
+  }
+
+  .tm-history-btn svg,
+  .tm-back-btn svg {
+    height: 1.25rem;
+    width: 1.25rem;
+  }
 }
 </style>
