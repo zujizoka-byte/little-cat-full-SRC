@@ -21,7 +21,9 @@ class LoginController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        // Always use "remember me" so users stay logged in across session idle expiry
+        // (session cookie lifetime is controlled by SESSION_LIFETIME; remember token restores login).
+        if (Auth::attempt($credentials, true)) {
             $request->session()->regenerate();
 
             Auth::logoutOtherDevices($request->password);
