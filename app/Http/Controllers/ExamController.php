@@ -19,6 +19,7 @@ class ExamController extends Controller
 
         $quizzesQuery = Quiz::query()
             ->where('is_active', true)
+            ->where('type', '!=', 'littlefox')
             ->with([
                 'topic',
                 'subject',
