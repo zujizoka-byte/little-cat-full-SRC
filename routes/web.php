@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\ImpersonationController;
 use App\Http\Controllers\Auth\ProfileVoiceActingController;
+use App\Http\Controllers\BookController;
 use App\Http\Controllers\Community\CommunityQuestionController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\GameController;
@@ -35,6 +36,7 @@ Route::get('/dashboard', function () {
 })->name('dashboard');
 
 Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
+Route::get('/books', [BookController::class, 'index'])->name('books.index');
 Route::get('/maths', [MathsController::class, 'index'])->name('maths.index');
 Route::get('/maths/{game:slug}', [GameController::class, 'show'])->middleware('auth')->name('maths.show');
 Route::get('/stories', [StoryController::class, 'index'])->name('stories.index');

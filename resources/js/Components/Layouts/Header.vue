@@ -48,7 +48,7 @@
             Stories
           </Link>
           <Link
-            href="/stories/l1-the-big-green-forest-l1"
+            :href="route('books.index')"
             title="Books"
             class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
           >
