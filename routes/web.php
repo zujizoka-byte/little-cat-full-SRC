@@ -38,7 +38,7 @@ Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
 Route::get('/maths', [MathsController::class, 'index'])->name('maths.index');
 Route::get('/maths/{game:slug}', [GameController::class, 'show'])->middleware('auth')->name('maths.show');
 Route::get('/stories', [StoryController::class, 'index'])->name('stories.index');
-Route::get('/stories/{course:slug}', [StoryController::class, 'show'])->name('stories.show');
+Route::get('/stories/{course:slug}', [StoryController::class, 'show'])->name('stories.show')->middleware('auth');
 
 Route::get('/media/courses/{course:slug}/image', [MediaRedirectController::class, 'courseImage'])
     ->name('media.course-image');
