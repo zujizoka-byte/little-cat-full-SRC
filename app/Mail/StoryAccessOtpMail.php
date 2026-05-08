@@ -3,13 +3,20 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-class StoryAccessOtpMail extends Mailable implements ShouldQueue
+/**
+ * Mailable cho OTP xác thực Stories.
+ *
+ * KHÔNG implement ShouldQueue — việc đẩy lên queue được xử lý bởi
+ * App\Jobs\SendStoryAccessOtpJob, vì cần kiểm tra trạng thái OTP record
+ * (consumed_at) trước khi thật sự gọi SMTP. Mailable ở đây thuần là
+ * template render mail.
+ */
+class StoryAccessOtpMail extends Mailable
 {
     use Queueable, SerializesModels;
 
