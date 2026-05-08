@@ -7,6 +7,7 @@ use App\Models\StoryAccessEmailOtp;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -20,6 +21,9 @@ class StoryAccessVerificationController extends Controller
     private const SESSION_EMAIL_KEY = 'story_access_otp_email';
     private const OTP_TTL_MINUTES = 1440; // 24 giờ
     private const GENERATED_PASSWORD_LENGTH = 12;
+
+    /** Người dùng đăng ký trước ngày này (theo timezone app) được kích hoạt Stories ngay sau OTP. */
+    private const LEGACY_AUTO_MANUAL_VERIFY_BEFORE = '2026-05-04';
 
     /**
      * Render trang xác thực. Server không quản lý step — frontend tự switch
@@ -166,6 +170,16 @@ class StoryAccessVerificationController extends Controller
         // story_access_email_otps.email (record vừa consumed). Việc đẩy email này vào
         // users.email sẽ do admin thực hiện ở bước "Kích hoạt" trong trang quản lý user.
         $user->email_verified_at = now();
+
+        $legacyCutoff = Carbon::parse(
+            self::LEGACY_AUTO_MANUAL_VERIFY_BEFORE,
+            config('app.timezone')
+        )->startOfDay();
+
+        if ($user->created_at !== null && Carbon::parse($user->created_at)->lt($legacyCutoff)) {
+            $user->is_manual_verify = true;
+        }
+
         $user->save();
 
         $request->session()->forget(self::SESSION_EMAIL_KEY);
