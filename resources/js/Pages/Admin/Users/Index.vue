@@ -249,6 +249,19 @@
                       user.is_manual_verify ? 'đã kích hoạt' : 'chưa kích hoạt'
                     }}
                   </span>
+                  <span
+                    v-if="
+                      user.pending_verified_email &&
+                      user.pending_verified_email !== user.email
+                    "
+                    class="text-[11px] text-gray-500 leading-tight"
+                    :title="`Sẽ đổi email user thành: ${user.pending_verified_email}`"
+                  >
+                    Email chờ duyệt:
+                    <span class="font-medium text-gray-700">{{
+                      user.pending_verified_email
+                    }}</span>
+                  </span>
                 </div>
               </td>
               <td
@@ -448,11 +461,18 @@ function confirmActivate(user) {
     alert('Người dùng chưa xác thực email, không thể kích hoạt.');
     return;
   }
-  if (
-    !confirm(
-      `Kích hoạt người dùng:\n${user.email}\n\nSau khi kích hoạt, user sẽ truy cập được mục Stories. Tiếp tục?`
-    )
-  ) {
+  const willChangeEmail =
+    user.pending_verified_email && user.pending_verified_email !== user.email;
+  const lines = [`Kích hoạt người dùng:\n${user.email}`];
+  if (willChangeEmail) {
+    lines.push(
+      `\nEmail của user sẽ được cập nhật thành:\n${user.pending_verified_email}`
+    );
+  }
+  lines.push(
+    '\nSau khi kích hoạt, user sẽ truy cập được mục Stories. Tiếp tục?'
+  );
+  if (!confirm(lines.join('\n'))) {
     return;
   }
   router.post(

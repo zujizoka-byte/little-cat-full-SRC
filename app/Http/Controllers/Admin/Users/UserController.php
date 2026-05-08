@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Admin\Users;
 
 use App\Http\Controllers\Controller;
 use App\Models\Province;
+use App\Models\StoryAccessEmailOtp;
 use App\Models\User;
 use App\Models\Ward;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 
@@ -61,6 +63,26 @@ class UserController extends Controller
         }
 
         $users = $query->paginate(15)->withQueryString();
+
+        // Gắn email user đã xác thực qua OTP (chưa kích hoạt) để admin biết sẽ đổi email nào khi bấm "Kích hoạt".
+        $userIds = collect($users->items())->pluck('id')->all();
+        $latestVerifiedEmails = StoryAccessEmailOtp::query()
+            ->select('user_id', 'email', 'consumed_at')
+            ->whereIn('user_id', $userIds)
+            ->whereNotNull('consumed_at')
+            ->orderByDesc('consumed_at')
+            ->get()
+            ->groupBy('user_id')
+            ->map(fn ($items) => $items->first()->email);
+
+        $users->getCollection()->transform(function (User $user) use ($latestVerifiedEmails) {
+            $user->setAttribute(
+                'pending_verified_email',
+                $latestVerifiedEmails->get($user->id)
+            );
+
+            return $user;
+        });
 
         return Inertia::render('Admin/Users/Index', [
             'users' => $users,
@@ -173,7 +195,9 @@ class UserController extends Controller
 
     /**
      * Admin kích hoạt thủ công cho user (cho phép truy cập /stories/*).
-     * Chỉ cho phép khi user đã xác thực email (email_verified_at != null).
+     * - Yêu cầu user đã xác thực OTP email (email_verified_at != null).
+     * - Tại bước này mới đẩy email mà user đã verify (story_access_email_otps.email)
+     *   vào users.email, đồng thời bật is_manual_verify = true.
      */
     public function activate(User $user): RedirectResponse
     {
@@ -182,7 +206,38 @@ class UserController extends Controller
                 ->with('error', 'Người dùng chưa xác thực email, không thể kích hoạt.');
         }
 
-        $user->update(['is_manual_verify' => true]);
+        $verifiedOtp = StoryAccessEmailOtp::query()
+            ->where('user_id', $user->id)
+            ->whereNotNull('consumed_at')
+            ->orderByDesc('consumed_at')
+            ->first();
+
+        $verifiedEmail = $verifiedOtp?->email;
+
+        if ($verifiedEmail !== null
+            && strcasecmp((string) $user->email, $verifiedEmail) !== 0
+        ) {
+            $taken = User::query()
+                ->where('email', $verifiedEmail)
+                ->where('id', '!=', $user->id)
+                ->exists();
+
+            if ($taken) {
+                return redirect()->route('admin.users.index')
+                    ->with('error', "Email user đã xác thực ({$verifiedEmail}) hiện đã được tài khoản khác sử dụng, không thể kích hoạt.");
+            }
+        }
+
+        DB::transaction(function () use ($user, $verifiedEmail): void {
+            if ($verifiedEmail !== null
+                && strcasecmp((string) $user->email, $verifiedEmail) !== 0
+            ) {
+                $user->email = $verifiedEmail;
+            }
+
+            $user->is_manual_verify = true;
+            $user->save();
+        });
 
         return redirect()->route('admin.users.index')
             ->with('success', "Đã kích hoạt người dùng: {$user->email}");

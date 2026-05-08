@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\StoryAccessEmailOtp;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,7 +25,25 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:5', 'max:255', 'regex:/^[a-zA-ZÀ-ỹ\s]+$/u'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                'unique:users',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $normalized = mb_strtolower(trim((string) $value));
+
+                    $reservedByVerifiedStoryUser = StoryAccessEmailOtp::query()
+                        ->whereRaw('LOWER(email) = ?', [$normalized])
+                        ->whereHas('user', fn ($q) => $q->whereNotNull('email_verified_at'))
+                        ->exists();
+
+                    if ($reservedByVerifiedStoryUser) {
+                        $fail('Email này đã được đăng ký.');
+                    }
+                },
+            ],
             'password' => ['required', Password::defaults()],
         ];
     }

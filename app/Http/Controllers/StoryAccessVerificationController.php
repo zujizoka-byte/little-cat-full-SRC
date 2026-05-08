@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Mail\StoryAccessOtpMail;
 use App\Models\StoryAccessEmailOtp;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,7 +42,9 @@ class StoryAccessVerificationController extends Controller
             $email = $emailFromSession;
         } else {
             $step = 'email';
-            $email = (string) $user->email;
+            // Không prefill email synthetic của Zalo (vd: "12345@from.zalo") để user nhập email thật.
+            $currentEmail = (string) $user->email;
+            $email = str_ends_with(strtolower($currentEmail), '@from.zalo') ? '' : $currentEmail;
         }
 
         return Inertia::render('StoryAccess/Verify', [
@@ -58,7 +62,13 @@ class StoryAccessVerificationController extends Controller
         }
 
         $validated = $request->validate([
-            'email' => ['required', 'email', 'max:255'],
+            'email' => [
+                'required', 'email', 'max:255',
+                // Email có thể trùng với chính tài khoản đang đăng nhập, nhưng không được trùng user khác.
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+        ], [
+            'email.unique' => 'Email này đã được sử dụng bởi tài khoản khác.',
         ]);
 
         $code = (string) random_int(100000, 999999);
@@ -117,9 +127,28 @@ class StoryAccessVerificationController extends Controller
             ]);
         }
 
+        // Race-check: giữa lúc gửi OTP và lúc verify, có thể có user khác chiếm email này.
+        if (strcasecmp((string) $user->email, $email) !== 0) {
+            $taken = User::query()
+                ->where('email', $email)
+                ->where('id', '!=', $user->id)
+                ->exists();
+
+            if ($taken) {
+                $request->session()->forget(self::SESSION_EMAIL_KEY);
+
+                return back()->withErrors([
+                    'otp' => 'Email này vừa được sử dụng bởi tài khoản khác. Vui lòng nhập email khác.',
+                ]);
+            }
+        }
+
         $otp->consumed_at = now();
         $otp->save();
 
+        // Lưu ý: KHÔNG cập nhật users.email tại đây. Email user đã verify được giữ ở
+        // story_access_email_otps.email (record vừa consumed). Việc đẩy email này vào
+        // users.email sẽ do admin thực hiện ở bước "Kích hoạt" trong trang quản lý user.
         $user->email_verified_at = now();
         $user->save();
 
