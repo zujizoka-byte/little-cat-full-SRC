@@ -246,7 +246,12 @@ function confirmActivate(row) {
   router.post(
     route('admin.users.activate', row.user?.id),
     {},
-    { preserveScroll: true }
+    {
+      preserveScroll: true,
+      onSuccess: () => {
+        router.reload({ only: ['otps'], preserveScroll: true });
+      },
+    }
   );
 }
 

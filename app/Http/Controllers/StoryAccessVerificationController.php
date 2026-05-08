@@ -7,6 +7,7 @@ use App\Models\StoryAccessEmailOtp;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -21,11 +22,10 @@ class StoryAccessVerificationController extends Controller
     private const GENERATED_PASSWORD_LENGTH = 12;
 
     /**
-     * Hiển thị form xác thực. Server quyết định step:
-     * - email: chưa nhập email lần nào trong session
-     * - otp: vừa gửi OTP đến email (đang chờ user nhập mã)
-     * - pending_admin: user đã xác thực OTP nhưng admin chưa kích hoạt
-     * - done: cả 2 điều kiện đã đáp ứng (về thẳng /stories)
+     * Render trang xác thực. Server không quản lý step — frontend tự switch
+     * giữa email / otp / pending_admin theo kết quả từng request.
+     * Reload trang bao giờ cũng đưa user về màn nhập email, TRỪ khi user đã
+     * verify email (email_verified_at != null) — lúc đó hiện step pending_admin.
      */
     public function show(Request $request): Response|RedirectResponse
     {
@@ -35,24 +35,25 @@ class StoryAccessVerificationController extends Controller
             return redirect()->route('stories.index');
         }
 
-        $emailFromSession = (string) $request->session()->get(self::SESSION_EMAIL_KEY, '');
+        // Nếu user login bằng Zalo (không có email thật) thì để input trống cho user tự nhập.
+        $email = $user->zalo_id !== null
+            ? ''
+            : (string) $user->email;
 
+        $verifiedEmail = null;
         if ($user->email_verified_at !== null) {
-            $step = 'pending_admin';
-            $email = $user->email;
-        } elseif ($emailFromSession !== '') {
-            $step = 'otp';
-            $email = $emailFromSession;
-        } else {
-            $step = 'email';
-            // Không prefill email synthetic của Zalo (vd: "12345@from.zalo") để user nhập email thật.
-            $currentEmail = (string) $user->email;
-            $email = str_ends_with(strtolower($currentEmail), '@from.zalo') ? '' : $currentEmail;
+            $latestConsumed = StoryAccessEmailOtp::query()
+                ->where('user_id', $user->id)
+                ->whereNotNull('consumed_at')
+                ->orderByDesc('consumed_at')
+                ->first();
+
+            $verifiedEmail = $latestConsumed?->email ?? $user->email;
         }
 
         return Inertia::render('StoryAccess/Verify', [
-            'step' => $step,
             'email' => $email,
+            'verifiedEmail' => $verifiedEmail,
         ]);
     }
 
@@ -60,31 +61,37 @@ class StoryAccessVerificationController extends Controller
     {
         $user = $request->user();
 
-        if ($user->email_verified_at !== null) {
-            return redirect()->route('stories-access.verify.show');
-        }
-
         $validated = $request->validate([
             'email' => [
                 'required', 'email', 'max:255',
-                // Email có thể trùng với chính tài khoản đang đăng nhập, nhưng không được trùng user khác.
+                // Email phải không trùng với user khác (ignore chính tài khoản đang đăng nhập).
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
         ], [
-            'email.unique' => 'Email này đã được sử dụng bởi tài khoản khác.',
+            'email.unique' => 'Email này đang tồn tại của user khác. Vui lòng nhập email của bạn.',
         ]);
 
         $code = (string) random_int(100000, 999999);
+        $expiresAt = now()->addMinutes(self::OTP_TTL_MINUTES);
 
-        StoryAccessEmailOtp::create([
-            'user_id' => $user->id,
-            'email' => $validated['email'],
-            'otp_code' => $code,
-            'expires_at' => now()->addMinutes(self::OTP_TTL_MINUTES),
-        ]);
+        // Mỗi user chỉ giữ duy nhất 1 row trong story_access_email_otps:
+        // xoá toàn bộ rows cũ theo user_id rồi insert row mới. Bọc transaction
+        // để đảm bảo atomic — không có trạng thái "đã xoá nhưng chưa insert".
+        DB::transaction(function () use ($user, $validated, $code, $expiresAt): void {
+            StoryAccessEmailOtp::query()
+                ->where('user_id', $user->id)
+                ->delete();
 
-        // Với user OAuth (Google/Zalo) chưa verify email: sinh password mới
-        // và set vào tài khoản để họ có thể login bằng email + password sau khi admin kích hoạt.
+            StoryAccessEmailOtp::create([
+                'user_id' => $user->id,
+                'email' => $validated['email'],
+                'otp_code' => $code,
+                'expires_at' => $expiresAt,
+            ]);
+        });
+
+        // Với user OAuth (Google/Zalo) chưa từng verify lần nào (users.email_verified_at NULL):
+        // sinh password mới để họ login được bằng email + password sau khi admin kích hoạt.
         $defaultPassword = null;
         $isOauthUser = $user->google_id !== null || $user->zalo_id !== null;
         if ($isOauthUser && $user->email_verified_at === null) {
@@ -107,10 +114,6 @@ class StoryAccessVerificationController extends Controller
     public function verifyOtp(Request $request): RedirectResponse
     {
         $user = $request->user();
-
-        if ($user->email_verified_at !== null) {
-            return redirect()->route('stories-access.verify.show');
-        }
 
         $email = (string) $request->session()->get(self::SESSION_EMAIL_KEY, '');
 
@@ -151,7 +154,7 @@ class StoryAccessVerificationController extends Controller
                 $request->session()->forget(self::SESSION_EMAIL_KEY);
 
                 return back()->withErrors([
-                    'otp' => 'Email này vừa được sử dụng bởi tài khoản khác. Vui lòng nhập email khác.',
+                    'otp' => 'Email này đang tồn tại của user khác. Vui lòng nhập email của bạn.',
                 ]);
             }
         }

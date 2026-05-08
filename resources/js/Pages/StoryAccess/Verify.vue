@@ -176,13 +176,29 @@
             <h1 class="text-xl font-bold text-gray-900">
               Bạn đã xác nhận đúng email
             </h1>
-            <p class="text-sm text-gray-600 mt-2">
-              Tài khoản của bạn đang được kiểm tra thêm 1 lần nữa trước khi kích
-              hoạt.
-            </p>
             <p class="text-xs text-gray-500 mt-3">
               Email đã xác thực:
-              <span class="font-semibold text-gray-700">{{ email }}</span>
+              <span class="font-semibold text-gray-700">{{
+                displayedVerifiedEmail
+              }}</span>
+            </p>
+            <p class="text-xs text-gray-500 mt-2">
+              Đây là email bạn sẽ dùng để đăng nhập.
+            </p>
+            <p class="text-sm text-gray-600 mt-4">
+              Tài khoản của bạn đang được kiểm tra thủ công thêm 1 lần nữa vui
+              lòng chờ. Xin cảm ơn!
+            </p>
+            <p class="text-sm text-gray-600 mt-2">
+              Hãy chat lên page để được hỗ trợ
+              <a
+                href="https://www.facebook.com/littlecat.vn"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-blue-600 hover:text-blue-800 font-medium underline"
+              >
+                facebook.com/littlecat.vn
+              </a>
             </p>
           </div>
         </template>
@@ -192,31 +208,28 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 
 const props = defineProps({
-  step: {
-    type: String,
-    required: true,
-  },
   email: {
     type: String,
     default: '',
   },
+  // Nếu user đã verify (users.email_verified_at != null) thì server pass email này xuống
+  // và frontend sẽ vào thẳng step pending_admin khi mới load trang.
+  verifiedEmail: {
+    type: String,
+    default: null,
+  },
 });
 
-const currentStep = ref(props.step);
+const displayedVerifiedEmail = ref(props.verifiedEmail || '');
 
-watch(
-  () => props.step,
-  next => {
-    currentStep.value = next;
-  }
-);
+const currentStep = ref(props.verifiedEmail ? 'pending_admin' : 'email');
 
 const emailForm = useForm({
   email: props.email || '',
@@ -229,18 +242,26 @@ const otpForm = useForm({
 const submitEmail = () => {
   emailForm.post(route('stories-access.verify.send-otp'), {
     preserveScroll: true,
+    preserveState: true,
+    onSuccess: () => {
+      currentStep.value = 'otp';
+    },
   });
 };
 
 const submitOtp = () => {
   otpForm.post(route('stories-access.verify.confirm'), {
     preserveScroll: true,
-    onSuccess: () => otpForm.reset('otp'),
+    preserveState: true,
+    onSuccess: () => {
+      otpForm.reset('otp');
+      displayedVerifiedEmail.value = emailForm.email;
+      currentStep.value = 'pending_admin';
+    },
   });
 };
 
 const resendOtp = () => {
-  emailForm.email = props.email;
   submitEmail();
 };
 

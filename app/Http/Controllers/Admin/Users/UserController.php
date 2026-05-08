@@ -202,7 +202,7 @@ class UserController extends Controller
     public function activate(User $user): RedirectResponse
     {
         if ($user->email_verified_at === null) {
-            return redirect()->route('admin.users.index')
+            return back()
                 ->with('error', 'Người dùng chưa xác thực email, không thể kích hoạt.');
         }
 
@@ -223,7 +223,7 @@ class UserController extends Controller
                 ->exists();
 
             if ($taken) {
-                return redirect()->route('admin.users.index')
+                return back()
                     ->with('error', "Email user đã xác thực ({$verifiedEmail}) hiện đã được tài khoản khác sử dụng, không thể kích hoạt.");
             }
         }
@@ -239,7 +239,7 @@ class UserController extends Controller
             $user->save();
         });
 
-        return redirect()->route('admin.users.index')
+        return back()
             ->with('success', "Đã kích hoạt người dùng: {$user->email}");
     }
 
