@@ -9,7 +9,7 @@
         class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8"
       >
         <!-- STEP 1: Nhập email để gửi OTP -->
-        <template v-if="step === 'email'">
+        <template v-if="currentStep === 'email'">
           <div class="text-center mb-6">
             <div
               class="w-14 h-14 mx-auto mb-3 rounded-full bg-blue-50 flex items-center justify-center"
@@ -69,7 +69,7 @@
         </template>
 
         <!-- STEP 2: Nhập OTP -->
-        <template v-else-if="step === 'otp'">
+        <template v-else-if="currentStep === 'otp'">
           <div class="text-center mb-6">
             <div
               class="w-14 h-14 mx-auto mb-3 rounded-full bg-amber-50 flex items-center justify-center"
@@ -129,11 +129,32 @@
             >
               Gửi lại mã
             </button>
+
+            <button
+              type="button"
+              class="w-full inline-flex justify-center items-center gap-1 text-sm text-blue-600 hover:text-blue-800"
+              @click="goBackToEmail"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                />
+              </svg>
+              Quay về màn hình nhập email
+            </button>
           </form>
         </template>
 
         <!-- STEP 3: Đã xác thực OTP, chờ admin kích hoạt -->
-        <template v-else-if="step === 'pending_admin'">
+        <template v-else-if="currentStep === 'pending_admin'">
           <div class="text-center">
             <div
               class="w-14 h-14 mx-auto mb-3 rounded-full bg-emerald-50 flex items-center justify-center"
@@ -171,6 +192,7 @@
 </template>
 
 <script setup>
+import { ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
@@ -186,6 +208,15 @@ const props = defineProps({
     default: '',
   },
 });
+
+const currentStep = ref(props.step);
+
+watch(
+  () => props.step,
+  next => {
+    currentStep.value = next;
+  }
+);
 
 const emailForm = useForm({
   email: props.email || '',
@@ -211,5 +242,11 @@ const submitOtp = () => {
 const resendOtp = () => {
   emailForm.email = props.email;
   submitEmail();
+};
+
+const goBackToEmail = () => {
+  otpForm.reset('otp');
+  otpForm.clearErrors();
+  currentStep.value = 'email';
 };
 </script>
