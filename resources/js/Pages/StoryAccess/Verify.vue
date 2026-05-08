@@ -115,19 +115,14 @@
 
             <button
               type="submit"
-              :disabled="otpForm.processing"
-              class="w-full inline-flex justify-center items-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:opacity-50"
+              :disabled="otpForm.processing || otpCooldownRemaining > 0"
+              class="w-full inline-flex justify-center items-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span v-if="otpForm.processing">Đang xác thực...</span>
+              <span v-else-if="otpCooldownRemaining > 0">
+                Vui lòng chờ {{ otpCooldownRemaining }}s
+              </span>
               <span v-else>Xác thực</span>
-            </button>
-
-            <button
-              type="button"
-              class="w-full text-sm text-gray-600 hover:text-gray-800"
-              @click="resendOtp"
-            >
-              Gửi lại mã
             </button>
 
             <button
@@ -148,7 +143,7 @@
                   d="M10 19l-7-7m0 0l7-7m-7 7h18"
                 />
               </svg>
-              Quay về màn hình nhập email
+              Làm lại
             </button>
           </form>
         </template>
@@ -208,11 +203,13 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import SeoHead from '@/Components/SeoHead.vue';
+
+const OTP_COOLDOWN_SECONDS = 15;
 
 const props = defineProps({
   email: {
@@ -239,6 +236,32 @@ const otpForm = useForm({
   otp: '',
 });
 
+// Cooldown 15s sau mỗi lần submit OTP để tránh spam request liên tục.
+// Lưu timestamp (ms) thời điểm cooldown kết thúc; tick `nowMs` mỗi giây
+// để render countdown reactively. Cooldown vẫn tiếp tục dù user back ra
+// step email rồi quay lại — vì state component không bị unmount.
+const otpCooldownEndsAt = ref(0);
+const nowMs = ref(Date.now());
+let cooldownTickerId = null;
+
+const otpCooldownRemaining = computed(() => {
+  const diff = otpCooldownEndsAt.value - nowMs.value;
+  return diff > 0 ? Math.ceil(diff / 1000) : 0;
+});
+
+onMounted(() => {
+  cooldownTickerId = window.setInterval(() => {
+    nowMs.value = Date.now();
+  }, 1000);
+});
+
+onBeforeUnmount(() => {
+  if (cooldownTickerId !== null) {
+    window.clearInterval(cooldownTickerId);
+    cooldownTickerId = null;
+  }
+});
+
 const submitEmail = () => {
   emailForm.post(route('stories-access.verify.send-otp'), {
     preserveScroll: true,
@@ -250,6 +273,14 @@ const submitEmail = () => {
 };
 
 const submitOtp = () => {
+  if (otpCooldownRemaining.value > 0 || otpForm.processing) {
+    return;
+  }
+
+  // Bật cooldown ngay khi nhấn submit, không chờ server response —
+  // đảm bảo dù response nhanh hay chậm, button vẫn bị khoá đủ 15s.
+  otpCooldownEndsAt.value = Date.now() + OTP_COOLDOWN_SECONDS * 1000;
+
   otpForm.post(route('stories-access.verify.confirm'), {
     preserveScroll: true,
     preserveState: true,
@@ -259,10 +290,6 @@ const submitOtp = () => {
       currentStep.value = 'pending_admin';
     },
   });
-};
-
-const resendOtp = () => {
-  submitEmail();
 };
 
 const goBackToEmail = () => {

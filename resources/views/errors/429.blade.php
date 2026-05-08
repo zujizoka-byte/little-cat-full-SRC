@@ -129,7 +129,7 @@
               <button
                 type="button"
                 id="retry-button"
-                onclick="window.history.length > 1 ? window.history.back() : (window.location.href = '{{ route('home.page') }}')"
+                onclick="window.history.length > 1 ? window.history.back() : (window.location.href = '{{ route('stories-access.verify.show') }}')"
                 disabled
                 class="inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-500 px-5 py-3 text-sm font-bold text-white shadow-sm transition enabled:hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-amber-300"
               >
@@ -151,10 +151,10 @@
               </button>
 
               <a
-                href="{{ route('home.page') }}"
+                href="{{ route('stories-access.verify.show') }}"
                 class="inline-flex items-center justify-center rounded-2xl border border-gray-200 bg-white px-5 py-3 text-sm font-bold text-gray-800 shadow-sm transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-amber-200"
               >
-                Về trang chủ
+                Đóng lại
               </a>
             </div>
 
