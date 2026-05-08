@@ -23,7 +23,7 @@ class StoryAccessVerificationController extends Controller
     private const GENERATED_PASSWORD_LENGTH = 12;
 
     /** Người dùng đăng ký trước ngày này (theo timezone app) được kích hoạt Stories ngay sau OTP. */
-    private const LEGACY_AUTO_MANUAL_VERIFY_BEFORE = '2026-05-04';
+    private const LEGACY_AUTO_MANUAL_VERIFY_BEFORE = '2026-05-05';
 
     /**
      * Render trang xác thực. Server không quản lý step — frontend tự switch
