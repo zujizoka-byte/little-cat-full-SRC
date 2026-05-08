@@ -28,6 +28,7 @@ use App\Http\Controllers\Admin\Topics\ListTopicController;
 use App\Http\Controllers\Admin\Topics\StoreTopicController;
 use App\Http\Controllers\Admin\Topics\UpdateTopicController as TopicUpdateController;
 use App\Http\Controllers\Admin\Orders\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\StoryAccess\VerifiedOtpController as AdminStoryAccessVerifiedOtpController;
 use App\Http\Controllers\Admin\Users\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -106,6 +107,9 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
     Route::post('users/{user}/proxy-login', [UserController::class, 'proxyLogin'])->name('users.proxy-login');
     Route::post('users/{user}/activate', [UserController::class, 'activate'])->name('users.activate');
+
+    Route::get('story-access/verified-otps', [AdminStoryAccessVerifiedOtpController::class, 'index'])
+        ->name('story-access.verified-otps.index');
 
     // Exam Results Management
     Route::get('exam-results', [HistoryOfExamController::class, 'index'])->name('exam-results.index');

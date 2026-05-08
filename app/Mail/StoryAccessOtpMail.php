@@ -15,7 +15,7 @@ class StoryAccessOtpMail extends Mailable implements ShouldQueue
 
     public function __construct(
         public string $code,
-        public int $expiresInMinutes = 10,
+        public int $expiresInMinutes = 1440, // 24 giờ
     ) {
     }
 

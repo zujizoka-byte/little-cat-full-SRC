@@ -79,6 +79,13 @@
             />
 
             <SidebarItem
+              :href="route('admin.story-access.verified-otps.index')"
+              :active="route().current('admin.story-access.verified-otps.*')"
+              label="Email xác thực Stories"
+              :icon="ShieldCheckIcon"
+            />
+
+            <SidebarItem
               :href="route('admin.orders.index')"
               :active="route().current('admin.orders.*')"
               label="Đơn hàng"
@@ -139,6 +146,7 @@ import {
   ClockIcon,
   TagIcon,
   ClipboardDocumentListIcon,
+  ShieldCheckIcon,
 } from '@heroicons/vue/24/outline';
 
 // Props for counts (would come from backend)

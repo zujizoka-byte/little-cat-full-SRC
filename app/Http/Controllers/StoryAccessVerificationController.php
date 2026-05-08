@@ -15,7 +15,7 @@ use Inertia\Response;
 class StoryAccessVerificationController extends Controller
 {
     private const SESSION_EMAIL_KEY = 'story_access_otp_email';
-    private const OTP_TTL_MINUTES = 10;
+    private const OTP_TTL_MINUTES = 1440; // 24 giờ
 
     /**
      * Hiển thị form xác thực. Server quyết định step:
