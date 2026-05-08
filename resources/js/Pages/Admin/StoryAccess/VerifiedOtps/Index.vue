@@ -87,6 +87,11 @@
                 Verified at
               </th>
               <th
+                class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Ngày đăng ký
+              </th>
+              <th
                 class="px-3 sm:px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
                 Thao tác
@@ -96,7 +101,7 @@
           <tbody class="bg-white divide-y divide-gray-200">
             <tr v-if="otps.data.length === 0">
               <td
-                colspan="6"
+                colspan="7"
                 class="px-6 py-12 text-center text-sm text-gray-500"
               >
                 Chưa có bản ghi nào.
@@ -136,34 +141,62 @@
               >
                 {{ formatDateTime(row.consumed_at) }}
               </td>
+              <td
+                class="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600"
+              >
+                {{ formatDateTime(row.user?.created_at) }}
+              </td>
               <td class="px-3 sm:px-6 py-4 whitespace-nowrap text-right">
-                <span
-                  v-if="row.user?.is_manual_verify"
-                  class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded text-blue-700 bg-blue-50"
-                >
-                  Đã kích hoạt
-                </span>
-                <button
-                  v-else
-                  type="button"
-                  class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded text-white bg-emerald-600 hover:bg-emerald-700"
-                  @click="confirmActivate(row)"
-                >
-                  <svg
-                    class="w-3.5 h-3.5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+                <div class="flex justify-end items-center gap-2">
+                  <button
+                    v-if="row.user && row.user.type !== 3"
+                    type="button"
+                    class="text-violet-600 hover:text-violet-700 p-1.5 rounded hover:bg-violet-50"
+                    title="Đăng nhập proxy theo email user này"
+                    @click="confirmProxyLogin(row.user)"
                   >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                  Kích hoạt
-                </button>
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"
+                      />
+                    </svg>
+                  </button>
+                  <span
+                    v-if="row.user?.is_manual_verify"
+                    class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded text-blue-700 bg-blue-50"
+                  >
+                    Đã kích hoạt
+                  </span>
+                  <button
+                    v-else
+                    type="button"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded text-white bg-emerald-600 hover:bg-emerald-700"
+                    @click="confirmActivate(row)"
+                  >
+                    <svg
+                      class="w-3.5 h-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M5 13l4 4L19 7"
+                      />
+                    </svg>
+                    Kích hoạt
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -227,8 +260,25 @@ function isSyntheticEmail(email) {
 
 function formatDateTime(value) {
   if (!value) return '-';
-  const date = new Date(value);
-  return date.toLocaleString('vi-VN');
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '-';
+  const pad = n => String(n).padStart(2, '0');
+  return (
+    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ` +
+    `${pad(d.getHours())}:${pad(d.getMinutes())}`
+  );
+}
+
+function confirmProxyLogin(user) {
+  if (!user?.id) return;
+  if (
+    !confirm(
+      `Đăng nhập proxy với tài khoản:\n${user.email}\n\nBạn sẽ thấy hệ thống như user này cho đến khi bấm "Thoát proxy". Tiếp tục?`
+    )
+  ) {
+    return;
+  }
+  router.post(route('admin.users.proxy-login', user.id));
 }
 
 function confirmActivate(row) {

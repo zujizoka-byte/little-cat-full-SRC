@@ -16,7 +16,7 @@ class VerifiedOtpController extends Controller
     public function index(Request $request): Response
     {
         $query = StoryAccessEmailOtp::query()
-            ->with(['user:id,name,email,is_manual_verify'])
+            ->with(['user:id,name,email,is_manual_verify,created_at'])
             ->whereNotNull('consumed_at');
 
         if ($request->filled('search')) {
