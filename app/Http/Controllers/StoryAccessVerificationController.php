@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Jobs\SendStoryAccessOtpJob;
+use App\Mail\StoryAccessOtpMail;
 use App\Models\StoryAccessEmailOtp;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -22,7 +23,7 @@ class StoryAccessVerificationController extends Controller
     private const GENERATED_PASSWORD_LENGTH = 12;
 
     /** Người dùng đăng ký trước ngày này (theo timezone app) được kích hoạt Stories ngay sau OTP. */
-    private const LEGACY_AUTO_MANUAL_VERIFY_BEFORE = '2026-05-05';
+    private const LEGACY_AUTO_MANUAL_VERIFY_BEFORE = '2026-05-07';
 
     /**
      * Render trang xác thực. Server không quản lý step — frontend tự switch
@@ -80,12 +81,12 @@ class StoryAccessVerificationController extends Controller
         // Mỗi user chỉ giữ duy nhất 1 row trong story_access_email_otps:
         // xoá toàn bộ rows cũ theo user_id rồi insert row mới. Bọc transaction
         // để đảm bảo atomic — không có trạng thái "đã xoá nhưng chưa insert".
-        $otp = DB::transaction(function () use ($user, $validated, $code, $expiresAt): StoryAccessEmailOtp {
+        DB::transaction(function () use ($user, $validated, $code, $expiresAt): void {
             StoryAccessEmailOtp::query()
                 ->where('user_id', $user->id)
                 ->delete();
 
-            return StoryAccessEmailOtp::create([
+            StoryAccessEmailOtp::create([
                 'user_id' => $user->id,
                 'email' => $validated['email'],
                 'otp_code' => $code,
@@ -103,14 +104,8 @@ class StoryAccessVerificationController extends Controller
             $user->save();
         }
 
-        // Đẩy việc gửi mail vào queue qua Job. Job sẽ kiểm tra lại trạng thái OTP
-        // (consumed_at, record có còn tồn tại) trước khi gọi SMTP — tránh gửi mail
-        // dư thừa khi user đã verify hoặc OTP đã bị thay thế bởi lần submit mới hơn.
-        SendStoryAccessOtpJob::dispatch(
-            otpId: $otp->id,
-            recipientEmail: $validated['email'],
-            expiresInMinutes: self::OTP_TTL_MINUTES,
-            defaultPassword: $defaultPassword,
+        Mail::to($validated['email'])->send(
+            new StoryAccessOtpMail($code, self::OTP_TTL_MINUTES, $defaultPassword)
         );
 
         $request->session()->put(self::SESSION_EMAIL_KEY, $validated['email']);
