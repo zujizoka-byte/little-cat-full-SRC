@@ -64,11 +64,6 @@
               <th
                 class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
-                User ID
-              </th>
-              <th
-                class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
                 Tên
               </th>
               <th
@@ -101,18 +96,13 @@
           <tbody class="bg-white divide-y divide-gray-200">
             <tr v-if="otps.data.length === 0">
               <td
-                colspan="7"
+                colspan="6"
                 class="px-6 py-12 text-center text-sm text-gray-500"
               >
                 Chưa có bản ghi nào.
               </td>
             </tr>
             <tr v-for="row in otps.data" :key="row.id" class="hover:bg-gray-50">
-              <td
-                class="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900"
-              >
-                #{{ row.user?.id }}
-              </td>
               <td
                 class="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900"
               >
@@ -284,7 +274,7 @@ function confirmProxyLogin(user) {
 function confirmActivate(row) {
   const willChangeEmail = row.email && row.user?.email !== row.email;
   const lines = [
-    `Kích hoạt người dùng:\n#${row.user?.id} - ${row.user?.name || ''}`,
+    `Kích hoạt người dùng:\n${row.user?.name || ''} - ${row.user?.email || ''}`,
   ];
   if (willChangeEmail) {
     lines.push(`\nEmail của user sẽ được cập nhật thành:\n${row.email}`);

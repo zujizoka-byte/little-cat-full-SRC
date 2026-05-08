@@ -92,6 +92,29 @@
           </p>
         </div>
       </div>
+
+      <div v-if="isEdit" class="mt-6 border-t border-gray-100 pt-6">
+        <label class="flex items-start gap-3 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            :checked="!!form.is_manual_verify"
+            class="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+            @change="updateForm('is_manual_verify', $event.target.checked)"
+          />
+          <span>
+            <span class="block text-sm font-medium text-gray-900">
+              Đã kích hoạt thủ công (Stories)
+            </span>
+            <span class="block text-xs text-gray-500 mt-0.5">
+              Khi bật, user được phép truy cập các route /stories/*. Tương đương
+              bấm "Kích hoạt" trong danh sách user.
+            </span>
+          </span>
+        </label>
+        <p v-if="errors.is_manual_verify" class="mt-1 text-sm text-red-600">
+          {{ errors.is_manual_verify }}
+        </p>
+      </div>
     </div>
 
     <!-- Mật khẩu -->

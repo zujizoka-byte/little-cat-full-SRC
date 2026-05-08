@@ -35,9 +35,16 @@ class UserController extends Controller
             $query->where('type', $request->get('type'));
         }
 
-        // Filter by status
+        // Filter by status:
+        // - is_active=true  -> đang hoạt động (deleted_at IS NULL)
+        // - is_active=false -> ngừng hoạt động (chỉ user đã bị xoá mềm)
+        // - không truyền    -> mặc định SoftDeletes: chỉ user chưa xoá
         if ($request->has('is_active') && $request->get('is_active') !== '') {
-            $query->where('is_active', $request->boolean('is_active'));
+            if ($request->boolean('is_active')) {
+                $query->whereNull('deleted_at');
+            } else {
+                $query->onlyTrashed();
+            }
         }
 
         // Sorting
@@ -152,6 +159,7 @@ class UserController extends Controller
             'province_id' => 'nullable|exists:provinces,id',
             'ward_id' => 'nullable|exists:wards,id',
             'is_active' => 'boolean',
+            'is_manual_verify' => 'boolean',
         ]);
 
         if ($request->filled('password')) {

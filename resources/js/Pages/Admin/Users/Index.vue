@@ -194,6 +194,13 @@
                     <div class="text-xs text-gray-500 sm:hidden">
                       {{ getUserTypeLabel(user.type) }} •
                       <span
+                        v-if="user.deleted_at"
+                        class="text-red-600 font-medium"
+                      >
+                        Đã xoá
+                      </span>
+                      <span
+                        v-else
                         :class="
                           user.is_active ? 'text-green-600' : 'text-red-600'
                         "
@@ -275,8 +282,15 @@
                 <div
                   class="flex justify-end items-center space-x-1 sm:space-x-2"
                 >
+                  <span
+                    v-if="user.deleted_at"
+                    class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded text-red-700 bg-red-50"
+                    title="Người dùng đã bị xoá mềm"
+                  >
+                    Đã xoá
+                  </span>
                   <button
-                    v-if="!user.is_manual_verify"
+                    v-if="!user.deleted_at && !user.is_manual_verify"
                     type="button"
                     class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
                     title="Kích hoạt user (chỉ áp dụng khi đã xác thực email)"
@@ -298,14 +312,14 @@
                     Kích hoạt
                   </button>
                   <span
-                    v-else
+                    v-else-if="!user.deleted_at"
                     class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded text-blue-700 bg-blue-50"
                     title="User đã được kích hoạt"
                   >
                     Đã kích hoạt
                   </span>
                   <button
-                    v-if="user.type !== 3"
+                    v-if="!user.deleted_at && user.type !== 3"
                     type="button"
                     class="text-violet-600 hover:text-violet-700 p-1.5 sm:p-1 rounded hover:bg-violet-50"
                     title="Đăng nhập proxy theo email user này"
@@ -326,6 +340,7 @@
                     </svg>
                   </button>
                   <Link
+                    v-if="!user.deleted_at"
                     :href="route('admin.users.edit', user.id)"
                     class="text-blue-600 hover:text-blue-700 p-1.5 sm:p-1 rounded hover:bg-blue-50"
                     title="Chỉnh sửa"
