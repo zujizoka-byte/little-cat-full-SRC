@@ -25,6 +25,24 @@
         <p style="margin: 0 0 8px; color:#475569;">
             Mã có hiệu lực trong <strong>{{ $ttlLabel }}</strong>. Vui lòng không chia sẻ mã này cho bất kỳ ai.
         </p>
+
+        @if (!empty($defaultPassword))
+            <div style="margin: 20px 0; padding: 12px 14px; background:#fef3c7; border:1px solid #fde68a; border-radius: 10px;">
+                <p style="margin: 0 0 6px; font-weight: 600; color:#92400e;">
+                    Mật khẩu đăng nhập
+                </p>
+                <p style="margin: 0 0 6px; color:#78350f; font-size: 14px;">
+                    Tài khoản của bạn (đăng nhập bằng Google/Zalo) chưa có mật khẩu. Chúng tôi đã đặt mật khẩu mặc định để bạn có thể đăng nhập bằng email + mật khẩu:
+                </p>
+                <p style="margin: 0 0 6px; font-size: 16px; color:#78350f;">
+                    Mật khẩu: <strong style="font-family: monospace; background:#ffffff; padding: 2px 6px; border-radius: 4px;">{{ $defaultPassword }}</strong>
+                </p>
+                <p style="margin: 0; color:#92400e; font-size: 12px;">
+                    Vui lòng đổi mật khẩu sau khi đăng nhập để đảm bảo an toàn.
+                </p>
+            </div>
+        @endif
+
         <p style="margin: 0; color:#94a3b8; font-size: 12px;">
             Nếu bạn không yêu cầu mã, vui lòng bỏ qua email này.
         </p>

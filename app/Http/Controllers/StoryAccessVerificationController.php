@@ -7,7 +7,9 @@ use App\Models\StoryAccessEmailOtp;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -16,6 +18,7 @@ class StoryAccessVerificationController extends Controller
 {
     private const SESSION_EMAIL_KEY = 'story_access_otp_email';
     private const OTP_TTL_MINUTES = 1440; // 24 giờ
+    private const GENERATED_PASSWORD_LENGTH = 12;
 
     /**
      * Hiển thị form xác thực. Server quyết định step:
@@ -80,8 +83,18 @@ class StoryAccessVerificationController extends Controller
             'expires_at' => now()->addMinutes(self::OTP_TTL_MINUTES),
         ]);
 
+        // Với user OAuth (Google/Zalo) chưa verify email: sinh password mới
+        // và set vào tài khoản để họ có thể login bằng email + password sau khi admin kích hoạt.
+        $defaultPassword = null;
+        $isOauthUser = $user->google_id !== null || $user->zalo_id !== null;
+        if ($isOauthUser && $user->email_verified_at === null) {
+            $defaultPassword = $this->generatePassword();
+            $user->password = Hash::make($defaultPassword);
+            $user->save();
+        }
+
         Mail::to($validated['email'])->send(
-            new StoryAccessOtpMail($code, self::OTP_TTL_MINUTES)
+            new StoryAccessOtpMail($code, self::OTP_TTL_MINUTES, $defaultPassword)
         );
 
         $request->session()->put(self::SESSION_EMAIL_KEY, $validated['email']);
@@ -157,5 +170,20 @@ class StoryAccessVerificationController extends Controller
         return redirect()
             ->route('stories-access.verify.show')
             ->with('success', 'Bạn đã xác nhận đúng email.');
+    }
+
+    /**
+     * Sinh mật khẩu ngẫu nhiên cho user OAuth: chữ cái + chữ số, không symbol/space
+     * để dễ copy/paste từ email và đảm bảo có ít nhất 1 chữ + 1 số.
+     */
+    private function generatePassword(): string
+    {
+        return Str::password(
+            length: self::GENERATED_PASSWORD_LENGTH,
+            letters: true,
+            numbers: true,
+            symbols: false,
+            spaces: false,
+        );
     }
 }
