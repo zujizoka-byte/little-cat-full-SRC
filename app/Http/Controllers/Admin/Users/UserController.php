@@ -172,6 +172,23 @@ class UserController extends Controller
     }
 
     /**
+     * Admin kích hoạt thủ công cho user (cho phép truy cập /stories/*).
+     * Chỉ cho phép khi user đã xác thực email (email_verified_at != null).
+     */
+    public function activate(User $user): RedirectResponse
+    {
+        if ($user->email_verified_at === null) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'Người dùng chưa xác thực email, không thể kích hoạt.');
+        }
+
+        $user->update(['is_manual_verify' => true]);
+
+        return redirect()->route('admin.users.index')
+            ->with('success', "Đã kích hoạt người dùng: {$user->email}");
+    }
+
+    /**
      * Đăng nhập session với tư cách user được chọn (chỉ admin). Lưu admin gốc để có thể thoát proxy.
      */
     public function proxyLogin(Request $request, User $user): RedirectResponse

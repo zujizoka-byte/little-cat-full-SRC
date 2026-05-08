@@ -105,6 +105,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
     Route::post('users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
     Route::post('users/{user}/proxy-login', [UserController::class, 'proxyLogin'])->name('users.proxy-login');
+    Route::post('users/{user}/activate', [UserController::class, 'activate'])->name('users.activate');
 
     // Exam Results Management
     Route::get('exam-results', [HistoryOfExamController::class, 'index'])->name('exam-results.index');

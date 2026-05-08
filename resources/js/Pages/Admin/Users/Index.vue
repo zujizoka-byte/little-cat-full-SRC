@@ -134,6 +134,11 @@
                 Loại
               </th>
               <th
+                class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell"
+              >
+                Xác thực
+              </th>
+              <th
                 class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell"
               >
                 Ngày tham gia
@@ -215,6 +220,38 @@
                 </span>
               </td>
               <td
+                class="px-3 sm:px-6 py-4 whitespace-nowrap hidden md:table-cell text-sm"
+              >
+                <div class="flex flex-col gap-1">
+                  <span
+                    :class="
+                      user.email_verified_at
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-gray-100 text-gray-600'
+                    "
+                    class="inline-flex w-fit items-center px-2 py-0.5 rounded-full text-xs font-medium"
+                  >
+                    Email:
+                    {{
+                      user.email_verified_at ? 'đã xác thực' : 'chưa xác thực'
+                    }}
+                  </span>
+                  <span
+                    :class="
+                      user.is_manual_verify
+                        ? 'bg-blue-100 text-blue-700'
+                        : 'bg-amber-100 text-amber-700'
+                    "
+                    class="inline-flex w-fit items-center px-2 py-0.5 rounded-full text-xs font-medium"
+                  >
+                    Kích hoạt:
+                    {{
+                      user.is_manual_verify ? 'đã kích hoạt' : 'chưa kích hoạt'
+                    }}
+                  </span>
+                </div>
+              </td>
+              <td
                 class="px-3 sm:px-6 py-4 whitespace-nowrap hidden lg:table-cell text-sm text-gray-900"
               >
                 {{ formatDate(user.created_at) }}
@@ -225,6 +262,35 @@
                 <div
                   class="flex justify-end items-center space-x-1 sm:space-x-2"
                 >
+                  <button
+                    v-if="!user.is_manual_verify"
+                    type="button"
+                    class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
+                    title="Kích hoạt user (chỉ áp dụng khi đã xác thực email)"
+                    @click="confirmActivate(user)"
+                  >
+                    <svg
+                      class="w-3.5 h-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M5 13l4 4L19 7"
+                      />
+                    </svg>
+                    Kích hoạt
+                  </button>
+                  <span
+                    v-else
+                    class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded text-blue-700 bg-blue-50"
+                    title="User đã được kích hoạt"
+                  >
+                    Đã kích hoạt
+                  </span>
                   <button
                     v-if="user.type !== 3"
                     type="button"
@@ -375,6 +441,27 @@ function confirmProxyLogin(user) {
     return;
   }
   router.post(route('admin.users.proxy-login', user.id));
+}
+
+function confirmActivate(user) {
+  if (!user.email_verified_at) {
+    alert('Người dùng chưa xác thực email, không thể kích hoạt.');
+    return;
+  }
+  if (
+    !confirm(
+      `Kích hoạt người dùng:\n${user.email}\n\nSau khi kích hoạt, user sẽ truy cập được mục Stories. Tiếp tục?`
+    )
+  ) {
+    return;
+  }
+  router.post(
+    route('admin.users.activate', user.id),
+    {},
+    {
+      preserveScroll: true,
+    }
+  );
 }
 
 function normalizeFilters(f) {

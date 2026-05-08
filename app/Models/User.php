@@ -30,6 +30,8 @@ class User extends Authenticatable
         'google_id',
         'name',
         'email',
+        'email_verified_at',
+        'is_manual_verify',
         'password',
         'avatar',
         'phone',
@@ -58,6 +60,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'is_manual_verify' => 'boolean',
             'password' => 'hashed',
             'type' => 'integer',
         ];
