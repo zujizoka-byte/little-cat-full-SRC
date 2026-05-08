@@ -57,8 +57,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/stories-access/verify', [StoryAccessVerificationController::class, 'show'])
         ->name('stories-access.verify.show');
     Route::post('/stories-access/verify/send-otp', [StoryAccessVerificationController::class, 'sendOtp'])
+        ->middleware('throttle:3,1') // tối đa 5 lần / phút / IP để chặn abuse
         ->name('stories-access.verify.send-otp');
     Route::post('/stories-access/verify/confirm', [StoryAccessVerificationController::class, 'verifyOtp'])
+        ->middleware('throttle:5,1')
         ->name('stories-access.verify.confirm');
 
     // Tất cả route /stories/* yêu cầu user đã xác thực OTP + được admin kích hoạt thủ công.
