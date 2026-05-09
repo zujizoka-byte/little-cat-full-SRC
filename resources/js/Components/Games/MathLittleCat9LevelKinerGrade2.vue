@@ -233,96 +233,20 @@
         key="playing"
         class="z-10 flex w-full max-w-5xl flex-col items-center px-4"
       >
-        <div
-          class="tm-playing-topbar"
-          :class="[
-            'mb-4 flex w-full flex-col gap-3 px-2 sm:flex-row sm:items-center sm:gap-4',
-            isTeachingSequence ? 'sm:justify-end' : 'sm:justify-between',
-          ]"
-        >
-          <div
-            v-if="!isTeachingSequence"
-            class="tm-score-pill flex items-center gap-3 rounded-full border border-white/40 bg-white/40 px-4 py-2 shadow-lg backdrop-blur-md sm:px-6"
-          >
-            <span class="text-2xl text-yellow-500">⭐</span>
-            <span class="text-lg font-black uppercase text-blue-700 sm:text-xl"
-              >SCORE: {{ sessionScore * 10 }}</span
-            >
-          </div>
-          <div
-            v-if="!isTeachingSequence"
-            class="tm-progress-pill rounded-full border border-white bg-white/40 px-4 py-2 text-center font-black text-blue-700 sm:px-6"
-          >
-            {{ questionCount + 1 }} / {{ QUESTIONS_PER_SESSION }}
-          </div>
-          <div
-            class="tm-controls-row"
-            :class="[
-              'flex flex-wrap items-center gap-2 sm:justify-end',
-              isTeachingSequence ? 'self-end justify-end' : '',
-            ]"
-          >
-            <button
-              v-if="showHintsToggleUi"
-              type="button"
-              :class="[
-                'rounded-full border border-white px-4 py-2 text-sm font-black transition-all sm:px-6',
-                showHints
-                  ? 'bg-yellow-400 text-white shadow-md'
-                  : 'bg-white/40 text-blue-700',
-              ]"
-              @click="toggleHints"
-            >
-              {{ showHints ? 'HINTS ON' : 'HINTS OFF' }}
-            </button>
-            <div
-              v-if="LEVEL_CONFIG[level]?.isQuantity"
-              class="rounded-full border border-white bg-white/40 px-4 py-2 text-sm font-black uppercase text-blue-700 sm:px-6"
-              :aria-label="'Current mode ' + LEVEL_CONFIG[level]?.name"
-            >
-              {{ LEVEL_CONFIG[level].name }}
-            </div>
-            <div
-              v-else-if="LEVEL_CONFIG[level]?.isTachGop"
-              class="rounded-full border border-white bg-white/40 px-4 py-2 text-sm font-black uppercase text-blue-700 sm:px-6"
-              :aria-label="'Current mode ' + LEVEL_CONFIG[level]?.name"
-            >
-              {{
-                LEVEL_CONFIG[level].mode === 'decompose' ? 'Tách Số' : 'Gộp Số'
-              }}
-              <span class="tabular-nums text-blue-900">
-                ({{ LEVEL_CONFIG[level].name.split(' ')[1] }})
-              </span>
-            </div>
-            <div
-              v-else
-              class="rounded-full border border-white bg-white/40 px-4 py-2 text-sm font-black text-blue-700 sm:px-6 uppercase"
-              :aria-label="'Current level ' + level"
-            >
-              LEVELS
-              <span class="tabular-nums text-blue-900">· {{ level }}</span>
-            </div>
-            <button
-              v-if="!isTeachingSequence"
-              type="button"
-              class="tm-history-btn inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white bg-white/40 text-blue-700 shadow-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-11 sm:w-11"
-              :aria-label="'History for level ' + level"
-              title="History"
-              @click="openLevelHistoryModal"
-            >
-              <ClockIcon class="h-6 w-6" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              class="tm-back-btn inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/70 bg-white/25 text-blue-700/85 shadow-sm backdrop-blur-[2px] transition-colors hover:bg-white/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 sm:h-11 sm:w-11"
-              aria-label="Back to level list"
-              title="Back to levels"
-              @click="goToLevelMainScreen"
-            >
-              <ArrowLeftIcon class="h-6 w-6 stroke-[1.75]" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+        <SidebarOfGame
+          class="mb-3 sm:mb-4"
+          :score="sessionScore * 10"
+          :question-count="questionCount"
+          :questions-per-session="QUESTIONS_PER_SESSION"
+          :level="level"
+          :level-config="LEVEL_CONFIG[level]"
+          :is-teaching-sequence="isTeachingSequence"
+          :show-hints-toggle-ui="showHintsToggleUi"
+          :show-hints="showHints"
+          @toggle-hints="toggleHints"
+          @open-history="openLevelHistoryModal"
+          @go-back="goToLevelMainScreen"
+        />
 
         <MathematicsOfQuantity
           v-if="LEVEL_CONFIG[level]?.isQuantity"
@@ -765,8 +689,6 @@ import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import catGameImg from '@/assets/img/cat-game.png';
 import confetti from 'canvas-confetti';
 import {
-  ArrowLeftIcon,
-  ClockIcon,
   EyeIcon,
   QuestionMarkCircleIcon,
   SparklesIcon,
@@ -779,6 +701,7 @@ import {
 
 import AdditionAndSubtraction from './AdditionAndSubtraction.vue';
 import MathematicsOfQuantity from './MathematicsOfQuantity.vue';
+import SidebarOfGame from './SidebarOfGame.vue';
 import { useMathLittleCatServerHistory } from '@/Components/Games/useMathLittleCatServerHistory';
 import mouseSoundUrl from '@/assets/audio/mouse-sound.mp3';
 
@@ -2018,51 +1941,6 @@ function optionBtnClass(opt) {
     gap: 0.5rem;
     transform: scale(0.82);
     transform-origin: center;
-  }
-}
-
-/* Mobile portrait: save vertical space in the top bar. */
-@media (max-width: 639.98px) and (orientation: portrait) {
-  .tm-playing-topbar {
-    margin-bottom: 0.6rem;
-    gap: 0.5rem;
-    padding-left: 0;
-    padding-right: 0;
-  }
-
-  .tm-score-pill,
-  .tm-progress-pill {
-    padding: 0.35rem 0.65rem;
-    border-radius: 9999px;
-  }
-
-  .tm-score-pill span:first-child {
-    font-size: 1.15rem;
-  }
-
-  .tm-score-pill span:last-child {
-    font-size: 0.95rem;
-  }
-
-  .tm-progress-pill {
-    font-size: 0.95rem;
-    padding: 0.35rem 0.65rem;
-  }
-
-  .tm-controls-row {
-    gap: 0.4rem;
-  }
-
-  .tm-history-btn,
-  .tm-back-btn {
-    height: 2.25rem;
-    width: 2.25rem;
-  }
-
-  .tm-history-btn svg,
-  .tm-back-btn svg {
-    height: 1.25rem;
-    width: 1.25rem;
   }
 }
 </style>
