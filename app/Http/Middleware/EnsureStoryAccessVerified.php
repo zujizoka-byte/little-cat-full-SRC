@@ -40,19 +40,11 @@ class EnsureStoryAccessVerified
 
         $createdAt = $user->created_at;
         if ($createdAt !== null && Carbon::parse($createdAt)->lte($cutoff)) {
-            return $next($request);
+            // return $next($request);
         }
 
-        if ($user->email_verified_at === null || $user->is_manual_verify !== true) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'message' => 'Tài khoản chưa được xác thực để truy cập mục Stories.',
-                ], 403);
-            }
+        return redirect()->route('stories-access.verify.show');
 
-            return redirect()->route('stories-access.verify.show');
-        }
-
-        return $next($request);
+        // return $next($request);
     }
 }

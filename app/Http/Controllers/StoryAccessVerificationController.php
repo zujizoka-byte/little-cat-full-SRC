@@ -31,8 +31,11 @@ class StoryAccessVerificationController extends Controller
      * Reload trang bao giờ cũng đưa user về màn nhập email, TRỪ khi user đã
      * verify email (email_verified_at != null) — lúc đó hiện step pending_admin.
      */
-    public function show(Request $request): Response|RedirectResponse
+    public function show(Request $request)
     {
+
+        return abort(404);
+
         $user = $request->user();
 
         if ($user->email_verified_at !== null && $user->is_manual_verify === true) {
