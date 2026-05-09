@@ -4,7 +4,7 @@
     :description="game.seo_description || game.name"
   />
 
-  <MasterLayout hide-sidebar>
+  <GameMasterLayout hide-sidebar>
     <component
       :is="resolvedGameComponent"
       v-if="resolvedGameComponent"
@@ -22,12 +22,12 @@
         thu muc <strong>resources/js/Components/Games</strong>.
       </p>
     </div>
-  </MasterLayout>
+  </GameMasterLayout>
 </template>
 
 <script setup>
 import { computed, defineAsyncComponent } from 'vue';
-import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
+import GameMasterLayout from '@/Components/Layouts/GameMasterLayout.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 
 const props = defineProps({
