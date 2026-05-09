@@ -54,9 +54,9 @@
             </div>
 
             <div class="min-w-0 flex-1">
-              <p class="text-sm font-semibold text-rose-700">Nội dung đang được cập nhật</p>
+              <p class="text-sm font-semibold text-rose-700">Thông báo!</p>
               <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
-                Trang không còn khả dụng
+                Chương trình học tiếng anh đang được bảo trì!
               </h1>
               <p class="mt-3 text-base leading-relaxed text-gray-600">
                 
