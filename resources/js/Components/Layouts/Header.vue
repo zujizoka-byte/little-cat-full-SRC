@@ -12,7 +12,7 @@
                 <img
                   :src="logoImage"
                   alt="Little Cat | Nền tảng thi trực tuyến"
-                  class="h-10 w-auto"
+                  class="h-6 w-auto sm:h-10"
                 />
               </div>
             </Link>
@@ -24,10 +24,10 @@
           <Link
             :href="route('stories.index')"
             title="Stories"
-            class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
+            class="flex items-center gap-2 text-gray-700 hover:text-orange-600 font-medium transition-colors"
           >
             <svg
-              class="w-4 h-4 mr-2"
+              class="w-4 h-4 shrink-0"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -50,10 +50,10 @@
           <Link
             :href="route('books.index')"
             title="Books"
-            class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
+            class="flex items-center gap-2 text-gray-700 hover:text-orange-600 font-medium transition-colors"
           >
             <svg
-              class="w-4 h-4 mr-2"
+              class="w-4 h-4 shrink-0"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -70,10 +70,10 @@
           <Link
             :href="route('exams.index')"
             title="Quizs"
-            class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
+            class="flex items-center gap-2 text-gray-700 hover:text-orange-600 font-medium transition-colors"
           >
             <svg
-              class="w-4 h-4 mr-2"
+              class="w-4 h-4 shrink-0"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -90,10 +90,10 @@
           <Link
             :href="route('maths.index')"
             title="Maths"
-            class="flex items-center text-gray-700 hover:text-orange-600 font-medium transition-colors"
+            class="flex items-center gap-2 text-gray-700 hover:text-orange-600 font-medium transition-colors"
           >
             <svg
-              class="w-4 h-4 mr-2"
+              class="w-4 h-4 shrink-0"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -105,7 +105,7 @@
                 d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 00-1 1v1a2 2 0 11-4 0v-1a1 1 0 00-1-1H7a1 1 0 01-1-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"
               />
             </svg>
-            Maths
+            Học toán
           </Link>
         </nav>
 
@@ -231,6 +231,82 @@
       </div>
     </div>
   </header>
+
+  <!-- ===== MOBILE BOTTOM NAV ===== -->
+  <nav
+    class="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-[0_-2px_12px_rgba(0,0,0,0.08)] flex md:hidden"
+  >
+    <Link :href="route('stories.index')" class="mobile-nav-tab">
+      <svg
+        class="w-5 h-5"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M3 18v-6a9 9 0 0118 0v6"
+        />
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"
+        />
+      </svg>
+      <span>Stories</span>
+    </Link>
+    <Link :href="route('books.index')" class="mobile-nav-tab">
+      <svg
+        class="w-5 h-5"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+        />
+      </svg>
+      <span>Books</span>
+    </Link>
+    <Link :href="route('exams.index')" class="mobile-nav-tab">
+      <svg
+        class="w-5 h-5"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
+        />
+      </svg>
+      <span>Quizs</span>
+    </Link>
+    <Link :href="route('maths.index')" class="mobile-nav-tab">
+      <svg
+        class="w-5 h-5"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 00-1 1v1a2 2 0 11-4 0v-1a1 1 0 00-1-1H7a1 1 0 01-1-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"
+        />
+      </svg>
+      <span>Học toán</span>
+    </Link>
+  </nav>
 </template>
 
 <script setup>
@@ -282,3 +358,35 @@ onUnmounted(() => {
   document.removeEventListener('click', closeDropdown);
 });
 </script>
+
+<style scoped>
+.mobile-nav-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: none;
+  transition:
+    color 0.15s,
+    background 0.15s;
+  min-width: 0;
+  height: 64px;
+  position: relative;
+}
+.mobile-nav-tab:active {
+  background: rgba(234, 88, 12, 0.06);
+  color: #ea580c;
+}
+.mobile-nav-tab:hover {
+  color: #ea580c;
+}
+</style>

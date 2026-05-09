@@ -13,36 +13,6 @@
           <div
             class="flex flex-col gap-3 rounded-2xl border border-sky-100 bg-white/80 px-4 py-4 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:justify-between"
           >
-            <div class="flex items-start gap-3">
-              <div
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-600"
-              >
-                <svg
-                  class="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  stroke-width="2"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M9 17v-6m4 6V7m4 10v-3M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
-                  />
-                </svg>
-              </div>
-
-              <div>
-                <p class="text-sm font-semibold text-gray-900">
-                  Xem nhanh báo cáo học tập của bạn
-                </p>
-                <p class="mt-1 text-sm text-gray-600">
-                  Theo dõi lesson đã học gần đây và tiến độ hoàn thành story tại
-                  trang báo cáo.
-                </p>
-              </div>
-            </div>
-
             <div
               class="flex w-full flex-col gap-2 sm:w-auto sm:flex-shrink-0 sm:flex-row sm:justify-end"
             >

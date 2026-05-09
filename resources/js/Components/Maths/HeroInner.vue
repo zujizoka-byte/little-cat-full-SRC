@@ -2,7 +2,7 @@
   <div class="hero-inner">
     <!-- Left text -->
     <div class="hero-text">
-      <div class="hero-eyebrow">🎮 Ứng dụng học toán trên Little Cat</div>
+      <div class="hero-eyebrow">🎮 Học toán trên Little Cat</div>
       <h1 class="hero-h1">
         <span class="hero-h1-line1"
           >Luyện <span class="grad">Toán Vui</span></span

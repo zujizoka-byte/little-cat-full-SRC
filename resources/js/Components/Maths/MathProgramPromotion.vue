@@ -3,38 +3,39 @@
   <button
     v-if="showReopenButton"
     type="button"
-    class="fixed left-4 z-[190] inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-pink-500 to-orange-500 px-4 py-2.5 text-sm font-black text-white shadow-lg ring-1 ring-white/30 transition hover:brightness-105 active:scale-[0.98] sm:left-5"
-    style="bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 6.25rem)"
+    class="fixed right-4 z-[190] inline-flex flex-col items-center gap-1 rounded-2xl bg-gradient-to-b from-pink-500 to-orange-500 px-3 py-3 text-xs font-black text-white shadow-lg ring-1 ring-white/30 transition hover:brightness-105 active:scale-[0.98] sm:right-5"
+    style="bottom: 55%"
     @click="openFromButton"
   >
     <span
-      class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/20"
+      class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/20"
     >
       <img
         src="/favicon.png"
         alt="Math Kids"
-        class="h-5 w-5 rounded"
+        class="h-6 w-6 rounded"
         decoding="async"
         loading="lazy"
       />
     </span>
-    Math Kids
+    <span class="leading-none text-sm">Học</span>
+    <span class="leading-none text-sm">toán</span>
   </button>
 
   <Teleport to="body">
     <Transition name="tm-fade">
       <div
         v-if="open"
-        class="fixed inset-0 z-[200] flex min-h-[100svh] items-center justify-center bg-slate-900/60 p-4"
+        class="fixed inset-0 z-[200] flex min-h-[100svh] items-center justify-center bg-slate-900/60 p-2 sm:p-4"
         role="dialog"
         aria-modal="true"
       >
         <div
-          class="w-full max-w-6xl overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5"
+          class="w-full max-w-6xl max-h-[calc(100vh-1rem)] sm:max-h-[calc(100vh-2rem)] overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5 flex flex-col"
           @click.stop
         >
           <div
-            class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-5"
+            class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-100 px-3 py-2 sm:px-5 sm:py-3 bg-white"
           >
             <div class="min-w-0">
               <p
@@ -51,18 +52,18 @@
 
             <button
               type="button"
-              class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50"
+              class="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-2 border-pink-500 bg-gradient-to-br from-pink-500 to-pink-600 text-white shadow-md transition hover:brightness-110 active:scale-95"
               aria-label="Đóng"
               @click="close('x')"
             >
-              <span class="text-xl leading-none">×</span>
+              <span class="text-xl leading-none font-bold">×</span>
             </button>
           </div>
 
           <div
-            class="max-h-[80vh] overflow-y-auto bg-gradient-to-br from-sky-50 via-white to-indigo-50"
+            class="min-w-0 overflow-y-auto flex-1 bg-gradient-to-br from-sky-50 via-white to-indigo-50"
           >
-            <div class="px-2 py-2 sm:px-4 sm:py-4">
+            <div class="px-2 py-2 sm:px-4 sm:py-3">
               <HeroInner
                 :register-href="registerHref"
                 :qtypes-href="qtypesHref"
@@ -72,11 +73,13 @@
             </div>
           </div>
 
-          <div class="border-t border-slate-100 bg-white px-4 py-3 sm:px-5">
+          <div
+            class="border-t border-slate-100 bg-white px-3 py-2 sm:px-5 sm:py-3"
+          >
             <div class="flex items-center justify-end">
               <button
                 type="button"
-                class="relative inline-flex items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-800 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-70"
+                class="relative inline-flex items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white px-3 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-black text-slate-800 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-70"
                 @click="close('footer')"
                 :disabled="!openedByUser && !dismissed && countdown > 0"
               >

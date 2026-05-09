@@ -53,8 +53,8 @@
 
   <div
     v-if="showReopenButton"
-    class="fixed left-4 z-[80] flex flex-col items-center gap-1 sm:left-5"
-    style="bottom: max(1rem, env(safe-area-inset-bottom))"
+    class="fixed right-4 z-[80] flex flex-col items-center gap-1 sm:right-5"
+    style="bottom: 35%"
   >
     <a
       href="/guides/"

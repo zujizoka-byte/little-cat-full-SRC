@@ -82,10 +82,10 @@
     </div>
 
     <!-- Math Info Modal (Global) -->
-    <MathProgramPromotion :disabled="isVoiceActingPage" />
+    <MathProgramPromotion v-if="!isGamePage" :disabled="isVoiceActingPage" />
 
     <!-- Zalo Join Group Modal (Global) -->
-    <ZaloJoinGroupModal />
+    <ZaloJoinGroupModal v-if="!isGamePage" />
   </div>
 </template>
 
@@ -117,6 +117,12 @@ const isVoiceActingPage = computed(() => {
     url.includes('/voice-acting') ||
     url.startsWith('/profile/voice-actings')
   );
+});
+
+const isGamePage = computed(() => {
+  const url = String(page.url || '');
+  const comp = String(page.component || '');
+  return comp === 'Games/Show' || url.includes('/maths/');
 });
 
 const { isOpen, open, close } = useMobileSidebarDrawer();

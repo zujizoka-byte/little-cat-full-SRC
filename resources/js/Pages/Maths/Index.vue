@@ -28,12 +28,96 @@
       <li><a href="#features">Tính năng</a></li>
       <li><a href="#pricing" style="color: var(--pink)">💰 Bảng giá</a></li>
     </ul>
-    <a
-      class="nav-cta"
-      :class="{ 'nav-cta-hide-mobile': !props.isAccessGame }"
-      :href="primaryCtaHref"
-      >{{ primaryCtaLabel }}</a
-    >
+    <!-- User authenticated: show CTA + user profile -->
+    <div v-if="isUserAuthenticated" class="nav-right">
+      <a
+        class="nav-cta"
+        :class="{ 'nav-cta-hide-mobile': !props.isAccessGame }"
+        :href="primaryCtaHref"
+        >{{ primaryCtaLabel }}</a
+      >
+      <div class="nav-user-dropdown-wrap">
+        <button class="nav-user-btn" @click.stop="toggleProfileDropdown">
+          <span class="nav-user-name">{{ authUser.name }}</span>
+          <div class="nav-user-avatar-wrap">
+            <img
+              :src="userAvatar"
+              :alt="authUser.name"
+              class="nav-user-avatar"
+            />
+          </div>
+        </button>
+        <div v-if="showProfileDropdown" class="nav-dropdown">
+          <a href="/profile" class="nav-dropdown-item">
+            <svg
+              class="nav-dropdown-icon"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+              />
+            </svg>
+            Thông tin cá nhân
+          </a>
+          <a :href="route('password.setting.show')" class="nav-dropdown-item">
+            <svg
+              class="nav-dropdown-icon"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10.325 4.317a1 1 0 011.35-.936l.674.27a1 1 0 00.866 0l.674-.27a1 1 0 011.35.936l.04.731a1 1 0 00.538.84l.622.36a1 1 0 01.365 1.366l-.366.634a1 1 0 000 .866l.366.634a1 1 0 01-.365 1.366l-.622.36a1 1 0 00-.538.84l-.04.731a1 1 0 01-1.35.936l-.674-.27a1 1 0 00-.866 0l-.674.27a1 1 0 01-1.35-.936l-.04-.731a1 1 0 00-.538-.84l-.622-.36a1 1 0 01-.365-1.366l.366-.634a1 1 0 000-.866l-.366-.634a1 1 0 01.365-1.366l.622-.36a1 1 0 00.538-.84l.04-.731z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 9a3 3 0 100 6 3 3 0 000-6z"
+              />
+            </svg>
+            Đổi mật khẩu
+          </a>
+          <hr class="nav-dropdown-divider" />
+          <a
+            href="#"
+            @click.prevent="logout"
+            class="nav-dropdown-item nav-dropdown-logout"
+          >
+            <svg
+              class="nav-dropdown-icon"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 16l4-4m0 0l-4-4m4 4H7"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 5h8a2 2 0 012 2v2m0 6v2a2 2 0 01-2 2H3"
+              />
+            </svg>
+            Đăng xuất
+          </a>
+        </div>
+      </div>
+    </div>
+    <!-- Guest: show login button -->
+    <a v-else class="nav-cta" :href="route('login')">Đăng nhập</a>
   </nav>
 
   <!-- ===== HERO ===== -->
@@ -442,9 +526,6 @@
             </div>
           </div>
           <div class="lt-price-wrap">
-            <span v-if="oldPriceVnd" class="lt-old-price"
-              >{{ oldPriceVnd }}đ</span
-            >
             <div class="lt-price-row">
               <span class="lt-currency">đ</span>
               <span class="lt-amount">{{ priceVnd }}</span>
@@ -576,6 +657,30 @@
     </div>
   </section>
 
+  <!-- ===== MOBILE BOTTOM NAV ===== -->
+  <nav class="mobile-bottom-nav">
+    <a :href="route('home.page')" class="mobile-nav-item">
+      <span class="mobile-nav-icon">🏠</span>
+      <span class="mobile-nav-label">Home</span>
+    </a>
+    <a href="#qtypes" class="mobile-nav-item">
+      <span class="mobile-nav-icon">🎯</span>
+      <span class="mobile-nav-label">Dạng bài</span>
+    </a>
+    <a href="#levels" class="mobile-nav-item">
+      <span class="mobile-nav-icon">🐱</span>
+      <span class="mobile-nav-label">Cấp độ</span>
+    </a>
+    <a href="#features" class="mobile-nav-item">
+      <span class="mobile-nav-icon">✨</span>
+      <span class="mobile-nav-label">Tính năng</span>
+    </a>
+    <a href="#pricing" class="mobile-nav-item">
+      <span class="mobile-nav-icon">💰</span>
+      <span class="mobile-nav-label">Bảng giá</span>
+    </a>
+  </nav>
+
   <!-- ===== FOOTER ===== -->
   <footer>
     <p>© 2026 <span>Little Cat</span> — Luyện Toán Vui Cho Bé</p>
@@ -609,13 +714,33 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, onUnmounted, ref } from 'vue';
+import { router, usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import SeoHead from '@/Components/SeoHead.vue';
 import logoImage from '@/assets/img/logo.png';
+import avatarDefault from '@/assets/img/avatar-default.png';
 import HeroInner from '@/Components/Maths/HeroInner.vue';
 import QrPaymentModal from '@/Components/Payments/QrPaymentModal.vue';
 import ShowConfirmPayment from '@/Components/Payments/ShowConfirmPayment.vue';
+
+const page = usePage();
+const authUser = computed(() => page.props.auth?.user || null);
+const isUserAuthenticated = computed(() => !!authUser.value);
+const userAvatar = computed(() => authUser.value?.avatar || avatarDefault);
+
+const showProfileDropdown = ref(false);
+const toggleProfileDropdown = () => {
+  showProfileDropdown.value = !showProfileDropdown.value;
+};
+const closeDropdown = event => {
+  if (!event.target.closest('.nav-user-dropdown-wrap')) {
+    showProfileDropdown.value = false;
+  }
+};
+const logout = () => {
+  router.post(route('logout'));
+};
 
 const props = defineProps({
   game: {
@@ -644,10 +769,6 @@ const formatVnd = amount => {
 const priceVnd = computed(() => formatVnd(price.value));
 const priceK = computed(() => `${Math.round(price.value / 1000)}K`);
 const pricePerMonthVnd = computed(() => formatVnd(price.value / 30));
-const oldPriceVnd = computed(() => {
-  const old = 490000;
-  return formatVnd(old);
-});
 
 const primaryCtaHref = computed(() => {
   if (props.isAccessGame && game.value?.slug)
@@ -850,7 +971,13 @@ onBeforeUnmount(() => {
   stopPaymentPolling();
 });
 
+onUnmounted(() => {
+  document.removeEventListener('click', closeDropdown);
+});
+
 onMounted(() => {
+  document.addEventListener('click', closeDropdown);
+
   // Scroll reveal
   const reveals = document.querySelectorAll('.reveal');
   const observer = new IntersectionObserver(
@@ -1065,6 +1192,12 @@ body {
   object-fit: contain;
   image-rendering: -webkit-optimize-contrast;
 }
+
+@media (max-width: 768px) {
+  .nav-logo-img {
+    height: 24px;
+  }
+}
 .nav-logo-box {
   width: 42px;
   height: 42px;
@@ -1097,6 +1230,12 @@ body {
 .nav-links a:hover {
   color: var(--pink);
 }
+
+@media (max-width: 768px) {
+  .nav-links {
+    display: none !important;
+  }
+}
 .nav-cta {
   background: linear-gradient(90deg, var(--pink), var(--orange));
   color: white;
@@ -1125,6 +1264,189 @@ body {
   .nav-cta-hide-mobile {
     display: none !important;
   }
+  .navbar {
+    padding: 0 24px;
+  }
+  .nav-cta {
+    padding: 8px 16px;
+    font-size: 12px;
+  }
+  .nav-user-name {
+    display: none;
+  }
+  .nav-user-chevron {
+    display: none;
+  }
+  body {
+    padding-bottom: 64px;
+  }
+}
+
+/* ===== NAV USER PROFILE ===== */
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-user-dropdown-wrap {
+  position: relative;
+}
+
+.nav-user-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: #333;
+  transition: color 0.2s;
+}
+
+.nav-user-btn:hover {
+  color: #111;
+}
+
+.nav-user-avatar-wrap {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.nav-user-avatar {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.nav-user-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 200px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 6px;
+  z-index: 200;
+  animation: fadeIn 0.15s ease;
+}
+
+.nav-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #444;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.nav-dropdown-item:hover {
+  background: rgba(255, 77, 158, 0.07);
+  color: var(--pink);
+}
+
+.nav-dropdown-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.nav-dropdown-divider {
+  border: none;
+  border-top: 1px solid #f0f0f0;
+  margin: 4px 8px;
+}
+
+.nav-dropdown-logout {
+  color: #888;
+}
+
+.nav-dropdown-logout:hover {
+  color: #e53e3e;
+  background: rgba(229, 62, 62, 0.07);
+}
+
+/* ===== MOBILE BOTTOM NAV ===== */
+.mobile-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 99;
+  background: white;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  display: none;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  height: 64px;
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    display: flex;
+  }
+}
+
+.mobile-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-decoration: none;
+  color: #555;
+  font-weight: 600;
+  font-size: 12px;
+  transition:
+    color 0.2s,
+    transform 0.15s;
+  flex: 1;
+  height: 100%;
+  cursor: pointer;
+}
+
+.mobile-nav-item:active {
+  background: rgba(255, 77, 158, 0.08);
+  transform: scale(0.95);
+}
+
+.mobile-nav-item:hover {
+  color: var(--pink);
+}
+
+.mobile-nav-icon {
+  font-size: 20px;
+  display: block;
+}
+
+.mobile-nav-label {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60px;
 }
 
 /* ===== HERO ===== */
