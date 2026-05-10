@@ -134,7 +134,7 @@
 const openSystemInfoModal = () => {
   if (typeof window !== 'undefined') {
     // Xóa flag dismissal để cho phép modal hiển thị lại
-    localStorage.removeItem('systemInfoModalDismissed');
+    localStorage.removeItem('systemInfoModalDismissed_v2');
     // Emit event để MasterLayout biết mở modal
     window.dispatchEvent(new CustomEvent('systemInfoModal:open'));
   }

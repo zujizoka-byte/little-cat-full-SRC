@@ -135,7 +135,7 @@ const isGamePage = computed(() => {
 
 const { isOpen, open, close } = useMobileSidebarDrawer();
 
-const SYSTEM_INFO_KEY = 'systemInfoModalDismissed';
+const SYSTEM_INFO_KEY = 'systemInfoModalDismissed_v2';
 const showSystemInfoModal = ref(false);
 
 onMounted(() => {
