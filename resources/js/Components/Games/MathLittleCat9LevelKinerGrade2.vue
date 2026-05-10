@@ -229,17 +229,6 @@
             </div>
           </template>
         </div>
-
-        <footer class="mt-4 flex shrink-0 justify-center sm:mt-5">
-          <button
-            type="button"
-            class="inline-flex touch-manipulation items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold uppercase tracking-wide text-slate-700 shadow-sm outline-none transition-colors hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 sm:px-6 sm:text-base"
-            @click="goBackToLobby"
-          >
-            <span aria-hidden="true">←</span>
-            GO BACK
-          </button>
-        </footer>
       </div>
 
       <!-- PLAYING -->
@@ -1384,6 +1373,9 @@ function levelPickAriaLabel(levelKey) {
 /** @typedef {'LOBBY'|'LEVEL_SELECT'|'PLAYING'|'SUMMARY'} GameState */
 
 const gameState = ref(/** @type {GameState} */ ('LOBBY'));
+const GAME_NAV_STATE_EVENT = 'math-kids:state-change';
+const GAME_NAV_STATE_REQUEST_EVENT = 'math-kids:state-request';
+const GAME_NAV_BACK_REQUEST_EVENT = 'math-kids:back-request';
 /** @typedef {'1'|'2'|'3'|'4'|'5'|'6'|'7'|'8'|'9'} LevelKey */
 const level = ref(/** @type {LevelKey} */ ('1'));
 const problem = ref(null);
@@ -1427,11 +1419,6 @@ function playMouseClick() {
 function toggleHints() {
   playMouseClick();
   showHints.value = !showHints.value;
-}
-
-function goBackToLobby() {
-  playMouseClick();
-  gameState.value = 'LOBBY';
 }
 
 function onStartClick() {
@@ -1519,6 +1506,10 @@ watch(showLevelHistoryModal, visible => {
   }
 });
 
+watch(gameState, () => {
+  emitGlobalGameState();
+});
+
 let advanceTimerId = null;
 
 /** Problem fingerprints already used in current play-through (same level session). Cleared when starting a level. */
@@ -1533,6 +1524,34 @@ function clearAdvanceTimer() {
     window.clearTimeout(advanceTimerId);
     advanceTimerId = null;
   }
+}
+
+function emitGlobalGameState() {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  window.dispatchEvent(
+    new CustomEvent(GAME_NAV_STATE_EVENT, {
+      detail: { state: gameState.value },
+    })
+  );
+}
+
+function handleGlobalBackRequest() {
+  if (gameState.value === 'LOBBY') {
+    return;
+  }
+
+  if (gameState.value === 'LEVEL_SELECT') {
+    clearAdvanceTimer();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    gameState.value = 'LOBBY';
+    return;
+  }
+
+  goToLevelMainScreen();
 }
 
 onMounted(() => {
@@ -1550,6 +1569,12 @@ onMounted(() => {
   if (typeof window !== 'undefined') {
     window.addEventListener('pointerdown', onDocumentPointerDownForLevelGuide);
     window.addEventListener('keydown', onLevelGuideKeydown);
+    window.addEventListener(
+      GAME_NAV_BACK_REQUEST_EVENT,
+      handleGlobalBackRequest
+    );
+    window.addEventListener(GAME_NAV_STATE_REQUEST_EVENT, emitGlobalGameState);
+    emitGlobalGameState();
   }
 });
 
@@ -1562,6 +1587,14 @@ onBeforeUnmount(() => {
       onDocumentPointerDownForLevelGuide
     );
     window.removeEventListener('keydown', onLevelGuideKeydown);
+    window.removeEventListener(
+      GAME_NAV_BACK_REQUEST_EVENT,
+      handleGlobalBackRequest
+    );
+    window.removeEventListener(
+      GAME_NAV_STATE_REQUEST_EVENT,
+      emitGlobalGameState
+    );
   }
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();

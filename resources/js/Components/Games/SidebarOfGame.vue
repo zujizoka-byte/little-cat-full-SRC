@@ -77,39 +77,12 @@
     >
       <ClockIcon class="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
     </button>
-
-    <!-- Back button -->
-    <button
-      type="button"
-      class="gts-icon-btn inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/70 bg-white/25 text-blue-700/85 shadow backdrop-blur-[2px] transition-colors hover:bg-white/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 sm:h-10 sm:w-10"
-      aria-label="Back to level list"
-      title="Back to levels"
-      @click="showBackConfirmModal = true"
-    >
-      <ArrowLeftIcon
-        class="h-4 w-4 stroke-[1.75] sm:h-5 sm:w-5"
-        aria-hidden="true"
-      />
-    </button>
   </div>
-
-  <!-- Back confirm modal -->
-  <ConfirmModal
-    :is-open="showBackConfirmModal"
-    title="Quay lại danh sách cấp độ?"
-    description="Bài làm của bạn không được lưu."
-    cancel-text="Ở lại"
-    confirm-text="Đồng ý, quay lại"
-    confirm-color="blue"
-    @update:is-open="showBackConfirmModal = $event"
-    @confirm="emit('goBack')"
-  />
 </template>
 
 <script setup>
 import { ref } from 'vue';
 import { ClockIcon } from '@heroicons/vue/24/outline';
-import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
 import ConfirmModal from './ConfirmModal.vue';
 
 defineProps({
@@ -126,8 +99,6 @@ defineProps({
 });
 
 const emit = defineEmits(['toggleHints', 'openHistory', 'goBack']);
-
-const showBackConfirmModal = ref(false);
 </script>
 
 <style scoped>
