@@ -15,7 +15,6 @@ use App\Http\Controllers\PollyController;
 use App\Http\Controllers\TranslateController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuizResultController;
-use App\Http\Controllers\StoryAccessVerificationController;
 use App\Http\Controllers\StoryController;
 use App\Http\Controllers\VideoStepController;
 use App\Http\Controllers\VoiceActingRecordingController;
@@ -53,36 +52,23 @@ Route::middleware('auth')->group(function () {
     Route::post('/api/polly/synthesize', [PollyController::class, 'synthesize']);
     Route::post('/api/translate', [TranslateController::class, 'translate'])->name('api.translate');
 
-    // Stories access verification (NOT under /stories/* prefix to avoid conflict with course slug)
-    Route::get('/stories-access/verify', [StoryAccessVerificationController::class, 'show'])
-        ->name('stories-access.verify.show');
-    Route::post('/stories-access/verify/send-otp', [StoryAccessVerificationController::class, 'sendOtp'])
-        ->middleware('throttle:3,1') // tối đa 5 lần / phút / IP để chặn abuse
-        ->name('stories-access.verify.send-otp');
-    Route::post('/stories-access/verify/confirm', [StoryAccessVerificationController::class, 'verifyOtp'])
-        ->middleware('throttle:3,1')
-        ->name('stories-access.verify.confirm');
-
-    // Tất cả route /stories/* yêu cầu user đã xác thực OTP + được admin kích hoạt thủ công.
-    Route::middleware('story.verified')->group(function () {
-        Route::get('/stories', [StoryController::class, 'index'])->name('stories.index');
-        Route::get('/stories/{course:slug}', [StoryController::class, 'show'])->name('stories.show');
-        Route::get('/stories/{course:slug}/{lesson:id}', [StoryController::class, 'listening'])->name('stories.listening');
-        Route::get('/stories/{course:slug}/{lesson:id}/reading', [StoryController::class, 'reading'])->name('stories.reading');
-        Route::get('/stories/{course:slug}/{lesson:id}/voice-acting', [StoryController::class, 'voiceActing'])->name('stories.voice-acting');
-        Route::post('/stories/{course:slug}/{lesson:id}/voice-acting/recordings', [VoiceActingRecordingController::class, 'store'])
-            ->name('stories.voice-acting.recordings.store');
-        Route::match(
-            ['get', 'head'],
-            '/stories/{course:slug}/{lesson:id}/voice-acting/recordings/{recording}/view',
-            [VoiceActingRecordingController::class, 'view']
-        )->name('stories.voice-acting.recordings.view');
-        Route::get('/stories/{course:slug}/{lesson:id}/voice-acting/recordings/{recording}', [VoiceActingRecordingController::class, 'status'])
-            ->name('stories.voice-acting.recordings.status');
-        Route::get('/stories/{course:slug}/{lesson:id}/quiz', [StoryController::class, 'quiz'])->name('stories.quiz');
-        Route::put('/stories/{course:slug}/{lesson:id}/history', [StoryController::class, 'updateStoryHistory'])->name('stories.history.update');
-        Route::put('/stories/{course:slug}/lesson-order', [StoryController::class, 'updateLessonOrder'])->name('stories.lesson-order.update');
-    });
+    Route::get('/stories', [StoryController::class, 'index'])->name('stories.index');
+    Route::get('/stories/{course:slug}', [StoryController::class, 'show'])->name('stories.show');
+    Route::get('/stories/{course:slug}/{lesson:id}', [StoryController::class, 'listening'])->name('stories.listening');
+    Route::get('/stories/{course:slug}/{lesson:id}/reading', [StoryController::class, 'reading'])->name('stories.reading');
+    Route::get('/stories/{course:slug}/{lesson:id}/voice-acting', [StoryController::class, 'voiceActing'])->name('stories.voice-acting');
+    Route::post('/stories/{course:slug}/{lesson:id}/voice-acting/recordings', [VoiceActingRecordingController::class, 'store'])
+        ->name('stories.voice-acting.recordings.store');
+    Route::match(
+        ['get', 'head'],
+        '/stories/{course:slug}/{lesson:id}/voice-acting/recordings/{recording}/view',
+        [VoiceActingRecordingController::class, 'view']
+    )->name('stories.voice-acting.recordings.view');
+    Route::get('/stories/{course:slug}/{lesson:id}/voice-acting/recordings/{recording}', [VoiceActingRecordingController::class, 'status'])
+        ->name('stories.voice-acting.recordings.status');
+    Route::get('/stories/{course:slug}/{lesson:id}/quiz', [StoryController::class, 'quiz'])->name('stories.quiz');
+    Route::put('/stories/{course:slug}/{lesson:id}/history', [StoryController::class, 'updateStoryHistory'])->name('stories.history.update');
+    Route::put('/stories/{course:slug}/lesson-order', [StoryController::class, 'updateLessonOrder'])->name('stories.lesson-order.update');
 
     Route::get('/media/videos/{video}', [MediaRedirectController::class, 'video'])->name('media.video');
     Route::get('/media/videos/{video}/voice-acting', [MediaRedirectController::class, 'voiceActingVideo'])->name('media.video-voice-acting');

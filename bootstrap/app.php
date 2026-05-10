@@ -21,7 +21,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'admin_or_mod' => \App\Http\Middleware\EnsureUserIsAdminOrMod::class,
             'auth.session' => \Illuminate\Session\Middleware\AuthenticateSession::class,
-            'story.verified' => \App\Http\Middleware\EnsureStoryAccessVerified::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
