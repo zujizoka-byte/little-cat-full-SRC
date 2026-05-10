@@ -6,7 +6,8 @@
       <li
         v-for="(entry, idx) in safeEntries"
         :key="entry.id"
-        class="flex items-center justify-between rounded-xl border border-slate-200 bg-white/85 px-3 py-2"
+        class="flex items-center justify-between rounded-xl border px-3 py-2 transition-all"
+        :class="topListItemClass(idx)"
       >
         <div class="flex min-w-0 items-center gap-2">
           <span
@@ -29,9 +30,6 @@
             </p>
           </div>
         </div>
-        <span class="text-sm font-extrabold text-sky-700">{{
-          entry.score
-        }}</span>
       </li>
     </ul>
   </section>
@@ -67,6 +65,19 @@ function avatarBorderClass(index) {
     return 'border-orange-400 bg-orange-50';
   }
   return 'border-sky-200 bg-sky-50';
+}
+
+function topListItemClass(index) {
+  if (index === 0) {
+    return 'border-amber-400 bg-gradient-to-r from-amber-50 to-yellow-50 shadow-md';
+  }
+  if (index === 1) {
+    return 'border-slate-300 bg-gradient-to-r from-slate-50 to-gray-50 shadow-sm';
+  }
+  if (index === 2) {
+    return 'border-orange-300 bg-gradient-to-r from-orange-50 to-yellow-50 shadow-sm';
+  }
+  return 'border-slate-200 bg-white/85';
 }
 
 const safeEntries = computed(() => {

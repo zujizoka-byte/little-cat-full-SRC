@@ -47,7 +47,8 @@ class GameHistoryController extends Controller
     }
 
     /**
-     * Top 10 users by highest recorded points for a game.
+     * Top 10 users by total accumulated points for a game.
+     * Sums all points across all rounds per user.
      * Response is cached for 1 hour to reduce DB load.
      */
     public function topUsers(Request $request, Game $game): JsonResponse
@@ -66,42 +67,39 @@ class GameHistoryController extends Controller
             $query = GameHistory::query()
                 ->with(['user:id,name,avatar'])
                 ->where('game_id', $game->getKey())
-                ->orderByDesc('total_points')
-                ->orderByDesc('total_correct')
-                ->orderBy('total_failed')
-                ->orderByDesc('created_at');
+                ->select(
+                    'user_id',
+                    DB::raw('SUM(total_points) as total_score'),
+                    DB::raw('SUM(total_correct) as total_correct_sum'),
+                    DB::raw('SUM(total_failed) as total_failed_sum'),
+                    DB::raw('SUM(question_count) as question_count_sum'),
+                    DB::raw('MAX(created_at) as last_played_at')
+                )
+                ->groupBy('user_id');
 
             if ($level !== null) {
                 $query->where('level', $level);
             }
 
             return $query
-                ->get([
-                    'id',
-                    'user_id',
-                    'level',
-                    'question_count',
-                    'total_points',
-                    'total_correct',
-                    'total_failed',
-                    'created_at',
-                ])
-                ->unique('user_id')
+                ->orderByDesc('total_score')
+                ->orderByDesc('total_correct_sum')
+                ->orderBy('total_failed_sum')
+                ->orderByDesc('last_played_at')
                 ->take(10)
-                ->values()
-                ->map(function (GameHistory $history): array {
-                    $questionCount = max(0, (int) $history->question_count);
-                    $correct = max(0, (int) $history->total_correct);
-                    $accuracy = $questionCount > 0
-                        ? (int) round(($correct / $questionCount) * 100)
+                ->get()
+                ->map(function (GameHistory $record): array {
+                    $questionCountSum = max(0, (int) $record->question_count_sum);
+                    $correctSum = max(0, (int) $record->total_correct_sum);
+                    $accuracy = $questionCountSum > 0
+                        ? (int) round(($correctSum / $questionCountSum) * 100)
                         : 0;
 
                     return [
-                        'user_id' => $history->user_id,
-                        'name' => (string) ($history->user?->name ?? 'Nguoi choi'),
-                        'avatar' => $history->user?->avatar,
-                        'score' => (int) $history->total_points,
-                        'level' => (string) $history->level,
+                        'user_id' => $record->user_id,
+                        'name' => (string) ($record->user?->name ?? 'Nguoi choi'),
+                        'avatar' => $record->user?->avatar,
+                        'score' => (int) $record->total_score,
                         'accuracy' => $accuracy,
                     ];
                 })
