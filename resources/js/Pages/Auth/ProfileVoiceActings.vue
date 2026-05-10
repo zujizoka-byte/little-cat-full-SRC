@@ -24,14 +24,44 @@
             playsinline
             webkit-playsinline="true"
           ></video>
-          <button
-            type="button"
-            class="absolute top-4 right-4 z-60 rounded-full bg-white/90 px-4 py-2 text-base font-bold text-gray-900 shadow-lg hover:bg-white"
-            @click="closePreview"
-            aria-label="Đóng"
-          >
-            Đóng ✕
-          </button>
+          <div class="absolute top-4 right-4 z-60 flex items-center gap-2">
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-white text-sm font-bold shadow-lg transition-colors"
+              :class="
+                !videoLoaded
+                  ? 'bg-gray-400 cursor-not-allowed opacity-60'
+                  : downloadingIds.has(previewRow?.id)
+                    ? 'bg-sky-600 opacity-60 cursor-not-allowed'
+                    : 'bg-sky-600 hover:bg-sky-700 cursor-pointer'
+              "
+              :disabled="!videoLoaded || downloadingIds.has(previewRow?.id)"
+              @click.prevent="downloadVideo(previewRow)"
+              :title="
+                !videoLoaded
+                  ? 'Đang tải video...'
+                  : downloadingIds.has(previewRow?.id)
+                    ? 'Đang tải...'
+                    : 'Tải xuống video này'
+              "
+            >
+              <span>{{
+                !videoLoaded
+                  ? '⏳ Tải video...'
+                  : downloadingIds.has(previewRow?.id)
+                    ? '⏳ Tải...'
+                    : '⬇️ Tải xuống'
+              }}</span>
+            </button>
+            <button
+              type="button"
+              class="rounded-full bg-white/90 hover:bg-white px-4 py-2 text-base font-bold text-gray-900 shadow-lg transition-colors"
+              @click="closePreview"
+              aria-label="Đóng"
+            >
+              Đóng ✕
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -97,12 +127,6 @@
                     >
                       Xem lại
                     </th>
-                    <th
-                      scope="col"
-                      class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Tải xuống
-                    </th>
                   </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
@@ -158,22 +182,6 @@
                           >—</span
                         >
                       </div>
-                    </td>
-                    <td class="px-4 py-3 text-sm text-right align-top">
-                      <button
-                        v-if="
-                          !row.is_expired &&
-                          row.can_view &&
-                          row.voice_acting_webm_url
-                        "
-                        type="button"
-                        class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
-                        @click.prevent="downloadVideo(row)"
-                        title="Tải xuống file video"
-                      >
-                        ⬇️ Tải
-                      </button>
-                      <span v-else class="text-gray-400 text-xs"> — </span>
                     </td>
                   </tr>
                 </tbody>
@@ -267,22 +275,13 @@
                         row.can_view &&
                         row.voice_acting_webm_url
                       "
-                      class="grid grid-cols-2 gap-2"
                     >
                       <button
                         type="button"
-                        class="inline-flex justify-center items-center px-4 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition-transform disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
+                        class="w-full inline-flex justify-center items-center px-4 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition-transform disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
                         @click.prevent="openPreview(row)"
                       >
                         Xem lại
-                      </button>
-                      <button
-                        type="button"
-                        class="inline-flex justify-center items-center px-4 py-3 rounded-xl text-sm font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 active:scale-[0.99] transition-transform disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
-                        @click.prevent="downloadVideo(row)"
-                        title="Tải xuống file video"
-                      >
-                        ⬇️ Tải
                       </button>
                     </div>
                     <p
@@ -353,6 +352,8 @@ defineProps({
 
 const previewRow = ref(null);
 const previewVideoRef = ref(null);
+const downloadingIds = ref(new Set());
+const videoLoaded = ref(false);
 
 const previewUrlAvailable = computed(() => {
   const row = previewRow.value;
@@ -367,9 +368,21 @@ function openPreview(row) {
     return;
   }
   previewRow.value = row;
+  videoLoaded.value = false;
   nextTick(() => {
     const el = previewVideoRef.value;
     if (el) {
+      // Listen for video ready events
+      const handleCanPlayThrough = () => {
+        videoLoaded.value = true;
+      };
+      const handleLoadedData = () => {
+        videoLoaded.value = true;
+      };
+
+      el.addEventListener('canplaythrough', handleCanPlayThrough);
+      el.addEventListener('loadeddata', handleLoadedData);
+
       try {
         el.load();
       } catch {
@@ -392,6 +405,7 @@ function openPreview(row) {
 
 function closePreview() {
   previewRow.value = null;
+  videoLoaded.value = false;
   try {
     previewVideoRef.value?.pause?.();
   } catch {
@@ -400,12 +414,28 @@ function closePreview() {
 }
 
 async function downloadVideo(row) {
-  if (!row?.voice_acting_webm_url) {
+  if (!row?.voice_acting_webm_url || !row?.id) {
     return;
   }
 
+  // Prevent duplicate downloads
+  if (downloadingIds.value.has(row.id)) {
+    return;
+  }
+
+  downloadingIds.value.add(row.id);
+
   try {
-    const response = await fetch(row.voice_acting_webm_url);
+    // Create AbortController with 120 second timeout for downloads
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 120000);
+
+    const response = await fetch(row.voice_acting_webm_url, {
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeoutId);
+
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
@@ -427,7 +457,19 @@ async function downloadVideo(row) {
     document.body.removeChild(a);
   } catch (error) {
     console.error('Download failed:', error);
-    alert('Lỗi khi tải file. Vui lòng thử lại.');
+
+    let errorMsg = 'Lỗi khi tải file. Vui lòng thử lại.';
+    if (error.name === 'AbortError') {
+      errorMsg = 'Tải file quá lâu. Vui lòng kiểm tra kết nối mạng và thử lại.';
+    } else if (error instanceof TypeError) {
+      errorMsg = 'Lỗi kết nối mạng. Vui lòng kiểm tra internet và thử lại.';
+    } else if (error.message.includes('HTTP')) {
+      errorMsg = `Lỗi máy chủ (${error.message}). Vui lòng thử lại sau.`;
+    }
+
+    alert(errorMsg);
+  } finally {
+    downloadingIds.value.delete(row.id);
   }
 }
 
