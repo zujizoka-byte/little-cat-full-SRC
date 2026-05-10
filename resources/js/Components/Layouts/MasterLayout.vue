@@ -81,6 +81,13 @@
       <slot />
     </div>
 
+    <!-- System Info Modal (Home Page Only) -->
+    <SystemInfoModal
+      v-if="currentRoute === '/'"
+      :show="showSystemInfoModal"
+      @close="handleSystemInfoClose"
+    />
+
     <!-- Math Info Modal (Global) -->
     <MathProgramPromotion v-if="!isGamePage" :disabled="isVoiceActingPage" />
 
@@ -97,6 +104,7 @@ import ImpersonationBanner from '@/Components/ImpersonationBanner.vue';
 import ZaloJoinGroupModal from '@/Components/Layouts/ZaloJoinGroupModal.vue';
 import { useMobileSidebarDrawer } from '@/composables/useMobileSidebarDrawer';
 import MathProgramPromotion from '@/Components/Maths/MathProgramPromotion.vue';
+import SystemInfoModal from '@/Components/SystemInfoModal.vue';
 
 const props = defineProps({
   /** Khi true: chỉ nội dung chính, không sidebar / drawer (vd. Stories Show). */
@@ -160,6 +168,10 @@ const handleOpenMobileSidebar = () => {
   open();
 };
 
+const handleOpenSystemInfoModal = () => {
+  showSystemInfoModal.value = true;
+};
+
 onMounted(() => {
   if (typeof window !== 'undefined') {
     const stored = localStorage.getItem('desktopSidebarOpen');
@@ -172,6 +184,7 @@ onMounted(() => {
       handleTheaterModeToggle
     );
     window.addEventListener('app:open-mobile-sidebar', handleOpenMobileSidebar);
+    window.addEventListener('systemInfoModal:open', handleOpenSystemInfoModal);
   }
 });
 
@@ -184,6 +197,10 @@ onBeforeUnmount(() => {
     window.removeEventListener(
       'app:open-mobile-sidebar',
       handleOpenMobileSidebar
+    );
+    window.removeEventListener(
+      'systemInfoModal:open',
+      handleOpenSystemInfoModal
     );
   }
 });

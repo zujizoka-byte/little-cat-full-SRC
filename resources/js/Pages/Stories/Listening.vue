@@ -88,11 +88,25 @@
                 {{ tag.name }}
               </span>
             </div>
-            <h1
-              class="min-w-0 flex-1 text-xl font-semibold leading-snug tracking-tight text-gray-900 sm:text-2xl sm:leading-tight"
-            >
-              {{ lesson.name }}
-            </h1>
+            <div class="min-w-0 flex-1">
+              <h1
+                class="text-xl font-semibold leading-snug tracking-tight text-gray-900 sm:text-2xl sm:leading-tight"
+              >
+                {{ lesson.name }}
+              </h1>
+              <p class="mt-1 text-sm leading-relaxed text-gray-600">
+                Video được tổng hợp từ
+                <a
+                  href="https://www.youtube.com/@LittleFoxKids/playlists"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-medium text-sky-700 hover:text-sky-800 hover:underline"
+                >
+                  kênh Little Fox
+                </a>
+                , hãy ủng hộ tác giả nếu có thể.
+              </p>
+            </div>
           </div>
           <div class="flex shrink-0 items-center gap-2">
             <LessonProgressCard

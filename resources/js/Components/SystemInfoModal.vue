@@ -9,22 +9,22 @@
   >
     <div
       v-if="show"
-      class="fixed inset-0 z-40 flex items-center justify-center bg-black/20 p-4"
+      class="fixed inset-0 z-40 grid place-items-center bg-black/20 p-4 h-[100dvh]"
     >
       <div
-        class="w-full sm:max-w-sm bg-white rounded-2xl shadow-lg transform transition-all"
+        class="w-full sm:max-w-2xl bg-white rounded-2xl shadow-lg transform transition-all max-h-[85dvh] md:max-h-[80dvh] lg:max-h-[90dvh] flex flex-col overflow-hidden"
         @click.stop
       >
         <!-- Content -->
-        <div class="p-6 sm:p-8">
+        <div class="p-6 sm:p-8 flex-1 min-h-0 overflow-y-auto">
           <div class="flex gap-4">
-            <!-- Icon -->
-            <div class="flex-shrink-0">
-              <div
-                class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center"
+            <!-- Message -->
+            <div class="flex-1 min-w-0">
+              <h3
+                class="mb-3 flex items-center gap-2 text-xl font-semibold text-gray-900"
               >
                 <svg
-                  class="w-6 h-6 text-blue-600"
+                  class="h-6 w-6 flex-shrink-0 text-blue-600"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -36,31 +36,36 @@
                     d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </svg>
-              </div>
-            </div>
-
-            <!-- Message -->
-            <div class="flex-1 min-w-0">
-              <h3 class="text-xl font-semibold text-gray-900 mb-2">
-                Hệ thống đang phát triển
+                Thông báo quan trọng nội cho dung tiếng anh
               </h3>
-              <p class="text-base text-gray-700 leading-relaxed">
-                Chúng tôi đang hoàn thiện để mang lại trải nghiệm học tập tốt
-                nhất. Nếu gặp bất kỳ lỗi nào, vui lòng:
-              </p>
-              <ul class="mt-3 space-y-2 text-base text-gray-700">
-                <li class="flex items-start gap-2">
-                  <span class="text-blue-600 mt-0.5">•</span>
-                  <span>Tham gia nhóm Facebook để nhận hỗ trợ</span>
-                </li>
-                <li class="flex items-start gap-2">
-                  <span class="text-blue-600 mt-0.5">•</span>
-                  <span
-                    >Sử dụng nút "Báo cáo lỗi" ở dưới video bài học để báo lỗi
-                    giúp chúng tôi</span
-                  >
-                </li>
-              </ul>
+              <div class="space-y-3 text-base text-gray-700 leading-relaxed">
+                <p>
+                  Từ những ngày đầu đồng hành cùng các con trong việc học tiếng
+                  Anh tại nhà, mình nhận thấy tài liệu trên YouTube, Google
+                  Drive là vô cùng nhiều và đầy đủ cho mọi lứa tuổi. Tuy nhiên,
+                  để tổng hợp và sắp xếp thành lộ trình phù hợp lại cực kỳ khó
+                  khăn vì lượng tài nguyên quá lớn.
+                </p>
+                <p>
+                  Hơn nữa, học tiếng Anh không chỉ là luyện nghe mà các con còn
+                  phải nói, lặp lại và cao hơn nữa là có thể lồng tiếng được. Để
+                  làm được những điều này đòi hỏi nhiều công sức tìm công cụ và
+                  xử lý video.
+                </p>
+                <p>
+                  Chính vì vậy, Little Cat được tạo ra với mục tiêu tổng hợp
+                  những nội dung đã có sẵn (hoàn toàn miễn phí từ YouTube), đưa
+                  tất cả về cùng một màn hình theo một danh sách và thứ tự nhất
+                  định, kèm theo các tính năng như: luyện nghe, luyện nói, luyện
+                  đọc, làm bài quiz…
+                </p>
+                <p>
+                  Theo quy định luật bản quyền mới, tất cả các video bài học
+                  được tổng hợp từ YouTube đều gắn kèm link YouTube gốc để mọi
+                  người biết và có thể ủng hộ tác giả, hãy cùng nhau tuân thủ
+                  luật bản quyền!
+                </p>
+              </div>
             </div>
           </div>
         </div>

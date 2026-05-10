@@ -5,6 +5,8 @@
   />
   <MasterLayout>
     <div class="w-full">
+      <Notice />
+
       <section
         v-if="user"
         class="border-b border-sky-100 bg-gradient-to-r from-sky-50 via-white to-indigo-50"
@@ -428,6 +430,7 @@
 </template>
 
 <script setup>
+import Notice from '@/Components/Licenses/Notice.vue';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import HeroInner from '@/Components/Maths/HeroInner.vue';
 import SeoHead from '@/Components/SeoHead.vue';
