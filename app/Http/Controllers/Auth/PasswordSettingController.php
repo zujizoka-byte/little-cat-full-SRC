@@ -26,10 +26,8 @@ class PasswordSettingController extends Controller
     public function updatePassword(Request $request): RedirectResponse
     {
         $request->validate([
-            'current_password' => ['required', 'string'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
         ], [
-            'current_password.required' => 'Mật khẩu hiện tại là bắt buộc.',
             'password.required' => 'Mật khẩu mới là bắt buộc.',
             'password.min' => 'Mật khẩu mới phải có ít nhất 8 ký tự.',
             'password.confirmed' => 'Xác nhận mật khẩu không khớp.',
@@ -37,11 +35,6 @@ class PasswordSettingController extends Controller
 
         try {
             $user = Auth::user();
-
-            // Check if current password is correct
-            if (!Hash::check($request->current_password, $user->password)) {
-                return back()->withErrors(['current_password' => 'Mật khẩu hiện tại không đúng.']);
-            }
 
             // Update password
             $user->password = Hash::make($request->password);
