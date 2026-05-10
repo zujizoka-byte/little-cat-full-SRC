@@ -40,30 +40,46 @@
               </h3>
               <div class="space-y-3 text-base text-gray-700 leading-relaxed">
                 <p>
-                  Từ những ngày đầu đồng hành cùng các con trong việc học tiếng
-                  Anh tại nhà, mình nhận thấy tài liệu trên YouTube, Google
-                  Drive là vô cùng nhiều và đầy đủ cho mọi lứa tuổi. Tuy nhiên,
-                  để tổng hợp và sắp xếp thành lộ trình phù hợp lại cực kỳ khó
-                  khăn vì lượng tài nguyên quá lớn.
+                  Ngay từ những ngày đầu khi đồng hành cùng 2 bạn nhỏ trong việc
+                  học tiếng anh tại nhà, đồng thời theo dõi trên các cộng đồng
+                  tự học tiếng anh cùng con ở nhà. Mình nhận thấy tài liệu để
+                  học trên Youtube, Driver là vô cùng nhiều và có đủ với mọi lứa
+                  tuổi, nhưng để tổng hợp và sắp xếp nó thành một lộ trình mong
+                  muốn theo đúng thứ mình cần thì cực kỳ khó khăn vì nó quá
+                  nhiều. Đặc biệt là nhưng ba mẹ không quá rành về công nghệ thì
+                  việc này lại càng khó.
                 </p>
                 <p>
-                  Hơn nữa, học tiếng Anh không chỉ là luyện nghe mà các con còn
-                  phải nói, lặp lại và cao hơn nữa là có thể lồng tiếng được. Để
-                  làm được những điều này đòi hỏi nhiều công sức tìm công cụ và
-                  xử lý video.
+                  Chưa kể đến sau khi tổng hợp được rồi thì học trên những tài
+                  nguyên này sẽ gặp khá nhiều điểm bất cập (ngoại trừ việc học
+                  nghe). Mà học tiếng anh thì nghe là chưa đủ, phải nói, phải
+                  lặp lại và đỉnh hơn nữa là phải lồng tiếng lại được… Để làm
+                  được những việc này, mình thấy nhiều bác phụ huynh phải rất
+                  mất công để tìm công cụ, xử lý video và rất nhiều việc nhỏ nhỏ
+                  khác nữa.
                 </p>
                 <p>
-                  Chính vì vậy, Little Cat được tạo ra với mục tiêu tổng hợp
-                  những nội dung đã có sẵn (hoàn toàn miễn phí từ YouTube), đưa
-                  tất cả về cùng một màn hình theo một danh sách và thứ tự nhất
-                  định, kèm theo các tính năng như: luyện nghe, luyện nói, luyện
-                  đọc, làm bài quiz…
+                  Đây chính là lý do mà mình tạo ra app Little Cat với mục tiêu,
+                  tổng hợp lại những nội dung đã có sẵn (hoàn toàn miễn phí trên
+                  youtube), để đưa nó về cùng một màn hình trên app, theo một
+                  danh sách và thứ tự nhất định, cùng với đó là xây dựng thêm
+                  các tính năng xoay quanh video đó giúp việc học của các con
+                  trở nên dễ dàng hơn từ việc luyện nghe, luyện nói, luyện đọc,
+                  làm bài Quiz, tất cả những thứ này đều trên một màn hình.
                 </p>
                 <p>
-                  Theo quy định luật bản quyền mới, tất cả các video bài học
-                  được tổng hợp từ YouTube đều gắn kèm link YouTube gốc để mọi
-                  người biết và có thể ủng hộ tác giả, hãy cùng nhau tuân thủ
-                  luật bản quyền!
+                  Và thực tế thì mình cũng đã nhận được sự đón nhận từ rất nhiều
+                  các bác khi cho con học tại Little Cat, với lý do chính là các
+                  con thấy thích thú hơn, nhanh nắm bắt được nội dung video hơn,
+                  nhanh lồng tiếng được hơn và quan trọng là các bác tiết kiệm
+                  được nhiều thời gian hơn.
+                </p>
+                <p>
+                  Theo quy định của luật bản quyền mới, để đảm bảo duy trì hoạt
+                  động lâu dài và phục vụ tốt hơn cho tất cả mọi người về nội
+                  dung tiếng anh. Nên tất cả các video bài học mà được tổng hợp
+                  từ Youtube sẽ có gắn link Youtube của video đó để mọi người có
+                  thể ủng hộ tác giả và tuân thủ luật bản quyền!
                 </p>
               </div>
             </div>
