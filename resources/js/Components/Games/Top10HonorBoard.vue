@@ -1,8 +1,10 @@
 <template>
   <section
-    class="w-full max-w-2xl rounded-3xl border border-white/70 bg-white/75 p-3 shadow-[0_14px_40px_rgba(15,23,42,0.08)] backdrop-blur-md sm:p-5"
+    class="w-full max-w-2xl rounded-3xl border border-white/70 bg-white/75 p-3 shadow-[0_14px_40px_rgba(15,23,42,0.08)] backdrop-blur-md sm:p-5 max-md:landscape:max-h-[60vh]"
   >
-    <ul class="grid grid-cols-1 gap-1.5 sm:gap-2">
+    <ul
+      class="grid grid-cols-1 gap-1.5 sm:gap-2 max-md:landscape:overflow-y-auto"
+    >
       <li
         v-for="(entry, idx) in safeEntries"
         :key="entry.id"
@@ -72,10 +74,10 @@ function topListItemClass(index) {
     return 'border-amber-400 bg-gradient-to-r from-amber-50 to-yellow-50 shadow-md';
   }
   if (index === 1) {
-    return 'border-slate-300 bg-gradient-to-r from-slate-50 to-gray-50 shadow-sm';
+    return 'border-slate-400 bg-gradient-to-r from-slate-50 to-stone-50 shadow-md';
   }
   if (index === 2) {
-    return 'border-orange-300 bg-gradient-to-r from-orange-50 to-yellow-50 shadow-sm';
+    return 'border-orange-300 bg-gradient-to-r from-orange-50 to-amber-50 shadow-md';
   }
   return 'border-slate-200 bg-white/85';
 }
