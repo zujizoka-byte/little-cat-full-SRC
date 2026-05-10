@@ -7,6 +7,7 @@ use App\Models\GameHistory;
 use App\Models\GameHistoryQuestion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class GameHistoryController extends Controller
@@ -42,6 +43,74 @@ class GameHistoryController extends Controller
 
         return response()->json([
             'histories' => $histories,
+        ]);
+    }
+
+    /**
+     * Top 10 users by highest recorded points for a game.
+     * Response is cached for 1 hour to reduce DB load.
+     */
+    public function topUsers(Request $request, Game $game): JsonResponse
+    {
+        $validated = $request->validate([
+            'level' => 'sometimes|string|max:40',
+        ]);
+
+        $level = isset($validated['level']) && $validated['level'] !== ''
+            ? (string) $validated['level']
+            : null;
+
+        $cacheKey = 'games:'.$game->getKey().':leaderboard:top10:'.($level ?? 'all');
+
+        $users = Cache::remember($cacheKey, now()->addHour(), function () use ($game, $level) {
+            $query = GameHistory::query()
+                ->with(['user:id,name,avatar'])
+                ->where('game_id', $game->getKey())
+                ->orderByDesc('total_points')
+                ->orderByDesc('total_correct')
+                ->orderBy('total_failed')
+                ->orderByDesc('created_at');
+
+            if ($level !== null) {
+                $query->where('level', $level);
+            }
+
+            return $query
+                ->get([
+                    'id',
+                    'user_id',
+                    'level',
+                    'question_count',
+                    'total_points',
+                    'total_correct',
+                    'total_failed',
+                    'created_at',
+                ])
+                ->unique('user_id')
+                ->take(10)
+                ->values()
+                ->map(function (GameHistory $history): array {
+                    $questionCount = max(0, (int) $history->question_count);
+                    $correct = max(0, (int) $history->total_correct);
+                    $accuracy = $questionCount > 0
+                        ? (int) round(($correct / $questionCount) * 100)
+                        : 0;
+
+                    return [
+                        'user_id' => $history->user_id,
+                        'name' => (string) ($history->user?->name ?? 'Nguoi choi'),
+                        'avatar' => $history->user?->avatar,
+                        'score' => (int) $history->total_points,
+                        'level' => (string) $history->level,
+                        'accuracy' => $accuracy,
+                    ];
+                })
+                ->all();
+        });
+
+        return response()->json([
+            'users' => $users,
+            'cached_for_seconds' => 3600,
         ]);
     }
 
@@ -100,6 +169,10 @@ class GameHistoryController extends Controller
                 ]);
             }
         });
+
+        // Bust leaderboard cache immediately after a new completed round.
+        Cache::forget('games:'.$game->getKey().':leaderboard:top10:all');
+        Cache::forget('games:'.$game->getKey().':leaderboard:top10:'.$validated['level']);
 
         return response()->json([
             'id' => $historyId,

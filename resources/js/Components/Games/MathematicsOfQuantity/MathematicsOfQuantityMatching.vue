@@ -14,10 +14,14 @@
               :style="{ height: MATCH_ROW_H_PX }"
               @click="onMatchBlock(bi)"
             >
-              <div class="flex flex-wrap justify-center gap-1 px-1 py-1">
+              <div
+                class="tq-emoji-wrap flex flex-wrap justify-center gap-1 px-1 py-1"
+              >
                 <span
                   v-for="j in block.count"
                   :key="j"
+                  :data-count="block.count"
+                  class="tq-match-emoji"
                   :class="matchEmojiClass(block.count)"
                   >{{ block.emoji }}</span
                 >
@@ -466,3 +470,38 @@ onBeforeUnmount(() => {
   if (konvaResizeObserver) konvaResizeObserver.disconnect();
 });
 </script>
+
+<style scoped>
+.tq-match-emoji {
+  line-height: 1;
+}
+
+@media (max-width: 639.98px) {
+  /* Mobile only: force a compact 3-column emoji layout to avoid overflow. */
+  .tq-emoji-wrap {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.2rem;
+    width: 100%;
+    align-items: center;
+    justify-items: center;
+    overflow: hidden;
+  }
+
+  .tq-match-emoji {
+    font-size: 1.55rem !important;
+  }
+
+  .tq-match-emoji[data-count='1'],
+  .tq-match-emoji[data-count='2'],
+  .tq-match-emoji[data-count='3'] {
+    font-size: 2rem !important;
+  }
+
+  .tq-match-emoji[data-count='4'],
+  .tq-match-emoji[data-count='5'],
+  .tq-match-emoji[data-count='6'] {
+    font-size: 1.75rem !important;
+  }
+}
+</style>

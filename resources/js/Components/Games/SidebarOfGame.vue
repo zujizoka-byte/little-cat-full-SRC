@@ -1,6 +1,6 @@
 <template>
   <div
-    class="gts-topbar flex w-full flex-row flex-wrap items-center justify-evenly gap-1.5 px-2 mb-3 sm:gap-2"
+    class="gts-topbar flex w-full flex-row flex-wrap items-center justify-between gap-1.5 px-2 mb-3 sm:gap-2"
   >
     <!-- Score pill -->
     <div

@@ -123,6 +123,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/games/{game:slug}/histories', [GameHistoryController::class, 'index'])
         ->name('games.histories.index');
 
+    Route::get('/games/{game:slug}/leaderboard-top10', [GameHistoryController::class, 'topUsers'])
+        ->name('games.histories.top-users');
+
     Route::post('/games/{game:slug}/histories', [GameHistoryController::class, 'store'])
         ->name('games.histories.store');
 

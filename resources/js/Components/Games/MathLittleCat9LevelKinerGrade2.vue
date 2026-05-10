@@ -68,9 +68,16 @@
             +
           </div>
           <div
-            class="absolute -bottom-8 -right-8 flex rotate-12 items-center justify-center rounded-3xl border-4 border-white bg-yellow-400 p-8 text-6xl shadow-xl"
+            class="absolute -bottom-8 -right-8 flex rotate-12 items-center justify-center rounded-3xl border-4 border-white bg-yellow-400 p-1 shadow-xl"
           >
-            🍦
+            <img
+              :src="lobbyUserAvatar"
+              alt="User avatar"
+              class="h-20 w-20 rounded-2xl object-cover"
+              loading="lazy"
+              decoding="async"
+              @error="onLobbyAvatarError"
+            />
           </div>
           <SparklesIcon class="h-20 w-20 text-blue-400" />
         </div>
@@ -84,10 +91,18 @@
         </h1>
         <button
           type="button"
-          class="flex items-center gap-4 rounded-[40px] bg-gradient-to-b from-yellow-300 to-yellow-500 px-16 py-6 text-2xl font-black text-white shadow-[0_12px_0_rgb(202,138,4)] ring-8 ring-white/50 transition-all hover:scale-110 active:translate-y-2 active:scale-95 active:shadow-none sm:text-3xl"
+          class="flex w-full max-w-[23rem] items-center justify-center gap-4 rounded-[40px] bg-gradient-to-b from-yellow-300 to-yellow-500 px-12 py-7 text-2xl font-black text-white shadow-[0_12px_0_rgb(202,138,4)] ring-8 ring-white/50 transition-all hover:scale-110 active:translate-y-2 active:scale-95 active:shadow-none sm:text-3xl"
           @click="onStartClick"
         >
           START!
+        </button>
+        <button
+          type="button"
+          :disabled="hallOfFameLoading"
+          class="mt-6 flex w-full max-w-[23rem] items-center justify-center gap-3 rounded-[40px] bg-gradient-to-b from-cyan-300 to-cyan-500 px-12 py-5 text-xl font-black text-white shadow-[0_12px_0_rgb(8,145,178)] ring-8 ring-white/50 transition-all hover:scale-110 active:translate-y-2 active:scale-95 active:shadow-none sm:text-2xl"
+          @click="openHallOfFameModal"
+        >
+          {{ hallOfFameLoading ? 'Đang tải...' : 'Bảng xếp hạng Top 10' }}
         </button>
       </div>
 
@@ -492,6 +507,42 @@
     </Transition>
 
     <Teleport to="body">
+      <div
+        v-if="showHallOfFameModal"
+        class="fixed inset-0 z-[190] bg-slate-900/50 backdrop-blur-[2px]"
+        @click.self="closeHallOfFameModal"
+      >
+        <div
+          class="mx-auto flex min-h-full w-full max-w-[27.5rem] items-center px-3 py-6 sm:px-4"
+        >
+          <div
+            class="w-full rounded-3xl border border-white/60 bg-white/90 p-4 shadow-2xl sm:p-5"
+          >
+            <div class="mb-3 flex items-center justify-between gap-2">
+              <h3
+                class="text-base font-extrabold uppercase tracking-wide text-slate-800 sm:text-lg"
+              >
+                🏆 Bảng xếp hạng Top 10
+              </h3>
+              <button
+                type="button"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700"
+                aria-label="Đóng bảng xếp hạng"
+                @click="closeHallOfFameModal"
+              >
+                <XMarkIcon class="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div class="pr-1">
+              <Top10HonorBoard :entries="hallOfFameTop10" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </Teleport>
+
+    <Teleport to="body">
       <Transition name="tm-fade">
         <div
           v-if="showLevelHistoryModal"
@@ -685,8 +736,18 @@
  * Vue port of `tiny-math-adventure/src/components/MathGame.tsx`.
  * Logic (levels, RNG,SpeechSynthesisUtterance, timings, scoring) preserved.
  */
-import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import {
+  computed,
+  h,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import catGameImg from '@/assets/img/cat-game.png';
+import avatarDefault from '@/assets/img/avatar-default.png';
 import confetti from 'canvas-confetti';
 import {
   EyeIcon,
@@ -702,6 +763,7 @@ import {
 import AdditionAndSubtraction from './AdditionAndSubtraction.vue';
 import MathematicsOfQuantity from './MathematicsOfQuantity.vue';
 import SidebarOfGame from './SidebarOfGame.vue';
+import Top10HonorBoard from './Top10HonorBoard.vue';
 import { useMathLittleCatServerHistory } from '@/Components/Games/useMathLittleCatServerHistory';
 import mouseSoundUrl from '@/assets/audio/mouse-sound.mp3';
 
@@ -715,6 +777,25 @@ const props = defineProps({
     default: null,
   },
 });
+
+const page = usePage();
+const authUser = computed(() => page.props.auth?.user || null);
+const lobbyUserAvatar = computed(() => {
+  const avatar = authUser.value?.avatar;
+  if (typeof avatar === 'string' && avatar.trim() !== '') {
+    return avatar;
+  }
+  return avatarDefault;
+});
+
+function onLobbyAvatarError(event) {
+  const img = event?.target;
+  if (!img) {
+    return;
+  }
+  img.onerror = null;
+  img.src = avatarDefault;
+}
 
 const gameSlug = computed(() =>
   props.game && typeof props.game.slug === 'string'
@@ -973,6 +1054,156 @@ const LEVEL_CONFIG = {
 };
 
 const QUESTIONS_PER_SESSION = 20;
+
+const defaultHallOfFameTop10 = [
+  { name: 'Bao Anh', score: 200, level: '9', accuracy: 100 },
+  { name: 'Khanh Nhi', score: 190, level: '8', accuracy: 95 },
+  { name: 'Minh Khoa', score: 180, level: '7', accuracy: 92 },
+  { name: 'Thu Trang', score: 170, level: '7', accuracy: 90 },
+  { name: 'Gia Linh', score: 165, level: '6', accuracy: 88 },
+  { name: 'Hoang Phuc', score: 160, level: '6', accuracy: 86 },
+  { name: 'An Nhien', score: 150, level: '5', accuracy: 85 },
+  { name: 'Duc Huy', score: 145, level: '5', accuracy: 82 },
+  { name: 'Yen Nhi', score: 140, level: '4', accuracy: 80 },
+  { name: 'Quoc Bao', score: 135, level: '4', accuracy: 78 },
+];
+
+const hallOfFameTop10 = ref([...defaultHallOfFameTop10]);
+const showHallOfFameModal = ref(false);
+const hallOfFameLoading = ref(false);
+const hallOfFameLoadedOnce = ref(false);
+
+const hallOfFameStorageKey = computed(
+  () => `math_little_cat_hof_top10_${gameSlug.value || 'default'}`
+);
+
+function normalizeHallOfFameEntry(entry, index = 0) {
+  return {
+    name: String(entry?.name || 'Nguoi choi'),
+    score: Math.max(0, Number(entry?.score || 0)),
+    level: String(entry?.level || '-'),
+    accuracy: Math.max(0, Math.min(100, Number(entry?.accuracy || 0))),
+    playedAt: Number(entry?.playedAt || Date.now() - index),
+  };
+}
+
+function sortAndTrimHallOfFame(entries) {
+  return [...entries]
+    .sort((a, b) => {
+      if (b.score !== a.score) {
+        return b.score - a.score;
+      }
+      if (b.accuracy !== a.accuracy) {
+        return b.accuracy - a.accuracy;
+      }
+      return b.playedAt - a.playedAt;
+    })
+    .slice(0, 10);
+}
+
+function loadHallOfFameTop10() {
+  if (typeof window === 'undefined') {
+    hallOfFameTop10.value = [...defaultHallOfFameTop10];
+    return;
+  }
+  try {
+    const raw = window.localStorage?.getItem?.(hallOfFameStorageKey.value);
+    if (!raw) {
+      hallOfFameTop10.value = [...defaultHallOfFameTop10];
+      return;
+    }
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      hallOfFameTop10.value = [...defaultHallOfFameTop10];
+      return;
+    }
+    hallOfFameTop10.value = sortAndTrimHallOfFame(
+      parsed.map((item, i) => normalizeHallOfFameEntry(item, i))
+    );
+  } catch {
+    hallOfFameTop10.value = [...defaultHallOfFameTop10];
+  }
+}
+
+function ensureHallOfFameLoaded() {
+  if (hallOfFameLoadedOnce.value) {
+    return;
+  }
+  loadHallOfFameTop10();
+  hallOfFameLoadedOnce.value = true;
+}
+
+async function fetchHallOfFameTop10FromApi() {
+  const slug = String(gameSlug.value || '').trim();
+  if (!slug || typeof window === 'undefined' || !window.axios?.get) {
+    ensureHallOfFameLoaded();
+    return;
+  }
+
+  try {
+    const { data } = await window.axios.get(
+      `/games/${encodeURIComponent(slug)}/leaderboard-top10`
+    );
+    const users = Array.isArray(data?.users) ? data.users : [];
+    hallOfFameTop10.value = users
+      .map((item, i) => normalizeHallOfFameEntry(item, i))
+      .slice(0, 10);
+    hallOfFameLoadedOnce.value = true;
+  } catch {
+    // Fallback to local cache/default list if API fails.
+    ensureHallOfFameLoaded();
+  }
+}
+
+async function openHallOfFameModal() {
+  if (hallOfFameLoading.value) {
+    return;
+  }
+  hallOfFameLoading.value = true;
+  await fetchHallOfFameTop10FromApi();
+  await nextTick();
+  showHallOfFameModal.value = true;
+  hallOfFameLoading.value = false;
+}
+
+function closeHallOfFameModal() {
+  showHallOfFameModal.value = false;
+}
+
+function saveHallOfFameTop10() {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  try {
+    window.localStorage?.setItem?.(
+      hallOfFameStorageKey.value,
+      JSON.stringify(hallOfFameTop10.value)
+    );
+  } catch {
+    // ignore private mode/localStorage quota errors
+  }
+}
+
+function updateHallOfFameOnRoundEnd() {
+  ensureHallOfFameLoaded();
+  const score = Math.max(0, sessionScore.value * 10);
+  const accuracy = Math.round(
+    Math.max(0, Math.min(1, sessionScore.value / QUESTIONS_PER_SESSION)) * 100
+  );
+  const newEntry = normalizeHallOfFameEntry({
+    name: 'Ban',
+    score,
+    level: level.value,
+    accuracy,
+    playedAt: Date.now(),
+  });
+
+  hallOfFameTop10.value = sortAndTrimHallOfFame([
+    ...hallOfFameTop10.value,
+    newEntry,
+  ]);
+  saveHallOfFameTop10();
+}
 
 const FUN_COLORS = [
   'bg-pink-400',
@@ -1799,6 +2030,7 @@ function nextQuestion() {
 
 /** Victory + POST game history (server DB only). */
 function finalizeRoundVictoryScreenAndPersist() {
+  updateHallOfFameOnRoundEnd();
   gameState.value = 'SUMMARY';
   feedback.value = null;
   void persistServerRoundOnVictory();
