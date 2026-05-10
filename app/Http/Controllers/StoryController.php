@@ -12,6 +12,7 @@ use App\Support\VietnixLittlefoxStories;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
@@ -39,61 +40,79 @@ class StoryController extends Controller
             range(1, 5)
         );
 
-        $coursesQuery = Course::query()
-            ->select(['id', 'slug', 'name', 'description', 'image', 'price'])
-            ->withCount('lessons')
-            ->with([
-                'lessons' => function ($query) {
-                    $query->select(['id', 'course_id', 'order_number', 'created_at'])
-                        ->orderByRaw('(order_number = 0)')
-                        ->orderBy('order_number')
-                        ->orderBy('created_at')
-                        ->limit(1);
-                },
-                'tags' => function ($query) use ($levelTagSlugs) {
-                    $query->select(['tags.id', 'tags.name', 'tags.slug'])
-                        ->whereIn('tags.slug', $levelTagSlugs)
-                        ->orderBy('tags.slug');
-                },
-            ])
-            ->orderBy('courses.order_by', 'asc');
+        $normalizedCategoryIds = $this->normalizeIntListForCacheKey($categoryIds);
+        $normalizedLevelNums = $this->normalizeIntListForCacheKey($levelNums);
+        $indexCacheKey = sprintf(
+            'stories:index:v1:categories:%s:levels:%s',
+            implode(',', $normalizedCategoryIds),
+            implode(',', $normalizedLevelNums)
+        );
 
-        if ($categoryIds !== []) {
-            $coursesQuery->whereHas('categories', function ($q) use ($categoryIds) {
-                $q->whereIn('categories.id', $categoryIds);
-            });
-        }
+        $sharedData = Cache::remember($indexCacheKey, now()->endOfDay(), function () use ($categoryIds, $levelNums, $levelTagSlugs) {
+            $coursesQuery = Course::query()
+                ->select(['id', 'slug', 'name', 'description', 'image', 'price'])
+                ->withCount('lessons')
+                ->with([
+                    'lessons' => function ($query) {
+                        $query->select(['id', 'course_id', 'order_number', 'created_at'])
+                            ->orderByRaw('(order_number = 0)')
+                            ->orderBy('order_number')
+                            ->orderBy('created_at')
+                            ->limit(1);
+                    },
+                    'tags' => function ($query) use ($levelTagSlugs) {
+                        $query->select(['tags.id', 'tags.name', 'tags.slug'])
+                            ->whereIn('tags.slug', $levelTagSlugs)
+                            ->orderBy('tags.slug');
+                    },
+                ])
+                ->orderBy('courses.order_by', 'asc');
 
-        if ($levelNums !== []) {
-            $slugs = [];
-            foreach ($levelNums as $n) {
-                if ($n >= 1 && $n <= 5) {
-                    $slugs[] = VietnixLittlefoxStories::levelNumberToTagSlug($n);
-                }
-            }
-            $slugs = array_values(array_unique($slugs));
-            if ($slugs !== []) {
-                $coursesQuery->whereHas('tags', function ($q) use ($slugs) {
-                    $q->whereIn('tags.slug', $slugs);
+            if ($categoryIds !== []) {
+                $coursesQuery->whereHas('categories', function ($q) use ($categoryIds) {
+                    $q->whereIn('categories.id', $categoryIds);
                 });
             }
-        }
 
-        $courses = $coursesQuery->get();
+            if ($levelNums !== []) {
+                $slugs = [];
+                foreach ($levelNums as $n) {
+                    if ($n >= 1 && $n <= 5) {
+                        $slugs[] = VietnixLittlefoxStories::levelNumberToTagSlug($n);
+                    }
+                }
+                $slugs = array_values(array_unique($slugs));
+                if ($slugs !== []) {
+                    $coursesQuery->whereHas('tags', function ($q) use ($slugs) {
+                        $q->whereIn('tags.slug', $slugs);
+                    });
+                }
+            }
 
-        $courses = $courses
-            ->sortBy(function (Course $course) {
-                return [
-                    $this->littleFoxLevelSortKey($course),
-                    -($course->created_at?->timestamp ?? 0),
-                ];
-            })
-            ->values();
+            $courses = $coursesQuery->get();
 
-        $storyCategories = Category::query()
-            ->has('courses')
-            ->orderBy('name')
-            ->get(['id', 'name']);
+            $courses = $courses
+                ->sortBy(function (Course $course) {
+                    return [
+                        $this->littleFoxLevelSortKey($course),
+                        -($course->created_at?->timestamp ?? 0),
+                    ];
+                })
+                ->values();
+
+            $storyCategories = Category::query()
+                ->has('courses')
+                ->orderBy('name')
+                ->get(['id', 'name']);
+
+            return [
+                'courses' => $courses,
+                'storyCategories' => $storyCategories,
+            ];
+        });
+
+        $courses = $sharedData['courses'];
+        $storyCategories = $sharedData['storyCategories'];
 
         return Inertia::render('Stories/Index', [
             'auth' => [
@@ -147,62 +166,84 @@ class StoryController extends Controller
         return $ints;
     }
 
+    /**
+     * @param list<int> $values
+     * @return list<int>
+     */
+    private function normalizeIntListForCacheKey(array $values): array
+    {
+        sort($values);
+
+        return $values;
+    }
+
     public function show(Course $course)
     {
-        $course->load([
-            'lessons' => function ($q) {
-                $q->orderByRaw('(order_number = 0)')
-                    ->orderBy('order_number')
-                    ->orderBy('created_at');
-            },
-            'lessons.video',
-            'tags',
-        ]);
+        $showCacheKey = sprintf('stories:show:v1:course:%s', $course->getKey());
+        $sharedData = Cache::remember($showCacheKey, now()->endOfDay(), function () use ($course) {
+            $course->load([
+                'lessons' => function ($q) {
+                    $q->orderByRaw('(order_number = 0)')
+                        ->orderBy('order_number')
+                        ->orderBy('created_at');
+                },
+                'lessons.video',
+                'tags',
+            ]);
+
+            $levelTagSlugs = array_map(
+                static fn (int $n) => VietnixLittlefoxStories::levelNumberToTagSlug($n),
+                range(1, 5)
+            );
+
+            $currentLevelSlugs = $course->tags
+                ->filter(static fn ($t) => in_array((string) $t->slug, $levelTagSlugs, true))
+                ->pluck('slug')
+                ->unique()
+                ->values()
+                ->all();
+
+            $relatedCourses = collect();
+            if ($currentLevelSlugs !== []) {
+                $relatedCourses = Course::query()
+                    ->select(['id', 'slug', 'name', 'image', 'order_by'])
+                    ->whereKeyNot($course->getKey())
+                    ->whereHas('tags', static function ($q) use ($currentLevelSlugs): void {
+                        $q->whereIn('tags.slug', $currentLevelSlugs);
+                    })
+                    ->withCount('lessons')
+                    ->with([
+                        'lessons' => function ($query) {
+                            $query->select(['id', 'course_id', 'order_number', 'created_at'])
+                                ->orderByRaw('(order_number = 0)')
+                                ->orderBy('order_number')
+                                ->orderBy('created_at')
+                                ->limit(1);
+                        },
+                        'tags' => function ($query) use ($levelTagSlugs) {
+                            $query->select(['tags.id', 'tags.name', 'tags.slug'])
+                                ->whereIn('tags.slug', $levelTagSlugs)
+                                ->orderBy('tags.slug');
+                        },
+                    ])
+                    ->orderBy('courses.order_by', 'asc')
+                    ->orderBy('courses.name')
+                    ->limit(20)
+                    ->get()
+                    ->values();
+            }
+
+            return [
+                'course' => $course,
+                'relatedCourses' => $relatedCourses,
+            ];
+        });
+
+        $course = $sharedData['course'];
+        $relatedCourses = $sharedData['relatedCourses'];
 
         $this->applyUserLessonOrder($course, Auth::id());
         $this->attachStoryHistories($course);
-
-        $levelTagSlugs = array_map(
-            static fn (int $n) => VietnixLittlefoxStories::levelNumberToTagSlug($n),
-            range(1, 5)
-        );
-
-        $currentLevelSlugs = $course->tags
-            ->filter(static fn ($t) => in_array((string) $t->slug, $levelTagSlugs, true))
-            ->pluck('slug')
-            ->unique()
-            ->values()
-            ->all();
-
-        $relatedCourses = collect();
-        if ($currentLevelSlugs !== []) {
-            $relatedCourses = Course::query()
-                ->select(['id', 'slug', 'name', 'image', 'order_by'])
-                ->whereKeyNot($course->getKey())
-                ->whereHas('tags', static function ($q) use ($currentLevelSlugs): void {
-                    $q->whereIn('tags.slug', $currentLevelSlugs);
-                })
-                ->withCount('lessons')
-                ->with([
-                    'lessons' => function ($query) {
-                        $query->select(['id', 'course_id', 'order_number', 'created_at'])
-                            ->orderByRaw('(order_number = 0)')
-                            ->orderBy('order_number')
-                            ->orderBy('created_at')
-                            ->limit(1);
-                    },
-                    'tags' => function ($query) use ($levelTagSlugs) {
-                        $query->select(['tags.id', 'tags.name', 'tags.slug'])
-                            ->whereIn('tags.slug', $levelTagSlugs)
-                            ->orderBy('tags.slug');
-                    },
-                ])
-                ->orderBy('courses.order_by', 'asc')
-                ->orderBy('courses.name')
-                ->limit(20)
-                ->get()
-                ->values();
-        }
 
         return Inertia::render('Stories/Show', [
             'course' => $course,
