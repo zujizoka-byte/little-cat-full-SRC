@@ -97,6 +97,12 @@
                     >
                       Xem lại
                     </th>
+                    <th
+                      scope="col"
+                      class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Tải xuống
+                    </th>
                   </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
@@ -152,6 +158,22 @@
                           >—</span
                         >
                       </div>
+                    </td>
+                    <td class="px-4 py-3 text-sm text-right align-top">
+                      <button
+                        v-if="
+                          !row.is_expired &&
+                          row.can_view &&
+                          row.voice_acting_webm_url
+                        "
+                        type="button"
+                        class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
+                        @click.prevent="downloadVideo(row)"
+                        title="Tải xuống file video"
+                      >
+                        ⬇️ Tải
+                      </button>
+                      <span v-else class="text-gray-400 text-xs"> — </span>
                     </td>
                   </tr>
                 </tbody>
@@ -239,20 +261,32 @@
                   </div>
 
                   <div class="space-y-2 pt-2 border-t border-gray-100">
-                    <button
+                    <div
                       v-if="
                         !row.is_expired &&
                         row.can_view &&
                         row.voice_acting_webm_url
                       "
-                      type="button"
-                      class="inline-flex w-full min-h-[44px] justify-center items-center px-4 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition-transform disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
-                      @click.prevent="openPreview(row)"
+                      class="grid grid-cols-2 gap-2"
                     >
-                      Xem lại
-                    </button>
+                      <button
+                        type="button"
+                        class="inline-flex justify-center items-center px-4 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition-transform disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
+                        @click.prevent="openPreview(row)"
+                      >
+                        Xem lại
+                      </button>
+                      <button
+                        type="button"
+                        class="inline-flex justify-center items-center px-4 py-3 rounded-xl text-sm font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 active:scale-[0.99] transition-transform disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
+                        @click.prevent="downloadVideo(row)"
+                        title="Tải xuống file video"
+                      >
+                        ⬇️ Tải
+                      </button>
+                    </div>
                     <p
-                      v-else-if="row.is_expired"
+                      v-if="row.is_expired"
                       class="text-xs text-amber-950 bg-amber-50 rounded-xl px-3 py-3 text-center border border-amber-100 leading-relaxed"
                     >
                       Video đã hết hạn không thể xem lại
@@ -362,6 +396,38 @@ function closePreview() {
     previewVideoRef.value?.pause?.();
   } catch {
     // ignore
+  }
+}
+
+async function downloadVideo(row) {
+  if (!row?.voice_acting_webm_url) {
+    return;
+  }
+
+  try {
+    const response = await fetch(row.voice_acting_webm_url);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+
+    // Tạo tên file từ lesson_name hoặc timestamp
+    const filename = `${row.lesson_name || 'voice-acting'}-${Date.now()}.webm`;
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+
+    // Cleanup
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  } catch (error) {
+    console.error('Download failed:', error);
+    alert('Lỗi khi tải file. Vui lòng thử lại.');
   }
 }
 
