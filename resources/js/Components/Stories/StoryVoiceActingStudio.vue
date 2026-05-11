@@ -467,7 +467,7 @@
           </p>
         </div>
 
-        <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
           <button
             type="button"
             class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
@@ -475,6 +475,15 @@
           >
             Huỷ
           </button>
+
+          <button
+            type="button"
+            class="w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-emerald-500"
+            @click="downloadWebmToDevice"
+          >
+            Tải về máy
+          </button>
+
           <button
             type="button"
             class="w-full rounded-xl bg-sky-600 px-4 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-sky-500"
@@ -750,6 +759,49 @@ const confirmCreateVideo = async () => {
     pendingRecording.value = null;
     pendingMimeType.value = 'video/webm';
   }
+};
+
+const buildWebmFileName = () => {
+  const now = new Date();
+  const timestamp = now
+    .toISOString()
+    .replace(/[:.]/g, '-')
+    .replace('T', '_')
+    .replace('Z', '');
+  const safeCourse = String(props.courseSlug || 'course').replace(
+    /[^a-zA-Z0-9_-]+/g,
+    '-'
+  );
+  const safeLesson = String(props.lessonId || 'lesson').replace(
+    /[^a-zA-Z0-9_-]+/g,
+    '-'
+  );
+  return `voice-acting_${safeCourse}_lesson-${safeLesson}_${timestamp}.webm`;
+};
+
+const downloadWebmToDevice = async () => {
+  const blob = pendingRecording.value;
+  if (!blob) {
+    closeConfirmModal();
+    return;
+  }
+
+  const fileName = buildWebmFileName();
+
+  // Trigger download theo flow chuẩn của browser để tăng khả năng ghi Download History.
+  const downloadUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = downloadUrl;
+  anchor.download = fileName;
+  anchor.rel = 'noopener';
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(downloadUrl);
+
+  pendingRecording.value = null;
+  pendingMimeType.value = 'video/webm';
+  closeConfirmModal();
 };
 
 const pickCameraPreviewVideo = () => {

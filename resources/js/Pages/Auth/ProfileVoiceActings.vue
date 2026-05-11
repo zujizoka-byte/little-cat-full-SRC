@@ -139,6 +139,18 @@
                         >
                           Mở để tải
                         </button>
+                        <button
+                          v-if="
+                            !row.is_expired &&
+                            row.can_view &&
+                            row.voice_acting_webm_url
+                          "
+                          type="button"
+                          class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
+                          @click.prevent="downloadFileDirectly(row)"
+                        >
+                          Tải ngay
+                        </button>
                         <span v-else class="text-gray-400 text-xs">—</span>
                       </div>
                     </td>
@@ -243,6 +255,13 @@
                       >
                         Mở để tải
                       </button>
+                      <button
+                        type="button"
+                        class="w-full inline-flex justify-center items-center px-4 py-3 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 active:scale-[0.99] transition-transform disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
+                        @click.prevent="downloadFileDirectly(row)"
+                      >
+                        Tải về ngay
+                      </button>
                     </div>
                     <p
                       v-if="row.is_expired"
@@ -298,6 +317,7 @@
 
 <script setup>
 import { computed, nextTick, ref } from 'vue';
+import { saveAs } from 'file-saver';
 import Header from '@/Components/Layouts/Header.vue';
 import Breadcrumb from '@/Components/Profiles/Breadcrumb.vue';
 import Sidebar from '@/Components/Profiles/Sidebar.vue';
@@ -363,6 +383,32 @@ function openVideoDownload(row) {
     return;
   }
   window.open(row.voice_acting_webm_url, '_blank');
+}
+
+async function downloadFileDirectly(row) {
+  if (!row?.voice_acting_webm_url) {
+    return;
+  }
+
+  try {
+    // Tạo tên file từ story_name, lesson_name, và timestamp
+    const fileName = `${row.story_name}_${row.lesson_name}_${row.created_at?.replace(/[\s:]/g, '-')}.webm`;
+
+    // Fetch file từ URL
+    const response = await fetch(row.voice_acting_webm_url);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    // Lấy blob từ response
+    const blob = await response.blob();
+
+    // Dùng FileSaver để save file (cross-platform hỗ trợ desktop + mobile/tablet)
+    saveAs(blob, fileName);
+  } catch (error) {
+    console.error('Download error:', error);
+    alert('Lỗi tải file. Vui lòng thử lại.');
+  }
 }
 
 function statusClass(status) {
