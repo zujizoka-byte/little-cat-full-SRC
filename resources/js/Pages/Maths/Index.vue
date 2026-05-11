@@ -509,107 +509,288 @@
     <div class="lt-orb lt-orb2"></div>
     <div class="lt-orb lt-orb3"></div>
 
-    <div class="lt-inner">
-      <div class="lt-eyebrow">👑 Giá Trọn Đời</div>
-      <h2 class="lt-heading">Chỉ Một Lần — Dùng Mãi Mãi</h2>
+    <div class="lt-inner lt-inner-wide">
+      <div class="lt-eyebrow">💰 Bảng Giá</div>
+      <h2 class="lt-heading">Chọn Gói Phù Hợp</h2>
       <p class="lt-sub">
-        Một lần mua — bé học cả đời, kể cả những tính năng mới nhất.
+        Tất cả gói đều mở khoá toàn bộ tính năng — chọn thời hạn phù hợp với bé.
       </p>
 
-      <div class="lt-card reveal">
-        <div class="lt-card-top">
-          <div class="lt-plan-left">
-            <div class="lt-plan-badge">✦ TRỌN ĐỜI · LIFETIME ACCESS</div>
-            <div class="lt-plan-name">Math Kids! Full</div>
+      <div class="lt-plans-grid">
+        <!-- ─── GÓI 6 THÁNG ─── -->
+        <div class="lt-col-card lt-card reveal">
+          <div class="lt-col-top">
+            <div class="lt-plan-badge-sm">📅 6 THÁNG</div>
+            <div class="lt-plan-name">Gói 6 Tháng</div>
+            <div class="lt-plan-tagline">Phù hợp để thử nghiệm</div>
+            <div class="lt-col-price-block">
+              <div class="lt-price-row lt-price-center">
+                <span class="lt-currency">đ</span>
+                <span class="lt-amount lt-amount-col">{{ price6MoVnd }}</span>
+              </div>
+              <div class="lt-lifetime-badge">📅 Hết hạn sau 6 tháng</div>
+            </div>
+          </div>
+          <div class="lt-card-body lt-col-body">
+            <div class="lt-feature">
+              <div class="lt-feat-check pink">✓</div>
+              <div class="lt-feat-text">
+                <strong>Toàn bộ Lv.1 – Lv.9</strong
+                ><span>Từ phạm vi 1–6 đến 1–100</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check yellow">✓</div>
+              <div class="lt-feat-text">
+                <strong>Không giới hạn số lần làm bài</strong
+                ><span>Luyện bao nhiêu tùy thích</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check green">✓</div>
+              <div class="lt-feat-text">
+                <strong>Cả 6 dạng bài (có & không ẩn số)</strong
+                ><span>A+B=? · A−B=? · ?+B=C · A+?=C · ?−B=C · A−?=C</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check orange">✓</div>
+              <div class="lt-feat-text">
+                <strong>Hỗ trợ ưu tiên 24/7</strong
+                ><span>Phản hồi nhanh qua chat & zalo</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check blue">✓</div>
+              <div class="lt-feat-text">
+                <strong>Nhận dạng bài mới khi cập nhật</strong
+                ><span>Dạng bài mới ra — bé được học ngay, miễn phí</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check pink">✓</div>
+              <div class="lt-feat-text">
+                <strong>Báo cáo tiến độ học của bé</strong
+                ><span>Phụ huynh theo dõi dễ dàng</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check purple">✓</div>
+              <div class="lt-feat-text">
+                <strong>Đánh dấu học xong theo level</strong
+                ><span>Bé biết mình đã chinh phục level nào</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check green">✓</div>
+              <div class="lt-feat-text">
+                <strong>Xem lịch sử làm bài</strong
+                ><span>Ôn lại kết quả từng buổi học</span>
+              </div>
+            </div>
+          </div>
+          <div class="lt-card-cta">
+            <a
+              v-if="props.isAccessGame"
+              :href="route('maths.show', props.game.slug)"
+              class="lt-buy-btn"
+              >Vào học ngay</a
+            >
+            <button
+              v-else
+              type="button"
+              class="lt-buy-btn"
+              @click="openPurchaseConfirm('6m')"
+            >
+              Mua Gói 6 Tháng
+            </button>
+          </div>
+        </div>
+
+        <!-- ─── GÓI 1 NĂM ─── -->
+        <div class="lt-col-card lt-card lt-col-featured-card reveal">
+          <div class="lt-col-top lt-col-top-featured">
+            <div class="lt-plan-badge-sm lt-plan-badge-blue">📅 1 NĂM</div>
+            <div class="lt-plan-name">Gói Cả Năm</div>
+            <div class="lt-plan-tagline">Tiết kiệm hơn mua 4 lần 6 tháng</div>
+            <div class="lt-col-price-block">
+              <div class="lt-price-row lt-price-center">
+                <span class="lt-currency">đ</span>
+                <span class="lt-amount lt-amount-col">{{ price1YrVnd }}</span>
+              </div>
+              <div class="lt-lifetime-badge">📅 Hết hạn sau 12 tháng</div>
+            </div>
+          </div>
+          <div class="lt-card-body lt-col-body">
+            <div class="lt-feature">
+              <div class="lt-feat-check pink">✓</div>
+              <div class="lt-feat-text">
+                <strong>Toàn bộ Lv.1 – Lv.9</strong
+                ><span>Từ phạm vi 1–6 đến 1–100</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check yellow">✓</div>
+              <div class="lt-feat-text">
+                <strong>Không giới hạn số lần làm bài</strong
+                ><span>Luyện bao nhiêu tùy thích</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check green">✓</div>
+              <div class="lt-feat-text">
+                <strong>Cả 6 dạng bài (có & không ẩn số)</strong
+                ><span>A+B=? · A−B=? · ?+B=C · A+?=C · ?−B=C · A−?=C</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check orange">✓</div>
+              <div class="lt-feat-text">
+                <strong>Hỗ trợ ưu tiên 24/7</strong
+                ><span>Phản hồi nhanh qua chat & zalo</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check blue">✓</div>
+              <div class="lt-feat-text">
+                <strong>Nhận dạng bài mới khi cập nhật</strong
+                ><span>Dạng bài mới ra — bé được học ngay, miễn phí</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check pink">✓</div>
+              <div class="lt-feat-text">
+                <strong>Báo cáo tiến độ học của bé</strong
+                ><span>Phụ huynh theo dõi dễ dàng</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check purple">✓</div>
+              <div class="lt-feat-text">
+                <strong>Đánh dấu học xong theo level</strong
+                ><span>Bé biết mình đã chinh phục level nào</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check green">✓</div>
+              <div class="lt-feat-text">
+                <strong>Xem lịch sử làm bài</strong
+                ><span>Ôn lại kết quả từng buổi học</span>
+              </div>
+            </div>
+          </div>
+          <div class="lt-card-cta">
+            <a
+              v-if="props.isAccessGame"
+              :href="route('maths.show', props.game.slug)"
+              class="lt-buy-btn lt-buy-blue"
+              >Vào học ngay</a
+            >
+            <button
+              v-else
+              type="button"
+              class="lt-buy-btn lt-buy-blue"
+              @click="openPurchaseConfirm('1y')"
+            >
+              Mua Gói Cả Năm
+            </button>
+          </div>
+        </div>
+
+        <!-- ─── GÓI TRỌN ĐỜI ─── -->
+        <div class="lt-col-card lt-card reveal">
+          <div class="lt-col-top">
+            <div class="lt-plan-badge">+ VĨNH VIỄN · LIFETIME ACCESS</div>
+            <div class="lt-plan-name">Gói Trọn Đời</div>
             <div class="lt-plan-tagline">
               Mở khoá toàn bộ — không giới hạn thời gian
             </div>
-          </div>
-          <div class="lt-price-wrap">
-            <div class="lt-price-row">
-              <span class="lt-currency">đ</span>
-              <span class="lt-amount">{{ priceVnd }}</span>
-            </div>
-            <div class="lt-lifetime-badge">
-              🔓 Dùng vĩnh viễn · Chỉ trả 1 lần
-            </div>
-          </div>
-        </div>
-
-        <div class="lt-card-body">
-          <div class="lt-feature">
-            <div class="lt-feat-check pink">✓</div>
-            <div class="lt-feat-text">
-              <strong>Toàn bộ Lv.1 – Lv.9</strong
-              ><span>Từ phạm vi 1–6 đến 1–100</span>
+            <div class="lt-col-price-block">
+              <div class="lt-price-row lt-price-center">
+                <span class="lt-currency">đ</span>
+                <span class="lt-amount lt-amount-col">{{
+                  priceLifetimeVnd
+                }}</span>
+              </div>
+              <div class="lt-lifetime-badge">
+                🔓 Dùng vĩnh viễn · Chỉ trả 1 lần
+              </div>
             </div>
           </div>
-          <div class="lt-feature">
-            <div class="lt-feat-check yellow">✓</div>
-            <div class="lt-feat-text">
-              <strong>Không giới hạn số lần làm bài</strong
-              ><span>Luyện bao nhiêu tùy thích</span>
+          <div class="lt-card-body lt-col-body">
+            <div class="lt-feature">
+              <div class="lt-feat-check pink">✓</div>
+              <div class="lt-feat-text">
+                <strong>Toàn bộ Lv.1 – Lv.9</strong
+                ><span>Từ phạm vi 1–6 đến 1–100</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check yellow">✓</div>
+              <div class="lt-feat-text">
+                <strong>Không giới hạn số lần làm bài</strong
+                ><span>Luyện bao nhiêu tùy thích</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check green">✓</div>
+              <div class="lt-feat-text">
+                <strong>Cả 6 dạng bài (có & không ẩn số)</strong
+                ><span>A+B=? · A−B=? · ?+B=C · A+?=C · ?−B=C · A−?=C</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check orange">✓</div>
+              <div class="lt-feat-text">
+                <strong>Hỗ trợ ưu tiên 24/7</strong
+                ><span>Phản hồi nhanh qua chat & zalo</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check blue">✓</div>
+              <div class="lt-feat-text">
+                <strong>Nhận dạng bài mới khi cập nhật</strong
+                ><span>Dạng bài mới ra — bé được học ngay, miễn phí</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check pink">✓</div>
+              <div class="lt-feat-text">
+                <strong>Báo cáo tiến độ học của bé</strong
+                ><span>Phụ huynh theo dõi dễ dàng</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check purple">✓</div>
+              <div class="lt-feat-text">
+                <strong>Đánh dấu học xong theo level</strong
+                ><span>Bé biết mình đã chinh phục level nào</span>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check green">✓</div>
+              <div class="lt-feat-text">
+                <strong>Xem lịch sử làm bài</strong
+                ><span>Ôn lại kết quả từng buổi học</span>
+              </div>
             </div>
           </div>
-          <div class="lt-feature">
-            <div class="lt-feat-check green">✓</div>
-            <div class="lt-feat-text">
-              <strong>Cả 6 dạng bài (có & không ẩn số)</strong
-              ><span>A+B=? · A−B=? · ?+B=C · A+?=C · ?−B=C · A−?=C</span>
-            </div>
+          <div class="lt-card-cta">
+            <a
+              v-if="props.isAccessGame"
+              :href="route('maths.show', props.game.slug)"
+              class="lt-buy-btn"
+              >Vào học ngay</a
+            >
+            <button
+              v-else
+              type="button"
+              class="lt-buy-btn"
+              @click="openPurchaseConfirm('lifetime')"
+            >
+              Mua Gói Trọn Đời
+            </button>
           </div>
-          <div class="lt-feature">
-            <div class="lt-feat-check orange">✓</div>
-            <div class="lt-feat-text">
-              <strong>Hỗ trợ ưu tiên 24/7</strong
-              ><span>Phản hồi nhanh qua chat & zalo</span>
-            </div>
-          </div>
-          <div class="lt-feature">
-            <div class="lt-feat-check blue">✓</div>
-            <div class="lt-feat-text">
-              <strong>Nhận dạng bài mới khi cập nhật</strong
-              ><span>Dạng bài mới ra — bé được học ngay, miễn phí</span>
-            </div>
-          </div>
-          <div class="lt-feature">
-            <div class="lt-feat-check pink">✓</div>
-            <div class="lt-feat-text">
-              <strong>Báo cáo tiến độ học của bé</strong
-              ><span>Phụ huynh theo dõi dễ dàng</span>
-            </div>
-          </div>
-          <div class="lt-feature">
-            <div class="lt-feat-check purple">✓</div>
-            <div class="lt-feat-text">
-              <strong>Đánh dấu học xong theo level</strong
-              ><span>Bé biết mình đã chinh phục level nào</span>
-            </div>
-          </div>
-          <div class="lt-feature">
-            <div class="lt-feat-check green">✓</div>
-            <div class="lt-feat-text">
-              <strong>Xem lịch sử làm bài</strong
-              ><span>Ôn lại kết quả từng buổi học</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="lt-card-cta">
-          <a
-            v-if="props.isAccessGame"
-            :href="route('maths.show', props.game.slug)"
-            class="lt-buy-btn"
-            >🎮 Vào học ngay</a
-          >
-          <button
-            v-else
-            type="button"
-            class="lt-buy-btn"
-            @click="openPurchaseConfirm"
-          >
-            🎮 Mua Ngay — {{ priceVnd }}đ
-          </button>
         </div>
       </div>
 
@@ -754,11 +935,6 @@ const props = defineProps({
 });
 
 const game = computed(() => props.game);
-const price = computed(() => {
-  const raw = game.value?.price ?? 0;
-  const n = typeof raw === 'number' ? raw : Number(raw);
-  return Number.isFinite(n) ? n : 0;
-});
 
 const formatVnd = amount => {
   const n = typeof amount === 'number' ? amount : Number(amount);
@@ -766,9 +942,15 @@ const formatVnd = amount => {
   return safe.toLocaleString('vi-VN');
 };
 
-const priceVnd = computed(() => formatVnd(price.value));
-const priceK = computed(() => `${Math.round(price.value / 1000)}K`);
-const pricePerMonthVnd = computed(() => formatVnd(price.value / 30));
+const price6Mo = ref(290000);
+const price1Yr = ref(490000);
+const priceLifetime = ref(690000);
+const price6MoVnd = computed(() => formatVnd(price6Mo.value));
+const price1YrVnd = computed(() => formatVnd(price1Yr.value));
+const priceLifetimeVnd = computed(() => formatVnd(priceLifetime.value));
+const selectedPlanPrice = ref(690000);
+const priceK = computed(() => `${Math.round(priceLifetime.value / 1000)}K`);
+const pricePerMonthVnd = computed(() => formatVnd(priceLifetime.value / 30));
 
 const primaryCtaHref = computed(() => {
   if (props.isAccessGame && game.value?.slug)
@@ -810,7 +992,9 @@ const confirmProductDetail = computed(() => {
   return slug ? `Mã: ${slug}` : '';
 });
 
-const confirmPriceLabel = computed(() => `${priceVnd.value} VND`);
+const confirmPriceLabel = computed(
+  () => `${formatVnd(selectedPlanPrice.value)} VND`
+);
 
 const confirmCanBuy = computed(
   () => !String(confirmBlockMessage.value || '').trim()
@@ -927,7 +1111,13 @@ async function onConfirmBuy() {
   await requestGamePayment();
 }
 
-const openPurchaseConfirm = async () => {
+const openPurchaseConfirm = async (plan = 'lifetime') => {
+  selectedPlanPrice.value =
+    plan === '6m'
+      ? price6Mo.value
+      : plan === '1y'
+        ? price1Yr.value
+        : priceLifetime.value;
   confirmBlockMessage.value = '';
   confirmBlockLinkHref.value = '';
   paymentError.value = '';
@@ -2605,6 +2795,100 @@ footer span {
   position: relative;
   z-index: 2;
   text-align: center;
+}
+.lt-inner-wide {
+  max-width: 1160px;
+}
+.lt-plans-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  align-items: stretch;
+  margin-bottom: 52px;
+}
+.lt-col-card {
+  display: flex;
+  flex-direction: column;
+}
+.lt-col-top {
+  padding: 28px 28px 24px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 77, 158, 0.2) 0%,
+    rgba(34, 68, 238, 0.2) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.lt-col-top-featured {
+  background: linear-gradient(
+    135deg,
+    rgba(34, 68, 238, 0.4) 0%,
+    rgba(153, 51, 255, 0.4) 100%
+  );
+}
+.lt-col-price-block {
+  margin-top: 12px;
+  text-align: center;
+}
+.lt-price-center {
+  justify-content: center !important;
+}
+.lt-amount-col {
+  font-size: 56px;
+}
+.lt-col-body {
+  flex: 1;
+  grid-template-columns: 1fr !important;
+  padding: 24px 24px 20px;
+  gap: 12px 0;
+}
+.lt-col-featured-card {
+  border-color: rgba(100, 130, 255, 0.45);
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.55),
+    0 0 0 2px rgba(100, 130, 255, 0.3);
+}
+.lt-plan-badge-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(80, 60, 200, 0.55);
+  border: 1px solid rgba(130, 110, 255, 0.5);
+  border-radius: 30px;
+  padding: 5px 16px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 12px;
+  color: white;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+  box-shadow: 0 3px 10px rgba(80, 60, 200, 0.35);
+}
+.lt-plan-badge-blue {
+  background: rgba(34, 68, 238, 0.65);
+  border-color: rgba(100, 140, 255, 0.6);
+  color: white;
+  box-shadow: 0 3px 10px rgba(34, 68, 238, 0.4);
+}
+.lt-buy-blue {
+  background: linear-gradient(90deg, #2244ee, #9933ff);
+  background-size: 200% 100%;
+  box-shadow: 0 8px 32px rgba(34, 68, 238, 0.45);
+}
+.lt-buy-blue:hover {
+  background-position: 100% 0;
+}
+@media (max-width: 900px) {
+  .lt-plans-grid {
+    grid-template-columns: 1fr;
+    max-width: 460px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 .lt-eyebrow {
   display: inline-flex;

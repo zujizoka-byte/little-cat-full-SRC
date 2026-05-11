@@ -20,53 +20,66 @@
       </div>
     </div>
 
-    <!-- Right game preview -->
+    <!-- Right leaderboard -->
     <div class="hero-right">
       <div class="float-deco fd1">🌈</div>
       <div class="float-deco fd2">⭐</div>
       <div class="float-deco fd3">🎈</div>
 
-      <div class="game-preview">
-        <div class="gp-top">
-          <div class="gp-score">⭐ ĐIỂM: 0</div>
-          <div class="gp-progress">1 / 15</div>
-          <div class="gp-hint-btn">💡 HINTS ON</div>
+      <div class="lb-card">
+        <div class="lb-header">
+          <span class="lb-title">🏆 Bảng Xếp Hạng</span>
+          <span class="lb-top-badge">Top 5</span>
         </div>
 
-        <div class="gp-card">
-          <div class="gp-hints">
-            <div class="gp-hcol">
-              <div class="gp-hbox">🎈🎈🎈🎈</div>
-              <div class="gp-hlbl">Start</div>
-            </div>
-            <span class="gp-hop">+</span>
-            <div class="gp-hcol">
-              <div class="gp-hbox b">🎈</div>
-              <div class="gp-hlbl">Then</div>
-            </div>
-            <span class="gp-heq">=</span>
-            <div class="gp-hcol">
-              <div class="gp-hbox g">🎈🎈🎈🎈🎈</div>
-              <div class="gp-hlbl">Total</div>
+        <div class="lb-podium">
+          <!-- 2nd -->
+          <div class="lb-pod lb-pod2">
+            <div class="lb-pod-box lb-box-silver">
+              <div class="lb-pod-avatar lb-av-silver">M</div>
+              <div class="lb-pod-medal">🥈</div>
+              <div class="lb-pod-name">Minh Tuấn</div>
+              <div class="lb-pod-score">⭐ 350</div>
+              <div class="lb-pod-rounds">📋 3 vòng</div>
             </div>
           </div>
-          <div class="gp-equation">
-            <span class="gp-num">4</span>
-            <span class="gp-op">+</span>
-            <span class="gp-num g">1</span>
-            <span class="gp-eq">=</span>
-            <div class="gp-blank">?</div>
+          <!-- 1st -->
+          <div class="lb-pod lb-pod1">
+            <div class="lb-pod-crown">👑</div>
+            <div class="lb-pod-box lb-box-gold">
+              <div class="lb-pod-avatar lb-av-gold">T</div>
+              <div class="lb-pod-medal">🥇</div>
+              <div class="lb-pod-name">Tung NgVan</div>
+              <div class="lb-pod-score">⭐ 400</div>
+              <div class="lb-pod-rounds">📋 2 vòng</div>
+            </div>
+          </div>
+          <!-- 3rd -->
+          <div class="lb-pod lb-pod3">
+            <div class="lb-pod-box lb-box-bronze">
+              <div class="lb-pod-avatar lb-av-bronze">M</div>
+              <div class="lb-pod-medal">🥉</div>
+              <div class="lb-pod-name">Mai Linh</div>
+              <div class="lb-pod-score">⭐ 330</div>
+              <div class="lb-pod-rounds">📋 3 vòng</div>
+            </div>
           </div>
         </div>
 
-        <div class="gp-choices">
-          <div class="gp-ch s">5</div>
-          <div class="gp-ch">3</div>
-          <div class="gp-ch">7</div>
-          <div class="gp-ch">9</div>
-          <div class="gp-ch">2</div>
+        <div class="lb-list">
+          <div class="lb-row">
+            <span class="lb-row-rank">4</span>
+            <div class="lb-row-avatar">T</div>
+            <span class="lb-row-name">Thu Hà</span>
+            <span class="lb-row-score">⭐ 290</span>
+          </div>
+          <div class="lb-row">
+            <span class="lb-row-rank">5</span>
+            <div class="lb-row-avatar">L</div>
+            <span class="lb-row-name">Lan Anh</span>
+            <span class="lb-row-score">⭐ 270</span>
+          </div>
         </div>
-        <button class="gp-check" type="button">CHECK! ✓</button>
       </div>
     </div>
   </div>
@@ -231,18 +244,6 @@ defineProps({
   justify-content: center;
 }
 
-.game-preview {
-  background: white;
-  border-radius: 28px;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.13);
-  padding: 28px;
-  width: 100%;
-  max-width: 440px;
-  position: relative;
-  animation: floatY 4s ease-in-out infinite;
-  border: 2px solid rgba(255, 77, 158, 0.1);
-}
-
 .float-deco {
   position: absolute;
   font-size: 28px;
@@ -264,176 +265,191 @@ defineProps({
   animation: floatY 3.8s 1s ease-in-out infinite;
 }
 
-.gp-top {
+/* ── Leaderboard card ── */
+.lb-card {
+  background: white;
+  border-radius: 28px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.13);
+  padding: 24px 24px 20px;
+  width: 100%;
+  max-width: 440px;
+  position: relative;
+  animation: floatY 4s ease-in-out infinite;
+  border: 2px solid rgba(255, 77, 158, 0.08);
+}
+
+.lb-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 18px;
-  gap: 10px;
-  flex-wrap: wrap;
+  margin-bottom: 20px;
 }
-.gp-score {
-  display: flex;
-  align-items: center;
-  gap: 7px;
+.lb-title {
   font-weight: 900;
-  font-size: 16px;
-  color: #333;
-  background: #fffbe8;
-  border-radius: 30px;
-  padding: 6px 16px;
+  font-size: 17px;
+  color: #222;
 }
-.gp-progress {
-  font-weight: 800;
-  font-size: 15px;
-  color: #aaa;
-  background: #f5f5f5;
-  border-radius: 30px;
-  padding: 6px 16px;
-}
-.gp-hint-btn {
-  font-weight: 800;
-  font-size: 13px;
+.lb-top-badge {
   background: linear-gradient(90deg, var(--pink), var(--orange));
   color: white;
+  font-weight: 900;
+  font-size: 13px;
   border-radius: 30px;
-  padding: 6px 14px;
+  padding: 4px 14px;
 }
-.gp-card {
-  background: #f9f9fb;
-  border-radius: 20px;
-  padding: 20px 18px;
-  border: 2.5px solid #ffd93d;
-  margin-bottom: 18px;
-}
-.gp-hints {
+
+/* Podium */
+.lb-podium {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
+  justify-content: center;
   gap: 8px;
   margin-bottom: 16px;
 }
-.gp-hbox {
-  flex: 1;
-  background: #fff8ee;
-  border-radius: 10px;
-  padding: 6px 8px;
-  text-align: center;
-  font-size: 16px;
-  min-height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 1px;
-}
-.gp-hbox.b {
-  background: #edf3ff;
-}
-.gp-hbox.g {
-  background: #edfff5;
-}
-.gp-hop {
-  font-size: 15px;
-  font-weight: 900;
-  color: var(--pink);
-}
-.gp-heq {
-  font-size: 15px;
-  font-weight: 900;
-  color: #7aa8ff;
-}
-.gp-hlbl {
-  font-size: 9px;
-  color: #ccc;
-  margin-top: 2px;
-}
-.gp-hcol {
+.lb-pod {
   display: flex;
   flex-direction: column;
   align-items: center;
   flex: 1;
 }
-.gp-equation {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  justify-content: center;
+.lb-pod1 {
+  order: 2;
 }
-.gp-num {
-  font-weight: 900;
-  font-size: 52px;
-  color: var(--blue);
-  line-height: 1;
+.lb-pod2 {
+  order: 1;
 }
-.gp-num.g {
-  color: var(--green);
+.lb-pod3 {
+  order: 3;
 }
-.gp-op {
-  font-weight: 900;
-  font-size: 34px;
-  color: var(--pink);
+
+.lb-pod-crown {
+  font-size: 22px;
+  margin-bottom: 4px;
 }
-.gp-eq {
-  font-weight: 900;
-  font-size: 34px;
-  color: #7aa8ff;
-}
-.gp-blank {
-  width: 74px;
-  height: 74px;
-  border: 3.5px dashed #7aa8ff;
+
+.lb-pod-box {
+  width: 100%;
   border-radius: 18px;
-  background: #f0f6ff;
+  padding: 14px 8px 12px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  font-weight: 900;
-  font-size: 36px;
-  color: #7aa8ff;
+  gap: 5px;
+  border: 2px solid transparent;
 }
-.gp-choices {
-  display: flex;
-  gap: 9px;
-  justify-content: center;
-  margin-bottom: 14px;
-  flex-wrap: wrap;
+.lb-box-gold {
+  background: linear-gradient(160deg, #fffbe8, #fff3c4);
+  border-color: #f6d365;
+  box-shadow: 0 6px 20px rgba(246, 211, 101, 0.35);
 }
-.gp-ch {
-  width: 52px;
-  height: 52px;
-  background: #f2f5ff;
-  border: 2px solid #dce6ff;
+.lb-box-silver {
+  background: linear-gradient(160deg, #f5f6f8, #eaecef);
+  border-color: #c8d0d8;
+}
+.lb-box-bronze {
+  background: linear-gradient(160deg, #fff6f0, #ffe8d6);
+  border-color: #f0a070;
+}
+
+.lb-pod-avatar {
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
-  font-size: 18px;
-  color: var(--blue);
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.gp-ch:hover,
-.gp-ch.s {
-  background: var(--blue);
-  color: white;
-  border-color: var(--blue);
-  transform: scale(1.1);
-}
-.gp-check {
-  width: 100%;
-  padding: 13px;
-  background: linear-gradient(90deg, var(--pink), var(--orange));
-  color: white;
-  border: none;
-  border-radius: 50px;
   font-weight: 900;
-  font-size: 17px;
-  cursor: pointer;
-  transition: transform 0.15s;
+  font-size: 19px;
+  color: white;
+  border: 3px solid transparent;
 }
-.gp-check:hover {
-  transform: scale(1.02);
+.lb-pod1 .lb-pod-avatar {
+  width: 58px;
+  height: 58px;
+  font-size: 22px;
+}
+.lb-av-gold {
+  background: linear-gradient(135deg, #f6d365, #f09819);
+  border-color: #f6d365;
+  box-shadow: 0 4px 14px rgba(246, 211, 101, 0.55);
+}
+.lb-av-silver {
+  background: linear-gradient(135deg, #c8d0d8, #96a4b0);
+  border-color: #c8d0d8;
+}
+.lb-av-bronze {
+  background: linear-gradient(135deg, #f0a070, #c86830);
+  border-color: #f0a070;
+}
+.lb-pod-medal {
+  font-size: 17px;
+}
+.lb-pod-name {
+  font-weight: 800;
+  font-size: 12px;
+  color: #333;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 88px;
+}
+.lb-pod-score {
+  font-weight: 900;
+  font-size: 13px;
+  color: #e08800;
+}
+.lb-pod-rounds {
+  font-size: 11px;
+  color: #999;
+  font-weight: 600;
+}
+
+/* List rows 4-5 */
+.lb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f8f9fb;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.lb-row-rank {
+  font-weight: 900;
+  font-size: 14px;
+  color: #aaa;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.lb-row-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #a8edea, #fed6e3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 14px;
+  color: #555;
+  flex-shrink: 0;
+}
+.lb-row-name {
+  font-weight: 800;
+  font-size: 14px;
+  color: #333;
+  flex: 1;
+}
+.lb-row-score {
+  font-weight: 900;
+  font-size: 14px;
+  color: #f09819;
 }
 
 @media (max-width: 900px) {
@@ -442,7 +458,7 @@ defineProps({
     gap: 36px;
     padding: 40px 18px;
   }
-  .game-preview {
+  .lb-card {
     max-width: 100%;
   }
 }
