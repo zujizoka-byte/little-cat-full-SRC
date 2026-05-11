@@ -26,7 +26,7 @@
           ></video>
           <button
             type="button"
-            class="absolute top-4 right-4 z-60 rounded-full bg-white/90 px-4 py-2 text-base font-bold text-gray-900 shadow-lg hover:bg-white"
+            class="absolute top-4 right-4 z-60 rounded-full bg-white/90 hover:bg-white px-4 py-2 text-base font-bold text-gray-900 shadow-lg transition-colors"
             @click="closePreview"
             aria-label="Đóng"
           >
@@ -45,8 +45,9 @@
               <h1 class="text-lg sm:text-xl font-semibold text-gray-900">
                 Danh sách lồng tiếng
               </h1>
-              <p class="mt-1 text-sm text-gray-500 hidden md:block">
-                Trạng thái xử lý, thời gian tạo, bài học và story.
+              <p class="mt-1 text-sm text-red-600 hidden md:block">
+                Để tải video hãy nhấn vào button Mở để tải, hệ thống tự động mở
+                sang tab mới. Sau đó nhấn Ctrl + S để tải video về
               </p>
               <p class="mt-1 text-xs text-gray-500 md:hidden leading-relaxed">
                 Mỗi thẻ là một bản ghi: trạng thái ở trên cùng, bấm
@@ -95,7 +96,7 @@
                       scope="col"
                       class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
-                      Xem lại
+                      &nbsp;
                     </th>
                   </tr>
                 </thead>
@@ -133,24 +134,24 @@
                             row.voice_acting_webm_url
                           "
                           type="button"
-                          class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
-                          @click.prevent="openPreview(row)"
+                          class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
+                          @click.prevent="openVideoDownload(row)"
                         >
-                          Xem lại
+                          Mở để tải
                         </button>
-                        <p
-                          v-if="row.is_expired"
-                          class="text-[11px] sm:text-xs text-amber-900 bg-amber-50 border border-amber-100 rounded-lg px-2 py-1.5 max-w-[16rem] leading-snug text-right"
-                        >
-                          Video đã hết hạn không thể xem lại
-                        </p>
-                        <span
-                          v-else-if="
-                            !(row.can_view && row.voice_acting_webm_url)
+                        <button
+                          v-if="
+                            !row.is_expired &&
+                            row.can_view &&
+                            row.voice_acting_webm_url
                           "
-                          class="text-gray-400 text-xs"
-                          >—</span
+                          type="button"
+                          class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
+                          @click.prevent="downloadFileDirectly(row)"
                         >
+                          Tải ngay
+                        </button>
+                        <span v-else class="text-gray-400 text-xs">—</span>
                       </div>
                     </td>
                   </tr>
@@ -239,20 +240,31 @@
                   </div>
 
                   <div class="space-y-2 pt-2 border-t border-gray-100">
-                    <button
+                    <div
                       v-if="
                         !row.is_expired &&
                         row.can_view &&
                         row.voice_acting_webm_url
                       "
-                      type="button"
-                      class="inline-flex w-full min-h-[44px] justify-center items-center px-4 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition-transform disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
-                      @click.prevent="openPreview(row)"
+                      class="grid grid-cols-2 gap-2"
                     >
-                      Xem lại
-                    </button>
+                      <button
+                        type="button"
+                        class="w-full inline-flex justify-center items-center px-4 py-3 rounded-xl text-sm font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 active:scale-[0.99] transition-transform disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
+                        @click.prevent="openVideoDownload(row)"
+                      >
+                        Mở để tải
+                      </button>
+                      <button
+                        type="button"
+                        class="w-full inline-flex justify-center items-center px-4 py-3 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 active:scale-[0.99] transition-transform disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
+                        @click.prevent="downloadFileDirectly(row)"
+                      >
+                        Tải về ngay
+                      </button>
+                    </div>
                     <p
-                      v-else-if="row.is_expired"
+                      v-if="row.is_expired"
                       class="text-xs text-amber-950 bg-amber-50 rounded-xl px-3 py-3 text-center border border-amber-100 leading-relaxed"
                     >
                       Video đã hết hạn không thể xem lại
@@ -305,6 +317,7 @@
 
 <script setup>
 import { computed, nextTick, ref } from 'vue';
+import { saveAs } from 'file-saver';
 import Header from '@/Components/Layouts/Header.vue';
 import Breadcrumb from '@/Components/Profiles/Breadcrumb.vue';
 import Sidebar from '@/Components/Profiles/Sidebar.vue';
@@ -362,6 +375,39 @@ function closePreview() {
     previewVideoRef.value?.pause?.();
   } catch {
     // ignore
+  }
+}
+
+function openVideoDownload(row) {
+  if (!row?.voice_acting_webm_url) {
+    return;
+  }
+  window.open(row.voice_acting_webm_url, '_blank');
+}
+
+async function downloadFileDirectly(row) {
+  if (!row?.voice_acting_webm_url) {
+    return;
+  }
+
+  try {
+    // Tạo tên file từ story_name, lesson_name, và timestamp
+    const fileName = `${row.story_name}_${row.lesson_name}_${row.created_at?.replace(/[\s:]/g, '-')}.webm`;
+
+    // Fetch file từ URL
+    const response = await fetch(row.voice_acting_webm_url);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    // Lấy blob từ response
+    const blob = await response.blob();
+
+    // Dùng FileSaver để save file (cross-platform hỗ trợ desktop + mobile/tablet)
+    saveAs(blob, fileName);
+  } catch (error) {
+    console.error('Download error:', error);
+    alert('Lỗi tải file. Vui lòng thử lại.');
   }
 }
 
