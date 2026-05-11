@@ -1,6 +1,6 @@
 <template>
-  <!-- Sidebar -->
-  <div class="w-full sm:w-64 flex-shrink-0 mb-6 sm:mb-0">
+  <!-- Sidebar: ẩn trên mobile/tablet, hiện từ lg trở lên -->
+  <div class="hidden lg:block lg:w-64 flex-shrink-0">
     <div class="bg-white rounded-xl shadow-lg p-4 sm:p-6">
       <h3 class="text-base sm:text-lg font-semibold text-gray-900 mb-2 sm:mb-6">
         Trang cá nhân
