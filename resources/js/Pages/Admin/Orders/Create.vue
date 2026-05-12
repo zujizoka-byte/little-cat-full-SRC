@@ -165,37 +165,26 @@
         </div>
 
         <div class="space-y-4">
-          <div
-            v-if="fixedPaymentAmountVnd > 0 || selectedGame"
-            class="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3"
-          >
-            <div class="text-sm font-medium text-gray-700">
-              <template v-if="fixedPaymentAmountVnd > 0">
-                Số tiền đơn hàng (theo cấu hình cố định)
-              </template>
-              <template v-else> Số tiền đơn hàng (theo game) </template>
-            </div>
-            <div class="mt-1 text-lg font-semibold tabular-nums text-gray-900">
-              {{ formatMoney(resolvedAmountPreview) }}
-              {{ form.currency || 'VND' }}
-            </div>
-            <p
-              v-if="fixedPaymentAmountVnd > 0"
-              class="mt-2 text-xs text-gray-500"
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Giá tiền (VND) <span class="text-red-500">*</span></label
             >
-              Đang bật mức cố định trong cấu hình thanh toán — áp dụng mọi đơn,
-              giống checkout.
+            <input
+              v-model="form.amount"
+              type="number"
+              min="1000"
+              step="1000"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              :class="{ 'border-red-500': form.errors.amount }"
+              placeholder="Ví dụ: 490000"
+            />
+            <p class="mt-1 text-xs text-gray-500">
+              Nhập đúng giá của gói user chọn (390000 / 490000 / 690000).
             </p>
-            <p v-else class="mt-2 text-xs text-gray-500">
-              Giá lấy từ trường giá của game; nếu game chưa có giá thì dùng mặc
-              định trong cấu hình (cùng quy tắc với thanh toán thật).
+            <p v-if="form.errors.amount" class="mt-1 text-sm text-red-600">
+              {{ form.errors.amount }}
             </p>
-          </div>
-          <div
-            v-else
-            class="rounded-lg border border-dashed border-gray-200 px-4 py-3 text-sm text-gray-500"
-          >
-            Chọn game để xem số tiền áp dụng.
           </div>
 
           <div>
@@ -314,10 +303,6 @@ import AdminLayout from '@/Components/Layouts/Admin/AdminLayout.vue';
 const props = defineProps({
   games: { type: Array, default: () => [] },
   statusOptions: { type: Array, default: () => [] },
-  /** Mirrors backend `sepay.fixed_payment_amount_vnd` for preview only */
-  fixedPaymentAmountVnd: { type: Number, default: 0 },
-  /** Mirrors backend `sepay.default_game_amount_vnd` when game has no price */
-  defaultGameAmountVnd: { type: Number, default: 10000 },
 });
 
 const processing = ref(false);
@@ -335,29 +320,12 @@ let userSearchAbort = null;
 const form = useForm({
   user_id: '',
   game_id: '',
+  amount: '',
   status: 'PENDING',
   currency: 'VND',
   description: '',
   paid_at: '',
   meta: '',
-});
-
-const selectedGame = computed(() =>
-  props.games.find(g => g.id === form.game_id)
-);
-
-/** Same priority as server: fixed config → game.price → default */
-const resolvedAmountPreview = computed(() => {
-  if (props.fixedPaymentAmountVnd > 0) {
-    return props.fixedPaymentAmountVnd;
-  }
-  const g = selectedGame.value;
-  if (!g) return 0;
-  const p = Number(g.price);
-  if (!Number.isNaN(p) && p > 0) {
-    return Math.round(p);
-  }
-  return props.defaultGameAmountVnd;
 });
 
 /** Preview: same rule as server — (paid_at or now) + 15 min */

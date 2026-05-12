@@ -99,7 +99,10 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
         ->name('orders.users-search');
     Route::get('orders/create', [AdminOrderController::class, 'create'])->name('orders.create');
     Route::post('orders', [AdminOrderController::class, 'store'])->name('orders.store');
-    Route::patch('orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
+    Route::get('orders/{order}/edit', [AdminOrderController::class, 'edit'])->name('orders.edit');
+    Route::put('orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
+    Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
+    Route::delete('orders/{order}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');
 
     // User Management
     Route::resource('users', UserController::class);

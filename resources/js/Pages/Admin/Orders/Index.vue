@@ -127,12 +127,17 @@
               >
                 Tạo lúc
               </th>
+              <th
+                class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Thao tác
+              </th>
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
             <tr v-if="!orders.data || orders.data.length === 0">
               <td
-                colspan="7"
+                colspan="8"
                 class="px-4 py-8 text-center text-gray-500 text-sm"
               >
                 Chưa có đơn hàng nào. Hãy tạo đơn mới hoặc đổi bộ lọc.
@@ -202,6 +207,23 @@
               </td>
               <td class="px-4 py-3 text-xs text-gray-600 whitespace-nowrap">
                 {{ formatDateTime(order.created_at) }}
+              </td>
+              <td class="px-4 py-3 text-right">
+                <div class="inline-flex items-center gap-2">
+                  <Link
+                    :href="route('admin.orders.edit', order.id)"
+                    class="rounded-md border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                  >
+                    Sửa
+                  </Link>
+                  <button
+                    type="button"
+                    class="rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+                    @click="onDelete(order)"
+                  >
+                    Xoá
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -296,7 +318,7 @@ function onStatusChange(order, event) {
   updatingOrderId.value = order.id;
 
   router.patch(
-    route('admin.orders.update', order.id),
+    route('admin.orders.update-status', order.id),
     { status: newStatus },
     {
       preserveScroll: true,
@@ -308,5 +330,16 @@ function onStatusChange(order, event) {
       },
     }
   );
+}
+
+function onDelete(order) {
+  const ok = window.confirm(
+    `Bạn có chắc muốn xoá đơn ${order.invoice_number}? Hành động này không thể hoàn tác.`
+  );
+  if (!ok) return;
+
+  router.delete(route('admin.orders.destroy', order.id), {
+    preserveScroll: true,
+  });
 }
 </script>

@@ -54,8 +54,19 @@ class OrderController extends Controller
                 ->orderBy('name')
                 ->get(['id', 'slug', 'name', 'price']),
             'statusOptions' => $this->statusOptions(),
-            'fixedPaymentAmountVnd' => (int) config('sepay.fixed_payment_amount_vnd', 0),
-            'defaultGameAmountVnd' => (float) config('sepay.default_game_amount_vnd', 10000),
+        ]);
+    }
+
+    public function edit(Order $order): Response
+    {
+        $order->load(['user:id,name,email', 'orderable']);
+
+        return Inertia::render('Admin/Orders/Edit', [
+            'order' => $order,
+            'games' => Game::query()
+                ->orderBy('name')
+                ->get(['id', 'slug', 'name', 'price']),
+            'statusOptions' => $this->statusOptions(),
         ]);
     }
 
@@ -95,6 +106,7 @@ class OrderController extends Controller
         $validated = $request->validate([
             'user_id' => ['required', 'exists:users,id'],
             'game_id' => ['required', 'exists:games,id'],
+            'amount' => ['required', 'numeric', 'min:1000'],
             'status' => ['required', 'string', 'in:PENDING,PAID,EXPIRED'],
             'currency' => ['nullable', 'string', 'max:10'],
             'description' => ['nullable', 'string', 'max:500'],
@@ -103,7 +115,7 @@ class OrderController extends Controller
         ]);
 
         $game = Game::query()->findOrFail($validated['game_id']);
-        $amount = $this->resolveAmountVndForGame($game);
+        $amount = (float) $validated['amount'];
 
         $meta = null;
         $metaRaw = isset($validated['meta']) ? trim((string) $validated['meta']) : '';
@@ -158,6 +170,62 @@ class OrderController extends Controller
     public function update(Request $request, Order $order): RedirectResponse
     {
         $validated = $request->validate([
+            'user_id' => ['required', 'exists:users,id'],
+            'game_id' => ['required', 'exists:games,id'],
+            'amount' => ['required', 'numeric', 'min:1000'],
+            'status' => ['required', 'string', 'in:PENDING,PAID,EXPIRED'],
+            'currency' => ['nullable', 'string', 'max:10'],
+            'description' => ['nullable', 'string', 'max:500'],
+            'paid_at' => ['nullable', 'date'],
+            'expires_at' => ['nullable', 'date'],
+            'meta' => ['nullable', 'string'],
+        ]);
+
+        $game = Game::query()->findOrFail($validated['game_id']);
+
+        $meta = null;
+        $metaRaw = isset($validated['meta']) ? trim((string) $validated['meta']) : '';
+        if ($metaRaw !== '') {
+            $decoded = json_decode($metaRaw, true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                return redirect()->back()->withErrors([
+                    'meta' => 'Meta phải là JSON hợp lệ.',
+                ])->withInput();
+            }
+            $meta = is_array($decoded) ? $decoded : null;
+        }
+
+        $paidAtInput = $validated['paid_at'] ?? null;
+        $paidAt = $validated['status'] === 'PAID'
+            ? ($paidAtInput !== null ? Carbon::parse($paidAtInput) : ($order->paid_at ?? now()))
+            : null;
+
+        $expiresAtInput = $validated['expires_at'] ?? null;
+        $expiresAt = $expiresAtInput !== null
+            ? Carbon::parse($expiresAtInput)
+            : (($order->expires_at ?? now())->copy()->addMinutes(15));
+
+        $order->update([
+            'user_id' => (int) $validated['user_id'],
+            'orderable_type' => $game->getMorphClass(),
+            'orderable_id' => $game->getKey(),
+            'status' => $validated['status'],
+            'currency' => $validated['currency'] ?? 'VND',
+            'amount' => (float) $validated['amount'],
+            'description' => $validated['description'] ?? ('Thanh toán game: '.$game->slug),
+            'meta' => $meta ?? ['game_slug' => $game->slug, 'source' => 'admin'],
+            'expires_at' => $expiresAt,
+            'paid_at' => $paidAt,
+        ]);
+
+        return redirect()
+            ->route('admin.orders.index')
+            ->with('success', 'Đã cập nhật đơn hàng.');
+    }
+
+    public function updateStatus(Request $request, Order $order): RedirectResponse
+    {
+        $validated = $request->validate([
             'status' => ['required', 'string', 'in:PENDING,PAID,EXPIRED'],
         ]);
 
@@ -176,6 +244,15 @@ class OrderController extends Controller
         return redirect()
             ->back()
             ->with('success', 'Đã cập nhật trạng thái đơn hàng.');
+    }
+
+    public function destroy(Order $order): RedirectResponse
+    {
+        $order->delete();
+
+        return redirect()
+            ->route('admin.orders.index')
+            ->with('success', 'Đã xoá đơn hàng.');
     }
 
     /**
@@ -199,19 +276,4 @@ class OrderController extends Controller
         return 'INV-'.(string) Str::ulid();
     }
 
-    /** Same rules as API checkout: fixed amount → game.price → default. */
-    private function resolveAmountVndForGame(Game $game): float
-    {
-        $fixed = (int) config('sepay.fixed_payment_amount_vnd', 0);
-        if ($fixed > 0) {
-            return (float) $fixed;
-        }
-
-        $price = (float) ($game->price ?? 0);
-        if ($price > 0) {
-            return $price;
-        }
-
-        return (float) config('sepay.default_game_amount_vnd', 10000);
-    }
 }
