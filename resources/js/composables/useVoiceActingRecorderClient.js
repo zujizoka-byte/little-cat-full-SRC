@@ -430,7 +430,7 @@ export function useVoiceActingRecorderClient(options) {
 
   const opt = { ...options };
   if (opt.micGain === undefined) {
-    opt.micGain = 1.25;
+    opt.micGain = 1.0;
   }
   if (opt.targetFps === undefined) {
     opt.targetFps = 30;
@@ -780,7 +780,7 @@ export function useVoiceActingRecorderClient(options) {
           if (has) {
             const vid = audioContext.createMediaStreamSource(baseForMix);
             const vGain = audioContext.createGain();
-            vGain.gain.setValueAtTime(0.6, audioContext.currentTime);
+            vGain.gain.setValueAtTime(0.85, audioContext.currentTime);
             vid.connect(vGain);
             vGain.connect(dubDestination);
           }
