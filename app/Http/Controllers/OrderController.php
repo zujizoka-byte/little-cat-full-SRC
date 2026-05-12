@@ -26,23 +26,24 @@ class OrderController extends Controller
         $data = $request->validate([
             'type' => ['required', 'string', 'in:math,course,book'],
             'slug' => ['required_if:type,game', 'string'],
+            'plan' => ['required_if:type,math', 'string', 'in:6m,1y,lifetime'],
             'return_to' => ['nullable', 'string', 'max:2048'],
         ]);
 
         return match ($data['type']) {
-            'math' => $this->createForGameSlug($request, (string) $data['slug']),
+            'math' => $this->createForGameSlug($request, (string) $data['slug'], (string) ($data['plan'] ?? 'lifetime')),
             default => response()->json(['message' => 'Unsupported order type'], 422),
         };
     }
 
-    private function createForGame(Request $request, Game $game): JsonResponse
+    private function createForGame(Request $request, Game $game, string $plan): JsonResponse
     {
         return $this->createForOrderable(
             request: $request,
             orderable: $game,
-            amount: $this->resolveGameAmountVnd($game),
+            amount: $this->resolveGameAmountVnd($game, $plan),
             description: 'Pay to unlock game: '.$game->slug,
-            meta: ['game_slug' => $game->slug],
+            meta: ['game_slug' => $game->slug, 'plan' => $plan],
             nextUrl: route('maths.show', ['game' => $game->slug]),
         );
     }
@@ -65,11 +66,11 @@ class OrderController extends Controller
         ]);
     }
 
-    private function createForGameSlug(Request $request, string $slug): JsonResponse
+    private function createForGameSlug(Request $request, string $slug, string $plan): JsonResponse
     {
         $game = Game::query()->where('slug', $slug)->firstOrFail();
 
-        return $this->createForGame($request, $game);
+        return $this->createForGame($request, $game, $plan);
     }
 
     /**
@@ -95,6 +96,7 @@ class OrderController extends Controller
             ->where('orderable_type', $orderable->getMorphClass())
             ->where('orderable_id', $orderable->getKey())
             ->where('status', 'PENDING')
+            ->where('amount', (float) round($amount))
             ->where(function ($q) use ($now) {
                 $q->whereNull('expires_at')->orWhere('expires_at', '>', $now);
             })
@@ -209,8 +211,17 @@ class OrderController extends Controller
         return $raw;
     }
 
-    private function resolveGameAmountVnd(Game $game): float
+    private function resolveGameAmountVnd(Game $game, string $plan): float
     {
+        $planMap = [
+            '6m' => 390000,
+            '1y' => 490000,
+            'lifetime' => 690000,
+        ];
+        if (array_key_exists($plan, $planMap)) {
+            return (float) $planMap[$plan];
+        }
+
         $fixed = (int) config('sepay.fixed_payment_amount_vnd', 0);
         if ($fixed > 0) {
             return (float) $fixed;

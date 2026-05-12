@@ -934,13 +934,14 @@ const formatVnd = amount => {
   return safe.toLocaleString('vi-VN');
 };
 
-const price6Mo = ref(290000);
+const price6Mo = ref(390000);
 const price1Yr = ref(490000);
 const priceLifetime = ref(690000);
 const price6MoVnd = computed(() => formatVnd(price6Mo.value));
 const price1YrVnd = computed(() => formatVnd(price1Yr.value));
 const priceLifetimeVnd = computed(() => formatVnd(priceLifetime.value));
 const selectedPlanPrice = ref(690000);
+const selectedPlan = ref('lifetime');
 const priceK = computed(() => `${Math.round(priceLifetime.value / 1000)}K`);
 const pricePerMonthVnd = computed(() => formatVnd(priceLifetime.value / 30));
 
@@ -1068,6 +1069,7 @@ async function requestGamePayment() {
       params: {
         type: 'math',
         slug,
+        plan: selectedPlan.value,
         return_to: window.location?.href || '/maths',
       },
     });
@@ -1104,10 +1106,12 @@ async function onConfirmBuy() {
 }
 
 const openPurchaseConfirm = async (plan = 'lifetime') => {
+  selectedPlan.value =
+    plan === '6m' || plan === '1y' || plan === 'lifetime' ? plan : 'lifetime';
   selectedPlanPrice.value =
-    plan === '6m'
+    selectedPlan.value === '6m'
       ? price6Mo.value
-      : plan === '1y'
+      : selectedPlan.value === '1y'
         ? price1Yr.value
         : priceLifetime.value;
   confirmBlockMessage.value = '';
