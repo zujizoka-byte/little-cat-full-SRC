@@ -1,34 +1,26 @@
 <template>
   <div
-    class="absolute bottom-3 right-16 z-40 flex flex-row items-center gap-1.5 rounded-lg bg-black/60 p-2 ring-1 ring-white/15 backdrop-blur transition opacity-0 group-hover:opacity-100 md:pointer-events-none md:group-hover:pointer-events-auto"
+    class="absolute bottom-3 left-1/2 -translate-x-1/2 z-50 flex flex-row items-center gap-2 rounded-lg bg-black/60 p-1.5 ring-1 ring-white/15 backdrop-blur transition hover:cursor-pointer pointer-events-auto md:bottom-auto md:left-0 md:right-auto md:top-1/2 md:-translate-x-0 md:-translate-y-1/2 md:flex-col md:gap-1 md:rounded-none md:rounded-r-lg"
   >
-    <!-- Toggle Subtitle Visibility -->
+    <!-- Toggle Subtitle Visibility - CC Button (Like YouTube) -->
     <button
       type="button"
-      class="px-1.5 py-0.5 md:px-2 md:py-1 check-control rounded text-[9px] md:text-[10px] font-bold border transition-all outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation"
+      class="px-2 py-1 check-control rounded text-[11px] font-extrabold border-2 transition-all outline-none focus:ring-2 focus:ring-sky-500 touch-manipulation cursor-pointer tracking-tight pointer-events-auto"
       :title="isVisible ? 'Tắt phụ đề' : 'Bật phụ đề'"
       :class="
         isVisible
-          ? 'bg-sky-500 border-sky-400 text-white'
-          : 'border-white/30 hover:bg-white/20 text-white/80'
+          ? 'bg-white text-black border-white'
+          : 'bg-transparent text-white/80 border-white/50 hover:border-white hover:text-white'
       "
       @click="toggleVisibility"
     >
-      <svg
-        class="h-3.5 w-3.5 md:h-4 md:w-4 inline-block"
-        viewBox="0 0 24 24"
-        fill="currentColor"
-      >
-        <path
-          d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"
-        />
-      </svg>
+      CC
     </button>
 
     <!-- Decrease Font Size -->
     <button
       type="button"
-      class="flex h-8 w-8 items-center justify-center rounded-md bg-white/10 text-white ring-1 ring-white/10 transition hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed"
+      class="flex h-8 w-8 items-center justify-center rounded-md bg-white/10 text-white ring-1 ring-white/10 transition hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer pointer-events-auto"
       title="Giảm cỡ chữ (-2)"
       :disabled="fontSize <= fontSizeMin"
       @click="decreaseFontSize"
@@ -47,7 +39,7 @@
     <!-- Increase Font Size -->
     <button
       type="button"
-      class="flex h-8 w-8 items-center justify-center rounded-md bg-white/10 text-white ring-1 ring-white/10 transition hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed"
+      class="flex h-8 w-8 items-center justify-center rounded-md bg-white/10 text-white ring-1 ring-white/10 transition hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer pointer-events-auto"
       title="Tăng cỡ chữ (+2)"
       :disabled="fontSize >= fontSizeMax"
       @click="increaseFontSize"

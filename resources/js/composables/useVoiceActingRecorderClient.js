@@ -374,7 +374,9 @@ function drawBurnInSubtitlesInRect(ctx, rectX, rectY, rectW, rectH, text) {
     return;
   }
   const lineHeight = Math.round(fontSize * 1.28);
-  let y = rectY + rectH - pad;
+  const subtitleCenterY = rectY + rectH * 0.68;
+  const stackHeight = (lines.length - 1) * lineHeight;
+  let y = subtitleCenterY + stackHeight / 2;
   for (let i = lines.length - 1; i >= 0; i--) {
     const line = lines[i];
     const cx = rectX + rectW / 2;
@@ -799,6 +801,10 @@ export function useVoiceActingRecorderClient(options) {
   const drawFrame = (ctx, canvas, mainVideo, cameraVideo) => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(mainVideo, 0, 0, canvas.width, canvas.height);
+    // Apply copyright mask only after 10 seconds of video playback
+    if (mainVideo?.currentTime >= 10) {
+      drawCopyrightMaskInRect(ctx, 0, 0, canvas.width, canvas.height);
+    }
     const canDrawCamera =
       cameraVideo &&
       cameraVideo.readyState >= 2 &&
@@ -807,7 +813,7 @@ export function useVoiceActingRecorderClient(options) {
       const diameter = Math.round(Math.min(canvas.width, canvas.height) * 0.24);
       const margin = Math.round(diameter * 0.15);
       const x = canvas.width - diameter - margin;
-      const y = canvas.height - diameter - margin;
+      const y = canvas.height - diameter - margin - 60;
       const radius = diameter / 2;
       ctx.save();
       ctx.beginPath();
@@ -828,6 +834,39 @@ export function useVoiceActingRecorderClient(options) {
     }
   };
 
+  const drawCopyrightMaskInRect = (ctx, x, y, width, height) => {
+    if (!ctx || width <= 0 || height <= 0) {
+      return;
+    }
+
+    const maskMargin = 0;
+    const maskWidth = Math.max(64, Math.round(width * 0.36));
+    const maskHeight = 85;
+    const maskX = x + maskMargin;
+    const maskY = y + maskMargin;
+
+    ctx.save();
+    // Darker background to better hide content behind it
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+    ctx.fillRect(maskX, maskY, maskWidth, maskHeight);
+
+    // Draw watermark text
+    const fontSize = Math.max(9, Math.round(maskHeight * 0.35));
+    ctx.font = `bold ${fontSize}px Arial, sans-serif`;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const centerX = maskX + maskWidth / 2;
+    const line1Y = maskY + maskHeight * 0.35;
+    const line2Y = maskY + maskHeight * 0.7;
+
+    ctx.fillText('#longtieng100day', centerX, line1Y);
+    ctx.fillText('Trên Little Cat', centerX, line2Y);
+
+    ctx.restore();
+  };
+
   /** Mobile: canvas 9:16 — nửa trên video bài (cover); nửa dưới camera 3:4 căn giữa (khớp preview iPhone). */
   const drawFrameMobile9x16 = (ctx, canvas, mainVideo, cameraVideo) => {
     const w = canvas.width;
@@ -836,6 +875,10 @@ export function useVoiceActingRecorderClient(options) {
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, w, h);
     drawImageMediaCover(ctx, mainVideo, 0, 0, w, h2);
+    // Apply copyright mask only after 10 seconds of video playback
+    if (mainVideo?.currentTime >= 10) {
+      drawCopyrightMaskInRect(ctx, 0, 0, w, h2);
+    }
     if (opt.burnInSubtitles !== false && mainVideo) {
       const txt = getActiveBurnInSubtitleText(mainVideo);
       drawBurnInSubtitlesInRect(ctx, 0, 0, w, h2, txt);
@@ -854,7 +897,7 @@ export function useVoiceActingRecorderClient(options) {
         camH = Math.round((camW * 4) / 3);
       }
       const camX = Math.floor((w - camW) / 2);
-      const camY = h2 + Math.floor((h2 - camH) / 2);
+      const camY = h2 + Math.floor((h2 - camH) / 2) - 60;
       drawMobileSelfieCamera(
         ctx,
         cameraVideo,

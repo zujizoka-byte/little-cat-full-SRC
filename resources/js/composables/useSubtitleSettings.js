@@ -7,7 +7,7 @@ const STORAGE_KEY = 'subtitle-settings';
 
 const defaultSettings = {
   visible: true,
-  fontSize: 18, // default font size in px
+  fontSize: 12, // default font size in px (minimum)
 };
 
 let globalSettings = null;

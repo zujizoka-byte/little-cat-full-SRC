@@ -37,9 +37,9 @@
         />
 
         <template #overlay>
-          <!-- Subtitle Controls (bottom-right, before fullscreen) -->
+          <!-- Subtitle Controls (bottom-right on mobile, left-middle on desktop) -->
           <div
-            v-if="subtitleSrc && !isMobileLayout"
+            v-if="subtitleSrc"
             class="group absolute inset-0 pointer-events-none"
           >
             <SubtitleControls />
@@ -173,7 +173,7 @@
           </p>
 
           <div
-            class="absolute bottom-16 right-4 z-40 hidden h-40 w-40 overflow-hidden rounded-full border-4 border-white/90 bg-slate-900 shadow-2xl md:block lg:bottom-20 lg:h-52 lg:w-52"
+            class="absolute bottom-[124px] right-4 z-40 hidden h-40 w-40 overflow-hidden rounded-full border-4 border-white/90 bg-slate-900 shadow-2xl md:block lg:bottom-[140px] lg:h-52 lg:w-52"
           >
             <video
               ref="cameraPreviewDesktopRef"
