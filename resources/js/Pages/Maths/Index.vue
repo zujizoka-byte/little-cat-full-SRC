@@ -535,57 +535,55 @@
             <div class="lt-feature">
               <div class="lt-feat-check pink">✓</div>
               <div class="lt-feat-text">
-                <strong>Toàn bộ Lv.1 – Lv.9</strong
-                ><span>Từ phạm vi 1–6 đến 1–100</span>
+                <strong>Tất cả bài toán về lượng</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check yellow">✓</div>
               <div class="lt-feat-text">
-                <strong>Không giới hạn số lần làm bài</strong
-                ><span>Luyện bao nhiêu tùy thích</span>
+                <strong>Tất 9 levels toán với 6 dạng bài</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check green">✓</div>
               <div class="lt-feat-text">
-                <strong>Cả 6 dạng bài (có & không ẩn số)</strong
-                ><span>A+B=? · A−B=? · ?+B=C · A+?=C · ?−B=C · A−?=C</span>
+                <strong>Tất cả bài về toán tách gộp</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check orange">✓</div>
               <div class="lt-feat-text">
-                <strong>Hỗ trợ ưu tiên 24/7</strong
-                ><span>Phản hồi nhanh qua chat & zalo</span>
+                <strong>Không giới hạn số lần làm bài</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check blue">✓</div>
               <div class="lt-feat-text">
-                <strong>Nhận dạng bài mới khi cập nhật</strong
-                ><span>Dạng bài mới ra — bé được học ngay, miễn phí</span>
+                <strong>Đánh dấu học xong theo level</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check pink">✓</div>
               <div class="lt-feat-text">
-                <strong>Báo cáo tiến độ học của bé</strong
-                ><span>Phụ huynh theo dõi dễ dàng</span>
+                <strong>Xem lại lịch sử học bài</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check purple">✓</div>
               <div class="lt-feat-text">
-                <strong>Đánh dấu học xong theo level</strong
-                ><span>Bé biết mình đã chinh phục level nào</span>
+                <strong>Hỗ trợ ưu tiên 24/7</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check green">✓</div>
               <div class="lt-feat-text">
-                <strong>Xem lịch sử làm bài</strong
-                ><span>Ôn lại kết quả từng buổi học</span>
+                <strong>Cập nhật nội dung miễn phí</strong>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check yellow">✓</div>
+              <div class="lt-feat-text">
+                <strong>Thời gian sử dụng 6 tháng</strong>
               </div>
             </div>
           </div>
@@ -607,75 +605,73 @@
           </div>
         </div>
 
-        <!-- ─── GÓI 1 NĂM ─── -->
+        <!-- ─── GÓI 2 NĂM ─── -->
         <div class="lt-col-card lt-card lt-col-featured-card reveal">
           <div class="lt-col-top lt-col-top-featured">
-            <div class="lt-plan-badge-sm lt-plan-badge-blue">📅 1 NĂM</div>
-            <div class="lt-plan-name">Gói Cả Năm</div>
+            <div class="lt-plan-badge-sm lt-plan-badge-blue">📅 2 NĂM</div>
+            <div class="lt-plan-name">Gói 2 Năm</div>
             <div class="lt-plan-tagline">Tiết kiệm hơn mua 4 lần 6 tháng</div>
             <div class="lt-col-price-block">
               <div class="lt-price-row lt-price-center">
                 <span class="lt-currency">đ</span>
                 <span class="lt-amount lt-amount-col">{{ price1YrVnd }}</span>
               </div>
-              <div class="lt-lifetime-badge">📅 Hết hạn sau 12 tháng</div>
+              <div class="lt-lifetime-badge">📅 Hết hạn sau 24 tháng</div>
             </div>
           </div>
           <div class="lt-card-body lt-col-body">
             <div class="lt-feature">
               <div class="lt-feat-check pink">✓</div>
               <div class="lt-feat-text">
-                <strong>Toàn bộ Lv.1 – Lv.9</strong
-                ><span>Từ phạm vi 1–6 đến 1–100</span>
+                <strong>Tất cả bài toán về lượng</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check yellow">✓</div>
               <div class="lt-feat-text">
-                <strong>Không giới hạn số lần làm bài</strong
-                ><span>Luyện bao nhiêu tùy thích</span>
+                <strong>Tất 9 levels toán với 6 dạng bài</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check green">✓</div>
               <div class="lt-feat-text">
-                <strong>Cả 6 dạng bài (có & không ẩn số)</strong
-                ><span>A+B=? · A−B=? · ?+B=C · A+?=C · ?−B=C · A−?=C</span>
+                <strong>Tất cả bài về toán tách gộp</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check orange">✓</div>
               <div class="lt-feat-text">
-                <strong>Hỗ trợ ưu tiên 24/7</strong
-                ><span>Phản hồi nhanh qua chat & zalo</span>
+                <strong>Không giới hạn số lần làm bài</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check blue">✓</div>
               <div class="lt-feat-text">
-                <strong>Nhận dạng bài mới khi cập nhật</strong
-                ><span>Dạng bài mới ra — bé được học ngay, miễn phí</span>
+                <strong>Đánh dấu học xong theo level</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check pink">✓</div>
               <div class="lt-feat-text">
-                <strong>Báo cáo tiến độ học của bé</strong
-                ><span>Phụ huynh theo dõi dễ dàng</span>
+                <strong>Xem lại lịch sử học bài</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check purple">✓</div>
               <div class="lt-feat-text">
-                <strong>Đánh dấu học xong theo level</strong
-                ><span>Bé biết mình đã chinh phục level nào</span>
+                <strong>Hỗ trợ ưu tiên 24/7</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check green">✓</div>
               <div class="lt-feat-text">
-                <strong>Xem lịch sử làm bài</strong
-                ><span>Ôn lại kết quả từng buổi học</span>
+                <strong>Cập nhật nội dung miễn phí</strong>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check yellow">✓</div>
+              <div class="lt-feat-text">
+                <strong>Thời gian sử dụng 24 tháng</strong>
               </div>
             </div>
           </div>
@@ -692,7 +688,7 @@
               class="lt-buy-btn lt-buy-blue"
               @click="openPurchaseConfirm('1y')"
             >
-              Mua Gói Cả Năm
+              Mua Gói 2 Năm
             </button>
           </div>
         </div>
@@ -702,9 +698,7 @@
           <div class="lt-col-top">
             <div class="lt-plan-badge">+ VĨNH VIỄN · LIFETIME ACCESS</div>
             <div class="lt-plan-name">Gói Trọn Đời</div>
-            <div class="lt-plan-tagline">
-              Mở khoá toàn bộ — không giới hạn thời gian
-            </div>
+            <div class="lt-plan-tagline">Không giới hạn thời gian</div>
             <div class="lt-col-price-block">
               <div class="lt-price-row lt-price-center">
                 <span class="lt-currency">đ</span>
@@ -721,57 +715,55 @@
             <div class="lt-feature">
               <div class="lt-feat-check pink">✓</div>
               <div class="lt-feat-text">
-                <strong>Toàn bộ Lv.1 – Lv.9</strong
-                ><span>Từ phạm vi 1–6 đến 1–100</span>
+                <strong>Tất cả bài toán về lượng</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check yellow">✓</div>
               <div class="lt-feat-text">
-                <strong>Không giới hạn số lần làm bài</strong
-                ><span>Luyện bao nhiêu tùy thích</span>
+                <strong>Tất 9 levels toán với 6 dạng bài</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check green">✓</div>
               <div class="lt-feat-text">
-                <strong>Cả 6 dạng bài (có & không ẩn số)</strong
-                ><span>A+B=? · A−B=? · ?+B=C · A+?=C · ?−B=C · A−?=C</span>
+                <strong>Tất cả bài về toán tách gộp</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check orange">✓</div>
               <div class="lt-feat-text">
-                <strong>Hỗ trợ ưu tiên 24/7</strong
-                ><span>Phản hồi nhanh qua chat & zalo</span>
+                <strong>Không giới hạn số lần làm bài</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check blue">✓</div>
               <div class="lt-feat-text">
-                <strong>Nhận dạng bài mới khi cập nhật</strong
-                ><span>Dạng bài mới ra — bé được học ngay, miễn phí</span>
+                <strong>Đánh dấu học xong theo level</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check pink">✓</div>
               <div class="lt-feat-text">
-                <strong>Báo cáo tiến độ học của bé</strong
-                ><span>Phụ huynh theo dõi dễ dàng</span>
+                <strong>Xem lại lịch sử học bài</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check purple">✓</div>
               <div class="lt-feat-text">
-                <strong>Đánh dấu học xong theo level</strong
-                ><span>Bé biết mình đã chinh phục level nào</span>
+                <strong>Hỗ trợ ưu tiên 24/7</strong>
               </div>
             </div>
             <div class="lt-feature">
               <div class="lt-feat-check green">✓</div>
               <div class="lt-feat-text">
-                <strong>Xem lịch sử làm bài</strong
-                ><span>Ôn lại kết quả từng buổi học</span>
+                <strong>Cập nhật nội dung miễn phí</strong>
+              </div>
+            </div>
+            <div class="lt-feature">
+              <div class="lt-feat-check yellow">✓</div>
+              <div class="lt-feat-text">
+                <strong>Dùng vĩnh viễn không hết hạn</strong>
               </div>
             </div>
           </div>
