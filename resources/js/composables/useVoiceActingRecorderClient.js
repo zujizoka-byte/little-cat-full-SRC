@@ -780,7 +780,7 @@ export function useVoiceActingRecorderClient(options) {
           if (has) {
             const vid = audioContext.createMediaStreamSource(baseForMix);
             const vGain = audioContext.createGain();
-            vGain.gain.setValueAtTime(0.85, audioContext.currentTime);
+            vGain.gain.setValueAtTime(1.0, audioContext.currentTime);
             vid.connect(vGain);
             vGain.connect(dubDestination);
           }
