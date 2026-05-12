@@ -22,6 +22,7 @@
         :use-aspect-ratio="!(fullscreenActive || isMobileLayout)"
         fit="contain"
         :src="videoSrc"
+        :subtitle-font-size="subtitleFontSize"
         :retry-on-load-error="true"
       >
         <track
@@ -36,6 +37,14 @@
         />
 
         <template #overlay>
+          <!-- Subtitle Controls (bottom-right on mobile, left-middle on desktop) -->
+          <div
+            v-if="subtitleSrc"
+            class="group absolute inset-0 pointer-events-none"
+          >
+            <SubtitleControls />
+          </div>
+
           <!-- Fullscreen toggle (bottom-right) -->
           <button
             v-if="!isMobileLayout"
@@ -164,7 +173,7 @@
           </p>
 
           <div
-            class="absolute bottom-16 right-4 z-40 hidden h-40 w-40 overflow-hidden rounded-full border-4 border-white/90 bg-slate-900 shadow-2xl md:block lg:bottom-20 lg:h-52 lg:w-52"
+            class="absolute bottom-[124px] right-4 z-40 hidden h-40 w-40 overflow-hidden rounded-full border-4 border-white/90 bg-slate-900 shadow-2xl md:block lg:bottom-[140px] lg:h-52 lg:w-52"
           >
             <video
               ref="cameraPreviewDesktopRef"
@@ -498,18 +507,20 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import axios from 'axios';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import avatarDefault from '@/assets/img/avatar-default.png';
 import StoryVideoPlayer from '@/Components/Stories/StoryVideoPlayer.vue';
+import SubtitleControls from '@/Components/SubtitleControls.vue';
 import {
   useVoiceActingRecorderClient,
   VOICE_ACTING_MOBILE_CAMERA_FRAME_SCALE,
   voiceActingMicAudioConstraints,
 } from '@/composables/useVoiceActingRecorderClient';
 import { useAlert } from '@/composables/useAlert';
+import { useSubtitleSettings } from '@/composables/useSubtitleSettings';
 
 const props = defineProps({
   courseSlug: {
@@ -548,6 +559,7 @@ const VOICE_ACTING_CAMERA_ZOOM_IN_LEVEL = 0;
 const cameraPreviewMobileRef = ref(null);
 const cameraPreviewDesktopRef = ref(null);
 const playerRef = ref(null);
+const subtitleTrackRef = ref(null);
 const studioContainer = ref(null);
 const cameraStream = ref(null);
 const cameraEnabled = ref(false);
@@ -854,7 +866,7 @@ const {
   mode: 'canvas',
   /** Một file video+audio như flow cũ (upload server). Đặt true khi muốn thử tách video + dub. */
   preferSplitRecording: false,
-  includeVideoAudio: false,
+  includeVideoAudio: true,
   ...voiceActingMicOpts,
   /**
    * Mic path: GainNode trước compressor (mặc định composable 1.25).
@@ -946,7 +958,8 @@ const handleSubtitleTrackLoaded = event => {
     return;
   }
 
-  loadedTrack.mode = 'showing';
+  // Apply subtitle visibility setting
+  loadedTrack.mode = subtitleVisible.value ? 'showing' : 'hidden';
 
   for (let i = 0; i < loadedTrack.cues.length; i++) {
     const cue = loadedTrack.cues[i];
@@ -962,6 +975,33 @@ const handleSubtitleTrackLoaded = event => {
     }
   }
 };
+
+// Subtitle settings management
+const { isVisible: subtitleVisible, fontSize: subtitleFontSize } =
+  useSubtitleSettings();
+
+const updateSubtitleTrackMode = () => {
+  if (!subtitleTrackRef.value?.track) {
+    return;
+  }
+  subtitleTrackRef.value.track.mode = subtitleVisible.value
+    ? 'showing'
+    : 'hidden';
+};
+
+const updateSubtitleFontSize = () => {
+  // No-op: font size is now applied via CSS variable in StoryVideoPlayer.
+};
+
+// Watch subtitle visibility changes and update track mode
+watch(subtitleVisible, () => {
+  updateSubtitleTrackMode();
+});
+
+// Watch subtitle font size changes and update cue styles
+watch(subtitleFontSize, () => {
+  updateSubtitleFontSize();
+});
 
 const applyOptionalCameraZoom = async (videoTrack, zoomInLevel = 0) => {
   if (!videoTrack || typeof videoTrack.getCapabilities !== 'function') {

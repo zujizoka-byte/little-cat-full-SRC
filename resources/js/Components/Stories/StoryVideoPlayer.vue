@@ -3,6 +3,7 @@
     class="relative w-full bg-black overflow-hidden group"
     :class="useAspectRatio ? 'aspect-video' : 'h-full'"
     ref="playerContainer"
+    :style="{ '--story-subtitle-font-size': subtitleFontSizeCss }"
     @mousemove="handleMouseMove"
     @mouseleave="handleMouseLeave"
   >
@@ -343,6 +344,7 @@ const props = defineProps({
   disableClickToggle: { type: Boolean, default: false },
   useAspectRatio: { type: Boolean, default: true },
   fit: { type: String, default: 'contain' }, // contain|cover
+  subtitleFontSize: { type: Number, default: null },
   /** Lồng tiếng: mobile thỉnh thoảng lỗi tải lần đầu — gọi `load()` thử thêm 1 lần. */
   retryOnLoadError: { type: Boolean, default: false },
 });
@@ -400,6 +402,16 @@ const showControls = computed(() => {
   }
 
   return !isPlaying.value || !isMouseIdle.value || showVolumeSlider.value;
+});
+
+const subtitleFontSizeCss = computed(() => {
+  if (
+    typeof props.subtitleFontSize === 'number' &&
+    props.subtitleFontSize > 0
+  ) {
+    return `${props.subtitleFontSize}px`;
+  }
+  return null;
 });
 
 // Format time utility
@@ -805,7 +817,7 @@ video::cue {
     'Helvetica Neue',
     Arial,
     sans-serif;
-  font-size: 2.6rem;
+  font-size: var(--story-subtitle-font-size, 2.6rem);
   font-weight: 600;
   border-radius: 4px;
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
@@ -813,7 +825,7 @@ video::cue {
 
 @media (max-width: 640px) {
   video::cue {
-    font-size: 1.2rem;
+    font-size: var(--story-subtitle-font-size, 1.2rem);
   }
 }
 </style>
