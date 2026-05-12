@@ -866,7 +866,9 @@ const {
   mode: 'canvas',
   /** Một file video+audio như flow cũ (upload server). Đặt true khi muốn thử tách video + dub. */
   preferSplitRecording: false,
+  micOnlyAudio: false,
   includeVideoAudio: true,
+  allowWebAudioOnIOS: true,
   ...voiceActingMicOpts,
   /**
    * Mic path: GainNode trước compressor (mặc định composable 1.25).
