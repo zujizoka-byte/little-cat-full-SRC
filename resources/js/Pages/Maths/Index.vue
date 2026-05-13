@@ -934,7 +934,7 @@ const formatVnd = amount => {
   return safe.toLocaleString('vi-VN');
 };
 
-const price6Mo = ref(390000);
+const price6Mo = ref(290000);
 const price1Yr = ref(490000);
 const priceLifetime = ref(690000);
 const price6MoVnd = computed(() => formatVnd(price6Mo.value));

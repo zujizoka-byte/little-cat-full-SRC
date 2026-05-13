@@ -214,7 +214,7 @@ class OrderController extends Controller
     private function resolveGameAmountVnd(Game $game, string $plan): float
     {
         $planMap = [
-            '6m' => 390000,
+            '6m' => 290000,
             '1y' => 490000,
             'lifetime' => 690000,
         ];

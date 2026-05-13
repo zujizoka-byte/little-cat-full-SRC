@@ -106,7 +106,7 @@ class OrderController extends Controller
         $validated = $request->validate([
             'user_id' => ['required', 'exists:users,id'],
             'game_id' => ['required', 'exists:games,id'],
-            'amount' => ['required', 'numeric', 'min:1000'],
+            'amount' => ['required', 'numeric'],
             'status' => ['required', 'string', 'in:PENDING,PAID,EXPIRED'],
             'currency' => ['nullable', 'string', 'max:10'],
             'description' => ['nullable', 'string', 'max:500'],

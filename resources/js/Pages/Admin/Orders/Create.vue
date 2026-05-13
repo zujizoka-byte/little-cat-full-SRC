@@ -180,7 +180,7 @@
               placeholder="Ví dụ: 490000"
             />
             <p class="mt-1 text-xs text-gray-500">
-              Nhập đúng giá của gói user chọn (390000 / 490000 / 690000).
+              Nhập đúng giá của gói user chọn (290000 / 490000 / 690000).
             </p>
             <p v-if="form.errors.amount" class="mt-1 text-sm text-red-600">
               {{ form.errors.amount }}
