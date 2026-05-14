@@ -177,8 +177,9 @@ function close() {
 }
 
 function openFromButton() {
-  openedByUser.value = true;
-  open.value = true;
+  if (typeof window !== 'undefined') {
+    window.location.assign(route('maths.index'));
+  }
 }
 
 function openAutoOnce() {

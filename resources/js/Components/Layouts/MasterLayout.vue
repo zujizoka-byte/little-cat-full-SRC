@@ -93,6 +93,9 @@
 
     <!-- Zalo Join Group Modal (Global) -->
     <ZaloJoinGroupModal v-if="!isGamePage" />
+
+    <!-- Facebook Messenger Chat Widget (Global) -->
+    <FacebookMessengerChat />
   </div>
 </template>
 
@@ -135,23 +138,10 @@ const isGamePage = computed(() => {
 
 const { isOpen, open, close } = useMobileSidebarDrawer();
 
-const SYSTEM_INFO_KEY = 'systemInfoModalDismissed_v2';
 const showSystemInfoModal = ref(false);
-
-onMounted(() => {
-  if (typeof window !== 'undefined') {
-    const dismissed = localStorage.getItem(SYSTEM_INFO_KEY);
-    if (!dismissed) {
-      showSystemInfoModal.value = true;
-    }
-  }
-});
 
 const handleSystemInfoClose = () => {
   showSystemInfoModal.value = false;
-  if (typeof window !== 'undefined') {
-    localStorage.setItem(SYSTEM_INFO_KEY, '1');
-  }
 };
 
 // Desktop sidebar state, stored in localStorage to remember user preference
