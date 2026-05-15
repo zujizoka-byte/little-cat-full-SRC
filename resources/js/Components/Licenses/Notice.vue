@@ -133,6 +133,8 @@
 <script setup>
 const openSystemInfoModal = () => {
   if (typeof window !== 'undefined') {
+    // Xóa flag dismissal để cho phép modal hiển thị lại
+    localStorage.removeItem('systemInfoModalDismissed');
     // Emit event để MasterLayout biết mở modal
     window.dispatchEvent(new CustomEvent('systemInfoModal:open'));
   }
@@ -141,7 +143,7 @@ const openSystemInfoModal = () => {
 
 <style scoped>
 .notice-shell {
-  margin: 0 auto;
+  margin: 12px auto 0;
   max-width: 80rem;
   font-family: 'Baloo 2', 'Nunito', sans-serif;
 }
@@ -324,26 +326,6 @@ const openSystemInfoModal = () => {
   right: 8px;
 }
 
-@media (max-width: 1024px) {
-  .notice-banner {
-    flex-wrap: wrap;
-  }
-
-  .notice-view-more-btn {
-    position: relative;
-    top: auto;
-    right: auto;
-    transform: none;
-    order: 4;
-    width: 100%;
-    border: none;
-    border-top: 1.5px dashed #ffcce3;
-    border-radius: 0;
-    padding: 10px 20px;
-    background: transparent;
-  }
-}
-
 @media (max-width: 900px) {
   .notice-banner {
     border-radius: 14px;
@@ -370,6 +352,10 @@ const openSystemInfoModal = () => {
 }
 
 @media (max-width: 600px) {
+  .notice-shell {
+    padding: 0 0.75rem;
+  }
+
   .notice-banner {
     flex-direction: column;
     border-radius: 20px;
@@ -428,22 +414,15 @@ const openSystemInfoModal = () => {
   }
 
   .notice-block-3 {
-    padding-bottom: 0;
+    padding-bottom: 20px;
   }
 
   .notice-view-more-btn {
-    position: relative !important;
-    top: auto !important;
-    right: auto !important;
-    transform: none !important;
-    width: 100%;
-    order: 4;
-    border: none;
-    border-top: 1.5px dashed #ffcce3;
-    border-radius: 0;
-    padding: 12px 20px;
+    top: auto;
+    bottom: 12px;
+    right: 16px;
     font-size: 12px;
-    background: transparent;
+    padding: 5px 12px;
   }
 }
 
@@ -464,7 +443,7 @@ const openSystemInfoModal = () => {
 
   .notice-view-more-btn {
     font-size: 11px;
-    padding: 10px 20px;
+    padding: 3px 8px;
   }
 }
 </style>

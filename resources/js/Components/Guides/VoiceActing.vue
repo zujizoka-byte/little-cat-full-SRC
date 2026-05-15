@@ -31,13 +31,7 @@
         <div class="notice-text-lines">
           <div class="notice-line">Hướng dẫn lồng tiếng trên máy tính</div>
           <div class="notice-line">
-            <a
-              :href="facebookGuideDesktopUrl"
-              class="notice-blue notice-link"
-              @click="openFacebookLink($event, facebookGuideDesktopUrl)"
-            >
-              Xem ngay
-            </a>
+            <span class="notice-blue">Xem ngay</span>
           </div>
         </div>
       </div>
@@ -69,15 +63,11 @@
         </div>
 
         <div class="notice-text-lines">
-          <div class="notice-line">Lồng tiếng trên ipad (máy tính bảng)</div>
           <div class="notice-line">
-            <a
-              :href="facebookGuideIpadUrl"
-              class="notice-blue notice-link"
-              @click="openFacebookLink($event, facebookGuideIpadUrl)"
-            >
-              Xem ngay
-            </a>
+            Hướng dẫn lồng tiếng trên ipad (máy tính bảng)
+          </div>
+          <div class="notice-line">
+            <span class="notice-blue">Xem ngay</span>
           </div>
         </div>
       </div>
@@ -106,59 +96,16 @@
           </svg>
         </div>
 
-        <div class="notice-text-lines pb-3">
+        <div class="notice-text-lines">
           <div class="notice-line">Hướng dẫn lồng tiếng trên điện thoại</div>
           <div class="notice-line">
-            <a
-              :href="facebookGuideMobileUrl"
-              class="notice-blue notice-link"
-              @click="openFacebookLink($event, facebookGuideMobileUrl)"
-            >
-              Xem ngay
-            </a>
+            <span class="notice-blue">Xem ngay</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 </template>
-
-<script setup>
-const facebookGuideDesktopUrl = 'https://www.facebook.com/share/v/18T525LZzw/';
-const facebookGuideIpadUrl = 'https://www.facebook.com/share/v/14hLxi1oZHR/';
-const facebookGuideMobileUrl = 'https://www.facebook.com/share/v/1GkP3KFzGF/';
-
-const openFacebookLink = (event, targetUrl) => {
-  event.preventDefault();
-
-  const userAgent = navigator.userAgent || '';
-  const isAndroid = /Android/i.test(userAgent);
-  const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
-
-  if (!isAndroid && !isIOS) {
-    window.open(targetUrl, '_blank', 'noopener');
-    return;
-  }
-
-  const encodedUrl = encodeURIComponent(targetUrl);
-  const androidIntentBase = targetUrl.replace(/^https?:\/\//i, 'intent://');
-  const deepLink = isAndroid
-    ? `${androidIntentBase}#Intent;scheme=https;package=com.facebook.katana;S.browser_fallback_url=${encodedUrl};end`
-    : `fb://facewebmodal/f?href=${encodedUrl}`;
-
-  const fallbackTimer = window.setTimeout(() => {
-    window.location.href = targetUrl;
-  }, 1200);
-
-  const clearFallback = () => {
-    window.clearTimeout(fallbackTimer);
-  };
-
-  window.addEventListener('pagehide', clearFallback, { once: true });
-  window.addEventListener('blur', clearFallback, { once: true });
-  window.location.href = deepLink;
-};
-</script>
 
 <style scoped>
 .notice-shell {
@@ -383,9 +330,9 @@ const openFacebookLink = (event, targetUrl) => {
 
   .notice-icon-wrap,
   .notice-icon-wrap svg {
-    width: 40px;
-    height: 40px;
-    margin-top: 1px;
+    width: 48px;
+    height: 48px;
+    margin-top: 2px;
   }
 
   .notice-text-lines {
@@ -421,8 +368,8 @@ const openFacebookLink = (event, targetUrl) => {
 
   .notice-icon-wrap,
   .notice-icon-wrap svg {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
   }
 }
 </style>

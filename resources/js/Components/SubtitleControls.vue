@@ -1,6 +1,6 @@
 <template>
   <div
-    class="absolute bottom-3 left-1/2 -translate-x-1/2 z-50 flex flex-row items-center gap-2 rounded-lg bg-black/60 p-1.5 ring-1 ring-white/15 backdrop-blur transition hover:cursor-pointer pointer-events-auto md:bottom-auto md:left-0 md:right-auto md:top-1/2 md:-translate-x-0 md:-translate-y-1/2 md:flex-col md:gap-1 md:rounded-none md:rounded-r-lg"
+    class="absolute left-3 top-1/2 -translate-y-1/2 z-50 flex flex-col items-center gap-1 rounded-lg bg-black/60 p-1.5 ring-1 ring-white/15 backdrop-blur transition hover:cursor-pointer pointer-events-auto md:left-0 md:right-auto md:rounded-none md:rounded-r-lg"
   >
     <!-- Toggle Subtitle Visibility - CC Button (Like YouTube) -->
     <button
