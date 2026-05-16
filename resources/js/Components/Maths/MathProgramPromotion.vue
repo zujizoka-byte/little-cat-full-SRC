@@ -1,5 +1,6 @@
 <template>
   <!-- Floating reopen button (after dismissed) -->
+  <!--
   <button
     v-if="showReopenButton"
     type="button"
@@ -21,6 +22,7 @@
     <span class="leading-none text-sm">Học</span>
     <span class="leading-none text-sm">toán</span>
   </button>
+  -->
 
   <Teleport to="body">
     <Transition name="tm-fade">
