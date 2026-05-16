@@ -291,6 +291,17 @@
               </svg>
             </button>
 
+            <!-- Playback Speed Control -->
+            <select
+              v-model.number="playbackRate"
+              @change="handlePlaybackRateChange"
+              class="bg-black/40 text-white text-xs rounded px-2 py-1 border border-white/20 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            >
+              <option v-for="rate in playbackRates" :key="rate" :value="rate">
+                {{ rate }}x
+              </option>
+            </select>
+
             <!-- Fullscreen Toggle -->
             <button
               @click="toggleFullscreen"
@@ -334,6 +345,16 @@ import {
   watch,
 } from 'vue';
 import { pauseOtherVideos } from '@/composables/useStoryExclusiveVideo';
+
+// Playback Rate
+const playbackRates = [0.5, 0.75, 0.8, 0.9, 1, 1.25, 1.5, 2];
+const playbackRate = ref(1);
+
+const handlePlaybackRateChange = () => {
+  if (videoRef.value) {
+    videoRef.value.playbackRate = playbackRate.value;
+  }
+};
 
 const props = defineProps({
   src: { type: String, required: true },
@@ -729,6 +750,8 @@ onMounted(() => {
           isLoading.value = false;
           duration.value = el.duration || 0;
           setupCC();
+          // Đặt playbackRate khi video đã sẵn sàng
+          el.playbackRate = playbackRate.value;
         } else {
           isLoading.value = true;
         }
