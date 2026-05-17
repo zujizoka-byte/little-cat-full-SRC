@@ -9,7 +9,7 @@
 
       <!-- Courses list (similar layout to Dashboard.vue) -->
       <div
-        class="grid grid-cols-2 gap-2.5 sm:gap-4 md:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4"
+        class="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 md:gap-5 lg:gap-6 xl:grid-cols-4"
       >
         <div
           v-for="course in filteredCourses"

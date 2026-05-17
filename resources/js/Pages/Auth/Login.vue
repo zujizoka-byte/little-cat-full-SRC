@@ -136,6 +136,15 @@
             </div>
           </div>
 
+          <!-- Register Now -->
+          <Link
+            :href="route('register')"
+            type="button"
+            class="w-full mt-4 flex items-center justify-center px-4 py-3 border border-primary-300 rounded-lg shadow-sm bg-primary-50 text-sm font-medium text-primary-600 hover:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+          >
+            Đăng ký ngay
+          </Link>
+
           <button
             type="button"
             @click="loginWithGoogle"
@@ -177,22 +186,13 @@
         </div>
 
         <div class="mt-6 text-center">
-          <div class="flex justify-between items-center">
+          <div class="flex justify-center">
             <a
               href="#"
               class="text-sm text-default-color hover:text-primary-500"
             >
               Quên mật khẩu?
             </a>
-            <div>
-              <span class="text-sm text-gray-600">Chưa có tài khoản? </span>
-              <Link
-                :href="route('register')"
-                class="text-sm text-default-color hover:text-primary-500 font-medium"
-              >
-                Đăng ký ngay
-              </Link>
-            </div>
           </div>
         </div>
       </div>

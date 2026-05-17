@@ -51,6 +51,9 @@
             >
               Email
             </label>
+            <p class="text-xs text-gray-500 mb-2">
+              Hãy nhập đúng email của bạn để xác thực
+            </p>
             <input
               id="email"
               v-model="form.email"

@@ -31,7 +31,13 @@
         <div class="notice-text-lines">
           <div class="notice-line">Hướng dẫn lồng tiếng trên máy tính</div>
           <div class="notice-line">
-            <span class="notice-blue">Xem ngay</span>
+            <a
+              href="https://www.facebook.com/reel/1004888291991765"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="notice-blue"
+              >Xem ngay</a
+            >
           </div>
         </div>
       </div>
@@ -67,7 +73,13 @@
             Hướng dẫn lồng tiếng trên ipad (máy tính bảng)
           </div>
           <div class="notice-line">
-            <span class="notice-blue">Xem ngay</span>
+            <a
+              href="https://www.facebook.com/share/v/18kr47FbDR/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="notice-blue"
+              >Xem ngay</a
+            >
           </div>
         </div>
       </div>
@@ -99,7 +111,13 @@
         <div class="notice-text-lines">
           <div class="notice-line">Hướng dẫn lồng tiếng trên điện thoại</div>
           <div class="notice-line">
-            <span class="notice-blue">Xem ngay</span>
+            <a
+              href="https://www.facebook.com/reel/26396345293400909"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="notice-blue"
+              >Xem ngay</a
+            >
           </div>
         </div>
       </div>
@@ -222,6 +240,17 @@
 .notice-blue {
   color: #1d4ed8;
   font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.notice-blue:hover {
+  color: #1e40af;
+}
+
+a.notice-blue {
+  text-decoration: underline;
 }
 
 .notice-green {
@@ -268,15 +297,33 @@
   }
 }
 
+@media (max-width: 1000px) and (min-width: 768px) {
+  .notice-block {
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .notice-icon-wrap,
+  .notice-icon-wrap svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .notice-line {
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 900px) {
   .notice-banner {
     border-radius: 14px;
   }
 
   .notice-block {
-    gap: 8px;
-    padding: 12px;
-    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+    flex-wrap: nowrap;
   }
 
   .notice-icon-wrap,
@@ -336,12 +383,21 @@
   }
 
   .notice-text-lines {
-    gap: 3px;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
   }
 
   .notice-line {
-    font-size: 16px;
+    font-size: 15px;
     white-space: normal;
+    line-height: 1.5;
+  }
+
+  .notice-line a {
+    display: inline-block;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
   }
 
   .notice-line-main {
