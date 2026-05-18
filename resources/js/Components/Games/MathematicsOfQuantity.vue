@@ -14,12 +14,14 @@ import MathematicsOfQuantityMatching from './MathematicsOfQuantity/MathematicsOf
 import MathematicsOfQuantityComparing from './MathematicsOfQuantity/MathematicsOfQuantityComparing.vue';
 import MathematicsOfQuantityMissing from './MathematicsOfQuantity/MathematicsOfQuantityMissing.vue';
 import MathematicsOfQuantityNumberSequence from './MathematicsOfQuantity/MathematicsOfQuantityNumberSequence.vue';
+import MathematicsOfQuantityAddition from './MathematicsOfQuantity/MathematicsOfQuantityAddition.vue';
+import MathematicsOfQuantitySubtraction from './MathematicsOfQuantity/MathematicsOfQuantitySubtraction.vue';
 
 const props = defineProps({
   mode: {
     type: String,
     required: true,
-    // 'count' | 'match' | 'compare' | 'sort' | 'sequence'
+    // 'count' | 'match' | 'compare' | 'sort' | 'sequence' | 'add' | 'subtract'
   },
 });
 
@@ -37,6 +39,10 @@ const Current = computed(() => {
       return MathematicsOfQuantityMissing;
     case 'sequence':
       return MathematicsOfQuantityNumberSequence;
+    case 'add':
+      return MathematicsOfQuantityAddition;
+    case 'subtract':
+      return MathematicsOfQuantitySubtraction;
     default:
       return MathematicsOfQuantityCountObjects;
   }

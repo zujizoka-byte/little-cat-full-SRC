@@ -241,7 +241,7 @@
           class="mb-3 sm:mb-4"
           :score="sessionScore * 10"
           :question-count="questionCount"
-          :questions-per-session="QUESTIONS_PER_SESSION"
+          :questions-per-session="questionsPerSession"
           :level="level"
           :level-config="LEVEL_CONFIG[level]"
           :is-teaching-sequence="isTeachingSequence"
@@ -453,7 +453,7 @@
           <p
             class="mt-3 text-2xl font-black tabular-nums text-blue-900 sm:text-3xl"
           >
-            {{ sessionScore }} / {{ QUESTIONS_PER_SESSION }}
+            {{ sessionScore }} / {{ questionsPerSession }}
           </p>
           <p
             class="mt-2 text-[0.65rem] font-semibold uppercase tracking-wide text-blue-900/55 sm:text-xs"
@@ -901,6 +901,20 @@ const LEVEL_CONFIG = {
     isQuantity: true,
     mode: 'compare',
   },
+  q6: {
+    name: 'Addition 0-5',
+    desc: 'Practice adding within 0-5',
+    icon: '➕',
+    isQuantity: true,
+    mode: 'add',
+  },
+  q7: {
+    name: 'Subtraction 0-5',
+    desc: 'Practice subtracting within 0-5',
+    icon: '➖',
+    isQuantity: true,
+    mode: 'subtract',
+  },
   1: {
     name: 'Level 1',
     desc: '1-6 Standard',
@@ -1177,7 +1191,8 @@ function updateHallOfFameOnRoundEnd() {
   ensureHallOfFameLoaded();
   const score = Math.max(0, sessionScore.value * 10);
   const accuracy = Math.round(
-    Math.max(0, Math.min(1, sessionScore.value / QUESTIONS_PER_SESSION)) * 100
+    Math.max(0, Math.min(1, sessionScore.value / questionsPerSession.value)) *
+      100
   );
   const newEntry = normalizeHallOfFameEntry({
     name: 'Ban',
@@ -1227,6 +1242,8 @@ const levelGroups = computed(() => {
 });
 
 const activeTab = ref('Toán về lượng');
+
+const questionsPerSession = computed(() => QUESTIONS_PER_SESSION);
 
 const isTeachingSequence = computed(
   () =>
@@ -1391,8 +1408,12 @@ const showHints = ref(true);
 /** Overlay trên màn Victory khi đang POST /games/:slug/histories. */
 const isSavingServerHistory = ref(false);
 
-/** Level 7+: hide HINTS button; hints strip follows `showHints` (forced off for 7+). */
-const showHintsToggleUi = computed(() => parseInt(String(level.value), 10) < 7);
+/** Level 7+: hide HINTS button; hints strip follows `showHints` (forced off for 7+). TachGop levels always show the toggle. */
+const showHintsToggleUi = computed(
+  () =>
+    parseInt(String(level.value), 10) < 7 ||
+    !!LEVEL_CONFIG[level.value]?.isTachGop
+);
 
 const showLevelHistoryModal = ref(false);
 /** Rows from GET /games/:slug/histories?level=… (newest first). */
@@ -1906,7 +1927,9 @@ function startLevel(selectedLevelKey) {
   sessionProblemFingerprints.clear();
   resetRoundLog();
   const levelNum = parseInt(selectedLevelKey, 10);
-  if (levelNum >= 7) {
+  if (LEVEL_CONFIG[selectedLevelKey]?.isTachGop) {
+    showHints.value = true;
+  } else if (levelNum >= 7) {
     showHints.value = false;
   } else {
     showHints.value = levelNum < 5;
@@ -1964,7 +1987,7 @@ function checkAnswer() {
 
   /** Câu cuối / đủ X câu: trả lời đúng thì chờ đọc xong "Great job!" rồi mới sang màn Finished (không dùng timeout ngắn). */
   const isLastQuestionOfRound =
-    questionCount.value + 1 >= QUESTIONS_PER_SESSION;
+    questionCount.value + 1 >= questionsPerSession.value;
 
   if (numericAnswer === problem.value.targetValue) {
     feedback.value = 'CORRECT';
@@ -2023,7 +2046,7 @@ function handleTachGopWrong() {
 
 function handleTachGopNext() {
   questionCount.value++;
-  if (questionCount.value >= QUESTIONS_PER_SESSION) {
+  if (questionCount.value >= questionsPerSession.value) {
     finalizeRoundVictoryScreenAndPersist();
   }
 }
@@ -2039,7 +2062,7 @@ function handleQuantityWrong() {
 
 function handleQuantityNext() {
   questionCount.value++;
-  if (questionCount.value >= QUESTIONS_PER_SESSION) {
+  if (questionCount.value >= questionsPerSession.value) {
     finalizeRoundVictoryScreenAndPersist();
   }
 }
@@ -2050,7 +2073,7 @@ function nextQuestion() {
   }
 
   /** Đủ X câu → Victory + lưu server */
-  const isRoundComplete = questionCount.value + 1 >= QUESTIONS_PER_SESSION;
+  const isRoundComplete = questionCount.value + 1 >= questionsPerSession.value;
   if (isRoundComplete) {
     finalizeRoundVictoryScreenAndPersist();
     return;
@@ -2078,7 +2101,7 @@ async function persistServerRoundOnVictory() {
     await persistCompletedRoundIfReady({
       slug: gameSlug.value,
       level: level.value,
-      questionsPerSession: QUESTIONS_PER_SESSION,
+      questionsPerSession: questionsPerSession.value,
       sessionScore: sessionScore.value,
     });
   } finally {
