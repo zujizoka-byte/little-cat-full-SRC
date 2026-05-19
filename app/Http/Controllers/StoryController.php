@@ -51,6 +51,7 @@ class StoryController extends Controller
         $sharedData = Cache::remember($indexCacheKey, now()->endOfDay(), function () use ($categoryIds, $levelNums, $levelTagSlugs) {
             $coursesQuery = Course::query()
                 ->select(['id', 'slug', 'name', 'description', 'image', 'price'])
+                ->where('is_draft', false)
                 ->withCount('lessons')
                 ->with([
                     'lessons' => function ($query) {
