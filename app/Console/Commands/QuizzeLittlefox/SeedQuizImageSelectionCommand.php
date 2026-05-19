@@ -18,6 +18,7 @@ class SeedQuizImageSelectionCommand extends Command
                             {--course-id= : Seed lessons in a specific course id}
                             {--limit= : Limit number of lessons to process}
                             {--questions-limit= : Limit number of generated questions per lesson}
+                            {--min-words=3 : Minimum number of words required (0 to skip check)}
                             {--force : Regenerate questions if quiz already has questions}
                             {--dry-run : Preview output without writing data}';
 
@@ -27,6 +28,7 @@ class SeedQuizImageSelectionCommand extends Command
     {
         $dryRun = (bool) $this->option('dry-run');
         $force = (bool) $this->option('force');
+        $minWords = max(0, (int) $this->option('min-words'));
         $questionLimit = $this->option('questions-limit') !== null
             ? max(1, (int) $this->option('questions-limit'))
             : null;
@@ -61,7 +63,7 @@ class SeedQuizImageSelectionCommand extends Command
 
             $this->info('Total video steps: '.$steps->count());
 
-            $validSteps = $this->prepareValidSteps($steps);
+            $validSteps = $this->prepareValidSteps($steps, $minWords);
 
             $this->info('Valid steps after filtering: '.$validSteps->count());
             $this->info('Filtered out: '.($steps->count() - $validSteps->count()).' steps');
@@ -273,7 +275,7 @@ class SeedQuizImageSelectionCommand extends Command
         return $this->hasAtLeastThreeWords($content);
     }
 
-    private function prepareValidSteps(EloquentCollection $steps): EloquentCollection
+    private function prepareValidSteps(EloquentCollection $steps, int $minWords = 3): EloquentCollection
     {
         $seenKeys = [];
         $filterStats = [
@@ -316,7 +318,7 @@ class SeedQuizImageSelectionCommand extends Command
                     return false;
                 }
 
-                if (! $this->hasAtLeastThreeWords($content)) {
+                if ($minWords > 0 && ! $this->hasAtLeastNWords($content, $minWords)) {
                     $filterStats['less_than_three_words']++;
                     return false;
                 }
@@ -379,6 +381,11 @@ class SeedQuizImageSelectionCommand extends Command
 
     private function hasAtLeastThreeWords(string $content): bool
     {
+        return $this->hasAtLeastNWords($content, 3);
+    }
+
+    private function hasAtLeastNWords(string $content, int $minWords): bool
+    {
         $withoutPunctuation = preg_replace('/[.,!?]+/u', ' ', $content);
         $withoutPunctuation = trim((string) preg_replace('/\s+/u', ' ', $withoutPunctuation));
 
@@ -388,7 +395,7 @@ class SeedQuizImageSelectionCommand extends Command
 
         $words = preg_split('/\s+/u', $withoutPunctuation, -1, PREG_SPLIT_NO_EMPTY);
 
-        return is_array($words) && count($words) >= 3;
+        return is_array($words) && count($words) >= $minWords;
     }
 
     private function isNoiseInterjection(string $content): bool
