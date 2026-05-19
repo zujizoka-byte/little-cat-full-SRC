@@ -295,7 +295,7 @@ class SeedQuizImageSelectionCommand extends Command
             ->values();
 
         $filtered = $normalized
-            ->filter(function (VideoStep $step) use (&$filterStats) {
+            ->filter(function (VideoStep $step) use (&$filterStats, $minWords) {
                 $content = (string) $step->content;
                 
                 if ($content === '') {
