@@ -182,18 +182,39 @@ import {
   useSpeech,
 } from './utils';
 
+const props = defineProps({
+  max: { type: Number, default: 5 },
+});
+
 const emit = defineEmits(['correct', 'wrong', 'next']);
 
 const { playAnswerSoundAsync } = useAnswerSound();
 const { speak } = useSpeech();
-
-const ANSWER_OPTIONS = [0, 1, 2, 3, 4, 5];
 
 const problem = ref(null);
 const feedback = ref(null);
 const selected = ref(null);
 const wrongSelected = ref(null);
 const locked = ref(false);
+
+const ANSWER_OPTIONS = computed(() => {
+  if (!problem.value) return [];
+  const correct = problem.value.result;
+  const opts = new Set([correct]);
+  let attempts = 0;
+  while (opts.size < 6 && attempts < 300) {
+    const candidate = rnd(
+      Math.max(0, correct - 4),
+      Math.min(props.max, correct + 4)
+    );
+    opts.add(candidate);
+    attempts++;
+  }
+  // Fallback: điền thêm số tuần tự nếu range quá hẹp
+  for (let i = 0; opts.size < 6 && i <= props.max; i++) opts.add(i);
+  for (let i = props.max; opts.size < 6 && i >= 0; i--) opts.add(i);
+  return [...opts].sort((a, b) => a - b);
+});
 const usedProblems = ref(new Set());
 let advanceTimer = null;
 let correctAdvanceArm = null;
@@ -223,8 +244,8 @@ function buildProblem() {
   let attempts = 0;
 
   do {
-    num1 = rnd(0, 5);
-    num2 = rnd(0, 5 - num1);
+    num1 = rnd(0, props.max);
+    num2 = rnd(0, props.max - num1);
     result = num1 + num2;
     fingerprint = `${num1}+${num2}`;
 
