@@ -5,7 +5,7 @@
     <div class="max-w-md w-full space-y-8">
       <!-- Logo -->
       <div class="flex justify-center">
-        <Link :href="route('exams.index')">
+        <Link :href="route('home.page')">
           <img src="@/assets/img/logo.png" alt="Logo" class="h-10 w-auto" />
         </Link>
       </div>

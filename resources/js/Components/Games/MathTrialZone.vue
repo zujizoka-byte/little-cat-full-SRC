@@ -8,7 +8,7 @@
           <div
             class="inline-flex items-center gap-1.5 rounded-full border border-pink-200 bg-white px-3 py-1 text-sm font-black text-pink-500"
           >
-            🎮 Học toán trên Little Cat
+            🎮 Trải nghiệm học toán trên Little Cat
           </div>
         </div>
 
@@ -35,9 +35,10 @@
           </button>
 
           <!-- Học nhiều hơn -->
-          <a
-            :href="mathsHref"
+          <button
+            type="button"
             class="group flex flex-col items-center gap-2 rounded-2xl border-2 border-pink-300 bg-white py-4 px-2 shadow-sm transition-all duration-150 hover:scale-[1.05] hover:shadow-md active:scale-95"
+            @click="showVipModal = true"
           >
             <div
               class="flex h-14 w-14 items-center justify-center rounded-2xl shadow-sm"
@@ -57,7 +58,7 @@
               class="text-center text-sm font-black leading-tight text-pink-600"
               >Học nhiều hơn</span
             >
-          </a>
+          </button>
         </div>
       </div>
 

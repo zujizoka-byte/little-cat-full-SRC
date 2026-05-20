@@ -120,6 +120,13 @@
     <a v-else class="nav-cta" :href="route('login')">Đăng nhập</a>
   </nav>
 
+  <!-- ===== MATH TRIAL ZONE ===== -->
+  <section class="qtypes-section" id="trial-zone">
+    <div class="section-inner">
+      <MathTrialZone style="margin-top: 15px" />
+    </div>
+  </section>
+
   <!-- ===== HERO ===== -->
   <section class="hero" id="home">
     <div class="hero-blob hb1" />
@@ -894,6 +901,7 @@ import SeoHead from '@/Components/SeoHead.vue';
 import logoImage from '@/assets/img/logo.png';
 import avatarDefault from '@/assets/img/avatar-default.png';
 import HeroInner from '@/Components/Maths/HeroInner.vue';
+import MathTrialZone from '@/Components/Games/MathTrialZone.vue';
 import QrPaymentModal from '@/Components/Payments/QrPaymentModal.vue';
 import ShowConfirmPayment from '@/Components/Payments/ShowConfirmPayment.vue';
 
@@ -2098,6 +2106,19 @@ section {
     var(--soft-blue) 55%,
     var(--soft-green) 100%
   );
+}
+#trial-zone {
+  padding: 84px 16px 40px;
+}
+@media (max-width: 900px) {
+  #trial-zone {
+    padding: 84px 12px 32px;
+  }
+}
+@media (max-width: 600px) {
+  #trial-zone {
+    padding: 80px 0 16px;
+  }
 }
 .qtypes-header {
   text-align: center;
