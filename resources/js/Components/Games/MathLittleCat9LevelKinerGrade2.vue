@@ -940,6 +940,23 @@ const LEVEL_CONFIG = {
     icon: '🔣',
     isQuantity: true,
     mode: 'missing-op',
+    max: 10,
+  },
+  q11: {
+    name: 'Compare two expressions',
+    desc: 'Compare an expression to a number: <, =, or >?',
+    icon: '🔢',
+    isQuantity: true,
+    mode: 'compare-to-number',
+    max: 10,
+  },
+  q12: {
+    name: 'Compare Expressions',
+    desc: 'Compare two expressions: which is bigger?',
+    icon: '⚖️',
+    isQuantity: true,
+    mode: 'compare-expr',
+    max: 10,
   },
   1: {
     name: 'Level 1',

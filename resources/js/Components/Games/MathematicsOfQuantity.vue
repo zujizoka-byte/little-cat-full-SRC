@@ -18,6 +18,8 @@ import MathematicsOfQuantityNumberSequence from './MathematicsOfQuantity/Mathema
 import MathematicsOfQuantityAddition from './MathematicsOfQuantity/MathematicsOfQuantityAddition.vue';
 import MathematicsOfQuantitySubtraction from './MathematicsOfQuantity/MathematicsOfQuantitySubtraction.vue';
 import MathematicsOfQuantityMissingOperation from './MathematicsOfQuantity/MathematicsOfQuantityMissingOperation.vue';
+import MathematicsOfQuantityCompareExpressions from './MathematicsOfQuantity/MathematicsOfQuantityCompareExpressions.vue';
+import MathematicsOfQuantityCompareToNumber from './MathematicsOfQuantity/MathematicsOfQuantityCompareToNumber.vue';
 
 const props = defineProps({
   mode: {
@@ -62,6 +64,10 @@ const Current = computed(() => {
       return MathematicsOfQuantitySubtraction;
     case 'missing-op':
       return MathematicsOfQuantityMissingOperation;
+    case 'compare-expr':
+      return MathematicsOfQuantityCompareExpressions;
+    case 'compare-to-number':
+      return MathematicsOfQuantityCompareToNumber;
     default:
       return MathematicsOfQuantityCountObjects;
   }
