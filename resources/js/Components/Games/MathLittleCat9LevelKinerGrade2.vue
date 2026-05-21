@@ -255,6 +255,8 @@
         <MathematicsOfQuantity
           v-if="LEVEL_CONFIG[level]?.isQuantity"
           :mode="LEVEL_CONFIG[level]?.mode"
+          :min="LEVEL_CONFIG[level]?.min ?? null"
+          :max="LEVEL_CONFIG[level]?.max ?? null"
           @correct="handleQuantityCorrect"
           @wrong="handleQuantityWrong"
           @next="handleQuantityNext"
@@ -914,6 +916,30 @@ const LEVEL_CONFIG = {
     icon: '➖',
     isQuantity: true,
     mode: 'subtract',
+  },
+  q8: {
+    name: 'Addition 6-10',
+    desc: 'Practice adding within 6-10',
+    icon: '➕',
+    isQuantity: true,
+    mode: 'add',
+    max: 10,
+  },
+  q9: {
+    name: 'Subtraction 6-10',
+    desc: 'Practice subtracting within 6-10',
+    icon: '➖',
+    isQuantity: true,
+    mode: 'subtract',
+    min: 6,
+    max: 10,
+  },
+  q10: {
+    name: 'Missing Operation',
+    desc: 'Choose + or − to complete the equation',
+    icon: '🔣',
+    isQuantity: true,
+    mode: 'missing-op',
   },
   1: {
     name: 'Level 1',

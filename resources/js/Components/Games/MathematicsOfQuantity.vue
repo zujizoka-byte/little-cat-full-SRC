@@ -1,6 +1,7 @@
 <template>
   <component
     :is="Current"
+    v-bind="extraProps"
     @correct="emit('correct')"
     @wrong="emit('wrong')"
     @next="emit('next')"
@@ -16,13 +17,29 @@ import MathematicsOfQuantityMissing from './MathematicsOfQuantity/MathematicsOfQ
 import MathematicsOfQuantityNumberSequence from './MathematicsOfQuantity/MathematicsOfQuantityNumberSequence.vue';
 import MathematicsOfQuantityAddition from './MathematicsOfQuantity/MathematicsOfQuantityAddition.vue';
 import MathematicsOfQuantitySubtraction from './MathematicsOfQuantity/MathematicsOfQuantitySubtraction.vue';
+import MathematicsOfQuantityMissingOperation from './MathematicsOfQuantity/MathematicsOfQuantityMissingOperation.vue';
 
 const props = defineProps({
   mode: {
     type: String,
     required: true,
-    // 'count' | 'match' | 'compare' | 'sort' | 'sequence' | 'add' | 'subtract'
+    // 'count' | 'match' | 'compare' | 'sort' | 'sequence' | 'add' | 'subtract' | 'missing-op'
   },
+  min: {
+    type: Number,
+    default: null,
+  },
+  max: {
+    type: Number,
+    default: null,
+  },
+});
+
+const extraProps = computed(() => {
+  const p = {};
+  if (props.min !== null) p.min = props.min;
+  if (props.max !== null) p.max = props.max;
+  return p;
 });
 
 const emit = defineEmits(['correct', 'wrong', 'next']);
@@ -43,6 +60,8 @@ const Current = computed(() => {
       return MathematicsOfQuantityAddition;
     case 'subtract':
       return MathematicsOfQuantitySubtraction;
+    case 'missing-op':
+      return MathematicsOfQuantityMissingOperation;
     default:
       return MathematicsOfQuantityCountObjects;
   }

@@ -182,12 +182,28 @@ import {
   useSpeech,
 } from './utils';
 
+const props = defineProps({
+  min: { type: Number, default: 0 },
+  max: { type: Number, default: 5 },
+});
+
 const emit = defineEmits(['correct', 'wrong', 'next']);
 
 const { playAnswerSoundAsync } = useAnswerSound();
 const { speak } = useSpeech();
 
-const ANSWER_OPTIONS = [0, 1, 2, 3, 4, 5];
+const ANSWER_OPTIONS = computed(() => {
+  if (!problem.value) return [];
+  const correct = problem.value.result;
+  const opts = new Set([correct]);
+  let attempts = 0;
+  while (opts.size < 6 && attempts < 300) {
+    opts.add(rnd(Math.max(0, correct - 4), Math.min(props.max, correct + 4)));
+    attempts++;
+  }
+  for (let i = 0; opts.size < 6 && i <= props.max; i++) opts.add(i);
+  return [...opts].sort((a, b) => a - b);
+});
 
 const problem = ref(null);
 const feedback = ref(null);
@@ -223,13 +239,12 @@ function buildProblem() {
   let attempts = 0;
 
   do {
-    num1 = rnd(0, 5);
-    num2 = rnd(0, num1);
+    num1 = rnd(Math.max(1, props.min), props.max);
+    num2 = rnd(props.min, num1);
     result = num1 - num2;
     fingerprint = `${num1}-${num2}`;
 
-    // Skip meaningless operations (0 - 0) and duplicates
-    if (num1 === 0 && num2 === 0) continue;
+    if (result < 0) continue;
     if (usedProblems.value.has(fingerprint)) continue;
 
     // Found valid problem
