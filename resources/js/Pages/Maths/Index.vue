@@ -120,8 +120,8 @@
     <a v-else class="nav-cta" :href="route('login')">Đăng nhập</a>
   </nav>
 
-  <!-- ===== MATH TRIAL ZONE ===== -->
-  <section class="qtypes-section" id="trial-zone">
+  <!-- ===== MATH TRIAL ZONE — chỉ hiển thị khi chưa mua ===== -->
+  <section v-if="!isAccessGame" class="qtypes-section" id="trial-zone">
     <div class="section-inner">
       <MathTrialZone style="margin-top: 15px" />
     </div>

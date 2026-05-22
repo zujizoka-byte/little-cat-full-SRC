@@ -5,7 +5,7 @@
   />
   <MasterLayout>
     <div class="w-full">
-      <MathTrialZone />
+      <MathTrialZone v-if="!isAccessMath" />
       <HomeUserActionBar />
 
       <!-- Hero -->
@@ -405,4 +405,9 @@ import HeroInner from '@/Components/Maths/HeroInner.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
+
+const props = defineProps({
+  hasPaidOrder: { type: Boolean, default: false },
+  isAccessMath: { type: Boolean, default: false },
+});
 </script>
