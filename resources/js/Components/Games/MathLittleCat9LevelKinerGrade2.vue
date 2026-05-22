@@ -1546,15 +1546,8 @@ const showHints = ref(true);
 /** Overlay trên màn Victory khi đang POST /games/:slug/histories. */
 const isSavingServerHistory = ref(false);
 
-/** Level 7+: hide HINTS button; hints strip follows `showHints` (forced off for 7+).
- *  TachGop và Quantity add/subtract luôn hiện toggle. */
-const showHintsToggleUi = computed(() => {
-  const cfg = LEVEL_CONFIG[level.value];
-  if (cfg?.isTachGop) return true;
-  if (cfg?.isQuantity && (cfg?.mode === 'add' || cfg?.mode === 'subtract'))
-    return true;
-  return parseInt(String(level.value), 10) < 7;
-});
+/** Luôn hiện HINTS button cho tất cả các dạng toán. */
+const showHintsToggleUi = computed(() => !!LEVEL_CONFIG[level.value]);
 
 const showLevelHistoryModal = ref(false);
 /** Rows from GET /games/:slug/histories?level=… (newest first). */
@@ -2070,20 +2063,7 @@ function startLevel(selectedLevelKey) {
   questionCount.value = 0;
   sessionProblemFingerprints.clear();
   resetRoundLog();
-  const levelNum = parseInt(selectedLevelKey, 10);
-  const cfg = LEVEL_CONFIG[selectedLevelKey];
-  if (cfg?.isTachGop) {
-    showHints.value = true;
-  } else if (
-    cfg?.isQuantity &&
-    (cfg?.mode === 'add' || cfg?.mode === 'subtract')
-  ) {
-    showHints.value = hintGlobal.value;
-  } else if (levelNum >= 7) {
-    showHints.value = false;
-  } else {
-    showHints.value = levelNum < 5;
-  }
+  showHints.value = hintGlobal.value;
   generateProblem(selectedLevelKey);
 }
 
