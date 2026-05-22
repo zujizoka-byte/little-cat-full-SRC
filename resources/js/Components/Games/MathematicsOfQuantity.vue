@@ -35,12 +35,18 @@ const props = defineProps({
     type: Number,
     default: null,
   },
+  showHints: {
+    type: Boolean,
+    default: true,
+  },
 });
 
 const extraProps = computed(() => {
   const p = {};
   if (props.min !== null) p.min = props.min;
   if (props.max !== null) p.max = props.max;
+  if (props.mode === 'add' || props.mode === 'subtract')
+    p.showHints = props.showHints;
   return p;
 });
 

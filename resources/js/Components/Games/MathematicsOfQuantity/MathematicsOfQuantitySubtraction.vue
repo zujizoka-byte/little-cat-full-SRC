@@ -5,75 +5,78 @@
         class="relative w-full overflow-visible rounded-[48px] border-[12px] border-yellow-200 bg-white px-4 py-10 shadow-[0_25px_0_rgba(0,0,0,0.05)] shadow-2xl sm:rounded-[70px] sm:px-8 sm:py-12"
       >
         <!-- Emoji hint row -->
-        <div
-          class="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-start gap-2 sm:gap-4"
-        >
-          <div class="flex flex-col items-center gap-2">
-            <div
-              class="w-full rounded-2xl border-2 border-blue-200 bg-blue-50 px-2 py-3"
-            >
-              <div
-                class="flex min-h-[4.5rem] flex-wrap content-center justify-center gap-1"
-              >
-                <span
-                  v-for="j in problem.num1"
-                  :key="'a' + j"
-                  class="tq-pop-in text-3xl sm:text-4xl"
-                  :style="{ animationDelay: j * 0.05 + 's' }"
-                  >{{ problem.emoji }}</span
-                >
-              </div>
-            </div>
-          </div>
-
+        <Transition name="tq-fade">
           <div
-            class="self-start pt-6 text-center text-4xl font-black text-pink-500 sm:text-5xl"
+            v-if="showHints"
+            class="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-start gap-2 sm:gap-4"
           >
-            −
-          </div>
-
-          <div class="flex flex-col items-center gap-2">
-            <div
-              class="w-full rounded-2xl border-2 border-blue-200 bg-blue-50 px-2 py-3"
-            >
+            <div class="flex flex-col items-center gap-2">
               <div
-                class="flex min-h-[4.5rem] flex-wrap content-center justify-center gap-1"
+                class="w-full rounded-2xl border-2 border-blue-200 bg-blue-50 px-2 py-3"
               >
-                <span
-                  v-for="j in problem.num2"
-                  :key="'b' + j"
-                  class="tq-pop-in text-3xl sm:text-4xl opacity-60"
-                  :style="{ animationDelay: j * 0.05 + 's' }"
-                  >{{ problem.emoji }}</span
+                <div
+                  class="flex min-h-[4.5rem] flex-wrap content-center justify-center gap-1"
                 >
+                  <span
+                    v-for="j in problem.num1"
+                    :key="'a' + j"
+                    class="tq-pop-in text-3xl sm:text-4xl"
+                    :style="{ animationDelay: j * 0.05 + 's' }"
+                    >{{ problem.emoji }}</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="self-start pt-6 text-center text-4xl font-black text-pink-500 sm:text-5xl"
+            >
+              −
+            </div>
+
+            <div class="flex flex-col items-center gap-2">
+              <div
+                class="w-full rounded-2xl border-2 border-blue-200 bg-blue-50 px-2 py-3"
+              >
+                <div
+                  class="flex min-h-[4.5rem] flex-wrap content-center justify-center gap-1"
+                >
+                  <span
+                    v-for="j in problem.num2"
+                    :key="'b' + j"
+                    class="tq-pop-in text-3xl sm:text-4xl opacity-60"
+                    :style="{ animationDelay: j * 0.05 + 's' }"
+                    >{{ problem.emoji }}</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="self-start pt-6 text-center text-4xl font-black text-blue-300 sm:text-5xl"
+            >
+              =
+            </div>
+
+            <div class="flex flex-col items-center gap-2">
+              <div
+                class="w-full rounded-2xl border-2 border-orange-200 bg-orange-50 px-2 py-3"
+              >
+                <div
+                  class="flex min-h-[4.5rem] flex-wrap content-center justify-center gap-1"
+                >
+                  <span
+                    v-for="j in problem.result"
+                    :key="'r' + j"
+                    class="tq-pop-in text-3xl sm:text-4xl"
+                    :style="{ animationDelay: j * 0.05 + 's' }"
+                    >{{ problem.emoji }}</span
+                  >
+                </div>
               </div>
             </div>
           </div>
-
-          <div
-            class="self-start pt-6 text-center text-4xl font-black text-blue-300 sm:text-5xl"
-          >
-            =
-          </div>
-
-          <div class="flex flex-col items-center gap-2">
-            <div
-              class="w-full rounded-2xl border-2 border-orange-200 bg-orange-50 px-2 py-3"
-            >
-              <div
-                class="flex min-h-[4.5rem] flex-wrap content-center justify-center gap-1"
-              >
-                <span
-                  v-for="j in problem.result"
-                  :key="'r' + j"
-                  class="tq-pop-in text-3xl sm:text-4xl"
-                  :style="{ animationDelay: j * 0.05 + 's' }"
-                  >{{ problem.emoji }}</span
-                >
-              </div>
-            </div>
-          </div>
-        </div>
+        </Transition>
 
         <!-- Equation row -->
         <div
@@ -185,6 +188,7 @@ import {
 const props = defineProps({
   min: { type: Number, default: 0 },
   max: { type: Number, default: 5 },
+  showHints: { type: Boolean, default: true },
 });
 
 const emit = defineEmits(['correct', 'wrong', 'next']);

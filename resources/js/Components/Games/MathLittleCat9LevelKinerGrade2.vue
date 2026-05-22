@@ -120,7 +120,7 @@
           </h2>
         </header>
 
-        <div class="mb-4 flex flex-wrap justify-center gap-2 px-2 sm:gap-3">
+        <div class="mb-2 flex flex-wrap justify-center gap-2 px-2 sm:gap-3">
           <button
             v-for="group in levelGroups"
             :key="group.title"
@@ -135,7 +135,77 @@
           >
             {{ group.title }}
           </button>
+
+          <!-- Settings icon + panel (click-outside closes) -->
+          <div ref="settingsRef" class="relative">
+            <button
+              type="button"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-full shadow-sm transition-all sm:h-10 sm:w-10"
+              :class="
+                showSettingsPanel
+                  ? 'bg-sky-500 text-white shadow-md'
+                  : 'bg-white/80 text-slate-500 hover:bg-white'
+              "
+              :aria-label="'Cài đặt'"
+              @click.stop="showSettingsPanel = !showSettingsPanel"
+            >
+              <svg
+                class="h-4 w-4 sm:h-5 sm:w-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
+
+        <!-- Settings panel -->
+        <Transition name="tq-fade">
+          <div
+            v-if="showSettingsPanel"
+            class="mb-3 mx-2 rounded-2xl border border-slate-200/80 bg-white/95 px-4 py-3 shadow-sm backdrop-blur-sm sm:mx-4 sm:px-5 sm:py-4"
+            @click.stop
+          >
+            <p
+              class="mb-2.5 text-xs font-bold uppercase tracking-wide text-slate-400"
+            >
+              Cài đặt chung
+            </p>
+            <label
+              class="flex cursor-pointer items-center justify-between gap-3"
+            >
+              <span class="text-sm font-semibold text-slate-700"
+                >Hiển thị gợi ý hình ngay khi vào bài</span
+              >
+              <!-- Switch -->
+              <button
+                type="button"
+                role="switch"
+                :aria-checked="hintGlobal"
+                class="relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+                :class="hintGlobal ? 'bg-sky-500' : 'bg-slate-300'"
+                @click="toggleHintGlobal"
+              >
+                <span
+                  class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200"
+                  :class="hintGlobal ? 'translate-x-5' : 'translate-x-0'"
+                />
+              </button>
+            </label>
+          </div>
+        </Transition>
 
         <div class="flex w-full flex-col gap-6 px-1 pb-2 sm:px-2 md:gap-8">
           <template v-for="group in levelGroups" :key="group.title">
@@ -257,6 +327,7 @@
           :mode="LEVEL_CONFIG[level]?.mode"
           :min="LEVEL_CONFIG[level]?.min ?? null"
           :max="LEVEL_CONFIG[level]?.max ?? null"
+          :show-hints="showHints"
           @correct="handleQuantityCorrect"
           @wrong="handleQuantityWrong"
           @next="handleQuantityNext"
@@ -1286,6 +1357,30 @@ const levelGroups = computed(() => {
 
 const activeTab = ref('Toán về lượng');
 
+// ── Global hint setting (localStorage) ───────────────────────────────────────
+const hintGlobal = ref(
+  typeof window !== 'undefined'
+    ? localStorage.getItem('hint_global') !== 'false'
+    : true
+);
+const showSettingsPanel = ref(false);
+const settingsRef = ref(null);
+
+function toggleHintGlobal() {
+  hintGlobal.value = !hintGlobal.value;
+  localStorage.setItem('hint_global', String(hintGlobal.value));
+}
+
+function onDocumentClick(e) {
+  if (
+    showSettingsPanel.value &&
+    settingsRef.value &&
+    !settingsRef.value.contains(e.target)
+  ) {
+    showSettingsPanel.value = false;
+  }
+}
+
 const questionsPerSession = computed(() => QUESTIONS_PER_SESSION);
 
 const isTeachingSequence = computed(
@@ -1451,12 +1546,15 @@ const showHints = ref(true);
 /** Overlay trên màn Victory khi đang POST /games/:slug/histories. */
 const isSavingServerHistory = ref(false);
 
-/** Level 7+: hide HINTS button; hints strip follows `showHints` (forced off for 7+). TachGop levels always show the toggle. */
-const showHintsToggleUi = computed(
-  () =>
-    parseInt(String(level.value), 10) < 7 ||
-    !!LEVEL_CONFIG[level.value]?.isTachGop
-);
+/** Level 7+: hide HINTS button; hints strip follows `showHints` (forced off for 7+).
+ *  TachGop và Quantity add/subtract luôn hiện toggle. */
+const showHintsToggleUi = computed(() => {
+  const cfg = LEVEL_CONFIG[level.value];
+  if (cfg?.isTachGop) return true;
+  if (cfg?.isQuantity && (cfg?.mode === 'add' || cfg?.mode === 'subtract'))
+    return true;
+  return parseInt(String(level.value), 10) < 7;
+});
 
 const showLevelHistoryModal = ref(false);
 /** Rows from GET /games/:slug/histories?level=… (newest first). */
@@ -1631,6 +1729,7 @@ onMounted(() => {
     window.speechSynthesis.getVoices();
   }
   if (typeof window !== 'undefined') {
+    document.addEventListener('click', onDocumentClick);
     window.addEventListener('pointerdown', onDocumentPointerDownForLevelGuide);
     window.addEventListener('keydown', onLevelGuideKeydown);
     window.addEventListener(
@@ -1645,6 +1744,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   clearAdvanceTimer();
   if (typeof window !== 'undefined') {
+    document.removeEventListener('click', onDocumentClick);
     window.removeEventListener('keydown', onHistoryModalKeydown);
     window.removeEventListener(
       'pointerdown',
@@ -1961,6 +2061,7 @@ function repeatQuestion() {
 }
 
 function startLevel(selectedLevelKey) {
+  showSettingsPanel.value = false;
   playMouseClick();
   clearAdvanceTimer();
   level.value = selectedLevelKey;
@@ -1970,8 +2071,14 @@ function startLevel(selectedLevelKey) {
   sessionProblemFingerprints.clear();
   resetRoundLog();
   const levelNum = parseInt(selectedLevelKey, 10);
-  if (LEVEL_CONFIG[selectedLevelKey]?.isTachGop) {
+  const cfg = LEVEL_CONFIG[selectedLevelKey];
+  if (cfg?.isTachGop) {
     showHints.value = true;
+  } else if (
+    cfg?.isQuantity &&
+    (cfg?.mode === 'add' || cfg?.mode === 'subtract')
+  ) {
+    showHints.value = hintGlobal.value;
   } else if (levelNum >= 7) {
     showHints.value = false;
   } else {
