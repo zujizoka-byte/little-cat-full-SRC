@@ -96,7 +96,9 @@
           <button
             type="button"
             :disabled="
-              Object.keys(matchUserPairs).length === 0 && matchSelBlock === null
+              Object.keys(matchUserPairs).length === 0 &&
+              matchSelBlock === null &&
+              matchSelNum === null
             "
             class="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-4 border-white bg-slate-400 shadow-xl transition-transform hover:scale-110 active:scale-90 disabled:opacity-30 md:h-20 md:w-20"
             aria-label="Clear pairings"
@@ -187,6 +189,7 @@ const feedback = ref(null);
 const locked = ref(false);
 
 const matchSelBlock = ref(null);
+const matchSelNum = ref(null);
 const matchUserPairs = reactive({});
 const matchPairs = ref(0);
 const matchWrongBlocks = ref([]);
@@ -218,6 +221,7 @@ function resetRound() {
   feedback.value = null;
   locked.value = false;
   matchSelBlock.value = null;
+  matchSelNum.value = null;
   Object.keys(matchUserPairs).forEach(k => delete matchUserPairs[k]);
   matchPairs.value = 0;
   matchWrongBlocks.value = [];
@@ -263,35 +267,54 @@ function onCorrect() {
 
 function onMatchBlock(bi) {
   if (locked.value || problem.value.blocks[bi].matched) return;
-  matchSelBlock.value = matchSelBlock.value === bi ? null : bi;
+
+  if (matchSelBlock.value === bi) {
+    matchSelBlock.value = null;
+    return;
+  }
+
+  // Số đang được chọn → tạo cặp ngay
+  if (matchSelNum.value !== null) {
+    const di = matchSelNum.value;
+    const keys = Object.entries(matchUserPairs)
+      .filter(([k, v]) => Number(k) === bi || v === di)
+      .map(([k]) => k);
+    keys.forEach(k => delete matchUserPairs[k]);
+    matchUserPairs[bi] = di;
+    matchSelNum.value = null;
+    return;
+  }
+
+  matchSelBlock.value = bi;
 }
 
 function onMatchNum(di) {
   if (locked.value || problem.value.blocks[di].matched) return;
-  const bi = matchSelBlock.value;
 
-  if (bi !== null) {
-    for (const [k, v] of Object.entries(matchUserPairs)) {
-      if (v === di) {
-        delete matchUserPairs[k];
-        break;
-      }
-    }
+  if (matchSelNum.value === di) {
+    matchSelNum.value = null;
+    return;
+  }
+
+  // Hình đang được chọn → tạo cặp ngay
+  if (matchSelBlock.value !== null) {
+    const bi = matchSelBlock.value;
+    const keys = Object.entries(matchUserPairs)
+      .filter(([k, v]) => Number(k) === bi || v === di)
+      .map(([k]) => k);
+    keys.forEach(k => delete matchUserPairs[k]);
     matchUserPairs[bi] = di;
     matchSelBlock.value = null;
-  } else {
-    for (const [k, v] of Object.entries(matchUserPairs)) {
-      if (v === di) {
-        matchSelBlock.value = Number(k);
-        return;
-      }
-    }
+    return;
   }
+
+  matchSelNum.value = di;
 }
 
 function clearMatch() {
   Object.keys(matchUserPairs).forEach(k => delete matchUserPairs[k]);
   matchSelBlock.value = null;
+  matchSelNum.value = null;
 }
 
 const matchCheckEnabled = computed(
@@ -441,6 +464,7 @@ function matchTokenClass(di, ti) {
   if (block.matched) return `${base} ${s.done} opacity-60 pointer-events-none`;
   if (matchWrongNums.value.includes(di))
     return `${base} bg-red-50 border-red-300 text-red-500 tq-shake`;
+  if (matchSelNum.value === di) return `${base} ${s.sel}`;
   const isPaired = Object.values(matchUserPairs).includes(di);
   if (isPaired) return `${base} ${s.sel}`;
   return `${base} ${s.idle} hover:scale-105`;
