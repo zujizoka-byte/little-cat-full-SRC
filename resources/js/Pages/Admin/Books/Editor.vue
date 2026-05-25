@@ -1058,8 +1058,8 @@ const emojiSearchResults = computed(() => {
 });
 
 function lineEmoji(line) {
-  if (line.image_type === 'emoji' && line.image_path) return line.image_path;
-  return null;
+  if (line.image_type === 'upload') return null;
+  return line.image_path || null;
 }
 
 function togglePicker(lineId) {

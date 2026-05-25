@@ -226,7 +226,7 @@
                       >{{ word }}&thinsp;</span
                     >
                   </span>
-                  <span v-if="line.image_type === 'emoji'" class="line-emoji">{{
+                  <span v-if="isEmoji(line)" class="line-emoji">{{
                     line.image_path
                   }}</span>
                   <img
@@ -385,6 +385,10 @@ let currentAudio = null;
 let rafId = null;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
+function isEmoji(line) {
+  return line.image_type !== 'upload' && !!line.image_path;
+}
+
 function splitWords(text) {
   return (text ?? '').trim().split(/\s+/);
 }
