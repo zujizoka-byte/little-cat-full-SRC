@@ -275,6 +275,7 @@ const props = defineProps({
 });
 
 const form = useForm({
+  title: props.book.title ?? '',
   slug: props.book.slug ?? '',
   description: props.book.description ?? '',
   target_age_min: props.book.target_age_min ?? null,

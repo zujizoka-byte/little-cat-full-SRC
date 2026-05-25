@@ -15,6 +15,7 @@ class UpdateBookInfoController extends Controller
     public function __invoke(Request $request, Book $book): RedirectResponse
     {
         $validated = $request->validate([
+            'title'          => ['required', 'string', 'max:255'],
             'slug'           => ['nullable', 'string', 'max:255', "unique:books,slug,{$book->id}"],
             'description'    => ['nullable', 'string'],
             'target_age_min' => ['nullable', 'integer', 'min:1', 'max:18'],
@@ -24,6 +25,7 @@ class UpdateBookInfoController extends Controller
         ]);
 
         $data = [
+            'title'          => $validated['title'],
             'slug'           => $validated['slug'] ?: $book->slug,
             'description'    => $validated['description'] ?? null,
             'target_age_min' => $validated['target_age_min'] ?? null,
