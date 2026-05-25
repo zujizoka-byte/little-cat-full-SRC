@@ -226,9 +226,15 @@
                       >{{ word }}&thinsp;</span
                     >
                   </span>
-                  <span class="line-emoji">{{
-                    line.image_type === 'emoji' ? line.image_path : ''
+                  <span v-if="line.image_type === 'emoji'" class="line-emoji">{{
+                    line.image_path
                   }}</span>
+                  <img
+                    v-else-if="line.image_type === 'upload' && line.image_url"
+                    :src="line.image_url"
+                    class="line-img"
+                    alt=""
+                  />
                 </div>
               </div>
             </div>
@@ -1079,6 +1085,14 @@ onBeforeUnmount(() => {
 .line-emoji {
   font-size: clamp(1.9rem, 8vw, 3.2rem);
   flex-shrink: 0;
+}
+
+.line-img {
+  width: clamp(2.4rem, 8vw, 3.6rem);
+  height: clamp(2.4rem, 8vw, 3.6rem);
+  object-fit: contain;
+  flex-shrink: 0;
+  align-self: center;
 }
 
 /* Word highlight */

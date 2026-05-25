@@ -16,6 +16,7 @@ class UpdateBookLineController extends Controller
         $validated = $request->validate([
             'text'       => ['nullable', 'string', 'max:500'],
             'image_path' => ['nullable', 'string'],
+            'image_type' => ['nullable', 'in:emoji,upload'],
             'sort_order' => ['nullable', 'integer'],
         ]);
 

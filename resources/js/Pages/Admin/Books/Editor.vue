@@ -1058,10 +1058,8 @@ const emojiSearchResults = computed(() => {
 });
 
 function lineEmoji(line) {
-  // image_path is an emoji if it's set, not a URL, and not a file path
-  const p = line.image_path;
-  if (!p || p.startsWith('http') || p.includes('/')) return null;
-  return p;
+  if (line.image_type === 'emoji' && line.image_path) return line.image_path;
+  return null;
 }
 
 function togglePicker(lineId) {
@@ -1221,6 +1219,7 @@ async function saveLine(line) {
       {
         text: line.text,
         image_path: line.image_path,
+        image_type: line.image_type ?? null,
         sort_order: line.sort_order,
       }
     );
@@ -1255,6 +1254,7 @@ async function uploadImage(event, line) {
     const { data } = await axios.post(route('admin.media.upload-image'), fd);
     line.image_path = data.path;
     line.image_url = data.url;
+    line.image_type = 'upload';
     await saveLine(line);
     closePicker();
   } catch (e) {
@@ -1269,13 +1269,15 @@ async function uploadImage(event, line) {
 async function removeImage(line) {
   line.image_path = null;
   line.image_url = null;
+  line.image_type = null;
   await saveLine(line);
 }
 
 // ── Emoji select ──────────────────────────────────────────────────────────────
 async function selectEmoji(line, emoji) {
-  line.image_path = emoji; // store emoji directly as image_path
-  line.image_url = null; // no URL — it's an emoji
+  line.image_path = emoji;
+  line.image_url = null;
+  line.image_type = 'emoji';
   await saveLine(line);
   closePicker();
 }
