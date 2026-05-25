@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'admin_only' => \App\Http\Middleware\AdminOnlyMiddleware::class,
             'admin_or_mod' => \App\Http\Middleware\EnsureUserIsAdminOrMod::class,
             'auth.session' => \Illuminate\Session\Middleware\AuthenticateSession::class,
         ]);

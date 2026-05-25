@@ -10,114 +10,134 @@
     <div class="flex flex-col h-full sidebar_inner">
       <!-- Navigation Menu -->
       <nav class="flex-1 px-6 py-6 space-y-2 overflow-y-auto">
-        <!-- Dashboard -->
-        <SidebarItem
-          :href="route('admin.dashboard')"
-          :active="route().current('admin.dashboard')"
-          label="Tổng quan"
-          :icon="HomeIcon"
-        />
+        <!-- MOD: chỉ hiện Quản lý sách -->
+        <template v-if="isMod">
+          <SidebarItem
+            :href="route('admin.books.index')"
+            :active="route().current('admin.books.*')"
+            label="Quản lý sách"
+            :icon="BookmarkSquareIcon"
+          />
+        </template>
 
-        <!-- Content Management Section -->
-        <div class="pt-6">
-          <h3
-            class="px-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3"
-          >
-            Quản lý nội dung
-          </h3>
+        <!-- ADMIN: toàn bộ menu -->
+        <template v-else>
+          <!-- Dashboard -->
+          <SidebarItem
+            :href="route('admin.dashboard')"
+            :active="route().current('admin.dashboard')"
+            label="Tổng quan"
+            :icon="HomeIcon"
+          />
 
-          <div class="space-y-1">
-            <SidebarItem
-              :href="route('admin.topics.index')"
-              :active="route().current('admin.topics.*')"
-              label="Quản lý chủ đề"
-              :badge="topicCount"
-              :icon="TagIcon"
-            />
+          <!-- Content Management Section -->
+          <div class="pt-6">
+            <h3
+              class="px-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3"
+            >
+              Quản lý nội dung
+            </h3>
 
-            <SidebarItem
-              :href="route('admin.subjects.index')"
-              :active="route().current('admin.subjects.*')"
-              label="Quản lý môn học"
-              :badge="subjectCount"
-              :icon="BookOpenIcon"
-            />
+            <div class="space-y-1">
+              <SidebarItem
+                :href="route('admin.topics.index')"
+                :active="route().current('admin.topics.*')"
+                label="Quản lý chủ đề"
+                :badge="topicCount"
+                :icon="TagIcon"
+              />
 
-            <SidebarItem
-              :href="route('admin.quizzes.index')"
-              :active="route().current('admin.quizzes.*')"
-              label="Quản lý bài thi"
-              :badge="quizCount"
-              :icon="AcademicCapIcon"
-            />
+              <SidebarItem
+                :href="route('admin.subjects.index')"
+                :active="route().current('admin.subjects.*')"
+                label="Quản lý môn học"
+                :badge="subjectCount"
+                :icon="BookOpenIcon"
+              />
 
-            <SidebarItem
-              :href="route('admin.questions.index')"
-              :active="route().current('admin.questions.*')"
-              label="Quản lý câu hỏi"
-              :badge="questionCount"
-              :icon="QuestionMarkCircleIcon"
-            />
+              <SidebarItem
+                :href="route('admin.quizzes.index')"
+                :active="route().current('admin.quizzes.*')"
+                label="Quản lý bài thi"
+                :badge="quizCount"
+                :icon="AcademicCapIcon"
+              />
+
+              <SidebarItem
+                :href="route('admin.questions.index')"
+                :active="route().current('admin.questions.*')"
+                label="Quản lý câu hỏi"
+                :badge="questionCount"
+                :icon="QuestionMarkCircleIcon"
+              />
+
+              <SidebarItem
+                :href="route('admin.books.index')"
+                :active="route().current('admin.books.*')"
+                label="Quản lý sách"
+                :icon="BookmarkSquareIcon"
+              />
+            </div>
           </div>
-        </div>
 
-        <!-- User Management Section -->
-        <div class="pt-6">
-          <h3
-            class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3"
-          >
-            Quản lý người dùng
-          </h3>
+          <!-- User Management Section -->
+          <div class="pt-6">
+            <h3
+              class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3"
+            >
+              Quản lý người dùng
+            </h3>
 
-          <div class="space-y-1">
-            <SidebarItem
-              :href="route('admin.users.index')"
-              :active="route().current('admin.users.*')"
-              label="Quản lý người dùng"
-              :badge="userCount"
-              :icon="UsersIcon"
-            />
+            <div class="space-y-1">
+              <SidebarItem
+                :href="route('admin.users.index')"
+                :active="route().current('admin.users.*')"
+                label="Quản lý người dùng"
+                :badge="userCount"
+                :icon="UsersIcon"
+              />
 
-            <SidebarItem
-              :href="route('admin.story-access.verified-otps.index')"
-              :active="route().current('admin.story-access.verified-otps.*')"
-              label="Email xác thực Stories"
-              :icon="ShieldCheckIcon"
-            />
+              <SidebarItem
+                :href="route('admin.story-access.verified-otps.index')"
+                :active="route().current('admin.story-access.verified-otps.*')"
+                label="Email xác thực Stories"
+                :icon="ShieldCheckIcon"
+              />
 
-            <SidebarItem
-              :href="route('admin.orders.index')"
-              :active="route().current('admin.orders.*')"
-              label="Đơn hàng"
-              :icon="ClipboardDocumentListIcon"
-            />
+              <SidebarItem
+                :href="route('admin.orders.index')"
+                :active="route().current('admin.orders.*')"
+                label="Đơn hàng"
+                :icon="ClipboardDocumentListIcon"
+              />
 
-            <SidebarItem
-              :href="route('admin.exam-results.index')"
-              :active="route().current('admin.exam-results.*')"
-              label="Lịch sử làm bài"
-              :icon="ChartBarIcon"
-            />
+              <SidebarItem
+                :href="route('admin.exam-results.index')"
+                :active="route().current('admin.exam-results.*')"
+                label="Lịch sử làm bài"
+                :icon="ChartBarIcon"
+              />
+            </div>
           </div>
-        </div>
 
-        <!-- System Section -->
-        <div class="pt-6">
-          <h3
-            class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3"
-          >
-            Hệ thống
-          </h3>
+          <!-- System Section -->
+          <div class="pt-6">
+            <h3
+              class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3"
+            >
+              Hệ thống
+            </h3>
 
-          <div class="space-y-1">
-            <SidebarItem
-              :href="route('admin.settings.index')"
-              :active="route().current('admin.settings.index')"
-              label="Cài đặt"
-              :icon="CogIcon"
-            />
+            <div class="space-y-1">
+              <SidebarItem
+                :href="route('admin.settings.index')"
+                :active="route().current('admin.settings.index')"
+                label="Cài đặt"
+                :icon="CogIcon"
+              />
+            </div>
           </div>
-        </div>
+        </template>
       </nav>
 
       <!-- Sidebar Footer -->
@@ -132,22 +152,25 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { route } from 'ziggy-js';
+import { usePage } from '@inertiajs/vue3';
 import SidebarItem from '../SidebarItem.vue';
 import {
   HomeIcon,
   BookOpenIcon,
+  BookmarkSquareIcon,
   AcademicCapIcon,
   QuestionMarkCircleIcon,
   UsersIcon,
   ChartBarIcon,
   CogIcon,
-  ClockIcon,
   TagIcon,
   ClipboardDocumentListIcon,
   ShieldCheckIcon,
 } from '@heroicons/vue/24/outline';
+
+const isMod = computed(() => usePage().props.auth?.user?.type === 4);
 
 // Props for counts (would come from backend)
 defineProps({

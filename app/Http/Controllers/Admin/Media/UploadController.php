@@ -6,58 +6,61 @@ use App\Http\Controllers\Controller;
 use App\Models\Media;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
 
 class UploadController extends Controller
 {
     /**
-     * Upload image for editor
+     * Upload image for editor — auto-converts to WebP
      */
     public function uploadImage(Request $request)
     {
         try {
-            // Validate the request
             $validator = Validator::make($request->all(), [
-                'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp,svg|max:5120', // 5MB max
+                'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp,svg|max:5120',
             ]);
 
             if ($validator->fails()) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Dữ liệu không hợp lệ',
-                    'errors' => $validator->errors()
+                    'errors'  => $validator->errors(),
                 ], 422);
             }
 
-            $file = $request->file('image');
+            $file         = $request->file('image');
             $originalName = $file->getClientOriginalName();
-            $extension = $file->getClientOriginalExtension();
+            $filename     = Str::uuid() . '.webp';
 
-            // Generate unique filename
-            $filename = Str::uuid() . '.' . $extension;
+            // Convert to WebP
+            $manager = new ImageManager(new Driver());
+            $webp    = $manager->read($file->getRealPath())
+                ->toWebp(quality: 85)
+                ->toString();
 
-            // Store the file in public storage
-            $path = $file->storeAs('', $filename, 'public');
+            Storage::disk('public')->put($filename, $webp);
 
-            // Save media information to database
             $media = Media::create([
-                'path' => $path,
-                'filename' => $filename,
+                'path'          => $filename,
+                'filename'      => $filename,
                 'original_name' => $originalName,
-                'mime_type' => $file->getMimeType(),
-                'size' => $file->getSize(),
-                'disk' => 'public',
+                'mime_type'     => 'image/webp',
+                'size'          => strlen($webp),
+                'disk'          => 'public',
             ]);
 
             return response()->json([
-                'success' => true,
-                'id' => $media->id,
-                'url' => $media->url,
-                'path' => $path,
-                'filename' => $filename,
+                'success'       => true,
+                'id'            => $media->id,
+                'url'           => $media->url,
+                'path'          => $filename,
+                'filename'      => $filename,
                 'original_name' => $originalName,
-                'size' => $file->getSize(),
-                'mime_type' => $file->getMimeType(),
+                'size'          => strlen($webp),
+                'mime_type'     => 'image/webp',
             ]);
 
         } catch (\Exception $e) {

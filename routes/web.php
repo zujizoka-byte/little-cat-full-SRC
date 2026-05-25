@@ -37,6 +37,9 @@ Route::get('/dashboard', function () {
 
 Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
 Route::get('/books', [BookController::class, 'index'])->name('books.index');
+Route::get('/books/{slug}', [BookController::class, 'reading'])->name('books.reading');
+Route::get('/books/{slug}/listening', [BookController::class, 'listening'])->name('books.listening');
+Route::get('/books/{slug}/print', [BookController::class, 'print'])->name('books.print');
 Route::get('/maths', [MathsController::class, 'index'])->name('maths.index');
 Route::get('/maths/{game:slug}', [GameController::class, 'show'])->middleware('auth')->name('maths.show');
 

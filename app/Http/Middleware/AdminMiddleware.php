@@ -20,8 +20,8 @@ class AdminMiddleware
             return redirect()->route('login');
         }
 
-        // Check if user is admin (type = 3)
-        if (auth()->user()->type !== 3) {
+        // Allow admin (type = 3) and mod (type = 4)
+        if (!auth()->user()->isAdminOrMod()) {
             abort(403, 'Bạn không có quyền truy cập vào trang này.');
         }
 

@@ -63,6 +63,8 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET', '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'),
         'redirect' => env('GOOGLE_REDIRECT_URI', 'https://littlecat.vn/auth/google/redirect/callback'),
         'translation_key' => env('GOOGLE_TRANSLATION_API_KEY'),
+        'tts_key'          => env('GOOGLE_TTS_API_KEY'),
+        'tts_account_json' => env('GOOGLE_TTS_SERVICE_ACCOUNT_JSON'),
     ],
 
     /*

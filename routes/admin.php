@@ -1,6 +1,20 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\Books\BookEditorController;
+use App\Http\Controllers\Admin\Books\CreateBookController;
+use App\Http\Controllers\Admin\Books\DeleteBookPageController;
+use App\Http\Controllers\Admin\Books\DeleteBookLineController;
+use App\Http\Controllers\Admin\Books\GenerateBookLineAudioController;
+use App\Http\Controllers\Admin\Books\ListBookController;
+use App\Http\Controllers\Admin\Books\StoreBookController;
+use App\Http\Controllers\Admin\Books\StoreBookLineController;
+use App\Http\Controllers\Admin\Books\StoreBookPageController;
+use App\Http\Controllers\Admin\Books\EditBookController;
+use App\Http\Controllers\Admin\Books\UpdateBookController;
+use App\Http\Controllers\Admin\Books\UpdateBookInfoController;
+use App\Http\Controllers\Admin\Books\UpdateBookLineController;
+use App\Http\Controllers\Admin\Books\UpdateBookPageController;
 use App\Http\Controllers\Admin\Histories\HistoryOfExamController;
 use App\Http\Controllers\Admin\Questions\CreateQuestionController;
 use App\Http\Controllers\Admin\Questions\DeleteQuestionController;
@@ -47,6 +61,9 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     // Dashboard
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard.report');
+
+    // ── Admin only routes (mod không được truy cập) ───────────────────────────
+    Route::middleware('admin_only')->group(function () {
 
     // Question Management
     Route::get('questions', [ListQuestionController::class, 'index'])->name('questions.index');
@@ -129,6 +146,29 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     // System Settings
     Route::get('settings', [PageSettingController::class, 'index'])->name('settings.index');
     Route::post('settings', [UpdateSettingController::class, 'update'])->name('settings.update');
+
+    }); // end admin_only
+
+    // ── Books Management ──────────────────────────────────────────────────────
+    Route::get('books', [ListBookController::class, 'index'])->name('books.index');
+    Route::get('books/create', [CreateBookController::class, '__invoke'])->name('books.create');
+    Route::post('books', [StoreBookController::class, '__invoke'])->name('books.store');
+    Route::get('books/{book}/edit', [EditBookController::class, '__invoke'])->name('books.edit');
+    Route::post('books/{book}/edit', [UpdateBookInfoController::class, '__invoke'])->name('books.update-info');
+    Route::get('books/{book}/editor', [BookEditorController::class, '__invoke'])->name('books.editor');
+    Route::put('books/{book}', [UpdateBookController::class, '__invoke'])->name('books.update');
+    Route::delete('books/{book}', [ListBookController::class, 'destroy'])->name('books.destroy');
+
+    // Book Pages (JSON API — called from Editor via axios)
+    Route::post('books/{book}/pages', [StoreBookPageController::class, '__invoke'])->name('books.pages.store');
+    Route::put('books/{book}/pages/{page}', [UpdateBookPageController::class, '__invoke'])->name('books.pages.update');
+    Route::delete('books/{book}/pages/{page}', [DeleteBookPageController::class, '__invoke'])->name('books.pages.destroy');
+
+    // Book Lines (JSON API — called from Editor via axios)
+    Route::post('books/{book}/pages/{page}/lines', [StoreBookLineController::class, '__invoke'])->name('books.lines.store');
+    Route::put('books/{book}/pages/{page}/lines/{line}', [UpdateBookLineController::class, '__invoke'])->name('books.lines.update');
+    Route::delete('books/{book}/pages/{page}/lines/{line}', [DeleteBookLineController::class, '__invoke'])->name('books.lines.destroy');
+    Route::post('books/{book}/pages/{page}/lines/{line}/generate-audio', [GenerateBookLineAudioController::class, '__invoke'])->name('books.lines.generate-audio');
 
     // Media Upload
     Route::post('media/upload-image', [\App\Http\Controllers\Admin\Media\UploadController::class, 'uploadImage'])->name('media.upload-image');
