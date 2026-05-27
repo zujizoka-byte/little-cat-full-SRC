@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\Books\UpdateBookController;
 use App\Http\Controllers\Admin\Books\UpdateBookInfoController;
 use App\Http\Controllers\Admin\Books\UpdateBookLineController;
 use App\Http\Controllers\Admin\Books\UpdateBookPageController;
+use App\Http\Controllers\Admin\Books\UpdateBookPageImageController;
 use App\Http\Controllers\Admin\Histories\HistoryOfExamController;
 use App\Http\Controllers\Admin\Questions\CreateQuestionController;
 use App\Http\Controllers\Admin\Questions\DeleteQuestionController;
@@ -163,6 +164,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('books/{book}/pages', [StoreBookPageController::class, '__invoke'])->name('books.pages.store');
     Route::put('books/{book}/pages/{page}', [UpdateBookPageController::class, '__invoke'])->name('books.pages.update');
     Route::delete('books/{book}/pages/{page}', [DeleteBookPageController::class, '__invoke'])->name('books.pages.destroy');
+    Route::post('books/{book}/pages/{page}/image', [UpdateBookPageImageController::class, '__invoke'])->name('books.pages.update-image');
 
     // Book Lines (JSON API — called from Editor via axios)
     Route::post('books/{book}/pages/{page}/lines', [StoreBookLineController::class, '__invoke'])->name('books.lines.store');

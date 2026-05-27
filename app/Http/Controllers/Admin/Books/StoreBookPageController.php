@@ -12,7 +12,7 @@ class StoreBookPageController extends Controller
     public function __invoke(Request $request, Book $book): JsonResponse
     {
         $validated = $request->validate([
-            'type'       => ['required', 'in:multi_line,single_line'],
+            'type'       => ['required', 'in:multi_line,single_line,multi_line_one_image'],
             'letter'     => ['nullable', 'string', 'max:10'],
             'color'      => ['nullable', 'string', 'max:10'],
             'sort_order' => ['nullable', 'integer'],
@@ -30,6 +30,7 @@ class StoreBookPageController extends Controller
                 'type'       => $page->type,
                 'letter'     => $page->letter,
                 'color'      => $page->color,
+                'page_image_url' => null,
                 'lines'      => [],
             ],
         ], 201);

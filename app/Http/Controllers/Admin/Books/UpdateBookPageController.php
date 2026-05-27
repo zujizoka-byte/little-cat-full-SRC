@@ -13,10 +13,11 @@ class UpdateBookPageController extends Controller
     public function __invoke(Request $request, Book $book, BookPage $page): JsonResponse
     {
         $validated = $request->validate([
-            'type'       => ['sometimes', 'in:multi_line,single_line'],
-            'letter'     => ['nullable', 'string', 'max:10'],
-            'color'      => ['nullable', 'string', 'max:10'],
-            'sort_order' => ['nullable', 'integer'],
+            'type'             => ['sometimes', 'in:multi_line,single_line,multi_line_one_image'],
+            'letter'           => ['nullable', 'string', 'max:10'],
+            'color'            => ['nullable', 'string', 'max:10'],
+            'sort_order'       => ['nullable', 'integer'],
+            'page_image_path'  => ['sometimes', 'nullable', 'string'],
         ]);
 
         $page->update($validated);

@@ -47,10 +47,11 @@ class BookController extends Controller
             'title' => $book->title,
             'slug'  => $book->slug,
             'pages' => $book->pages->map(fn(BookPage $page) => [
-                'id'     => $page->id,
-                'type'   => $page->type,
-                'letter' => $page->letter,
-                'color'  => $page->color,
+                'id'              => $page->id,
+                'type'            => $page->type,
+                'letter'          => $page->letter,
+                'color'           => $page->color,
+                'page_image_url'  => $page->page_image_url,
                 'lines'  => $page->lines->map(fn(BookLine $line) => [
                     'id'          => $line->id,
                     'text'        => $line->text,
@@ -117,10 +118,11 @@ class BookController extends Controller
             'title' => $book->title,
             'slug'  => $book->slug,
             'pages' => $book->pages->map(fn(BookPage $page) => [
-                'id'     => $page->id,
-                'type'   => $page->type,
-                'letter' => $page->letter,
-                'color'  => $page->color,
+                'id'              => $page->id,
+                'type'            => $page->type,
+                'letter'          => $page->letter,
+                'color'           => $page->color,
+                'page_image_url'  => $page->page_image_url,
                 'lines'  => $page->lines->map(fn(BookLine $line) => [
                     'id'          => $line->id,
                     'text'        => $line->text,

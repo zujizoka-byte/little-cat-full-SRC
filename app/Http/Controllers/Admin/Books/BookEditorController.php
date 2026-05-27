@@ -18,16 +18,19 @@ class BookEditorController extends Controller
         }]);
 
         $pages = $book->pages->map(fn ($page) => [
-            'id'         => $page->id,
-            'sort_order' => $page->sort_order,
-            'type'       => $page->type,
-            'letter'     => $page->letter,
-            'color'      => $page->color,
-            'lines'      => $page->lines->map(fn ($line) => [
+            'id'              => $page->id,
+            'sort_order'      => $page->sort_order,
+            'type'            => $page->type,
+            'letter'          => $page->letter,
+            'color'           => $page->color,
+            'page_image_url'  => $page->page_image_url,
+            'page_image_path' => $page->page_image_path,
+            'lines'           => $page->lines->map(fn ($line) => [
                 'id'              => $line->id,
                 'sort_order'      => $line->sort_order,
                 'text'            => $line->text,
                 'image_path'      => $line->image_path,
+                'image_type'      => $line->image_type,
                 'image_url'       => $line->image_url,
                 'audio_path'      => $line->audio_path,
                 'audio_url'       => $line->audio_url,

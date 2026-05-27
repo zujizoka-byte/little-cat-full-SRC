@@ -196,90 +196,17 @@
       <div class="page-wrap">
         <Transition :name="slideDir" mode="out-in">
           <div :key="currentPage" class="page-card">
-            <div class="pg-content">
-              <div class="letter-badge">
-                <div class="letter-badge-inner">
-                  <span
-                    class="letter-badge-text"
-                    :style="{ color: page.color }"
-                    >{{ page.letter }}</span
-                  >
-                </div>
-              </div>
-              <div class="lines">
-                <div
-                  v-for="(line, li) in page.lines"
-                  :key="li"
-                  class="line"
-                  :class="{ 'line-active': activeLine === li }"
-                >
-                  <!-- Speaker button — chỉ hiện khi có audio -->
-                  <button
-                    v-if="line.audio_url"
-                    class="line-speaker"
-                    :class="{
-                      'line-speaker--playing': playingLineId === line.id,
-                    }"
-                    @click.stop="playLineAudio(line, li)"
-                    :title="playingLineId === line.id ? 'Dừng' : 'Nghe câu này'"
-                  >
-                    <svg
-                      v-if="playingLineId !== line.id"
-                      width="24"
-                      height="24"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M11 5L6 9H3v6h3l5 4V5z"
-                      />
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M15.5 9.5a3.5 3.5 0 010 5"
-                      />
-                    </svg>
-                    <svg
-                      v-else
-                      width="24"
-                      height="24"
-                      fill="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <rect x="6" y="4" width="4" height="16" rx="1" />
-                      <rect x="14" y="4" width="4" height="16" rx="1" />
-                    </svg>
-                  </button>
-                  <span v-else class="line-speaker-placeholder" />
-
-                  <span class="line-text">
-                    <span
-                      v-for="(word, wi) in splitWords(line.text)"
-                      :key="wi"
-                      class="word"
-                      :class="{
-                        'word-active': activeLine === li && activeWord === wi,
-                      }"
-                      >{{ word }}&thinsp;</span
-                    >
-                  </span>
-                  <span v-if="isEmoji(line)" class="line-emoji">{{
-                    line.image_path
-                  }}</span>
-                  <img
-                    v-else-if="line.image_type === 'upload' && line.image_url"
-                    :src="line.image_url"
-                    class="line-img"
-                    alt=""
-                  />
-                </div>
-              </div>
-            </div>
+            <component
+              :is="
+                pageTypeComponents[page.type] ??
+                pageTypeComponents['multi_line']
+              "
+              :page="page"
+              :active-line="activeLine"
+              :active-word="activeWord"
+              :playing-line-id="playingLineId"
+              @play-line="playLineAudio"
+            />
           </div>
         </Transition>
       </div>
@@ -368,6 +295,14 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { route } from 'ziggy-js';
+import MultiLineReading from '@/Components/Books/PageTypes/MultiLineReading.vue';
+import MultiLineOneImageReading from '@/Components/Books/PageTypes/MultiLineOneImageReading.vue';
+
+const pageTypeComponents = {
+  multi_line: MultiLineReading,
+  single_line: MultiLineReading,
+  multi_line_one_image: MultiLineOneImageReading,
+};
 
 // ── Props ──────────────────────────────────────────────────────────────────────
 const props = defineProps({
@@ -413,12 +348,8 @@ const speeds = [
   { label: 'Nhanh', v: 300 },
 ];
 
-function isEmoji(line) {
-  return line.image_type !== 'upload' && !!line.image_path;
-}
-
 function splitWords(text) {
-  return text.trim().split(/\s+/);
+  return (text ?? '').trim().split(/\s+/);
 }
 
 function toggleReading() {
@@ -758,7 +689,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 16px;
+  padding: 6px 14px;
   background: #fff;
   border-bottom: 2px solid #e8e8e8;
   flex-shrink: 0;
@@ -1037,14 +968,14 @@ onBeforeUnmount(() => {
 
 .line-text {
   flex: 1;
-  font-size: clamp(2rem, 6vw, 3rem);
+  font-size: clamp(1.7rem, 5vw, 2.6rem);
   font-weight: 400;
   color: #111;
   line-height: 1.3;
 }
 
 .line-emoji {
-  font-size: clamp(1.9rem, 8vw, 3.2rem);
+  font-size: clamp(1.6rem, 7vw, 2.8rem);
   flex-shrink: 0;
 }
 
@@ -1077,8 +1008,8 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 10px 16px 14px;
+  gap: 8px;
+  padding: 6px 14px 8px;
   background: #fff;
   border-top: 2px solid #e8e8e8;
   flex-shrink: 0;
@@ -1088,14 +1019,14 @@ onBeforeUnmount(() => {
 .btn-read {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 20px;
+  gap: 6px;
+  padding: 6px 16px;
   border-radius: 50px;
   border: 2px solid #4f9cf9;
   background: #fff;
   color: #4f9cf9;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 900;
   cursor: pointer;
   transition: all 0.18s;
@@ -1141,10 +1072,10 @@ onBeforeUnmount(() => {
 /* ── iPad ── */
 @media (min-width: 768px) and (max-width: 1200px) {
   .line-text {
-    font-size: clamp(2.6rem, 4.5vw, 3.8rem);
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
   }
   .line-emoji {
-    font-size: clamp(3rem, 5.5vw, 4.2rem);
+    font-size: clamp(2.5rem, 5vw, 3.6rem);
   }
   .line-speaker {
     width: 48px;
@@ -1179,6 +1110,35 @@ onBeforeUnmount(() => {
   }
   .page-card {
     border-radius: 14px;
+  }
+}
+
+/* ── Màn hình thấp ── */
+@media (max-height: 650px) {
+  .scene {
+    padding: 8px;
+  }
+  .controls {
+    padding: 6px 12px 8px;
+  }
+  .topbar {
+    padding: 6px 12px;
+  }
+}
+
+@media (max-height: 480px) {
+  .scene {
+    padding: 4px 8px;
+  }
+  .controls {
+    padding: 4px 10px 6px;
+  }
+  .topbar {
+    padding: 4px 12px;
+  }
+  .nav-btn {
+    width: 36px;
+    height: 36px;
   }
 }
 </style>

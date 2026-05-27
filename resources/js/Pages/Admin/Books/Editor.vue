@@ -197,6 +197,17 @@
                     Nhiều dòng
                   </button>
                   <button
+                    @click="setPageType('multi_line_one_image')"
+                    class="px-3 py-1 rounded text-xs font-semibold transition-all"
+                    :class="
+                      currentPage.type === 'multi_line_one_image'
+                        ? 'bg-white shadow text-blue-600'
+                        : 'text-gray-500 hover:text-gray-700'
+                    "
+                  >
+                    1 ảnh + nhiều dòng
+                  </button>
+                  <button
                     @click="setPageType('single_line')"
                     class="px-3 py-1 rounded text-xs font-semibold transition-all"
                     :class="
@@ -270,6 +281,115 @@
                   </svg>
                   Xóa trang
                 </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Page image (chỉ hiện với type multi_line_one_image) ───── -->
+          <div
+            v-if="currentPage.type === 'multi_line_one_image'"
+            class="bg-white rounded-xl border border-gray-200 p-4"
+          >
+            <label
+              class="text-[10px] text-gray-400 font-semibold uppercase tracking-wide block mb-2"
+              >Ảnh đại diện trang</label
+            >
+            <div class="flex items-start gap-4">
+              <!-- Preview -->
+              <div class="relative shrink-0">
+                <img
+                  v-if="currentPage.page_image_url"
+                  :src="currentPage.page_image_url"
+                  class="w-32 h-32 object-contain rounded-xl border border-gray-200 bg-gray-50"
+                  alt=""
+                />
+                <div
+                  v-else
+                  class="w-32 h-32 border-2 border-dashed border-gray-200 rounded-xl flex flex-col items-center justify-center text-gray-300 gap-1"
+                >
+                  <svg
+                    class="w-8 h-8"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    />
+                  </svg>
+                  <span class="text-[10px]">Chưa có ảnh</span>
+                </div>
+                <!-- Remove btn -->
+                <button
+                  v-if="currentPage.page_image_url"
+                  @click="removePageImage"
+                  class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full text-[10px] flex items-center justify-center shadow leading-none"
+                  title="Xóa ảnh"
+                >
+                  ×
+                </button>
+              </div>
+
+              <!-- Upload -->
+              <div class="flex-1">
+                <label
+                  class="flex flex-col items-center justify-center w-full h-20 border-2 border-dashed border-gray-200 rounded-xl cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-colors text-gray-400 hover:text-blue-500 gap-1.5"
+                >
+                  <svg
+                    v-if="!uploadingPageImage"
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    />
+                  </svg>
+                  <svg
+                    v-else
+                    class="w-5 h-5 animate-spin"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      class="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      stroke-width="4"
+                    />
+                    <path
+                      class="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    />
+                  </svg>
+                  <span class="text-xs font-semibold">
+                    {{
+                      uploadingPageImage
+                        ? 'Đang upload...'
+                        : currentPage.page_image_url
+                          ? 'Thay ảnh'
+                          : 'Chọn ảnh'
+                    }}
+                  </span>
+                  <span class="text-[10px]">JPG, PNG, WebP — tối đa 5MB</span>
+                  <input
+                    type="file"
+                    class="hidden"
+                    accept="image/*"
+                    :disabled="uploadingPageImage"
+                    @change="uploadPageImage($event)"
+                  />
+                </label>
               </div>
             </div>
           </div>
@@ -803,6 +923,38 @@
         </div>
       </div>
     </div>
+
+    <!-- ── Delete line confirm ─────────────────────────────────────────────── -->
+    <div
+      v-if="deleteLineTarget !== null"
+      class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4"
+    >
+      <div class="bg-white rounded-xl shadow-xl max-w-sm w-full p-6">
+        <h3 class="text-base font-bold text-gray-900 mb-2">Xóa dòng này?</h3>
+        <p class="text-sm text-gray-500 mb-5">
+          <span v-if="deleteLineTarget.line.text?.trim()" class="italic"
+            >"{{ deleteLineTarget.line.text }}"</span
+          >
+          <span v-else>Dòng chưa có nội dung.</span>
+          <br />Audio và ảnh của dòng này cũng sẽ bị xóa.
+        </p>
+        <div class="flex justify-end gap-3">
+          <button
+            @click="deleteLineTarget = null"
+            class="px-4 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
+          >
+            Hủy
+          </button>
+          <button
+            @click="doDeleteLine"
+            :disabled="deletingLine"
+            class="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+          >
+            {{ deletingLine ? 'Đang xóa...' : 'Xóa dòng' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </AdminLayout>
 </template>
 
@@ -1042,6 +1194,9 @@ const addingLine = ref(false);
 const deletePageTarget = ref(null);
 const deletingPage = ref(false);
 
+const deleteLineTarget = ref(null); // { line, li }
+const deletingLine = ref(false);
+
 const generatingAll = ref(false);
 const generatingAllProgress = ref(0);
 const generatingAllTotal = ref(0);
@@ -1228,8 +1383,13 @@ async function saveLine(line) {
   }
 }
 
-async function deleteLine(line, li) {
-  if (!confirm('Xóa dòng này?')) return;
+function deleteLine(line, li) {
+  deleteLineTarget.value = { line, li };
+}
+
+async function doDeleteLine() {
+  const { line, li } = deleteLineTarget.value;
+  deletingLine.value = true;
   try {
     await axios.delete(
       route('admin.books.lines.destroy', {
@@ -1241,6 +1401,55 @@ async function deleteLine(line, li) {
     currentPage.value.lines.splice(li, 1);
   } catch (e) {
     showMsg('❌ Lỗi khi xóa dòng', 'err');
+  } finally {
+    deletingLine.value = false;
+    deleteLineTarget.value = null;
+  }
+}
+
+// ── Page image upload ─────────────────────────────────────────────────────────
+const uploadingPageImage = ref(false);
+
+async function uploadPageImage(event) {
+  const file = event.target.files?.[0];
+  if (!file || !currentPage.value) return;
+  uploadingPageImage.value = true;
+  const fd = new FormData();
+  fd.append('image', file);
+  try {
+    const { data } = await axios.post(
+      route('admin.books.pages.update-image', {
+        book: props.book.id,
+        page: currentPage.value.id,
+      }),
+      fd
+    );
+    currentPage.value.page_image_url = data.page_image_url;
+    showMsg('✅ Đã upload ảnh trang');
+  } catch (e) {
+    showMsg(
+      '❌ Lỗi upload ảnh: ' + (e.response?.data?.message ?? e.message),
+      'err'
+    );
+  } finally {
+    uploadingPageImage.value = false;
+    event.target.value = '';
+  }
+}
+
+async function removePageImage() {
+  if (!currentPage.value) return;
+  currentPage.value.page_image_url = null;
+  try {
+    await axios.put(
+      route('admin.books.pages.update', {
+        book: props.book.id,
+        page: currentPage.value.id,
+      }),
+      { page_image_path: null }
+    );
+  } catch (e) {
+    console.error('removePageImage error', e);
   }
 }
 

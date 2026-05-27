@@ -19,11 +19,29 @@ class BookPage extends Model
         'type',
         'letter',
         'color',
+        'page_image_path',
     ];
 
     protected $casts = [
         'sort_order' => 'integer',
     ];
+
+    // ── Accessors ────────────────────────────────────────────────────────────
+
+    public function getPageImageUrlAttribute(): ?string
+    {
+        $path = $this->page_image_path;
+
+        if ($path === null || $path === '') {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($path);
+    }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -35,6 +53,11 @@ class BookPage extends Model
     public function isSingleLine(): bool
     {
         return $this->type === 'single_line';
+    }
+
+    public function isMultiLineOneImage(): bool
+    {
+        return $this->type === 'multi_line_one_image';
     }
 
     // ── Relationships ────────────────────────────────────────────────────────

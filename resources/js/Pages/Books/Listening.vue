@@ -186,58 +186,16 @@
       <div class="page-wrap">
         <Transition :name="slideDir" mode="out-in">
           <div :key="currentPage" class="page-card">
-            <div class="pg-content">
-              <!-- Letter badge -->
-              <div class="letter-badge">
-                <div class="letter-badge-inner">
-                  <span
-                    class="letter-badge-text"
-                    :style="{ color: page.color }"
-                    >{{ page.letter }}</span
-                  >
-                </div>
-              </div>
-
-              <!-- Lines -->
-              <div class="lines">
-                <div
-                  v-for="(line, li) in page.lines"
-                  :key="li"
-                  class="line"
-                  :class="{ 'line-active': activeLine === li }"
-                >
-                  <!-- Wave indicator for TTS active line -->
-                  <span
-                    class="wave-icon"
-                    :class="{ 'wave-playing': isPlaying && activeLine === li }"
-                  >
-                    <span /><span /><span />
-                  </span>
-
-                  <span class="line-text">
-                    <span
-                      v-for="(word, wi) in splitWords(line.text)"
-                      :key="wi"
-                      class="word"
-                      :class="{
-                        'word-active':
-                          activeLine === li && isWordActive(line, wi),
-                      }"
-                      >{{ word }}&thinsp;</span
-                    >
-                  </span>
-                  <span v-if="isEmoji(line)" class="line-emoji">{{
-                    line.image_path
-                  }}</span>
-                  <img
-                    v-else-if="line.image_type === 'upload' && line.image_url"
-                    :src="line.image_url"
-                    class="line-img"
-                    alt=""
-                  />
-                </div>
-              </div>
-            </div>
+            <component
+              :is="
+                pageTypeComponents[page.type] ??
+                pageTypeComponents['multi_line']
+              "
+              :page="page"
+              :active-line="activeLine"
+              :active-word="activeWord"
+              :is-playing="isPlaying"
+            />
           </div>
         </Transition>
       </div>
@@ -323,6 +281,14 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { route } from 'ziggy-js';
+import MultiLineListening from '@/Components/Books/PageTypes/MultiLineListening.vue';
+import MultiLineOneImageListening from '@/Components/Books/PageTypes/MultiLineOneImageListening.vue';
+
+const pageTypeComponents = {
+  multi_line: MultiLineListening,
+  single_line: MultiLineListening,
+  multi_line_one_image: MultiLineOneImageListening,
+};
 
 // ── Props ─────────────────────────────────────────────────────────────────────
 const props = defineProps({
@@ -385,10 +351,6 @@ let currentAudio = null;
 let rafId = null;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-function isEmoji(line) {
-  return line.image_type !== 'upload' && !!line.image_path;
-}
-
 function splitWords(text) {
   return (text ?? '').trim().split(/\s+/);
 }
@@ -787,7 +749,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 16px;
+  padding: 6px 14px;
   background: #fff;
   border-bottom: 2px solid #e8e8e8;
   flex-shrink: 0;
@@ -1080,14 +1042,14 @@ onBeforeUnmount(() => {
 
 .line-text {
   flex: 1;
-  font-size: clamp(2rem, 6vw, 3rem);
+  font-size: clamp(1.7rem, 5vw, 2.6rem);
   font-weight: 400;
   color: #111;
   line-height: 1.3;
 }
 
 .line-emoji {
-  font-size: clamp(1.9rem, 8vw, 3.2rem);
+  font-size: clamp(1.6rem, 7vw, 2.8rem);
   flex-shrink: 0;
 }
 
@@ -1120,8 +1082,8 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 10px 16px 14px;
+  gap: 8px;
+  padding: 6px 14px 8px;
   background: #fff;
   border-top: 2px solid #e8e8e8;
   flex-shrink: 0;
@@ -1131,14 +1093,14 @@ onBeforeUnmount(() => {
 .btn-read {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 20px;
+  gap: 6px;
+  padding: 6px 16px;
   border-radius: 50px;
   border: 2px solid #4f9cf9;
   background: #fff;
   color: #4f9cf9;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 900;
   cursor: pointer;
   transition: all 0.18s;
@@ -1227,10 +1189,10 @@ onBeforeUnmount(() => {
 /* ── iPad ── */
 @media (min-width: 768px) and (max-width: 1200px) {
   .line-text {
-    font-size: clamp(2.6rem, 4.5vw, 3.8rem);
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
   }
   .line-emoji {
-    font-size: clamp(3rem, 5.5vw, 4.2rem);
+    font-size: clamp(2.5rem, 5vw, 3.6rem);
   }
 }
 
@@ -1254,6 +1216,35 @@ onBeforeUnmount(() => {
   }
   .page-card {
     border-radius: 14px;
+  }
+}
+
+/* ── Màn hình thấp ── */
+@media (max-height: 650px) {
+  .scene {
+    padding: 8px;
+  }
+  .controls {
+    padding: 6px 12px 8px;
+  }
+  .topbar {
+    padding: 6px 12px;
+  }
+}
+
+@media (max-height: 480px) {
+  .scene {
+    padding: 4px 8px;
+  }
+  .controls {
+    padding: 4px 10px 6px;
+  }
+  .topbar {
+    padding: 4px 12px;
+  }
+  .nav-btn {
+    width: 36px;
+    height: 36px;
   }
 }
 </style>
