@@ -60,6 +60,16 @@ class BookPage extends Model
         return $this->type === 'multi_line_one_image';
     }
 
+    public function isMultiLineOneImageFull(): bool
+    {
+        return $this->type === 'multi_line_one_image_full';
+    }
+
+    public function hasPageImage(): bool
+    {
+        return in_array($this->type, ['multi_line_one_image', 'multi_line_one_image_full'], true);
+    }
+
     // ── Relationships ────────────────────────────────────────────────────────
 
     public function book(): BelongsTo

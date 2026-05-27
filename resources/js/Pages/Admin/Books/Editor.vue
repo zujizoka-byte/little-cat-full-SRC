@@ -178,47 +178,26 @@
                 />
               </div>
 
-              <!-- Page type toggle -->
+              <!-- Page type select -->
               <div class="flex flex-col gap-1">
                 <label
                   class="text-[10px] text-gray-400 font-semibold uppercase tracking-wide"
                   >Loại trang</label
                 >
-                <div class="flex bg-gray-100 rounded-lg p-0.5 gap-0.5">
-                  <button
-                    @click="setPageType('multi_line')"
-                    class="px-3 py-1 rounded text-xs font-semibold transition-all"
-                    :class="
-                      currentPage.type === 'multi_line'
-                        ? 'bg-white shadow text-blue-600'
-                        : 'text-gray-500 hover:text-gray-700'
-                    "
-                  >
-                    Nhiều dòng
-                  </button>
-                  <button
-                    @click="setPageType('multi_line_one_image')"
-                    class="px-3 py-1 rounded text-xs font-semibold transition-all"
-                    :class="
-                      currentPage.type === 'multi_line_one_image'
-                        ? 'bg-white shadow text-blue-600'
-                        : 'text-gray-500 hover:text-gray-700'
-                    "
-                  >
-                    1 ảnh + nhiều dòng
-                  </button>
-                  <button
-                    @click="setPageType('single_line')"
-                    class="px-3 py-1 rounded text-xs font-semibold transition-all"
-                    :class="
-                      currentPage.type === 'single_line'
-                        ? 'bg-white shadow text-blue-600'
-                        : 'text-gray-500 hover:text-gray-700'
-                    "
-                  >
-                    1 dòng
-                  </button>
-                </div>
+                <select
+                  :value="currentPage.type"
+                  @change="setPageType($event.target.value)"
+                  class="border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white cursor-pointer"
+                >
+                  <option value="multi_line">📄 Nhiều dòng</option>
+                  <option value="multi_line_one_image">
+                    🖼 1 ảnh + nhiều dòng
+                  </option>
+                  <option value="multi_line_one_image_full">
+                    🌄 Ảnh full + dòng trái
+                  </option>
+                  <option value="single_line">➖ 1 dòng</option>
+                </select>
               </div>
 
               <div class="ml-auto flex items-center gap-2">
@@ -287,15 +266,97 @@
 
           <!-- ── Page image (chỉ hiện với type multi_line_one_image) ───── -->
           <div
-            v-if="currentPage.type === 'multi_line_one_image'"
+            v-if="
+              currentPage.type === 'multi_line_one_image' ||
+              currentPage.type === 'multi_line_one_image_full'
+            "
             class="bg-white rounded-xl border border-gray-200 p-4"
           >
             <label
               class="text-[10px] text-gray-400 font-semibold uppercase tracking-wide block mb-2"
               >Ảnh đại diện trang</label
             >
-            <div class="flex items-start gap-4">
-              <!-- Preview -->
+            <!-- ── Layout: Ảnh full width (multi_line_one_image_full) ── -->
+            <template v-if="currentPage.type === 'multi_line_one_image_full'">
+              <!-- Full-width preview -->
+              <div v-if="currentPage.page_image_url" class="relative mb-3">
+                <img
+                  :src="currentPage.page_image_url"
+                  class="w-full rounded-xl border border-gray-200 bg-gray-50 object-cover"
+                  style="height: 200px"
+                  alt=""
+                />
+                <button
+                  @click="removePageImage"
+                  class="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full text-sm flex items-center justify-center shadow leading-none hover:bg-red-600 transition-colors"
+                  title="Xóa ảnh"
+                >
+                  ×
+                </button>
+              </div>
+              <!-- Upload button — full width -->
+              <label
+                class="flex flex-col items-center justify-center w-full h-14 border-2 border-dashed border-gray-200 rounded-xl cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-colors text-gray-400 hover:text-blue-500 gap-1"
+              >
+                <div class="flex items-center gap-2">
+                  <svg
+                    v-if="!uploadingPageImage"
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    />
+                  </svg>
+                  <svg
+                    v-else
+                    class="w-4 h-4 animate-spin"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      class="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      stroke-width="4"
+                    />
+                    <path
+                      class="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    />
+                  </svg>
+                  <span class="text-xs font-semibold">
+                    {{
+                      uploadingPageImage
+                        ? 'Đang upload...'
+                        : currentPage.page_image_url
+                          ? 'Thay ảnh'
+                          : 'Chọn ảnh'
+                    }}
+                  </span>
+                </div>
+                <span class="text-[10px]">JPG, PNG, WebP — tối đa 5MB</span>
+                <input
+                  type="file"
+                  class="hidden"
+                  accept="image/*"
+                  :disabled="uploadingPageImage"
+                  @change="uploadPageImage($event)"
+                />
+              </label>
+            </template>
+
+            <!-- ── Layout: Thumbnail bên trái (multi_line_one_image) ── -->
+            <div v-else class="flex items-start gap-4">
+              <!-- Preview thumbnail -->
               <div class="relative shrink-0">
                 <img
                   v-if="currentPage.page_image_url"
@@ -475,6 +536,25 @@
                         >
                           ×
                         </button>
+                      </div>
+
+                      <!-- image_type select — chỉ hiện khi đã có ảnh/emoji -->
+                      <div v-if="line.image_path" class="mt-1.5">
+                        <select
+                          v-model="line.image_type"
+                          @change="saveLine(line)"
+                          class="w-full text-[10px] border rounded px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                          :class="
+                            !line.image_type
+                              ? 'border-amber-300 text-amber-600 bg-amber-50'
+                              : 'border-gray-200 text-gray-600 bg-white'
+                          "
+                          title="Loại ảnh"
+                        >
+                          <option :value="null" disabled>⚠️ Chưa chọn</option>
+                          <option value="emoji">😀 Emoji</option>
+                          <option value="upload">🖼 Upload</option>
+                        </select>
                       </div>
 
                       <!-- Picker popover -->

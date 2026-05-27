@@ -283,11 +283,13 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { route } from 'ziggy-js';
 import MultiLineListening from '@/Components/Books/PageTypes/MultiLineListening.vue';
 import MultiLineOneImageListening from '@/Components/Books/PageTypes/MultiLineOneImageListening.vue';
+import MultiLineOneImageFullListening from '@/Components/Books/PageTypes/MultiLineOneImageFullListening.vue';
 
 const pageTypeComponents = {
   multi_line: MultiLineListening,
   single_line: MultiLineListening,
   multi_line_one_image: MultiLineOneImageListening,
+  multi_line_one_image_full: MultiLineOneImageFullListening,
 };
 
 // ── Props ─────────────────────────────────────────────────────────────────────
