@@ -13,26 +13,47 @@
 
         <!-- 3 boxes: left group - operator - right group -->
         <div class="grid grid-cols-[1fr_auto_1fr] items-start gap-3">
+          <!-- Left group -->
           <div class="relative pb-10 sm:pb-12">
             <div :class="groupBoxClass">
-              <div class="flex flex-wrap justify-center gap-1 px-2 py-2">
-                <span
-                  v-for="j in problem.a"
-                  :key="'a' + j"
-                  class="tq-pop-in"
-                  :class="emojiSizeClass(problem.a)"
-                  :style="{ animationDelay: j * 0.06 + 's' }"
-                  >{{ problem.emoji }}</span
+              <!-- Emoji hint — ẩn/hiện theo showHints -->
+              <Transition name="tq-fade" mode="out-in">
+                <div
+                  v-if="showHints"
+                  class="flex flex-wrap justify-center gap-1 px-2 py-2"
                 >
+                  <span
+                    v-for="j in problem.a"
+                    :key="'a' + j"
+                    class="tq-pop-in"
+                    :class="emojiSizeClass(problem.a)"
+                    :style="{ animationDelay: j * 0.06 + 's' }"
+                    >{{ problem.emoji }}</span
+                  >
+                </div>
+                <!-- No-hint: chỉ hiện số lớn trong box -->
+                <div
+                  v-else
+                  class="flex min-h-[5rem] items-center justify-center px-2 py-2"
+                >
+                  <span class="text-6xl font-black text-blue-600 sm:text-7xl">{{
+                    problem.a
+                  }}</span>
+                </div>
+              </Transition>
+            </div>
+            <!-- Number badge bên dưới — chỉ hiện khi có hint -->
+            <Transition name="tq-fade">
+              <div
+                v-if="showHints"
+                class="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 select-none rounded-2xl bg-white px-4 py-1 text-4xl font-black text-blue-700 shadow-sm sm:-bottom-3 sm:text-5xl"
+              >
+                {{ problem.a }}
               </div>
-            </div>
-            <div
-              class="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 select-none rounded-2xl bg-white px-4 py-1 text-4xl font-black text-blue-700 shadow-sm sm:-bottom-3 sm:text-5xl"
-            >
-              {{ problem.a }}
-            </div>
+            </Transition>
           </div>
 
+          <!-- Operator box -->
           <div class="relative pb-10 sm:pb-12">
             <div :class="opBoxClass">
               <span :class="opTextClass">
@@ -41,24 +62,41 @@
             </div>
           </div>
 
+          <!-- Right group -->
           <div class="relative pb-10 sm:pb-12">
             <div :class="groupBoxClass">
-              <div class="flex flex-wrap justify-center gap-1 px-2 py-2">
-                <span
-                  v-for="j in problem.b"
-                  :key="'b' + j"
-                  class="tq-pop-in"
-                  :class="emojiSizeClass(problem.b)"
-                  :style="{ animationDelay: j * 0.06 + 's' }"
-                  >{{ problem.emoji }}</span
+              <Transition name="tq-fade" mode="out-in">
+                <div
+                  v-if="showHints"
+                  class="flex flex-wrap justify-center gap-1 px-2 py-2"
                 >
+                  <span
+                    v-for="j in problem.b"
+                    :key="'b' + j"
+                    class="tq-pop-in"
+                    :class="emojiSizeClass(problem.b)"
+                    :style="{ animationDelay: j * 0.06 + 's' }"
+                    >{{ problem.emoji }}</span
+                  >
+                </div>
+                <div
+                  v-else
+                  class="flex min-h-[5rem] items-center justify-center px-2 py-2"
+                >
+                  <span class="text-6xl font-black text-blue-600 sm:text-7xl">{{
+                    problem.b
+                  }}</span>
+                </div>
+              </Transition>
+            </div>
+            <Transition name="tq-fade">
+              <div
+                v-if="showHints"
+                class="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 select-none rounded-2xl bg-white px-4 py-1 text-4xl font-black text-blue-700 shadow-sm sm:-bottom-3 sm:text-5xl"
+              >
+                {{ problem.b }}
               </div>
-            </div>
-            <div
-              class="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 select-none rounded-2xl bg-white px-4 py-1 text-4xl font-black text-blue-700 shadow-sm sm:-bottom-3 sm:text-5xl"
-            >
-              {{ problem.b }}
-            </div>
+            </Transition>
           </div>
         </div>
 
@@ -132,6 +170,10 @@ import {
   rndEmoji,
   useSpeech,
 } from './utils';
+
+const props = defineProps({
+  showHints: { type: Boolean, default: true },
+});
 
 const emit = defineEmits(['correct', 'wrong', 'next']);
 
