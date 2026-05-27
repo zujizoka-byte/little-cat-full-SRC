@@ -1546,8 +1546,13 @@ const showHints = ref(true);
 /** Overlay trên màn Victory khi đang POST /games/:slug/histories. */
 const isSavingServerHistory = ref(false);
 
-/** Luôn hiện HINTS button cho tất cả các dạng toán. */
-const showHintsToggleUi = computed(() => !!LEVEL_CONFIG[level.value]);
+/** Hiện HINTS button chỉ cho level 1–6; từ level 7 trở đi ẩn button này. */
+const showHintsToggleUi = computed(() => {
+  if (!LEVEL_CONFIG[level.value]) return false;
+  const numLevel = Number(level.value);
+  if (!isNaN(numLevel) && numLevel >= 7) return false;
+  return true;
+});
 
 const showLevelHistoryModal = ref(false);
 /** Rows from GET /games/:slug/histories?level=… (newest first). */
@@ -2063,7 +2068,9 @@ function startLevel(selectedLevelKey) {
   questionCount.value = 0;
   sessionProblemFingerprints.clear();
   resetRoundLog();
-  showHints.value = hintGlobal.value;
+  const numLevel = Number(selectedLevelKey);
+  showHints.value =
+    !isNaN(numLevel) && numLevel >= 7 ? false : hintGlobal.value;
   generateProblem(selectedLevelKey);
 }
 
