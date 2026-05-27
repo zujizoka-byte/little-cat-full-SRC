@@ -1,6 +1,6 @@
 <template>
   <div class="pg-content">
-    <div class="letter-badge">
+    <div v-if="page.letter" class="letter-badge">
       <div class="letter-badge-inner">
         <span class="letter-badge-text" :style="{ color: page.color }">{{
           page.letter
