@@ -79,7 +79,7 @@ function isWordActive(line, wi) {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 16px 20px 20px;
+  padding: 12px 16px 16px;
   position: relative;
   background: #fff;
 }
@@ -127,7 +127,7 @@ function isWordActive(line, wi) {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 3px 10px;
+  padding: 2px 8px;
   border-radius: 12px;
   transition: background 0.2s;
 }
@@ -229,6 +229,42 @@ function isWordActive(line, wi) {
   }
   .line-emoji {
     font-size: min(clamp(2.5rem, 5vw, 3.6rem), 7svh);
+  }
+}
+
+/* iPad xoay ngang — font co theo chiều cao màn hình, tiết kiệm không gian */
+@media (orientation: landscape) and (min-width: 768px) {
+  .pg-content {
+    padding: 6px 14px 8px;
+  }
+  .letter-badge {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 4px;
+    border-radius: 10px;
+  }
+  .letter-badge-inner {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+  }
+  .letter-badge-text {
+    font-size: 1rem;
+  }
+  .line-text {
+    /* 4svh: 768px→30px, 1024px→41px — tự co theo chiều cao */
+    font-size: min(clamp(1.3rem, 2.8vw, 2rem), 4svh);
+  }
+  .line-emoji {
+    font-size: min(clamp(1.4rem, 3vw, 2.2rem), 5svh);
+  }
+  .line {
+    padding: 1px 6px;
+    gap: 6px;
+  }
+  .wave-icon {
+    width: 14px;
+    height: 14px;
   }
 }
 
