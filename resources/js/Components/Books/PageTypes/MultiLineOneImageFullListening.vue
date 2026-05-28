@@ -207,6 +207,18 @@ function isWordActive(line, wi) {
   padding: 0 4px;
 }
 
+/* Màn hình dọc (portrait) — ảnh full width, chiều cao auto theo tỉ lệ gốc */
+@media (orientation: portrait) {
+  .page-image-wrap {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  .page-image {
+    height: auto;
+    max-height: 55svh;
+  }
+}
+
 /* Tablet — font lớn hơn */
 @media (min-width: 768px) and (max-width: 1200px) {
   .line-text {
