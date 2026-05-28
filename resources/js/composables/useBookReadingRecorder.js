@@ -1,0 +1,404 @@
+import { computed, onBeforeUnmount, ref } from 'vue';
+
+/**
+ * useBookReadingRecorder
+ * ─────────────────────────────────────────────────────────────────────────
+ * Ghi lồng tiếng màn hình đọc sách:
+ *   - Quay màn hình bằng getDisplayMedia (screen capture)
+ *   - Camera hiển thị trực tiếp qua <video> UI với border-radius — getDisplayMedia
+ *     tự capture luôn, không cần composite canvas
+ *   - Chỉ lấy âm từ micro (không lấy âm hệ thống)
+ *
+ * @param {object} options
+ *   onRecordingReady     {function} (blob, mimeType)
+ *   onRecordingStarted   {function}
+ *   targetFps            {number}   default 30
+ *   audioBitsPerSecond   {number}   default 128000
+ *   maxCanvasWidth       {number}   default 1920
+ *   maxCanvasHeight      {number}   default 1080
+ */
+
+// ── MIME helpers ─────────────────────────────────────────────────────────────
+
+const VIDEO_MIME_CANDIDATES = [
+  'video/webm;codecs=vp9,opus',
+  'video/webm;codecs=vp8,opus',
+  'video/webm',
+];
+
+function pickVideoMime() {
+  if (typeof MediaRecorder === 'undefined') return '';
+  return (
+    VIDEO_MIME_CANDIDATES.find(t => MediaRecorder.isTypeSupported(t)) ?? ''
+  );
+}
+
+// ── Device detection ─────────────────────────────────────────────────────────
+
+function detectIsPhone() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent;
+  if (/iPad/i.test(ua)) return false;
+  if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    return false;
+  if (/(tablet|playbook|silk)/i.test(ua)) return false;
+  if (/android/i.test(ua) && !/mobile/i.test(ua)) return false;
+  return /iphone|android.*mobile|windows.*phone/i.test(ua);
+}
+
+// ── Canvas draw helpers ──────────────────────────────────────────────────────
+
+/** Vẽ video/img lên canvas dạng object-fit: cover */
+function drawCover(ctx, el, dx, dy, dw, dh) {
+  if (!el) return;
+  const isVid = el instanceof HTMLVideoElement;
+  if (isVid && el.readyState < 2) return;
+  const nw = isVid ? el.videoWidth : el.naturalWidth || 0;
+  const nh = isVid ? el.videoHeight : el.naturalHeight || 0;
+  if (nw < 2 || nh < 2) return;
+  const destR = dw / dh;
+  const srcR = nw / nh;
+  let sx, sy, sw, sh;
+  if (srcR > destR) {
+    sh = nh;
+    sw = nh * destR;
+    sx = (nw - sw) / 2;
+    sy = 0;
+  } else {
+    sw = nw;
+    sh = nw / destR;
+    sx = 0;
+    sy = (nh - sh) / 2;
+  }
+  ctx.drawImage(el, sx, sy, sw, sh, dx, dy, dw, dh);
+}
+
+// ── Save blob ─────────────────────────────────────────────────────────────────
+
+async function saveBlobToDisk(blob, filename) {
+  if (typeof window !== 'undefined' && 'showSaveFilePicker' in window) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: filename,
+        types: [
+          { description: 'WebM file', accept: { 'video/webm': ['.webm'] } },
+        ],
+      });
+      const w = await handle.createWritable();
+      await w.write(blob);
+      await w.close();
+      return;
+    } catch {
+      /* user cancelled → fall through */
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), {
+    href: url,
+    download: filename,
+  });
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1_000);
+}
+
+function stopAllTracks(stream) {
+  stream?.getTracks?.().forEach(t => {
+    try {
+      t.stop();
+    } catch (_) {
+      /* ignore */
+    }
+  });
+}
+
+// ── Composable ────────────────────────────────────────────────────────────────
+
+export function useBookReadingRecorder(options = {}) {
+  /* ── state ── */
+  const isRecording = ref(false);
+  const recordingBlob = ref(null);
+  const elapsedSeconds = ref(0);
+  const recordingError = ref('');
+
+  const isPhone = computed(detectIsPhone);
+
+  const isSupported = computed(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof MediaRecorder !== 'undefined' &&
+      typeof navigator?.mediaDevices?.getDisplayMedia === 'function'
+  );
+
+  const elapsedLabel = computed(() => {
+    const s = elapsedSeconds.value;
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  });
+
+  /* ── internals ── */
+  let _recorder = null;
+  let _screenStream = null; // getDisplayMedia stream
+  let _micStream = null;
+  let _screenVideoEl = null; // hidden <video> để draw screen frame
+  let _drawInterval = 0;
+  let _timer = 0;
+  let _errTimer = 0;
+  let _chunks = [];
+
+  const _setError = (msg, ms = 5_000) => {
+    if (_errTimer) {
+      clearTimeout(_errTimer);
+      _errTimer = 0;
+    }
+    recordingError.value = msg;
+    if (msg && ms > 0)
+      _errTimer = setTimeout(() => {
+        recordingError.value = '';
+        _errTimer = 0;
+      }, ms);
+  };
+
+  const _cleanup = () => {
+    clearInterval(_drawInterval);
+    _drawInterval = 0;
+    clearInterval(_timer);
+    _timer = 0;
+    isRecording.value = false;
+
+    stopAllTracks(_screenStream);
+    _screenStream = null;
+    stopAllTracks(_micStream);
+    _micStream = null;
+
+    if (_screenVideoEl) {
+      _screenVideoEl.srcObject = null;
+      _screenVideoEl.remove?.();
+      _screenVideoEl = null;
+    }
+
+    _recorder = null;
+    _chunks = [];
+  };
+
+  /* ── startRecording ───────────────────────────────────────────────────── */
+  const startRecording = async () => {
+    if (!isSupported.value) {
+      _setError('Trình duyệt không hỗ trợ quay màn hình (getDisplayMedia).');
+      return false;
+    }
+
+    _setError('');
+    _chunks = [];
+    recordingBlob.value = null;
+    elapsedSeconds.value = 0;
+
+    /* 1 ── Capture tab/browser hiện tại
+     *  - preferCurrentTab: true  → Chrome tự chọn tab đang mở, không hỏi màn hình
+     *  - displaySurface: 'browser' → gợi ý ưu tiên tab thay vì toàn màn hình
+     *  - selfBrowserSurface: 'include' → cho phép capture chính tab đang chạy
+     *  Fallback: nếu trình duyệt không hỗ trợ hint → vẫn hoạt động bình thường
+     */
+    try {
+      const constraints = {
+        video: {
+          frameRate: { ideal: options.targetFps ?? 30 },
+          displaySurface: 'browser', // ưu tiên tab
+        },
+        audio: false, // chỉ lấy âm từ mic, không lấy âm tab
+        preferCurrentTab: true, // Chrome 94+ — auto-select tab hiện tại
+        selfBrowserSurface: 'include', // cho phép capture chính tab này
+        systemAudio: 'exclude', // không capture system audio
+      };
+      _screenStream = await navigator.mediaDevices.getDisplayMedia(constraints);
+    } catch (e) {
+      _setError(
+        e?.name === 'NotAllowedError'
+          ? 'Bạn đã huỷ chọn màn hình. Hãy thử lại và chọn tab muốn quay.'
+          : 'Không thể quay màn hình. Vui lòng thử lại.'
+      );
+      return false;
+    }
+
+    // Nếu người dùng dừng share từ browser UI → tự stop recording
+    _screenStream.getVideoTracks()[0].onended = () => stopRecording();
+
+    /* 2 ── Tạo hidden <video> để draw screen frame lên canvas */
+    _screenVideoEl = document.createElement('video');
+    _screenVideoEl.srcObject = _screenStream;
+    _screenVideoEl.muted = true;
+    _screenVideoEl.playsInline = true;
+    _screenVideoEl.style.cssText =
+      'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;';
+    document.body.appendChild(_screenVideoEl);
+
+    await new Promise((resolve, reject) => {
+      _screenVideoEl.oncanplay = resolve;
+      _screenVideoEl.onerror = reject;
+      _screenVideoEl.play().catch(reject);
+    }).catch(() => {});
+
+    /* 3 ── Xác định kích thước canvas
+     *  Dùng kích thước thực tế của tab được capture (từ videoTrack settings)
+     *  để canvas khớp với nội dung body — mobile hay desktop đều như nhau
+     */
+    const maxW = options.maxCanvasWidth ?? 1920;
+    const maxH = options.maxCanvasHeight ?? 1080;
+
+    // Canvas size = kích thước thực của tab được capture
+    const vt = _screenStream.getVideoTracks()[0];
+    const vset = vt?.getSettings?.() ?? {};
+    const srcW =
+      vset.width || _screenVideoEl.videoWidth || window.innerWidth || 1280;
+    const srcH =
+      vset.height || _screenVideoEl.videoHeight || window.innerHeight || 720;
+    const ratio = Math.min(maxW / srcW, maxH / srcH, 1);
+    const cw = Math.max(2, Math.round(srcW * ratio));
+    const ch = Math.max(2, Math.round(srcH * ratio));
+
+    /* 4 ── Canvas + draw loop */
+    const canvas = document.createElement('canvas');
+    canvas.width = cw;
+    canvas.height = ch;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) {
+      _cleanup();
+      _setError('Không khởi tạo được canvas.');
+      return false;
+    }
+
+    const fps = Math.max(6, Math.min(60, options.targetFps ?? 30));
+    const intervalMs = 1_000 / fps;
+
+    const drawTick = () => {
+      // Vẽ toàn bộ màn hình tab — camera được getDisplayMedia capture tự nhiên
+      drawCover(ctx, _screenVideoEl, 0, 0, cw, ch);
+    };
+
+    drawTick();
+    _drawInterval = setInterval(drawTick, intervalMs);
+
+    /* 5 ── Micro */
+    try {
+      _micStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: options.echoCancellation ?? false,
+          noiseSuppression: options.noiseSuppression ?? false,
+          autoGainControl: options.autoGainControl ?? false,
+          channelCount: 1,
+        },
+        video: false,
+      });
+    } catch (e) {
+      _cleanup();
+      _setError(
+        e?.name === 'NotAllowedError'
+          ? 'Bạn đã từ chối quyền micro.'
+          : 'Không thể truy cập micro.'
+      );
+      return false;
+    }
+
+    /* 6 ── Tạo stream ghi = canvas video + mic audio */
+    const canvasVideoTrack = canvas.captureStream(fps).getVideoTracks()[0];
+    const recordStream = new MediaStream([
+      canvasVideoTrack,
+      ..._micStream.getAudioTracks(),
+    ]);
+
+    /* 7 ── MediaRecorder */
+    const mimeType = pickVideoMime();
+    try {
+      _recorder = new MediaRecorder(
+        recordStream,
+        mimeType
+          ? {
+              mimeType,
+              audioBitsPerSecond: options.audioBitsPerSecond ?? 128_000,
+            }
+          : {}
+      );
+    } catch {
+      _cleanup();
+      _setError('Không thể khởi tạo bộ ghi trên trình duyệt này.');
+      return false;
+    }
+
+    _recorder.ondataavailable = e => {
+      if (e.data?.size > 0) _chunks.push(e.data);
+    };
+
+    _recorder.onstop = async () => {
+      const blob = new Blob(_chunks, { type: mimeType || 'video/webm' });
+      _cleanup();
+      if (blob.size > 0) {
+        recordingBlob.value = blob;
+        if (typeof options.onRecordingReady === 'function') {
+          await options.onRecordingReady(blob, mimeType);
+        }
+      }
+    };
+
+    _recorder.onerror = () => {
+      _setError('Lỗi trong quá trình ghi.');
+      _cleanup();
+    };
+
+    _recorder.start(1_000);
+    isRecording.value = true;
+    elapsedSeconds.value = 0;
+    _timer = setInterval(() => elapsedSeconds.value++, 1_000);
+
+    try {
+      options.onRecordingStarted?.();
+    } catch (_) {
+      /* ignore */
+    }
+    return true;
+  };
+
+  /* ── stopRecording ────────────────────────────────────────────────────── */
+  const stopRecording = () => {
+    if (_recorder?.state === 'recording') _recorder.stop();
+    clearInterval(_drawInterval);
+    _drawInterval = 0;
+    clearInterval(_timer);
+    _timer = 0;
+    isRecording.value = false;
+  };
+
+  /* ── downloadRecording ────────────────────────────────────────────────── */
+  const downloadRecording = async (bookTitle = 'reading') => {
+    if (!recordingBlob.value) return;
+    const ts = new Date().toISOString().replace(/[:.]/g, '-');
+    await saveBlobToDisk(
+      recordingBlob.value,
+      `${bookTitle}-dubbing-${ts}.webm`
+    );
+  };
+
+  const discardRecording = () => {
+    recordingBlob.value = null;
+  };
+
+  /* ── cleanup ──────────────────────────────────────────────────────────── */
+  onBeforeUnmount(() => {
+    if (_recorder?.state !== 'inactive') _recorder?.stop();
+    clearTimeout(_errTimer);
+    _cleanup();
+  });
+
+  return {
+    isSupported,
+    isRecording,
+    recordingBlob,
+    elapsedSeconds,
+    elapsedLabel,
+    recordingError,
+    isPhone,
+    startRecording,
+    stopRecording,
+    downloadRecording,
+    discardRecording,
+  };
+}

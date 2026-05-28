@@ -210,6 +210,9 @@
           </div>
         </Transition>
       </div>
+
+      <!-- ── Dubbing overlay — absolute inside .scene (position: relative) ── -->
+      <BookReadingDubbingBar :book-title="book.title" />
     </main>
 
     <!-- ── Footer controls ───────────────────────────────────────────────── -->
@@ -298,6 +301,7 @@ import { route } from 'ziggy-js';
 import MultiLineReading from '@/Components/Books/PageTypes/MultiLineReading.vue';
 import MultiLineOneImageReading from '@/Components/Books/PageTypes/MultiLineOneImageReading.vue';
 import MultiLineOneImageFullReading from '@/Components/Books/PageTypes/MultiLineOneImageFullReading.vue';
+import BookReadingDubbingBar from '@/Components/Books/BookReadingDubbingBar.vue';
 
 const pageTypeComponents = {
   multi_line: MultiLineReading,
