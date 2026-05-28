@@ -24,6 +24,8 @@ const VIDEO_MIME_CANDIDATES = [
   'video/webm;codecs=vp9,opus',
   'video/webm;codecs=vp8,opus',
   'video/webm',
+  'video/mp4;codecs=h264,aac', // iOS Safari fallback
+  'video/mp4',
 ];
 
 function pickVideoMime() {
@@ -78,10 +80,13 @@ function drawCover(ctx, el, dx, dy, dw, dh) {
 async function saveBlobToDisk(blob, filename) {
   if (typeof window !== 'undefined' && 'showSaveFilePicker' in window) {
     try {
+      const isMP4 = filename.endsWith('.mp4');
       const handle = await window.showSaveFilePicker({
         suggestedName: filename,
         types: [
-          { description: 'WebM file', accept: { 'video/webm': ['.webm'] } },
+          isMP4
+            ? { description: 'MP4 file', accept: { 'video/mp4': ['.mp4'] } }
+            : { description: 'WebM file', accept: { 'video/webm': ['.webm'] } },
         ],
       });
       const w = await handle.createWritable();
@@ -124,11 +129,17 @@ export function useBookReadingRecorder(options = {}) {
 
   const isPhone = computed(detectIsPhone);
 
+  // Hỗ trợ nếu có MediaRecorder (iOS fallback dùng camera+mic thay screen)
   const isSupported = computed(
     () =>
       typeof window !== 'undefined' &&
       typeof MediaRecorder !== 'undefined' &&
-      typeof navigator?.mediaDevices?.getDisplayMedia === 'function'
+      typeof navigator?.mediaDevices?.getUserMedia === 'function'
+  );
+
+  // Có thể quay màn hình hay không (chỉ desktop/Android Chrome)
+  const hasScreenCapture = computed(
+    () => typeof navigator?.mediaDevices?.getDisplayMedia === 'function'
   );
 
   const elapsedLabel = computed(() => {
@@ -181,11 +192,101 @@ export function useBookReadingRecorder(options = {}) {
     _chunks = [];
   };
 
+  /* ── _startMicCamera: fallback cho iOS (không có getDisplayMedia) ─────── */
+  const _startMicCamera = async () => {
+    _setError('');
+    _chunks = [];
+    recordingBlob.value = null;
+    elapsedSeconds.value = 0;
+
+    /* Micro */
+    try {
+      _micStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: options.echoCancellation ?? false,
+          noiseSuppression: options.noiseSuppression ?? false,
+          autoGainControl: options.autoGainControl ?? false,
+          channelCount: 1,
+        },
+        video: false,
+      });
+    } catch (e) {
+      _setError(
+        e?.name === 'NotAllowedError'
+          ? 'Bạn đã từ chối quyền micro.'
+          : 'Không thể truy cập micro.'
+      );
+      return false;
+    }
+
+    /* Ghép camera stream (nếu đang bật) + mic */
+    const camStream = options.getCameraStream?.();
+    const tracks = [
+      ..._micStream.getAudioTracks(),
+      ...(camStream?.getVideoTracks() ?? []),
+    ];
+    const recordStream = new MediaStream(tracks);
+
+    const mimeType = pickVideoMime();
+    try {
+      _recorder = new MediaRecorder(
+        recordStream,
+        mimeType
+          ? {
+              mimeType,
+              audioBitsPerSecond: options.audioBitsPerSecond ?? 128_000,
+            }
+          : {}
+      );
+    } catch {
+      _cleanup();
+      _setError('Không thể khởi tạo bộ ghi trên thiết bị này.');
+      return false;
+    }
+
+    _recorder.ondataavailable = e => {
+      if (e.data?.size > 0) _chunks.push(e.data);
+    };
+
+    _recorder.onstop = async () => {
+      const blob = new Blob(_chunks, { type: mimeType || 'video/mp4' });
+      _cleanup();
+      if (blob.size > 0) {
+        recordingBlob.value = blob;
+        if (typeof options.onRecordingReady === 'function') {
+          await options.onRecordingReady(blob, mimeType);
+        }
+      }
+    };
+
+    _recorder.onerror = () => {
+      _setError('Lỗi trong quá trình ghi.');
+      _cleanup();
+    };
+
+    _recorder.start(1_000);
+    isRecording.value = true;
+    elapsedSeconds.value = 0;
+    _timer = setInterval(() => elapsedSeconds.value++, 1_000);
+
+    try {
+      options.onRecordingStarted?.();
+    } catch (_) {
+      /* ignore */
+    }
+    return true;
+  };
+
   /* ── startRecording ───────────────────────────────────────────────────── */
   const startRecording = async () => {
     if (!isSupported.value) {
-      _setError('Trình duyệt không hỗ trợ quay màn hình (getDisplayMedia).');
+      _setError('Trình duyệt không hỗ trợ ghi âm.');
       return false;
+    }
+
+    /* iOS / thiết bị không có getDisplayMedia → fallback camera + mic */
+    if (!hasScreenCapture.value) {
+      return await _startMicCamera();
     }
 
     _setError('');
@@ -371,9 +472,10 @@ export function useBookReadingRecorder(options = {}) {
   const downloadRecording = async (bookTitle = 'reading') => {
     if (!recordingBlob.value) return;
     const ts = new Date().toISOString().replace(/[:.]/g, '-');
+    const ext = recordingBlob.value.type.includes('mp4') ? 'mp4' : 'webm';
     await saveBlobToDisk(
       recordingBlob.value,
-      `${bookTitle}-dubbing-${ts}.webm`
+      `${bookTitle}-dubbing-${ts}.${ext}`
     );
   };
 
@@ -390,6 +492,7 @@ export function useBookReadingRecorder(options = {}) {
 
   return {
     isSupported,
+    hasScreenCapture,
     isRecording,
     recordingBlob,
     elapsedSeconds,

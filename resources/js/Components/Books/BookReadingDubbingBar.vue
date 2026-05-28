@@ -215,7 +215,9 @@ const {
   stopRecording,
   downloadRecording,
   discardRecording,
-} = useBookReadingRecorder();
+} = useBookReadingRecorder({
+  getCameraStream: () => cameraStream.value,
+});
 
 /* ── Gán stream vào <video> preview ─────────────────────────────────────── */
 watch(
