@@ -7,15 +7,22 @@ import { computed, onBeforeUnmount, ref } from 'vue';
  *   - Quay màn hình bằng getDisplayMedia (screen capture)
  *   - Camera hiển thị trực tiếp qua <video> UI với border-radius — getDisplayMedia
  *     tự capture luôn, không cần composite canvas
- *   - Chỉ lấy âm từ micro (không lấy âm hệ thống)
+ *   - Âm mic qua WebAudio graph (compressor + gain) để cải thiện chất lượng
+ *   - Luôn dùng 1 MediaRecorder combined (video + audio) — phù hợp book dubbing
+ *   - iOS fallback: getUserMedia (mic + camera), bỏ qua getDisplayMedia
  *
  * @param {object} options
  *   onRecordingReady     {function} (blob, mimeType)
  *   onRecordingStarted   {function}
+ *   getCameraStream      {function} () => MediaStream | null
  *   targetFps            {number}   default 30
  *   audioBitsPerSecond   {number}   default 128000
+ *   micGain              {number}   default 1.0
  *   maxCanvasWidth       {number}   default 1920
  *   maxCanvasHeight      {number}   default 1080
+ *   echoCancellation     {boolean}  default false
+ *   noiseSuppression     {boolean}  default false
+ *   autoGainControl      {boolean}  default false
  */
 
 // ── MIME helpers ─────────────────────────────────────────────────────────────
@@ -24,7 +31,7 @@ const VIDEO_MIME_CANDIDATES = [
   'video/webm;codecs=vp9,opus',
   'video/webm;codecs=vp8,opus',
   'video/webm',
-  'video/mp4;codecs=h264,aac', // iOS Safari fallback
+  'video/mp4;codecs=h264,aac',
   'video/mp4',
 ];
 
@@ -37,20 +44,20 @@ function pickVideoMime() {
 
 // ── Device detection ─────────────────────────────────────────────────────────
 
-function detectIsPhone() {
+function isIOS() {
   if (typeof navigator === 'undefined') return false;
-  const ua = navigator.userAgent;
-  if (/iPad/i.test(ua)) return false;
-  if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-    return false;
-  if (/(tablet|playbook|silk)/i.test(ua)) return false;
-  if (/android/i.test(ua) && !/mobile/i.test(ua)) return false;
-  return /iphone|android.*mobile|windows.*phone/i.test(ua);
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
+
+function isLikelyUnreliableWebAudio() {
+  return isIOS();
 }
 
 // ── Canvas draw helpers ──────────────────────────────────────────────────────
 
-/** Vẽ video/img lên canvas dạng object-fit: cover */
 function drawCover(ctx, el, dx, dy, dw, dh) {
   if (!el) return;
   const isVid = el instanceof HTMLVideoElement;
@@ -127,17 +134,10 @@ export function useBookReadingRecorder(options = {}) {
   const elapsedSeconds = ref(0);
   const recordingError = ref('');
 
-  const isPhone = computed(detectIsPhone);
-
-  // Hỗ trợ nếu có MediaRecorder (iOS fallback dùng camera+mic thay screen)
   const isSupported = computed(
-    () =>
-      typeof window !== 'undefined' &&
-      typeof MediaRecorder !== 'undefined' &&
-      typeof navigator?.mediaDevices?.getUserMedia === 'function'
+    () => typeof window !== 'undefined' && typeof MediaRecorder !== 'undefined'
   );
 
-  // Có thể quay màn hình hay không (chỉ desktop/Android Chrome)
   const hasScreenCapture = computed(
     () => typeof navigator?.mediaDevices?.getDisplayMedia === 'function'
   );
@@ -149,13 +149,16 @@ export function useBookReadingRecorder(options = {}) {
 
   /* ── internals ── */
   let _recorder = null;
-  let _screenStream = null; // getDisplayMedia stream
+  let _chunks = [];
+  let _mimeType = '';
+  let _screenStream = null;
   let _micStream = null;
-  let _screenVideoEl = null; // hidden <video> để draw screen frame
+  let _audioContext = null;
+  let _dubDestination = null;
+  let _screenVideoEl = null;
   let _drawInterval = 0;
   let _timer = 0;
   let _errTimer = 0;
-  let _chunks = [];
 
   const _setError = (msg, ms = 5_000) => {
     if (_errTimer) {
@@ -170,6 +173,21 @@ export function useBookReadingRecorder(options = {}) {
       }, ms);
   };
 
+  const _teardownAudioGraph = () => {
+    if (_dubDestination) {
+      try {
+        _dubDestination.disconnect?.();
+      } catch {
+        /* ignore */
+      }
+      _dubDestination = null;
+    }
+    if (_audioContext) {
+      _audioContext.close().catch(() => {});
+      _audioContext = null;
+    }
+  };
+
   const _cleanup = () => {
     clearInterval(_drawInterval);
     _drawInterval = 0;
@@ -181,6 +199,7 @@ export function useBookReadingRecorder(options = {}) {
     _screenStream = null;
     stopAllTracks(_micStream);
     _micStream = null;
+    _teardownAudioGraph();
 
     if (_screenVideoEl) {
       _screenVideoEl.srcObject = null;
@@ -192,6 +211,117 @@ export function useBookReadingRecorder(options = {}) {
     _chunks = [];
   };
 
+  /**
+   * Tạo WebAudio pipeline: mic → gain → compressor → MediaStreamDestination
+   * Trả về MediaStream chứa audio đã xử lý, hoặc null nếu không hỗ trợ.
+   * Lỗi NotAllowedError được ném ra để caller xử lý.
+   */
+  const _buildDubStream = async () => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    // iOS: WebAudio không ổn định → dùng raw getUserMedia
+    if (isLikelyUnreliableWebAudio()) return null;
+
+    if (_audioContext) _teardownAudioGraph();
+    _audioContext = new AC();
+    if (_audioContext.state === 'suspended') await _audioContext.resume();
+    _dubDestination = _audioContext.createMediaStreamDestination();
+
+    const compressor = _audioContext.createDynamicsCompressor();
+    compressor.threshold.setValueAtTime(-24, _audioContext.currentTime);
+    compressor.knee.setValueAtTime(20, _audioContext.currentTime);
+    compressor.ratio.setValueAtTime(4, _audioContext.currentTime);
+    compressor.attack.setValueAtTime(0.006, _audioContext.currentTime);
+    compressor.release.setValueAtTime(0.2, _audioContext.currentTime);
+
+    const gain = _audioContext.createGain();
+    gain.gain.setValueAtTime(
+      Math.min(4, Math.max(0, options.micGain ?? 1.0)),
+      _audioContext.currentTime
+    );
+
+    _micStream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: options.echoCancellation ?? false,
+        noiseSuppression: options.noiseSuppression ?? false,
+        autoGainControl: options.autoGainControl ?? false,
+        channelCount: 1,
+      },
+      video: false,
+    });
+
+    if (_audioContext.state === 'suspended') await _audioContext.resume();
+
+    const micNode = _audioContext.createMediaStreamSource(_micStream);
+    micNode.connect(gain);
+    gain.connect(compressor);
+    compressor.connect(_dubDestination);
+
+    return new MediaStream(Array.from(_dubDestination.stream.getAudioTracks()));
+  };
+
+  /**
+   * Lấy audio stream cho mic — thử WebAudio trước, fallback raw getUserMedia.
+   * Ném lỗi nếu không thể truy cập mic.
+   */
+  const _getMicAudioStream = async () => {
+    try {
+      const dubStream = await _buildDubStream();
+      if (dubStream) return dubStream;
+    } catch (e) {
+      _teardownAudioGraph();
+      if (e?.name === 'NotAllowedError') throw e;
+      // Lỗi khác (WebAudio không khởi động được) → thử raw
+    }
+
+    // Fallback: raw getUserMedia (iOS hoặc WebAudio lỗi)
+    _micStream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: options.echoCancellation ?? false,
+        noiseSuppression: options.noiseSuppression ?? false,
+        autoGainControl: options.autoGainControl ?? false,
+        channelCount: 1,
+      },
+      video: false,
+    });
+    return new MediaStream(_micStream.getAudioTracks());
+  };
+
+  const _startCombinedRecorder = stream => {
+    _mimeType = pickVideoMime();
+    try {
+      _recorder = new MediaRecorder(
+        stream,
+        _mimeType
+          ? {
+              mimeType: _mimeType,
+              audioBitsPerSecond: options.audioBitsPerSecond ?? 128_000,
+            }
+          : {}
+      );
+    } catch {
+      return false;
+    }
+
+    _recorder.ondataavailable = e => {
+      if (e.data?.size > 0) _chunks.push(e.data);
+    };
+    _recorder.onstop = async () => {
+      const blob = new Blob(_chunks, { type: _mimeType || 'video/webm' });
+      _cleanup();
+      if (blob.size > 0) {
+        recordingBlob.value = blob;
+        if (typeof options.onRecordingReady === 'function')
+          await options.onRecordingReady(blob, _mimeType);
+      }
+    };
+    _recorder.onerror = () => {
+      _setError('Lỗi trong quá trình ghi.');
+      _cleanup();
+    };
+    return true;
+  };
+
   /* ── _startMicCamera: fallback cho iOS (không có getDisplayMedia) ─────── */
   const _startMicCamera = async () => {
     _setError('');
@@ -199,18 +329,11 @@ export function useBookReadingRecorder(options = {}) {
     recordingBlob.value = null;
     elapsedSeconds.value = 0;
 
-    /* Micro */
+    let audioStream;
     try {
-      _micStream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: options.echoCancellation ?? false,
-          noiseSuppression: options.noiseSuppression ?? false,
-          autoGainControl: options.autoGainControl ?? false,
-          channelCount: 1,
-        },
-        video: false,
-      });
+      audioStream = await _getMicAudioStream();
     } catch (e) {
+      _cleanup();
       _setError(
         e?.name === 'NotAllowedError'
           ? 'Bạn đã từ chối quyền micro.'
@@ -219,50 +342,17 @@ export function useBookReadingRecorder(options = {}) {
       return false;
     }
 
-    /* Ghép camera stream (nếu đang bật) + mic */
     const camStream = options.getCameraStream?.();
-    const tracks = [
-      ..._micStream.getAudioTracks(),
+    const out = new MediaStream([
+      ...audioStream.getAudioTracks(),
       ...(camStream?.getVideoTracks() ?? []),
-    ];
-    const recordStream = new MediaStream(tracks);
+    ]);
 
-    const mimeType = pickVideoMime();
-    try {
-      _recorder = new MediaRecorder(
-        recordStream,
-        mimeType
-          ? {
-              mimeType,
-              audioBitsPerSecond: options.audioBitsPerSecond ?? 128_000,
-            }
-          : {}
-      );
-    } catch {
+    if (!_startCombinedRecorder(out)) {
       _cleanup();
       _setError('Không thể khởi tạo bộ ghi trên thiết bị này.');
       return false;
     }
-
-    _recorder.ondataavailable = e => {
-      if (e.data?.size > 0) _chunks.push(e.data);
-    };
-
-    _recorder.onstop = async () => {
-      const blob = new Blob(_chunks, { type: mimeType || 'video/mp4' });
-      _cleanup();
-      if (blob.size > 0) {
-        recordingBlob.value = blob;
-        if (typeof options.onRecordingReady === 'function') {
-          await options.onRecordingReady(blob, mimeType);
-        }
-      }
-    };
-
-    _recorder.onerror = () => {
-      _setError('Lỗi trong quá trình ghi.');
-      _cleanup();
-    };
 
     _recorder.start(1_000);
     isRecording.value = true;
@@ -284,7 +374,6 @@ export function useBookReadingRecorder(options = {}) {
       return false;
     }
 
-    /* iOS / thiết bị không có getDisplayMedia → fallback camera + mic */
     if (!hasScreenCapture.value) {
       return await _startMicCamera();
     }
@@ -294,24 +383,18 @@ export function useBookReadingRecorder(options = {}) {
     recordingBlob.value = null;
     elapsedSeconds.value = 0;
 
-    /* 1 ── Capture tab/browser hiện tại
-     *  - preferCurrentTab: true  → Chrome tự chọn tab đang mở, không hỏi màn hình
-     *  - displaySurface: 'browser' → gợi ý ưu tiên tab thay vì toàn màn hình
-     *  - selfBrowserSurface: 'include' → cho phép capture chính tab đang chạy
-     *  Fallback: nếu trình duyệt không hỗ trợ hint → vẫn hoạt động bình thường
-     */
+    /* 1 ── Capture tab/browser hiện tại */
     try {
-      const constraints = {
+      _screenStream = await navigator.mediaDevices.getDisplayMedia({
         video: {
           frameRate: { ideal: options.targetFps ?? 30 },
-          displaySurface: 'browser', // ưu tiên tab
+          displaySurface: 'browser',
         },
-        audio: false, // chỉ lấy âm từ mic, không lấy âm tab
-        preferCurrentTab: true, // Chrome 94+ — auto-select tab hiện tại
-        selfBrowserSurface: 'include', // cho phép capture chính tab này
-        systemAudio: 'exclude', // không capture system audio
-      };
-      _screenStream = await navigator.mediaDevices.getDisplayMedia(constraints);
+        audio: false,
+        preferCurrentTab: true,
+        selfBrowserSurface: 'include',
+        systemAudio: 'exclude',
+      });
     } catch (e) {
       _setError(
         e?.name === 'NotAllowedError'
@@ -321,10 +404,9 @@ export function useBookReadingRecorder(options = {}) {
       return false;
     }
 
-    // Nếu người dùng dừng share từ browser UI → tự stop recording
     _screenStream.getVideoTracks()[0].onended = () => stopRecording();
 
-    /* 2 ── Tạo hidden <video> để draw screen frame lên canvas */
+    /* 2 ── Hidden <video> để draw screen */
     _screenVideoEl = document.createElement('video');
     _screenVideoEl.srcObject = _screenStream;
     _screenVideoEl.muted = true;
@@ -339,14 +421,9 @@ export function useBookReadingRecorder(options = {}) {
       _screenVideoEl.play().catch(reject);
     }).catch(() => {});
 
-    /* 3 ── Xác định kích thước canvas
-     *  Dùng kích thước thực tế của tab được capture (từ videoTrack settings)
-     *  để canvas khớp với nội dung body — mobile hay desktop đều như nhau
-     */
+    /* 3 ── Canvas size từ actual tab */
     const maxW = options.maxCanvasWidth ?? 1920;
     const maxH = options.maxCanvasHeight ?? 1080;
-
-    // Canvas size = kích thước thực của tab được capture
     const vt = _screenStream.getVideoTracks()[0];
     const vset = vt?.getSettings?.() ?? {};
     const srcW =
@@ -357,7 +434,7 @@ export function useBookReadingRecorder(options = {}) {
     const cw = Math.max(2, Math.round(srcW * ratio));
     const ch = Math.max(2, Math.round(srcH * ratio));
 
-    /* 4 ── Canvas + draw loop */
+    /* 4 ── Canvas + draw loop (chỉ vẽ screen, camera capture tự nhiên qua getDisplayMedia) */
     const canvas = document.createElement('canvas');
     canvas.width = cw;
     canvas.height = ch;
@@ -369,27 +446,14 @@ export function useBookReadingRecorder(options = {}) {
     }
 
     const fps = Math.max(6, Math.min(60, options.targetFps ?? 30));
-    const intervalMs = 1_000 / fps;
-
-    const drawTick = () => {
-      // Vẽ toàn bộ màn hình tab — camera được getDisplayMedia capture tự nhiên
-      drawCover(ctx, _screenVideoEl, 0, 0, cw, ch);
-    };
-
+    const drawTick = () => drawCover(ctx, _screenVideoEl, 0, 0, cw, ch);
     drawTick();
-    _drawInterval = setInterval(drawTick, intervalMs);
+    _drawInterval = setInterval(drawTick, 1_000 / fps);
 
-    /* 5 ── Micro */
+    /* 5 ── Mic qua WebAudio graph (hoặc fallback raw) */
+    let audioStream;
     try {
-      _micStream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: options.echoCancellation ?? false,
-          noiseSuppression: options.noiseSuppression ?? false,
-          autoGainControl: options.autoGainControl ?? false,
-          channelCount: 1,
-        },
-        video: false,
-      });
+      audioStream = await _getMicAudioStream();
     } catch (e) {
       _cleanup();
       _setError(
@@ -400,52 +464,27 @@ export function useBookReadingRecorder(options = {}) {
       return false;
     }
 
-    /* 6 ── Tạo stream ghi = canvas video + mic audio */
+    /* 6 ── Combined stream: canvas video + processed mic audio */
     const canvasVideoTrack = canvas.captureStream(fps).getVideoTracks()[0];
-    const recordStream = new MediaStream([
+    const out = new MediaStream([
       canvasVideoTrack,
-      ..._micStream.getAudioTracks(),
+      ...audioStream.getAudioTracks(),
     ]);
 
-    /* 7 ── MediaRecorder */
-    const mimeType = pickVideoMime();
-    try {
-      _recorder = new MediaRecorder(
-        recordStream,
-        mimeType
-          ? {
-              mimeType,
-              audioBitsPerSecond: options.audioBitsPerSecond ?? 128_000,
-            }
-          : {}
-      );
-    } catch {
+    if (!_startCombinedRecorder(out)) {
       _cleanup();
       _setError('Không thể khởi tạo bộ ghi trên trình duyệt này.');
       return false;
     }
 
-    _recorder.ondataavailable = e => {
-      if (e.data?.size > 0) _chunks.push(e.data);
-    };
-
-    _recorder.onstop = async () => {
-      const blob = new Blob(_chunks, { type: mimeType || 'video/webm' });
+    try {
+      _recorder.start(1_000);
+    } catch {
       _cleanup();
-      if (blob.size > 0) {
-        recordingBlob.value = blob;
-        if (typeof options.onRecordingReady === 'function') {
-          await options.onRecordingReady(blob, mimeType);
-        }
-      }
-    };
+      _setError('Không bắt đầu được ghi.');
+      return false;
+    }
 
-    _recorder.onerror = () => {
-      _setError('Lỗi trong quá trình ghi.');
-      _cleanup();
-    };
-
-    _recorder.start(1_000);
     isRecording.value = true;
     elapsedSeconds.value = 0;
     _timer = setInterval(() => elapsedSeconds.value++, 1_000);
@@ -460,12 +499,12 @@ export function useBookReadingRecorder(options = {}) {
 
   /* ── stopRecording ────────────────────────────────────────────────────── */
   const stopRecording = () => {
-    if (_recorder?.state === 'recording') _recorder.stop();
     clearInterval(_drawInterval);
     _drawInterval = 0;
     clearInterval(_timer);
     _timer = 0;
     isRecording.value = false;
+    if (_recorder?.state === 'recording') _recorder.stop();
   };
 
   /* ── downloadRecording ────────────────────────────────────────────────── */
@@ -498,7 +537,6 @@ export function useBookReadingRecorder(options = {}) {
     elapsedSeconds,
     elapsedLabel,
     recordingError,
-    isPhone,
     startRecording,
     stopRecording,
     downloadRecording,
