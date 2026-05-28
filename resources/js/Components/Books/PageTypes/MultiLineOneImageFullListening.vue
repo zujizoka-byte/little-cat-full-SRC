@@ -82,7 +82,7 @@ function isWordActive(line, wi) {
   overflow: hidden;
 }
 
-/* Full-width hero image */
+/* Full-width hero image — tỉ lệ tự nhiên, scale theo chiều rộng */
 .page-image-wrap {
   flex-shrink: 0;
   width: 100%;
@@ -91,7 +91,8 @@ function isWordActive(line, wi) {
 
 .page-image {
   width: 100%;
-  height: clamp(150px, 44svh, 340px);
+  height: auto; /* giữ tỉ lệ gốc của ảnh */
+  max-height: 62svh; /* tránh ảnh đứng chiếm hết card */
   object-fit: cover;
   display: block;
 }
@@ -208,20 +209,17 @@ function isWordActive(line, wi) {
   padding: 0 4px;
 }
 
-/* Tablet */
+/* Tablet — font lớn hơn */
 @media (min-width: 768px) and (max-width: 1200px) {
-  .page-image {
-    height: clamp(180px, 46svh, 380px);
-  }
   .line-text {
     font-size: min(clamp(1.9rem, 3.5vw, 2.8rem), 5svh);
   }
 }
 
-/* Màn hình thấp */
+/* Màn hình thấp — giới hạn ảnh không chiếm hết */
 @media (max-height: 650px) {
   .page-image {
-    height: clamp(100px, 32svh, 200px);
+    max-height: 42svh;
   }
   .lines {
     padding: 6px 12px 8px;
@@ -234,7 +232,7 @@ function isWordActive(line, wi) {
 
 @media (max-height: 480px) {
   .page-image {
-    height: clamp(70px, 24svh, 140px);
+    max-height: 32svh;
   }
   .lines {
     padding: 4px 10px 6px;

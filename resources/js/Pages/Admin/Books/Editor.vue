@@ -343,11 +343,13 @@
                     }}
                   </span>
                 </div>
-                <span class="text-[10px]">JPG, PNG, WebP — tối đa 5MB</span>
+                <span class="text-[10px]"
+                  >JPG, PNG, WebP, SVG — tối đa 5MB</span
+                >
                 <input
                   type="file"
                   class="hidden"
-                  accept="image/*"
+                  accept="image/*,image/svg+xml,.svg"
                   :disabled="uploadingPageImage"
                   @change="uploadPageImage($event)"
                 />
@@ -442,11 +444,13 @@
                           : 'Chọn ảnh'
                     }}
                   </span>
-                  <span class="text-[10px]">JPG, PNG, WebP — tối đa 5MB</span>
+                  <span class="text-[10px]"
+                    >JPG, PNG, WebP, SVG — tối đa 5MB</span
+                  >
                   <input
                     type="file"
                     class="hidden"
-                    accept="image/*"
+                    accept="image/*,image/svg+xml,.svg"
                     :disabled="uploadingPageImage"
                     @change="uploadPageImage($event)"
                   />
@@ -702,12 +706,12 @@
                               >Nhấn để chọn ảnh</span
                             >
                             <span class="text-[10px]"
-                              >JPG, PNG, WebP — tối đa 5MB</span
+                              >JPG, PNG, WebP, SVG — tối đa 5MB</span
                             >
                             <input
                               type="file"
                               class="hidden"
-                              accept="image/*"
+                              accept="image/*,image/svg+xml,.svg"
                               @change="uploadImage($event, line)"
                             />
                           </label>

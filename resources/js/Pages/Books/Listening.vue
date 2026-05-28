@@ -437,7 +437,11 @@ function startSpeechmarksTracking(audio, speechmarks, lineIdx) {
 // ── Play a single line's audio ────────────────────────────────────────────────
 /**
  * Returns a Promise that resolves when audio ends (or if no audio_url, resolves immediately).
- * Falls back to a duration estimate if speechmarks are missing.
+ *
+ * Dùng audio.play() trực tiếp thay vì chờ canplaythrough:
+ * - canplaythrough không fire ổn định sau auto-advance (await/setTimeout chain)
+ * - audio.play() tự xử lý buffer; resolve khi bắt đầu phát được
+ * - Nếu bị block (autoplay policy), fallback về canplaythrough + load()
  */
 function playLine(line, lineIdx) {
   return new Promise(resolve => {
@@ -451,19 +455,11 @@ function playLine(line, lineIdx) {
 
     const audio = new Audio(line.audio_url);
     currentAudio = audio;
-
     activeLine.value = lineIdx;
     activeWord.value = -1;
 
-    audio.addEventListener(
-      'canplaythrough',
-      () => {
-        audio.playbackRate = playbackRate.value;
-        audio.play().catch(() => resolve());
-        startSpeechmarksTracking(audio, line.speechmarks ?? [], lineIdx);
-      },
-      { once: true }
-    );
+    // Set playback rate trước khi play
+    audio.playbackRate = playbackRate.value;
 
     audio.addEventListener(
       'ended',
@@ -490,8 +486,31 @@ function playLine(line, lineIdx) {
       { once: true }
     );
 
-    // Fallback: load audio
-    audio.load();
+    // Thử play ngay — browser tự buffer nếu chưa load đủ.
+    audio
+      .play()
+      .then(() => {
+        // Play thành công → bắt đầu tracking speechmarks
+        startSpeechmarksTracking(audio, line.speechmarks ?? [], lineIdx);
+      })
+      .catch(() => {
+        // play() bị reject (chưa đủ data hoặc autoplay policy) →
+        // fallback: chờ canplaythrough rồi thử lại
+        audio.addEventListener(
+          'canplaythrough',
+          () => {
+            audio.playbackRate = playbackRate.value;
+            audio
+              .play()
+              .then(() =>
+                startSpeechmarksTracking(audio, line.speechmarks ?? [], lineIdx)
+              )
+              .catch(() => resolve()); // Vẫn bị block → bỏ qua, tiếp tục
+          },
+          { once: true }
+        );
+        audio.load();
+      });
   });
 }
 

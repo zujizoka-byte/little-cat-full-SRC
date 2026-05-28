@@ -33,22 +33,34 @@ class UploadController extends Controller
 
             $file         = $request->file('image');
             $originalName = $file->getClientOriginalName();
-            $filename     = Str::uuid() . '.webp';
+            $isSvg        = in_array($file->getMimeType(), ['image/svg+xml', 'image/svg', 'text/plain'])
+                            && strtolower($file->getClientOriginalExtension()) === 'svg';
 
-            // Convert to WebP
-            $manager = new ImageManager(new Driver());
-            $webp    = $manager->read($file->getRealPath())
-                ->toWebp(quality: 85)
-                ->toString();
-
-            Storage::disk('public')->put($filename, $webp);
+            if ($isSvg) {
+                // SVG: lưu thẳng, không convert
+                $filename  = Str::uuid() . '.svg';
+                $content   = file_get_contents($file->getRealPath());
+                $mimeType  = 'image/svg+xml';
+                $size      = strlen($content);
+                Storage::disk('public')->put($filename, $content);
+            } else {
+                // Raster: convert sang WebP
+                $filename = Str::uuid() . '.webp';
+                $manager  = new ImageManager(new Driver());
+                $content  = $manager->read($file->getRealPath())
+                    ->toWebp(quality: 85)
+                    ->toString();
+                $mimeType = 'image/webp';
+                $size     = strlen($content);
+                Storage::disk('public')->put($filename, $content);
+            }
 
             $media = Media::create([
                 'path'          => $filename,
                 'filename'      => $filename,
                 'original_name' => $originalName,
-                'mime_type'     => 'image/webp',
-                'size'          => strlen($webp),
+                'mime_type'     => $mimeType,
+                'size'          => $size,
                 'disk'          => 'public',
             ]);
 
@@ -59,8 +71,8 @@ class UploadController extends Controller
                 'path'          => $filename,
                 'filename'      => $filename,
                 'original_name' => $originalName,
-                'size'          => strlen($webp),
-                'mime_type'     => 'image/webp',
+                'size'          => $size,
+                'mime_type'     => $mimeType,
             ]);
 
         } catch (\Exception $e) {
