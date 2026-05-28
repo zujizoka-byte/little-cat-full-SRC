@@ -82,30 +82,28 @@ function isWordActive(line, wi) {
   overflow: hidden;
 }
 
-/* Full-width hero image — tỉ lệ tự nhiên, scale theo chiều rộng */
+/* Full-width hero image — chiếm phần còn lại sau khi text đã lấy chỗ */
 .page-image-wrap {
-  flex-shrink: 0;
-  width: 100%;
+  flex: 1 1 0; /* grow + shrink tự động */
+  min-height: clamp(90px, 28svh, 280px); /* không thu nhỏ quá */
   overflow: hidden;
 }
 
 .page-image {
   width: 100%;
-  height: auto; /* giữ tỉ lệ gốc của ảnh */
-  max-height: 62svh; /* tránh ảnh đứng chiếm hết card */
+  height: 100%; /* điền đầy flex container */
   object-fit: cover;
   display: block;
 }
 
-/* Text area */
+/* Text area — cao tự nhiên, nằm sát dưới ảnh, không scroll */
 .lines {
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
-  padding: 10px 16px 12px;
-  overflow-y: auto;
-  min-height: 0;
+  gap: clamp(0.1rem, 0.8vh, 0.4rem);
+  padding: 8px 16px 12px;
+  overflow: hidden;
 }
 
 .line {
@@ -216,10 +214,25 @@ function isWordActive(line, wi) {
   }
 }
 
-/* Màn hình thấp — giới hạn ảnh không chiếm hết */
+/* iPad xoay ngang — giới hạn chiều cao ảnh để text luôn hiển thị đủ */
+@media (orientation: landscape) and (max-height: 900px) {
+  .page-image-wrap {
+    min-height: clamp(60px, 18svh, 150px);
+    max-height: 48svh;
+  }
+  .lines {
+    gap: clamp(0.05rem, 0.5vh, 0.3rem);
+    padding: 6px 14px 8px;
+  }
+  .line {
+    padding: 2px 7px;
+  }
+}
+
+/* Màn hình thấp — thu nhỏ ảnh để text vừa màn hình */
 @media (max-height: 650px) {
-  .page-image {
-    max-height: 42svh;
+  .page-image-wrap {
+    min-height: clamp(70px, 22svh, 200px);
   }
   .lines {
     padding: 6px 12px 8px;
@@ -231,8 +244,8 @@ function isWordActive(line, wi) {
 }
 
 @media (max-height: 480px) {
-  .page-image {
-    max-height: 32svh;
+  .page-image-wrap {
+    min-height: clamp(50px, 16svh, 140px);
   }
   .lines {
     padding: 4px 10px 6px;
