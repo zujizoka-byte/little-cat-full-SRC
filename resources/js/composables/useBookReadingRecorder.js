@@ -3,18 +3,18 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 /**
  * useBookReadingRecorder
  * ─────────────────────────────────────────────────────────────────────────
- * Ghi lồng tiếng màn hình đọc sách:
- *   - Quay màn hình bằng getDisplayMedia (screen capture)
- *   - Camera hiển thị trực tiếp qua <video> UI với border-radius — getDisplayMedia
- *     tự capture luôn, không cần composite canvas
+ * Ghi lồng tiếng màn hình đọc sách (StoryActing-style canvas compositing):
+ *   - Quay màn hình bằng getDisplayMedia → vẽ lên canvas
+ *   - Camera circle composite vào canvas (top-left, giống StoryActing bottom-right)
+ *   - Camera <video> trong DOM bị ẩn khi record để tránh double-circle
  *   - Âm mic qua WebAudio graph (compressor + gain) để cải thiện chất lượng
- *   - Luôn dùng 1 MediaRecorder combined (video + audio) — phù hợp book dubbing
- *   - iOS fallback: getUserMedia (mic + camera), bỏ qua getDisplayMedia
+ *   - iOS fallback: getUserMedia (mic + camera), không có getDisplayMedia
  *
  * @param {object} options
  *   onRecordingReady     {function} (blob, mimeType)
  *   onRecordingStarted   {function}
- *   getCameraStream      {function} () => MediaStream | null
+ *   getCameraVideoEl     {function} () => HTMLVideoElement | null  — hidden canvas source
+ *   getCameraEnabled     {function} () => boolean
  *   targetFps            {number}   default 30
  *   audioBitsPerSecond   {number}   default 128000
  *   micGain              {number}   default 1.0
@@ -58,6 +58,7 @@ function isLikelyUnreliableWebAudio() {
 
 // ── Canvas draw helpers ──────────────────────────────────────────────────────
 
+/** Vẽ video/img lên canvas dạng object-fit: cover */
 function drawCover(ctx, el, dx, dy, dw, dh) {
   if (!el) return;
   const isVid = el instanceof HTMLVideoElement;
@@ -80,6 +81,52 @@ function drawCover(ctx, el, dx, dy, dw, dh) {
     sy = (nh - sh) / 2;
   }
   ctx.drawImage(el, sx, sy, sw, sh, dx, dy, dw, dh);
+}
+
+/**
+ * Vẽ camera circle lên canvas — top-left, gương ngang (selfie), cover crop.
+ * Giống cách StoryActing vẽ camera ở bottom-right.
+ */
+function drawCameraCircle(ctx, cameraEl, cw, ch) {
+  if (!cameraEl || cameraEl.readyState < 2) return;
+  const nw = cameraEl.videoWidth || 0;
+  const nh = cameraEl.videoHeight || 0;
+  if (nw < 2 || nh < 2) return;
+
+  const diameter = Math.round(Math.min(cw, ch) * 0.18);
+  const marginX = Math.round(cw * 0.03);
+  const marginY = Math.round(ch * 0.025);
+  const x = marginX;
+  const y = marginY;
+  const r = diameter / 2;
+
+  // Clip tròn
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x + r, y + r, r, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.clip();
+
+  // Gương ngang (selfie): flip trong vùng clip
+  ctx.translate(x + diameter, y);
+  ctx.scale(-1, 1);
+
+  // Object-fit: cover
+  const scale = Math.max(diameter / nw, diameter / nh);
+  const sw = diameter / scale;
+  const sh = diameter / scale;
+  const sx = (nw - sw) / 2;
+  const sy = (nh - sh) / 2;
+  ctx.drawImage(cameraEl, sx, sy, sw, sh, 0, 0, diameter, diameter);
+
+  ctx.restore();
+
+  // Viền trắng
+  ctx.beginPath();
+  ctx.arc(x + r, y + r, r - 1.5, 0, Math.PI * 2);
+  ctx.lineWidth = Math.max(2, Math.round(r * 0.05));
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.stroke();
 }
 
 // ── Save blob ─────────────────────────────────────────────────────────────────
@@ -212,14 +259,13 @@ export function useBookReadingRecorder(options = {}) {
   };
 
   /**
-   * Tạo WebAudio pipeline: mic → gain → compressor → MediaStreamDestination
-   * Trả về MediaStream chứa audio đã xử lý, hoặc null nếu không hỗ trợ.
-   * Lỗi NotAllowedError được ném ra để caller xử lý.
+   * WebAudio pipeline: mic → gain → compressor → MediaStreamDestination.
+   * Bỏ qua trên iOS (WebAudio không ổn định).
+   * Ném NotAllowedError nếu user từ chối mic.
    */
   const _buildDubStream = async () => {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    // iOS: WebAudio không ổn định → dùng raw getUserMedia
     if (isLikelyUnreliableWebAudio()) return null;
 
     if (_audioContext) _teardownAudioGraph();
@@ -260,21 +306,26 @@ export function useBookReadingRecorder(options = {}) {
     return new MediaStream(Array.from(_dubDestination.stream.getAudioTracks()));
   };
 
-  /**
-   * Lấy audio stream cho mic — thử WebAudio trước, fallback raw getUserMedia.
-   * Ném lỗi nếu không thể truy cập mic.
-   */
+  /** Lấy audio stream — ưu tiên shared stream (camera+mic), rồi WebAudio, rồi getUserMedia */
   const _getMicAudioStream = async () => {
+    // 1. Shared stream: camera + mic trong cùng 1 getUserMedia (Safari-safe)
+    const shared = options.getMicStream?.();
+    const sharedAudioTracks =
+      shared?.getAudioTracks?.().filter(t => t.readyState === 'live') ?? [];
+    if (sharedAudioTracks.length > 0) {
+      return new MediaStream(sharedAudioTracks);
+    }
+
+    // 2. WebAudio graph (desktop, bỏ qua trên iOS)
     try {
       const dubStream = await _buildDubStream();
       if (dubStream) return dubStream;
     } catch (e) {
       _teardownAudioGraph();
       if (e?.name === 'NotAllowedError') throw e;
-      // Lỗi khác (WebAudio không khởi động được) → thử raw
     }
 
-    // Fallback: raw getUserMedia (iOS hoặc WebAudio lỗi)
+    // 3. Fallback: raw getUserMedia riêng cho mic
     _micStream = await navigator.mediaDevices.getUserMedia({
       audio: {
         echoCancellation: options.echoCancellation ?? false,
@@ -302,7 +353,6 @@ export function useBookReadingRecorder(options = {}) {
     } catch {
       return false;
     }
-
     _recorder.ondataavailable = e => {
       if (e.data?.size > 0) _chunks.push(e.data);
     };
@@ -322,7 +372,7 @@ export function useBookReadingRecorder(options = {}) {
     return true;
   };
 
-  /* ── _startMicCamera: fallback cho iOS (không có getDisplayMedia) ─────── */
+  /* ── _startMicCamera: fallback cho iOS ──────────────────────────────────── */
   const _startMicCamera = async () => {
     _setError('');
     _chunks = [];
@@ -342,10 +392,17 @@ export function useBookReadingRecorder(options = {}) {
       return false;
     }
 
-    const camStream = options.getCameraStream?.();
+    // iOS: dùng camera stream trực tiếp (getCameraVideoEl là hidden video)
+    const camEl = options.getCameraVideoEl?.();
+    const camTracks = camEl?.srcObject
+      ? new MediaStream(
+          camEl.srcObject.getVideoTracks?.() ?? []
+        ).getVideoTracks()
+      : [];
+
     const out = new MediaStream([
       ...audioStream.getAudioTracks(),
-      ...(camStream?.getVideoTracks() ?? []),
+      ...camTracks,
     ]);
 
     if (!_startCombinedRecorder(out)) {
@@ -406,7 +463,7 @@ export function useBookReadingRecorder(options = {}) {
 
     _screenStream.getVideoTracks()[0].onended = () => stopRecording();
 
-    /* 2 ── Hidden <video> để draw screen */
+    /* 2 ── Hidden <video> để draw screen lên canvas */
     _screenVideoEl = document.createElement('video');
     _screenVideoEl.srcObject = _screenStream;
     _screenVideoEl.muted = true;
@@ -421,7 +478,7 @@ export function useBookReadingRecorder(options = {}) {
       _screenVideoEl.play().catch(reject);
     }).catch(() => {});
 
-    /* 3 ── Canvas size từ actual tab */
+    /* 3 ── Canvas size từ actual tab resolution */
     const maxW = options.maxCanvasWidth ?? 1920;
     const maxH = options.maxCanvasHeight ?? 1080;
     const vt = _screenStream.getVideoTracks()[0];
@@ -434,7 +491,7 @@ export function useBookReadingRecorder(options = {}) {
     const cw = Math.max(2, Math.round(srcW * ratio));
     const ch = Math.max(2, Math.round(srcH * ratio));
 
-    /* 4 ── Canvas + draw loop (chỉ vẽ screen, camera capture tự nhiên qua getDisplayMedia) */
+    /* 4 ── Canvas + draw loop: screen + camera circle (StoryActing style) */
     const canvas = document.createElement('canvas');
     canvas.width = cw;
     canvas.height = ch;
@@ -446,11 +503,21 @@ export function useBookReadingRecorder(options = {}) {
     }
 
     const fps = Math.max(6, Math.min(60, options.targetFps ?? 30));
-    const drawTick = () => drawCover(ctx, _screenVideoEl, 0, 0, cw, ch);
+
+    const drawTick = () => {
+      // Vẽ toàn bộ màn hình tab
+      drawCover(ctx, _screenVideoEl, 0, 0, cw, ch);
+      // Composite camera circle — chỉ khi camera đang bật
+      if (options.getCameraEnabled?.()) {
+        const camEl = options.getCameraVideoEl?.();
+        if (camEl) drawCameraCircle(ctx, camEl, cw, ch);
+      }
+    };
+
     drawTick();
     _drawInterval = setInterval(drawTick, 1_000 / fps);
 
-    /* 5 ── Mic qua WebAudio graph (hoặc fallback raw) */
+    /* 5 ── Mic qua WebAudio graph */
     let audioStream;
     try {
       audioStream = await _getMicAudioStream();

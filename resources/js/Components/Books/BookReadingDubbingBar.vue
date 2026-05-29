@@ -2,40 +2,51 @@
   <!--
     BookReadingDubbingBar
     ─────────────────────────────────────────────────────────────────────────
-    Overlay lồng tiếng cho màn hình đọc sách.
-    - Video output = màn hình đọc (getDisplayMedia) + camera bo tròn (composite vào canvas)
-    - UI: nút mic tinh tế + camera circle preview cho user thấy mình
-    - Camera preview (trên màn hình) chỉ là UI — không phải output video
+    Overlay lồng tiếng cho màn hình đọc sách (StoryActing-style canvas composite).
+    - Camera trong UI bị ẩn khi record → canvas vẽ camera vào output video
+    - Badge ● LIVE hiện trong circle khi đang record
   -->
 
-  <!-- ── Camera zone: luôn hiện — video khi ON, avatar khi OFF ── -->
+  <!-- ── Camera zone: luôn hiện ── -->
   <div class="dub-cam-zone">
     <div class="dub-cam-wrap">
       <div
         class="dub-cam-circle"
         :class="{ 'dub-cam-circle--recording': isRecording }"
       >
-        <!-- Live camera -->
+        <!-- Live camera preview (ẩn khi recording để tránh double-circle trong canvas) -->
         <video
           ref="cameraPreviewRef"
-          v-show="cameraEnabled"
+          v-show="cameraEnabled && !isRecording"
           class="dub-cam-circle__video"
           autoplay
           muted
           playsinline
           webkit-playsinline
         />
-        <!-- Avatar fallback khi camera OFF -->
+
+        <!-- Avatar khi camera OFF hoặc không đang record-preview -->
         <img
-          v-show="!cameraEnabled"
+          v-show="!cameraEnabled || isRecording"
           :src="avatarSrc"
           class="dub-cam-circle__avatar"
           alt="avatar"
         />
-        <!-- Overlay toggle -->
+
+        <!-- Badge LIVE khi đang record (camera đang composite vào canvas) -->
         <Transition name="dub-cam-fade" mode="out-in">
+          <div
+            v-if="isRecording && cameraEnabled"
+            key="live-badge"
+            class="dub-cam-live-badge"
+          >
+            <span class="dub-live-dot" />
+            LIVE
+          </div>
+
+          <!-- Toggle camera khi không record -->
           <button
-            v-if="cameraEnabled"
+            v-else-if="cameraEnabled"
             key="off"
             class="dub-cam-circle__overlay dub-cam-off-btn"
             @click="toggleCameraState"
@@ -73,7 +84,7 @@
     </div>
   </div>
 
-  <!-- ── Floating control bar (bottom-right) ───────────────────────────── -->
+  <!-- ── Floating control bar ───────────────────────────────────────────── -->
   <div class="dub-bar">
     <!-- Download: chỉ hiện sau khi dừng quay -->
     <Transition name="dub-pop">
@@ -161,6 +172,27 @@
     </button>
   </div>
 
+  <!--
+    Hidden video element — source cho canvas compositing.
+    Cùng stream với cameraPreviewRef, nhưng ẩn hoàn toàn khỏi DOM/getDisplayMedia.
+  -->
+  <video
+    ref="cameraCanvasRef"
+    autoplay
+    muted
+    playsinline
+    webkit-playsinline
+    style="
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    "
+  />
+
   <!-- ── Error toast ────────────────────────────────────────────────────── -->
   <Teleport to="body">
     <Transition name="dub-toast">
@@ -203,7 +235,8 @@ const avatarSrc = computed(
 /* ── Camera state (UI) ───────────────────────────────────────────────────── */
 const cameraEnabled = ref(false);
 const cameraStream = ref(null);
-const cameraPreviewRef = ref(null); // <video> hiển thị preview cho user
+const cameraPreviewRef = ref(null); // <video> preview cho user (ẩn khi recording)
+const cameraCanvasRef = ref(null); // <video> ẩn — source cho canvas compositing
 
 /* ── Recorder composable ─────────────────────────────────────────────────── */
 const {
@@ -216,28 +249,66 @@ const {
   downloadRecording,
   discardRecording,
 } = useBookReadingRecorder({
-  getCameraStream: () => cameraStream.value,
+  getCameraVideoEl: () => cameraCanvasRef.value,
+  getCameraEnabled: () => cameraEnabled.value,
+  // Chia sẻ stream camera (có cả audio track) → tránh gọi getUserMedia 2 lần trên Safari
+  getMicStream: () => (cameraEnabled.value ? cameraStream.value : null),
 });
 
-/* ── Gán stream vào <video> preview ─────────────────────────────────────── */
-watch(
-  [cameraStream, cameraPreviewRef],
-  ([stream, el]) => {
+/* ── Gán stream vào cả 2 video elements ──────────────────────────────────── */
+function assignStream(stream) {
+  const assign = el => {
     if (!el) return;
     el.srcObject = stream ?? null;
     if (stream) el.play().catch(() => {});
-  },
+  };
+  assign(cameraPreviewRef.value);
+  assign(cameraCanvasRef.value);
+}
+
+watch(
+  [cameraStream, cameraPreviewRef, cameraCanvasRef],
+  ([stream]) => assignStream(stream),
   { immediate: true }
 );
 
 watch(cameraStream, async stream => {
-  if (!stream) return;
   await nextTick();
-  if (cameraPreviewRef.value) {
-    cameraPreviewRef.value.srcObject = stream;
-    cameraPreviewRef.value.play().catch(() => {});
-  }
+  assignStream(stream);
 });
+
+/* ── Helpers ─────────────────────────────────────────────────────────────── */
+function isIOSDevice() {
+  if (typeof navigator === 'undefined') return false;
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
+
+function cameraVideoConstraints() {
+  // iPad / iPhone: portrait, front camera (có facingMode)
+  if (isIOSDevice()) {
+    return {
+      facingMode: 'user',
+      width: { ideal: 720 },
+      height: { ideal: 960 },
+    };
+  }
+  // macOS / desktop: KHÔNG dùng facingMode — MacBook chỉ có 1 webcam,
+  // Safari sẽ throw OverconstrainedError nếu chỉ định facingMode
+  return {
+    width: { ideal: 960 },
+    height: { ideal: 960 },
+  };
+}
+
+const audioConstraints = {
+  echoCancellation: false,
+  noiseSuppression: false,
+  autoGainControl: false,
+  channelCount: 1,
+};
 
 /* ── Camera toggle ───────────────────────────────────────────────────────── */
 async function toggleCameraState() {
@@ -246,33 +317,79 @@ async function toggleCameraState() {
     cameraStream.value = null;
     cameraEnabled.value = false;
     if (cameraPreviewRef.value) cameraPreviewRef.value.srcObject = null;
+    if (cameraCanvasRef.value) cameraCanvasRef.value.srcObject = null;
     return;
   }
 
+  const videoConstraints = cameraVideoConstraints();
+
+  // Hàm helper: thử getUserMedia với video constraint cụ thể + audio tuỳ chọn
+  const tryGetStream = async (video, audio) => {
+    try {
+      return await navigator.mediaDevices.getUserMedia({ video, audio });
+    } catch (e) {
+      if (e?.name === 'NotAllowedError') throw e; // re-throw để dừng cascade
+      return null;
+    }
+  };
+
+  let stream = null;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: 'user',
-        width: { ideal: 960 },
-        height: { ideal: 960 },
-      },
-      audio: false,
-    });
+    // Thử 1: constraints đầy đủ + mic (1 getUserMedia call, Safari-safe)
+    stream = await tryGetStream(videoConstraints, audioConstraints);
+
+    // Thử 2: constraints đầy đủ, camera-only
+    if (!stream) stream = await tryGetStream(videoConstraints, false);
+
+    // Thử 3: video: true (Safari macOS fallback tối giản)
+    if (!stream) stream = await tryGetStream(true, audioConstraints);
+
+    // Thử 4: video: true, không mic
+    if (!stream) stream = await tryGetStream(true, false);
+  } catch (_) {
+    // NotAllowedError — user từ chối
+    return;
+  }
+
+  if (stream) {
     cameraStream.value = stream;
     cameraEnabled.value = true;
-  } catch (e) {
-    // Error sẽ hiển thị qua recordingError từ composable nếu cần
   }
 }
 
 /* ── Start dubbing ────────────────────────────────────────────────────────── */
 async function startDubbing() {
+  // Tự động bật camera nếu chưa bật — giống StoryActing "Bắt đầu lồng tiếng"
+  if (!cameraEnabled.value) {
+    await toggleCameraState();
+    await nextTick();
+  }
+
+  // Nếu stream camera chưa có audio track (thử 2 chỉ lấy video)
+  // → request mic riêng rồi gắn vào cameraStream để getMicStream() hoạt động
+  if (cameraEnabled.value && cameraStream.value) {
+    const audioTracks = cameraStream.value
+      .getAudioTracks()
+      .filter(t => t.readyState === 'live');
+    if (audioTracks.length === 0) {
+      try {
+        const micStream = await navigator.mediaDevices.getUserMedia({
+          audio: audioConstraints,
+          video: false,
+        });
+        micStream.getAudioTracks().forEach(t => cameraStream.value.addTrack(t));
+      } catch (_) {
+        // mic không bắt được — record vẫn chạy, không có tiếng
+      }
+    }
+  }
+
   await startRecording();
 }
 </script>
 
 <style scoped>
-/* ── Camera zone — góc trên phải ───────────────────────────────────────── */
+/* ── Camera zone ─────────────────────────────────────────────────────────── */
 .dub-cam-zone {
   position: absolute;
   top: 16px;
@@ -284,7 +401,6 @@ async function startDubbing() {
   z-index: 20;
 }
 
-/* Camera wrap: circle + nút Tắt */
 .dub-cam-wrap {
   display: flex;
   flex-direction: column;
@@ -319,7 +435,7 @@ async function startDubbing() {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scaleX(-1); /* selfie gương ngang */
+  transform: scaleX(-1);
   display: block;
 }
 
@@ -330,8 +446,7 @@ async function startDubbing() {
   display: block;
 }
 
-/* Nút Tắt bên dưới circle */
-/* Overlay bên trong circle — căn giữa dưới */
+/* Overlay buttons */
 .dub-cam-circle__overlay {
   position: absolute;
   bottom: 10px;
@@ -351,7 +466,6 @@ async function startDubbing() {
   z-index: 2;
 }
 
-/* "Tắt" */
 .dub-cam-off-btn {
   background: rgba(20, 20, 30, 0.55);
   color: rgba(255, 255, 255, 0.85);
@@ -363,7 +477,6 @@ async function startDubbing() {
   color: #fff;
 }
 
-/* "Bật live" */
 .dub-cam-live-btn {
   background: rgba(59, 130, 246, 0.82);
   color: #fff;
@@ -372,6 +485,35 @@ async function startDubbing() {
 }
 .dub-cam-live-btn:hover {
   background: rgba(37, 99, 235, 0.95);
+}
+
+/* Badge ● LIVE khi đang recording */
+.dub-cam-live-badge {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(220, 38, 38, 0.88);
+  color: #fff;
+  border-radius: 20px;
+  padding: 3px 9px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.dub-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  animation: rec-blink 1.1s ease-in-out infinite;
+  flex-shrink: 0;
 }
 
 /* ── Floating control bar ───────────────────────────────────────────────── */
@@ -386,7 +528,7 @@ async function startDubbing() {
   z-index: 30;
 }
 
-/* ── Common button ──────────────────────────────────────────────────────── */
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
 .dub-btn {
   display: inline-flex;
   align-items: center;
@@ -412,7 +554,6 @@ async function startDubbing() {
   cursor: not-allowed;
 }
 
-/* Mic — main button */
 .dub-btn--mic {
   width: 44px;
   height: 44px;
@@ -427,7 +568,6 @@ async function startDubbing() {
   color: #fff;
 }
 
-/* Stop — while recording */
 .dub-btn--stop {
   width: auto;
   height: 36px;
@@ -442,7 +582,6 @@ async function startDubbing() {
   background: rgba(185, 28, 28, 0.95);
 }
 
-/* Recording badge inside stop btn */
 .dub-rec-badge {
   display: inline-flex;
   align-items: center;
@@ -567,17 +706,14 @@ async function startDubbing() {
     top: 24px;
     left: 48px;
   }
-
   .dub-cam-circle {
     width: 150px;
     height: 150px;
   }
-
   .dub-bar {
     bottom: 30svh;
     left: 48px;
   }
-
   .dub-btn--mic {
     width: 48px;
     height: 48px;
@@ -589,17 +725,14 @@ async function startDubbing() {
     top: 10px;
     left: 24px;
   }
-
   .dub-cam-circle {
     width: 90px;
     height: 90px;
   }
-
   .dub-bar {
     bottom: 30svh;
     left: 24px;
   }
-
   .dub-btn--mic {
     width: 40px;
     height: 40px;
