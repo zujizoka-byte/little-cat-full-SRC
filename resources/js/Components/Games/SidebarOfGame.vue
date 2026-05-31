@@ -34,6 +34,13 @@
       {{ levelConfig.name }}
     </div>
     <div
+      v-else-if="levelConfig?.isReadingComprehension"
+      class="gts-badge rounded-full border border-white bg-white/40 px-3 py-1.5 text-xs font-black uppercase text-blue-700 sm:px-4 sm:py-2 sm:text-sm"
+      :aria-label="'Word problems — ' + (levelConfig?.name || '')"
+    >
+      Words
+    </div>
+    <div
       v-else-if="levelConfig?.isTachGop"
       class="gts-badge rounded-full border border-white bg-white/40 px-3 py-1.5 text-xs font-black uppercase text-blue-700 sm:px-4 sm:py-2 sm:text-sm"
       :aria-label="'Current mode ' + levelConfig?.name"

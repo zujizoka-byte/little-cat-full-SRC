@@ -225,7 +225,7 @@
           class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center"
         >
           <div class="text-[8rem] drop-shadow-2xl sm:text-[10rem]">
-            {{ feedback === 'correct' ? '😍' : '☹️' }}
+            {{ mathFeedbackEmojiFromValue(feedback) }}
           </div>
         </div>
       </Transition>
@@ -242,8 +242,11 @@ import {
   ref,
   watch,
 } from 'vue';
-import { useFireworks } from '@/composables/useFireworks';
 import { useAnswerSound } from '@/composables/useAnswerSound';
+import {
+  burstMathConfetti,
+  mathFeedbackEmojiFromValue,
+} from './mathGameFeedback';
 
 const props = defineProps({
   showHints: {
@@ -282,7 +285,6 @@ const part2BoxRef = ref(null);
 const totalBoxRef = ref(null);
 const triangleLines = ref([]);
 let resizeObserver = null;
-const fireworks = useFireworks();
 const { playAnswerSound } = useAnswerSound();
 
 const visibleFruitCount = (target, count) => {
@@ -428,11 +430,7 @@ const checkAnswer = () => {
     emit('correct');
     playAnswerSound(true);
 
-    fireworks.burstAt(window.innerWidth / 2, window.innerHeight * 0.6, {
-      particleCount: 100,
-      spread: 70,
-      colors: ['#FFD700', '#FFA500', '#FF4500'],
-    });
+    burstMathConfetti();
 
     setTimeout(() => {
       emit('next');

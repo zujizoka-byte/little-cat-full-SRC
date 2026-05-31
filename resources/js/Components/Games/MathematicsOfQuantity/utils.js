@@ -1,6 +1,13 @@
 // Shared helpers for MathematicsOfQuantity mini-games.
 import { onBeforeUnmount } from 'vue';
-import confetti from 'canvas-confetti';
+
+export {
+  burstMathConfetti as burstQuantityConfetti,
+  MATH_CORRECT_EMOJI,
+  MATH_WRONG_EMOJI,
+  mathFeedbackEmoji,
+  mathFeedbackEmojiFromValue,
+} from '../mathGameFeedback';
 
 export const EMOJI_SETS = [
   // Kid-friendly animals
@@ -214,28 +221,82 @@ export function armQuantityCorrectAdvance(speak, onAdvance) {
   };
 }
 
-export function burstQuantityConfetti() {
-  let particleCount = 72;
-  let spread = 68;
-  if (typeof navigator !== 'undefined') {
-    const cores = navigator.hardwareConcurrency;
-    if (typeof cores === 'number' && cores <= 2) {
-      particleCount = 36;
-      spread = 56;
-    }
-    const ua = navigator.userAgent || '';
-    // Older iOS WebKit: lighter burst to avoid GPU jank (e.g. iPad 2 era).
-    if (/iPad|iPhone|iPod/.test(ua) && /OS [4-9]_|OS 10_/.test(ua)) {
-      particleCount = Math.min(particleCount, 32);
-      spread = Math.min(spread, 54);
-    }
+const SPEECH_ONES = [
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+];
+const SPEECH_TEENS = [
+  'ten',
+  'eleven',
+  'twelve',
+  'thirteen',
+  'fourteen',
+  'fifteen',
+  'sixteen',
+  'seventeen',
+  'eighteen',
+  'nineteen',
+];
+const SPEECH_TENS = [
+  '',
+  '',
+  'twenty',
+  'thirty',
+  'forty',
+  'fifty',
+  'sixty',
+  'seventy',
+  'eighty',
+  'ninety',
+];
+
+function numToEnglishWordNonNegative(n) {
+  if (n < 10) {
+    return SPEECH_ONES[n];
   }
-  confetti({
-    particleCount,
-    spread,
-    origin: { y: 0.6 },
-    colors: ['#FF69B4', '#87CEEB', '#98FB98'],
-  });
+  if (n < 20) {
+    return SPEECH_TEENS[n - 10];
+  }
+  if (n < 100) {
+    const t = Math.floor(n / 10);
+    const o = n % 10;
+    if (o === 0) {
+      return SPEECH_TENS[t];
+    }
+    return `${SPEECH_TENS[t]} ${SPEECH_ONES[o]}`;
+  }
+  if (n < 1000) {
+    const h = Math.floor(n / 100);
+    const rest = n % 100;
+    if (rest === 0) {
+      return `${SPEECH_ONES[h]} hundred`;
+    }
+    return `${SPEECH_ONES[h]} hundred ${numToEnglishWordNonNegative(rest)}`;
+  }
+  return String(n);
+}
+
+/** Cardinal words for integers 0–999 (speech-friendly for kids). */
+export function numToEnglishWord(n) {
+  const x = Number(n);
+  if (!Number.isFinite(x)) {
+    return String(n);
+  }
+  const rounded = Math.trunc(Math.abs(x));
+  const neg = x < 0;
+  let s = numToEnglishWordNonNegative(rounded);
+  if (neg && rounded !== 0) {
+    s = `minus ${s}`;
+  }
+  return s;
 }
 
 export function useSpeech() {

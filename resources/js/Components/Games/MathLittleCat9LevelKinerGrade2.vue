@@ -96,6 +96,34 @@
         >
           START!
         </button>
+        <!-- AGE_BANDS lobby — tạm tắt, bật lại khi đã nhóm câu hỏi theo tuổi/lớp
+        <div class="flex w-full max-w-[23rem] flex-col gap-3 sm:gap-4">
+          <button
+            v-for="band in AGE_BANDS"
+            :key="band.id"
+            type="button"
+            class="tm-age-band-btn flex w-full items-center justify-center gap-3 rounded-[40px] bg-gradient-to-b px-8 py-5 text-xl font-black text-white ring-8 ring-white/50 transition-all hover:scale-[1.04] active:translate-y-2 active:scale-[0.98] active:shadow-none sm:gap-4 sm:px-10 sm:py-6 sm:text-2xl"
+            :class="[band.gradientFrom, band.gradientTo]"
+            :style="{ '--tm-age-shadow': `rgb(${band.shadowRgb})` }"
+            @click="onAgeBandClick(band.id)"
+          >
+            <span
+              v-if="band.gradeNumber != null"
+              class="tm-grade-badge"
+              aria-hidden="true"
+            >
+              {{ band.gradeNumber }}
+            </span>
+            <span
+              v-else
+              class="text-2xl sm:text-3xl"
+              aria-hidden="true"
+              >{{ band.icon }}</span
+            >
+            <span>{{ band.buttonLabel }}</span>
+          </button>
+        </div>
+        -->
         <button
           type="button"
           :disabled="hallOfFameLoading"
@@ -243,8 +271,9 @@
                     </label>
                     <div
                       v-if="
-                        !LEVEL_CONFIG[lvl]?.isTachGop &&
-                        !LEVEL_CONFIG[lvl]?.isQuantity
+                        LEVEL_CONFIG[lvl]?.isReadingComprehension ||
+                        (!LEVEL_CONFIG[lvl]?.isTachGop &&
+                          !LEVEL_CONFIG[lvl]?.isQuantity)
                       "
                       class="relative shrink-0"
                     >
@@ -272,14 +301,27 @@
                   </div>
                   <button
                     type="button"
-                    class="flex min-h-0 flex-1 flex-col items-center rounded-lg pt-7 text-center outline-none transition-colors hover:bg-slate-50/70 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 active:translate-y-px"
+                    class="flex min-h-0 flex-1 flex-col items-center rounded-lg pt-7 text-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 active:translate-y-px"
+                    :class="
+                      LEVEL_CONFIG[lvl]?.comingSoon
+                        ? 'cursor-not-allowed opacity-80'
+                        : 'hover:bg-slate-50/70'
+                    "
+                    :disabled="LEVEL_CONFIG[lvl]?.comingSoon"
                     :aria-label="levelPickAriaLabel(lvl)"
-                    @click="startLevel(lvl)"
+                    @click="onLevelPickClick(lvl)"
                   >
                     <div
                       class="relative mx-auto mb-2 flex min-h-[3.75rem] w-full max-w-[11.5rem] items-end justify-center overflow-hidden rounded-lg sm:mb-2.5 sm:min-h-[4.35rem] md:max-w-[12rem]"
                     >
+                      <span
+                        v-if="LEVEL_CONFIG[lvl]?.isReadingComprehension"
+                        class="flex h-[3.75rem] items-center justify-center text-5xl sm:h-[4.35rem] sm:text-6xl"
+                        aria-hidden="true"
+                        >{{ LEVEL_CONFIG[lvl]?.icon || '📖' }}</span
+                      >
                       <img
+                        v-else
                         :src="catGameImg"
                         alt=""
                         role="presentation"
@@ -289,7 +331,12 @@
                       />
                     </div>
                     <h3
-                      class="mt-0.5 text-[0.9375rem] font-bold uppercase leading-tight tracking-tight text-slate-800 sm:text-base md:text-[1.05rem]"
+                      class="mt-0.5 text-[0.9375rem] font-bold leading-tight tracking-tight text-slate-800 sm:text-base md:text-[1.05rem]"
+                      :class="
+                        LEVEL_CONFIG[lvl]?.isReadingComprehension
+                          ? 'normal-case'
+                          : 'uppercase'
+                      "
                     >
                       {{ LEVEL_CONFIG[lvl]?.name || 'Level ' + lvl }}
                     </h3>
@@ -303,7 +350,7 @@
 
       <!-- PLAYING -->
       <div
-        v-else-if="gameState === 'PLAYING' && problem"
+        v-else-if="gameState === 'PLAYING'"
         key="playing"
         class="z-10 flex w-full max-w-5xl flex-col items-center px-4"
       >
@@ -322,8 +369,49 @@
           @go-back="goToLevelMainScreen"
         />
 
+        <div
+          v-if="LEVEL_CONFIG[level]?.isReadingComprehension && readingLoading"
+          class="flex flex-col items-center gap-4 py-16 text-blue-800"
+          role="status"
+        >
+          <ArrowPathIcon
+            class="h-14 w-14 animate-spin text-blue-600"
+            aria-hidden="true"
+          />
+          <p class="text-lg font-bold">Đang tải câu hỏi...</p>
+        </div>
+
+        <div
+          v-else-if="
+            LEVEL_CONFIG[level]?.isReadingComprehension && readingLoadError
+          "
+          class="flex max-w-md flex-col items-center gap-4 rounded-3xl border-4 border-white bg-white/80 p-8 text-center shadow-xl"
+        >
+          <p class="text-lg font-bold text-rose-600">{{ readingLoadError }}</p>
+          <button
+            type="button"
+            class="rounded-full bg-blue-500 px-6 py-3 font-black text-white shadow-lg"
+            @click="goToLevelMainScreen"
+          >
+            Quay lại
+          </button>
+        </div>
+
+        <MathReadingComprehension
+          v-else-if="
+            LEVEL_CONFIG[level]?.isReadingComprehension &&
+            readingQuestions.length
+          "
+          :questions="readingQuestions"
+          :game-slug="gameSlug"
+          :show-hints="showHints"
+          @correct="handleReadingCorrect"
+          @wrong="handleReadingWrong"
+          @next="handleReadingNext"
+        />
+
         <MathematicsOfQuantity
-          v-if="LEVEL_CONFIG[level]?.isQuantity"
+          v-else-if="LEVEL_CONFIG[level]?.isQuantity && problem"
           :mode="LEVEL_CONFIG[level]?.mode"
           :min="LEVEL_CONFIG[level]?.min ?? null"
           :max="LEVEL_CONFIG[level]?.max ?? null"
@@ -334,7 +422,7 @@
         />
 
         <AdditionAndSubtraction
-          v-else-if="LEVEL_CONFIG[level]?.isTachGop"
+          v-else-if="LEVEL_CONFIG[level]?.isTachGop && problem"
           :show-hints="showHints"
           :mode="LEVEL_CONFIG[level]?.mode"
           :difficulty="LEVEL_CONFIG[level]?.difficulty"
@@ -343,7 +431,9 @@
           @next="handleTachGopNext"
         />
 
-        <template v-else>
+        <template
+          v-else-if="problem && !LEVEL_CONFIG[level]?.isReadingComprehension"
+        >
           <div
             class="relative flex w-full flex-col items-center overflow-visible rounded-[48px] border-[12px] border-yellow-200 bg-white px-3 py-6 shadow-[0_25px_0_rgba(0,0,0,0.05)] shadow-2xl sm:rounded-[70px] sm:px-8 sm:py-12 max-md:landscape:py-5"
           >
@@ -810,7 +900,10 @@ import {
 import { usePage } from '@inertiajs/vue3';
 import catGameImg from '@/assets/img/cat-game.png';
 import avatarDefault from '@/assets/img/avatar-default.png';
-import confetti from 'canvas-confetti';
+import {
+  burstMathConfetti,
+  mathFeedbackEmojiFromValue,
+} from './mathGameFeedback';
 import {
   EyeIcon,
   QuestionMarkCircleIcon,
@@ -823,11 +916,18 @@ import {
 } from '@heroicons/vue/24/solid';
 
 import AdditionAndSubtraction from './AdditionAndSubtraction.vue';
+import MathReadingComprehension from './MathReadingComprehension.vue';
 import MathematicsOfQuantity from './MathematicsOfQuantity.vue';
 import SidebarOfGame from './SidebarOfGame.vue';
 import Top10HonorBoard from './Top10HonorBoard.vue';
 import { useMathLittleCatServerHistory } from '@/Components/Games/useMathLittleCatServerHistory';
 import mouseSoundUrl from '@/assets/audio/mouse-sound.mp3';
+// AGE_BANDS lobby — tạm tắt (mathCurriculum.js)
+// import {
+//   AGE_BANDS,
+//   AGE_BAND_STORAGE_KEY,
+//   getAgeBandById,
+// } from '@/Components/Games/mathCurriculum';
 
 const props = defineProps({
   game: {
@@ -1168,6 +1268,60 @@ const LEVEL_CONFIG = {
     mode: 'compose',
     difficulty: 'expert',
   },
+  rd1: {
+    name: 'Cộng trừ 1 bước (0-5)',
+    desc: 'Đọc đề và giải bài toán cộng trừ một bước trong phạm vi 0 đến 5',
+    icon: '📖',
+    isReadingComprehension: true,
+  },
+  rd2: {
+    name: 'Cộng trừ 1 bước (0-10)',
+    desc: 'Đọc đề và giải bài toán cộng trừ một bước trong phạm vi 0 đến 10',
+    icon: '📖',
+    isReadingComprehension: true,
+  },
+  rd3: {
+    name: 'Cộng trừ 1 bước (0-20)',
+    desc: 'Đọc đề và giải bài toán cộng trừ một bước trong phạm vi 0 đến 20',
+    icon: '📖',
+    isReadingComprehension: true,
+  },
+  rd4: {
+    name: 'Toán có lời văn cộng trừ trong phạm vi 100',
+    desc: 'Giải bài toán có lời văn với phép cộng trừ trong phạm vi 100',
+    icon: '🔍',
+    isReadingComprehension: true,
+  },
+  rd5: {
+    name: 'So sánh số có lời văn',
+    desc: 'Đọc đề và so sánh các lượng trong bài toán có lời văn',
+    icon: '⚖️',
+    isReadingComprehension: true,
+  },
+  rd6: {
+    name: 'Bẫy đọc hiểu',
+    desc: 'Nhận biết thông tin thừa và bẫy trong đề bài toán',
+    icon: '🪤',
+    isReadingComprehension: true,
+  },
+  rd7: {
+    name: 'Tìm phần còn thiếu',
+    desc: 'Đọc đề và tìm số hoặc phần còn thiếu trong bài toán',
+    icon: '📝',
+    isReadingComprehension: true,
+  },
+  rd8: {
+    name: 'Nhân có lời văn',
+    desc: 'Đọc đề và giải bài toán nhân có lời văn',
+    icon: '✖️',
+    isReadingComprehension: true,
+  },
+  rd9: {
+    name: 'Chia có lời văn',
+    desc: 'Đọc đề và giải bài toán chia có lời văn',
+    icon: '➗',
+    isReadingComprehension: true,
+  },
 };
 
 const QUESTIONS_PER_SESSION = 20;
@@ -1339,7 +1493,10 @@ const levelKeys = Object.keys(LEVEL_CONFIG);
 const levelGroups = computed(() => {
   const quantityKeys = levelKeys.filter(k => LEVEL_CONFIG[k].isQuantity);
   const standardKeys = levelKeys.filter(
-    k => !LEVEL_CONFIG[k].isTachGop && !LEVEL_CONFIG[k].isQuantity
+    k =>
+      !LEVEL_CONFIG[k].isTachGop &&
+      !LEVEL_CONFIG[k].isQuantity &&
+      !LEVEL_CONFIG[k].isReadingComprehension
   );
   const tachKeys = levelKeys.filter(
     k => LEVEL_CONFIG[k].isTachGop && LEVEL_CONFIG[k].mode === 'decompose'
@@ -1347,15 +1504,63 @@ const levelGroups = computed(() => {
   const gopKeys = levelKeys.filter(
     k => LEVEL_CONFIG[k].isTachGop && LEVEL_CONFIG[k].mode === 'compose'
   );
+  const readingKeys = [
+    'rd1',
+    'rd2',
+    'rd3',
+    'rd4',
+    'rd5',
+    'rd6',
+    'rd7',
+    'rd8',
+    'rd9',
+  ].filter(k => LEVEL_CONFIG[k]?.isReadingComprehension);
   return [
     { title: 'Toán về lượng', keys: quantityKeys, color: 'text-pink-600' },
     { title: '9 levels toán', keys: standardKeys, color: 'text-blue-800' },
     { title: 'Toán Tách Số', keys: tachKeys, color: 'text-orange-600' },
     { title: 'Toán Gộp Số', keys: gopKeys, color: 'text-green-600' },
+    {
+      title: 'Toán có lời văn',
+      keys: readingKeys,
+      color: 'text-indigo-600',
+    },
   ];
 });
 
 const activeTab = ref('Toán về lượng');
+
+// AGE_BANDS lobby — tạm tắt, bật lại khi đã nhóm câu hỏi theo tuổi/lớp
+// const selectedAgeBandId = ref(/** @type {string | null} */ (null));
+// const selectedAgeBand = computed(() =>
+//   selectedAgeBandId.value ? getAgeBandById(selectedAgeBandId.value) : null
+// );
+// const levelSelectHeaderTitle = computed(
+//   () => selectedAgeBand.value?.headerTitle ?? 'Math program for ages 3–8'
+// );
+// function loadSavedAgeBand() {
+//   if (typeof window === 'undefined') {
+//     return;
+//   }
+//   try {
+//     const saved = window.localStorage.getItem(AGE_BAND_STORAGE_KEY);
+//     if (saved && getAgeBandById(saved)) {
+//       selectedAgeBandId.value = saved;
+//     }
+//   } catch {
+//     //
+//   }
+// }
+// function persistAgeBand(bandId) {
+//   if (typeof window === 'undefined') {
+//     return;
+//   }
+//   try {
+//     window.localStorage.setItem(AGE_BAND_STORAGE_KEY, bandId);
+//   } catch {
+//     //
+//   }
+// }
 
 // ── Global hint setting (localStorage) ───────────────────────────────────────
 const hintGlobal = ref(
@@ -1381,7 +1586,19 @@ function onDocumentClick(e) {
   }
 }
 
-const questionsPerSession = computed(() => QUESTIONS_PER_SESSION);
+const questionsPerSession = computed(() => {
+  if (
+    LEVEL_CONFIG[level.value]?.isReadingComprehension &&
+    readingQuestions.value.length
+  ) {
+    return readingQuestions.value.length;
+  }
+  return QUESTIONS_PER_SESSION;
+});
+
+const readingQuestions = ref([]);
+const readingLoading = ref(false);
+const readingLoadError = ref('');
 
 const isTeachingSequence = computed(
   () =>
@@ -1472,6 +1689,12 @@ function onLevelGuideKeydown(e) {
 /** Tooltip copy: what math patterns this level uses (English). */
 function getLevelGuideText(levelKey) {
   const c = LEVEL_CONFIG[levelKey];
+  if (!c) {
+    return '';
+  }
+  if (c.isReadingComprehension) {
+    return c.desc || c.name;
+  }
   const { min, max, noRegrouping, regroupingOnly } = c;
   const span = `from ${min} to ${max}`;
   let s = `Addition and subtraction with numbers ${span}.`;
@@ -1522,7 +1745,17 @@ function levelPickAriaLabel(levelKey) {
   const cfg = LEVEL_CONFIG[levelKey];
   const completed = levelCompletedMap.value[levelKey];
   const suffix = completed ? ' Marked completed.' : '';
+  if (cfg?.comingSoon) {
+    return `${cfg.name}. Sắp ra mắt.`;
+  }
   return `Level ${levelKey}: ${cfg.desc}. Tap to play.${suffix}`;
+}
+
+function onLevelPickClick(levelKey) {
+  if (LEVEL_CONFIG[levelKey]?.comingSoon) {
+    return;
+  }
+  startLevel(levelKey);
 }
 
 /** @typedef {'LOBBY'|'LEVEL_SELECT'|'PLAYING'|'SUMMARY'} GameState */
@@ -1582,10 +1815,16 @@ function toggleHints() {
 }
 
 function onStartClick() {
-  // This page is only reachable after access is granted (route aborts 403 otherwise).
   playMouseClick();
   startGameSelect();
 }
+
+// function onAgeBandClick(bandId) {
+//   playMouseClick();
+//   selectedAgeBandId.value = bandId;
+//   persistAgeBand(bandId);
+//   startGameSelect();
+// }
 
 async function fetchLevelHistoriesFromServer() {
   const slug = gameSlug.value?.trim();
@@ -1715,6 +1954,7 @@ function handleGlobalBackRequest() {
 }
 
 onMounted(() => {
+  // loadSavedAgeBand();
   try {
     /** Legacy client-only key — history is server-only now */
     window.localStorage?.removeItem?.(
@@ -1938,6 +2178,11 @@ function speechPromptForProblem(pr) {
 function generateProblem(currentLevelKey) {
   const cfg = LEVEL_CONFIG[currentLevelKey];
 
+  if (cfg.isReadingComprehension) {
+    problem.value = null;
+    return;
+  }
+
   if (cfg.isQuantity) {
     problem.value = { isQuantity: true };
     return;
@@ -2058,19 +2303,89 @@ function repeatQuestion() {
   speak(speechPromptForProblem(problem.value));
 }
 
-function startLevel(selectedLevelKey) {
+async function fetchReadingQuestions(levelKey) {
+  const slug = gameSlug.value?.trim();
+  if (!slug || typeof window === 'undefined' || !window.axios?.get) {
+    throw new Error('Không thể tải câu hỏi. Vui lòng đăng nhập và thử lại.');
+  }
+
+  const { data } = await window.axios.get(
+    `/games/${encodeURIComponent(slug)}/reading-questions`,
+    {
+      params: {
+        level_key: levelKey,
+        limit: QUESTIONS_PER_SESSION,
+      },
+    }
+  );
+
+  const questions = Array.isArray(data?.questions) ? data.questions : [];
+  if (questions.length === 0) {
+    throw new Error(
+      data?.message ||
+        'Chưa có câu hỏi cho dạng bài này. Hãy chạy seeder trước.'
+    );
+  }
+
+  return questions.map(normalizeReadingQuestion);
+}
+
+/** Use question_options from API as-is — no padding or extra distractors. */
+function normalizeReadingQuestion(question) {
+  const options = (Array.isArray(question?.options) ? question.options : [])
+    .map((opt, index) => ({
+      id: opt?.id ?? index,
+      content: String(opt?.content ?? opt ?? '').trim(),
+    }))
+    .filter(opt => opt.content !== '');
+
+  return {
+    id: question.id,
+    question_text: question.question_text,
+    instruction: question.instruction,
+    question_audio: question.question_audio ?? null,
+    correct_answer: question.correct_answer,
+    answer_type: question.answer_type ?? 'number',
+    options,
+  };
+}
+
+async function startLevel(selectedLevelKey) {
   showSettingsPanel.value = false;
   playMouseClick();
   clearAdvanceTimer();
   level.value = selectedLevelKey;
-  gameState.value = 'PLAYING';
   sessionScore.value = 0;
   questionCount.value = 0;
   sessionProblemFingerprints.clear();
   resetRoundLog();
+  readingQuestions.value = [];
+  readingLoadError.value = '';
+
   const numLevel = Number(selectedLevelKey);
   showHints.value =
     !isNaN(numLevel) && numLevel >= 7 ? false : hintGlobal.value;
+
+  if (LEVEL_CONFIG[selectedLevelKey]?.isReadingComprehension) {
+    gameState.value = 'PLAYING';
+    readingLoading.value = true;
+    problem.value = null;
+
+    try {
+      readingQuestions.value = await fetchReadingQuestions(selectedLevelKey);
+    } catch (err) {
+      readingLoadError.value =
+        err?.response?.data?.message ||
+        err?.message ||
+        'Không tải được câu hỏi.';
+      readingQuestions.value = [];
+    } finally {
+      readingLoading.value = false;
+    }
+    return;
+  }
+
+  gameState.value = 'PLAYING';
   generateProblem(selectedLevelKey);
 }
 
@@ -2102,6 +2417,10 @@ function goToLevelMainScreen() {
   if (showLevelHistoryModal.value) {
     closeLevelHistoryModal();
   }
+  readingQuestions.value = [];
+  readingLoadError.value = '';
+  readingLoading.value = false;
+  problem.value = null;
   startGameSelect();
 }
 
@@ -2129,12 +2448,7 @@ function checkAnswer() {
   if (numericAnswer === problem.value.targetValue) {
     feedback.value = 'CORRECT';
     sessionScore.value += 1;
-    confetti({
-      particleCount: 100,
-      spread: 70,
-      origin: { y: 0.6 },
-      colors: ['#FF69B4', '#87CEEB', '#98FB98'],
-    });
+    burstMathConfetti();
     const startedAt = performance.now();
     let advanced = false;
 
@@ -2204,6 +2518,22 @@ function handleQuantityNext() {
   }
 }
 
+function handleReadingCorrect(snapshot) {
+  sessionScore.value++;
+  recordQuestionAttempt(snapshot, 'correct', 'CORRECT');
+}
+
+function handleReadingWrong(snapshot, userAnswerRaw) {
+  recordQuestionAttempt(snapshot, userAnswerRaw ?? '', 'WRONG');
+}
+
+function handleReadingNext() {
+  questionCount.value++;
+  if (questionCount.value >= questionsPerSession.value) {
+    finalizeRoundVictoryScreenAndPersist();
+  }
+}
+
 function nextQuestion() {
   if (gameState.value !== 'PLAYING') {
     return;
@@ -2251,7 +2581,7 @@ async function persistServerRoundOnVictory() {
 }
 
 const feedbackEmoji = computed(() =>
-  feedback.value === 'CORRECT' ? '😍' : '☹️'
+  mathFeedbackEmojiFromValue(feedback.value)
 );
 
 /** Cat mascot image height on level picker: smallest at L1 → largest at L9. */
@@ -2366,6 +2696,43 @@ function optionBtnClass(opt) {
     gap: 0.5rem;
     transform: scale(0.82);
     transform-origin: center;
+  }
+}
+
+.tm-age-band-btn {
+  box-shadow: 0 12px 0 var(--tm-age-shadow, rgb(202, 138, 4));
+}
+
+.tm-grade-badge {
+  display: flex;
+  height: 2.875rem;
+  width: 2.875rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  border: 3px solid rgba(255, 255, 255, 0.72);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  font-size: 1.65rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.14);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 5px 0 rgba(0, 0, 0, 0.14);
+}
+
+@media (min-width: 640px) {
+  .tm-grade-badge {
+    height: 3.125rem;
+    width: 3.125rem;
+    font-size: 1.875rem;
   }
 }
 </style>

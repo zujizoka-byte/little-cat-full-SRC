@@ -30,9 +30,59 @@
 
         <!-- Question Text (Text) -->
         <div v-if="form.content_type === 'text'" class="lg:col-span-2">
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Nội dung câu hỏi <span class="text-red-500">*</span>
-          </label>
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <label class="block text-sm font-medium text-gray-700">
+              Nội dung câu hỏi <span class="text-red-500">*</span>
+            </label>
+            <div
+              v-if="supportsQuestionAudio && isEdit && questionId"
+              class="flex items-center gap-2"
+            >
+              <span
+                v-if="form.question_audio"
+                class="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-600"
+              >
+                Đã có MP3
+              </span>
+              <button
+                type="button"
+                :disabled="generatingQuestionAudio || !hasQuestionTextForAudio"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-600 transition-all hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
+                title="Nghe thử MP3 hiện có hoặc tạo mới nếu chưa có"
+                @click="generateQuestionAudio(false)"
+              >
+                <ArrowPathIcon
+                  v-if="generatingQuestionAudio && !regeneratingQuestionAudio"
+                  class="h-4 w-4 animate-spin"
+                  aria-hidden="true"
+                />
+                <SpeakerWaveIcon v-else class="h-4 w-4" aria-hidden="true" />
+                <span>{{
+                  generatingQuestionAudio && !regeneratingQuestionAudio
+                    ? 'Đang tạo...'
+                    : 'Nghe thử'
+                }}</span>
+              </button>
+              <button
+                v-if="form.question_audio"
+                type="button"
+                :disabled="generatingQuestionAudio || !hasQuestionTextForAudio"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 px-3 py-1.5 text-xs font-semibold text-amber-700 transition-all hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40"
+                title="Xóa MP3 cũ và tạo lại từ nội dung câu hỏi"
+                @click="generateQuestionAudio(true)"
+              >
+                <ArrowPathIcon
+                  v-if="regeneratingQuestionAudio"
+                  class="h-4 w-4 animate-spin"
+                  aria-hidden="true"
+                />
+                <ArrowPathIcon v-else class="h-4 w-4" aria-hidden="true" />
+                <span>{{
+                  regeneratingQuestionAudio ? 'Đang tạo lại...' : 'Tạo lại'
+                }}</span>
+              </button>
+            </div>
+          </div>
           <QuillEditor
             v-model="form.question_text"
             placeholder="Nhập nội dung câu hỏi..."
@@ -421,9 +471,11 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue';
+import { ref, reactive, computed, onBeforeUnmount } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
+import axios from 'axios';
+import { ArrowPathIcon, SpeakerWaveIcon } from '@heroicons/vue/24/solid';
 
 // Import form components
 import MultipleChoiceForm from '@/Components/Admin/QuestionForms/MultipleChoiceForm.vue';
@@ -444,7 +496,7 @@ import InteractiveColoringForm from '@/Components/Admin/QuestionForms/Interactiv
 import QuillEditor from '@/Components/QuillEditor.vue';
 import { useAlert } from '@/composables/useAlert.js';
 
-const { error } = useAlert();
+const { error, notice } = useAlert();
 
 const props = defineProps({
   subjects: {
@@ -492,6 +544,10 @@ const props = defineProps({
     default: () => ({}),
   },
   isSubmitting: {
+    type: Boolean,
+    default: false,
+  },
+  supportsQuestionAudio: {
     type: Boolean,
     default: false,
   },
@@ -546,6 +602,87 @@ const form = reactive({
   correct_answer: props.initialForm.correct_answer || {},
   options: props.initialForm.options || [],
   removed_option_ids: [],
+  question_audio: props.initialForm.question_audio || '',
+});
+
+const generatingQuestionAudio = ref(false);
+const regeneratingQuestionAudio = ref(false);
+/** @type {HTMLAudioElement|null} */
+let previewQuestionAudioEl = null;
+
+const hasQuestionTextForAudio = computed(() => {
+  const text = String(form.question_text ?? '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .trim();
+  return text.length > 0 && text !== '<p><br></p>';
+});
+
+function stopPreviewQuestionAudio() {
+  if (previewQuestionAudioEl) {
+    previewQuestionAudioEl.pause();
+    previewQuestionAudioEl.currentTime = 0;
+    previewQuestionAudioEl = null;
+  }
+}
+
+async function generateQuestionAudio(forceRegenerate = false) {
+  if (
+    !props.questionId ||
+    generatingQuestionAudio.value ||
+    !hasQuestionTextForAudio.value
+  ) {
+    return;
+  }
+
+  stopPreviewQuestionAudio();
+
+  if (!forceRegenerate && form.question_audio) {
+    previewQuestionAudioEl = new Audio(form.question_audio);
+    previewQuestionAudioEl.play().catch(() => {
+      error('Lỗi phát audio', 'Không thể phát file MP3.', true);
+    });
+    return;
+  }
+
+  generatingQuestionAudio.value = true;
+  regeneratingQuestionAudio.value = forceRegenerate;
+
+  try {
+    const { data } = await axios.post(
+      route('admin.questions.generate-audio', props.questionId),
+      {
+        question_text: form.question_text,
+        force_regenerate: forceRegenerate,
+      }
+    );
+
+    if (!data?.question_audio) {
+      throw new Error('Không nhận được URL audio.');
+    }
+
+    form.question_audio = data.question_audio;
+    previewQuestionAudioEl = new Audio(data.question_audio);
+    await previewQuestionAudioEl.play();
+    notice(
+      forceRegenerate
+        ? 'Đã xóa MP3 cũ và tạo lại file mới.'
+        : 'Đã tạo và lưu file MP3 cho câu hỏi.'
+    );
+  } catch (err) {
+    error(
+      'Lỗi tạo audio',
+      err?.response?.data?.error || err?.message || 'Không thể tạo audio.',
+      true
+    );
+  } finally {
+    generatingQuestionAudio.value = false;
+    regeneratingQuestionAudio.value = false;
+  }
+}
+
+onBeforeUnmount(() => {
+  stopPreviewQuestionAudio();
 });
 
 const questionImagePreview = ref(null);

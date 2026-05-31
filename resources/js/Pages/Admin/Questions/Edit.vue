@@ -47,6 +47,7 @@
       :initial-form="initialForm"
       :is-edit="true"
       :question-id="question.id"
+      :supports-question-audio="supportsQuestionAudio"
       :errors="errors"
       :is-submitting="isSubmitting"
       button-text="Cập nhật câu hỏi"
@@ -120,7 +121,12 @@ const initialForm = reactive({
   question_data: props.question.question_data || {},
   correct_answer: props.question.correct_answer || {},
   options: props.question.options || [],
+  question_audio: props.question.question_audio || '',
 });
+
+const supportsQuestionAudio =
+  props.question.quiz?.type === 'math_reading' ||
+  props.question.question_data?.category === 'reading_comprehension';
 
 // Error state
 const errors = ref({});

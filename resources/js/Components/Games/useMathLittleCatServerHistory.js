@@ -9,6 +9,16 @@ import { ref } from 'vue';
 
 function problemSnapshotForHistory(/** @type {Record<string, unknown>} */ pr) {
   const p = pr ?? {};
+  if (p.type === 'reading_comprehension') {
+    return {
+      type: p.type,
+      id: p.id,
+      question_text: p.question_text,
+      instruction: p.instruction,
+      options: Array.isArray(p.options) ? p.options : [],
+      correct_answer: p.correct_answer,
+    };
+  }
   const options = Array.isArray(p.options) ? p.options : [];
   return {
     num1: p.num1,
