@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\Books\UpdateBookPageImageController;
 use App\Http\Controllers\Admin\Histories\HistoryOfExamController;
 use App\Http\Controllers\Admin\Questions\CreateQuestionController;
 use App\Http\Controllers\Admin\Questions\DeleteQuestionController;
+use App\Http\Controllers\Admin\Questions\GenerateQuestionAudioController;
 use App\Http\Controllers\Admin\Questions\EditQuestionController;
 use App\Http\Controllers\Admin\Questions\ListQuestionController;
 use App\Http\Controllers\Admin\Questions\StoreQuestionController;
@@ -72,6 +73,8 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('questions', [StoreQuestionController::class, 'store'])->name('questions.store');
     Route::get('questions/{question}/edit', [EditQuestionController::class, 'edit'])->name('questions.edit');
     Route::put('questions/{question}', [UpdateQuestionController::class, 'update'])->name('questions.update');
+    Route::post('questions/{question}/generate-audio', GenerateQuestionAudioController::class)
+        ->name('questions.generate-audio');
     Route::delete('questions/{question}', [DeleteQuestionController::class, 'destroy'])->name('questions.destroy');
     Route::post('questions/bulk-delete', [DeleteQuestionController::class, 'bulkDelete'])->name('questions.bulk-delete');
     Route::post('questions/{question}/duplicate', [ListQuestionController::class, 'duplicate'])->name('questions.duplicate');

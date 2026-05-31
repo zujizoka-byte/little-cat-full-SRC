@@ -1,0 +1,1108 @@
+# MATH_READING_BANK v1
+# level: rd2
+# title: Cộng trừ 1 bước (0-10)
+# desc: Đọc đề và giải bài toán cộng trừ một bước trong phạm vi 0 đến 10
+# grade: kindergarten
+# answer_type: number
+# number_range: 0-10
+# target_count: 100
+
+---
+id: 001
+en: Tom has 3 marbles on the table. He puts 4 more marbles on the table. How many marbles are on the table now?
+vi: Tom có 3 viên bi trên bàn. Bạn ấy đặt thêm 4 viên bi nữa lên bàn. Bây giờ trên bàn có bao nhiêu viên bi?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 5
+opt3: 8
+opt4: 6
+
+---
+id: 002
+en: Mai has 6 cookies in her bag. She eats 2 cookies. How many cookies does she have left?
+vi: Mai có 6 chiếc bánh quy trong túi. Bạn ấy ăn 2 chiếc. Mai còn lại bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 4
+opt3: 5
+opt4: 8
+
+---
+id: 003
+en: Lan has 5 balloons at the party. Her friend gives her 3 more balloons. How many balloons does Lan have now?
+vi: Lan có 5 quả bóng ở bữa tiệc. Bạn của bạn ấy tặng thêm 3 quả bóng nữa. Bây giờ Lan có bao nhiêu quả bóng?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 8
+opt4: 9
+
+---
+id: 004
+en: Hoa has 7 books on her shelf. She lends 3 books to a friend. How many books are on the shelf now?
+vi: Hoa có 7 cuốn sách trên kệ. Bạn ấy cho mượn 3 cuốn. Trên kệ còn bao nhiêu cuốn sách?
+answer_type: number
+correct: 4
+opt1: 2
+opt2: 3
+opt3: 4
+opt4: 5
+
+---
+id: 005
+en: Nam sees 4 ducks at the pond. Then 5 more ducks come. How many ducks are at the pond now?
+vi: Nam thấy 4 con vịt ở ao. Sau đó có thêm 5 con vịt đến. Bây giờ ở ao có bao nhiêu con vịt?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 006
+en: Lily has 8 stickers in her box. She gives 5 stickers to her sister. How many stickers does Lily have now?
+vi: Lily có 8 nhãn dán trong hộp. Bạn ấy cho em gái 5 nhãn dán. Bây giờ Lily có bao nhiêu nhãn dán?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 4
+opt4: 5
+
+---
+id: 007
+en: Ben has 2 pencils on his desk. He finds 6 more pencils. How many pencils does Ben have now?
+vi: Ben có 2 cây bút chì trên bàn. Bạn ấy tìm thêm được 6 cây bút chì nữa. Bây giờ Ben có bao nhiêu cây bút chì?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 8
+opt4: 9
+
+---
+id: 008
+en: Kate has 9 flowers in her bag. She drops 4 flowers. How many flowers does Kate have left?
+vi: Kate có 9 bông hoa trong túi. Bạn ấy làm rơi 4 bông. Kate còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 6
+opt4: 7
+
+---
+id: 009
+en: Leo sees 3 birds on the table. Then 4 more birds land. How many birds are there now?
+vi: Leo thấy 3 con chim trên bàn. Sau đó có thêm 4 con chim đậu xuống. Bây giờ có bao nhiêu con chim?
+answer_type: number
+correct: 7
+opt1: 5
+opt2: 6
+opt3: 7
+opt4: 8
+
+---
+id: 010
+en: Tom has 10 toys in his box. He puts away 6 toys. How many toys are left in the box?
+vi: Tom có 10 món đồ chơi trong hộp. Bạn ấy cất đi 6 món. Trong hộp còn lại bao nhiêu món đồ chơi?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 4
+opt3: 5
+opt4: 6
+
+---
+id: 011
+en: Mai has 1 star on her desk. Her teacher gives her 9 more stars. How many stars does Mai have now?
+vi: Mai có 1 ngôi sao trên bàn học. Cô giáo tặng thêm cho bạn ấy 9 ngôi sao nữa. Bây giờ Mai có bao nhiêu ngôi sao?
+answer_type: number
+correct: 10
+opt1: 8
+opt2: 9
+opt3: 10
+opt4: 7
+
+---
+id: 012
+en: Lan has 6 marbles in her bag. She loses 6 marbles. How many marbles does Lan have left?
+vi: Lan có 6 viên bi trong túi. Bạn ấy làm mất 6 viên bi. Lan còn lại bao nhiêu viên bi?
+answer_type: number
+correct: 0
+opt1: 0
+opt2: 1
+opt3: 2
+opt4: 3
+
+---
+id: 013
+en: Hoa puts 4 books on the shelf. Then she puts 4 more books on the shelf. How many books are on the shelf now?
+vi: Hoa đặt 4 cuốn sách lên kệ. Sau đó bạn ấy đặt thêm 4 cuốn nữa. Bây giờ trên kệ có bao nhiêu cuốn sách?
+answer_type: number
+correct: 8
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 014
+en: Nam has 7 cookies at the party. He eats 4 cookies. How many cookies does Nam have left?
+vi: Nam có 7 chiếc bánh quy ở bữa tiệc. Bạn ấy ăn 4 chiếc. Nam còn lại bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 4
+opt4: 5
+
+---
+id: 015
+en: Lily has 0 balloons. Her mom gives her 8 balloons. How many balloons does Lily have now?
+vi: Lily không có quả bóng nào. Mẹ tặng cho bạn ấy 8 quả bóng. Bây giờ Lily có bao nhiêu quả bóng?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 8
+opt4: 9
+
+---
+id: 016
+en: Ben has 5 stickers on his desk. He uses 3 stickers. How many stickers does Ben have left?
+vi: Ben có 5 nhãn dán trên bàn. Bạn ấy dùng hết 3 nhãn dán. Ben còn lại bao nhiêu nhãn dán?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 2
+opt3: 3
+opt4: 4
+
+---
+id: 017
+en: Kate sees 6 ducks at the pond. Then 2 more ducks swim over. How many ducks are at the pond now?
+vi: Kate thấy 6 con vịt ở ao. Sau đó có thêm 2 con vịt bơi đến. Bây giờ ở ao có bao nhiêu con vịt?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 8
+opt4: 9
+
+---
+id: 018
+en: Leo has 10 pencils in his bag. He gives 7 pencils to his classmates. How many pencils does Leo have left?
+vi: Leo có 10 cây bút chì trong túi. Bạn ấy cho các bạn cùng lớp 7 cây. Leo còn lại bao nhiêu cây bút chì?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 4
+opt4: 5
+
+---
+id: 019
+en: Tom has 2 flowers on his desk. He picks 5 more flowers. How many flowers does Tom have now?
+vi: Tom có 2 bông hoa trên bàn. Bạn ấy hái thêm 5 bông hoa nữa. Bây giờ Tom có bao nhiêu bông hoa?
+answer_type: number
+correct: 7
+opt1: 5
+opt2: 6
+opt3: 7
+opt4: 8
+
+---
+id: 020
+en: Mai has 9 toys in her box. She gives 5 toys to her brother. How many toys are left in the box?
+vi: Mai có 9 món đồ chơi trong hộp. Bạn ấy cho anh trai 5 món. Trong hộp còn lại bao nhiêu món đồ chơi?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 4
+opt3: 5
+opt4: 6
+
+---
+id: 021
+en: Lan sees 3 birds on the shelf. Then 6 more birds come. How many birds are there now?
+vi: Lan thấy 3 con chim trên kệ. Sau đó có thêm 6 con chim đến. Bây giờ có bao nhiêu con chim?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 022
+en: Hoa has 8 marbles in her bag. She gives 3 marbles to Nam. How many marbles does Hoa have left?
+vi: Hoa có 8 viên bi trong túi. Bạn ấy cho Nam 3 viên bi. Hoa còn lại bao nhiêu viên bi?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 6
+opt4: 7
+
+---
+id: 023
+en: Nam has 4 cookies on the table. His mom gives him 3 more cookies. How many cookies does Nam have now?
+vi: Nam có 4 chiếc bánh quy trên bàn. Mẹ cho thêm bạn ấy 3 chiếc nữa. Bây giờ Nam có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 7
+opt1: 5
+opt2: 6
+opt3: 7
+opt4: 8
+
+---
+id: 024
+en: Lily has 10 balloons at the party. She lets 4 balloons fly away. How many balloons does Lily have left?
+vi: Lily có 10 quả bóng ở bữa tiệc. Bạn ấy thả bay đi 4 quả. Lily còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 6
+opt1: 5
+opt2: 6
+opt3: 7
+opt4: 8
+
+---
+id: 025
+en: Ben has 1 book on the shelf. He buys 7 more books. How many books does Ben have now?
+vi: Ben có 1 cuốn sách trên kệ. Bạn ấy mua thêm 7 cuốn nữa. Bây giờ Ben có bao nhiêu cuốn sách?
+answer_type: number
+correct: 8
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 026
+en: Kate has 6 stars on her desk. She removes 2 stars. How many stars does Kate have now?
+vi: Kate có 6 ngôi sao trên bàn. Bạn ấy bỏ đi 2 ngôi sao. Bây giờ Kate còn bao nhiêu ngôi sao?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 4
+opt3: 5
+opt4: 6
+
+---
+id: 027
+en: Leo has 3 stickers in his box. He gets 5 more stickers. How many stickers does Leo have now?
+vi: Leo có 3 nhãn dán trong hộp. Bạn ấy được tặng thêm 5 nhãn dán nữa. Bây giờ Leo có bao nhiêu nhãn dán?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 8
+opt4: 9
+
+---
+id: 028
+en: Tom sees 9 ducks at the pond. Then 3 ducks swim away. How many ducks are at the pond now?
+vi: Tom thấy 9 con vịt ở ao. Sau đó 3 con vịt bơi đi. Bây giờ ở ao còn bao nhiêu con vịt?
+answer_type: number
+correct: 6
+opt1: 5
+opt2: 6
+opt3: 7
+opt4: 8
+
+---
+id: 029
+en: Mai has 5 pencils in her bag. Her friend gives her 4 more pencils. How many pencils does Mai have now?
+vi: Mai có 5 cây bút chì trong túi. Bạn của bạn ấy cho thêm 4 cây nữa. Bây giờ Mai có bao nhiêu cây bút chì?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 030
+en: Lan has 7 flowers on the table. She gives 5 flowers to her mom. How many flowers does Lan have left?
+vi: Lan có 7 bông hoa trên bàn. Bạn ấy tặng mẹ 5 bông. Lan còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 2
+opt3: 3
+opt4: 4
+
+---
+id: 031
+en: Hoa has 2 toys in her box. She buys 8 more toys. How many toys does Hoa have now?
+vi: Hoa có 2 món đồ chơi trong hộp. Bạn ấy mua thêm 8 món nữa. Bây giờ Hoa có bao nhiêu món đồ chơi?
+answer_type: number
+correct: 10
+opt1: 8
+opt2: 9
+opt3: 10
+opt4: 7
+
+---
+id: 032
+en: Nam has 8 birds on his shelf. Then 6 birds fly away. How many birds are on the shelf now?
+vi: Nam có 8 con chim trên kệ. Sau đó 6 con chim bay đi. Bây giờ trên kệ còn bao nhiêu con chim?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 2
+opt3: 3
+opt4: 4
+
+---
+id: 033
+en: Lily has 4 marbles on the table. She finds 4 more marbles. How many marbles does Lily have now?
+vi: Lily có 4 viên bi trên bàn. Bạn ấy tìm thêm được 4 viên bi nữa. Bây giờ Lily có bao nhiêu viên bi?
+answer_type: number
+correct: 8
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 6
+
+---
+id: 034
+en: Ben has 9 cookies in his bag. He shares 4 cookies with friends. How many cookies does Ben have left?
+vi: Ben có 9 chiếc bánh quy trong túi. Bạn ấy chia 4 chiếc cho bạn bè. Ben còn lại bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 6
+opt4: 7
+
+---
+id: 035
+en: Kate has 0 balloons. She blows up 7 balloons for the party. How many balloons does Kate have now?
+vi: Kate không có quả bóng nào. Bạn ấy thổi 7 quả bóng cho bữa tiệc. Bây giờ Kate có bao nhiêu quả bóng?
+answer_type: number
+correct: 7
+opt1: 5
+opt2: 6
+opt3: 7
+opt4: 8
+
+---
+id: 036
+en: Leo has 5 books on his desk. He puts 3 more books on his desk. How many books are on the desk now?
+vi: Leo có 5 cuốn sách trên bàn học. Bạn ấy đặt thêm 3 cuốn nữa lên bàn. Bây giờ trên bàn có bao nhiêu cuốn sách?
+answer_type: number
+correct: 8
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 6
+
+---
+id: 037
+en: Tom has 10 stars in his box. He gives 8 stars to his sister. How many stars does Tom have left?
+vi: Tom có 10 ngôi sao trong hộp. Bạn ấy cho em gái 8 ngôi sao. Tom còn lại bao nhiêu ngôi sao?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 2
+opt3: 3
+opt4: 4
+
+---
+id: 038
+en: Mai has 3 stickers on her desk. She puts 6 more stickers on her desk. How many stickers does Mai have now?
+vi: Mai có 3 nhãn dán trên bàn. Bạn ấy đặt thêm 6 nhãn dán nữa. Bây giờ Mai có bao nhiêu nhãn dán?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 039
+en: Lan sees 8 ducks at the pond. Then 5 ducks fly away. How many ducks are at the pond now?
+vi: Lan thấy 8 con vịt ở ao. Sau đó 5 con vịt bay đi. Bây giờ ở ao còn bao nhiêu con vịt?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 4
+opt4: 5
+
+---
+id: 040
+en: Hoa has 6 pencils in her bag. She loses 1 pencil. How many pencils does Hoa have left?
+vi: Hoa có 6 cây bút chì trong túi. Bạn ấy làm mất 1 cây. Hoa còn lại bao nhiêu cây bút chì?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 6
+opt4: 7
+
+---
+id: 041
+en: Nam has 1 flower on the table. He picks 9 more flowers. How many flowers does Nam have now?
+vi: Nam có 1 bông hoa trên bàn. Bạn ấy hái thêm 9 bông hoa nữa. Bây giờ Nam có bao nhiêu bông hoa?
+answer_type: number
+correct: 10
+opt1: 8
+opt2: 9
+opt3: 10
+opt4: 7
+
+---
+id: 042
+en: Lily has 7 toys in her bag. She takes out 3 toys. How many toys are left in her bag?
+vi: Lily có 7 món đồ chơi trong túi. Bạn ấy lấy ra 3 món. Trong túi còn lại bao nhiêu món đồ chơi?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 4
+opt3: 5
+opt4: 6
+
+---
+id: 043
+en: Ben sees 4 birds on the shelf. Then 4 more birds land on the shelf. How many birds are on the shelf now?
+vi: Ben thấy 4 con chim trên kệ. Sau đó có thêm 4 con chim đậu xuống kệ. Bây giờ trên kệ có bao nhiêu con chim?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 8
+opt4: 9
+
+---
+id: 044
+en: Kate has 9 marbles on her desk. She gives 6 marbles to Leo. How many marbles does Kate have left?
+vi: Kate có 9 viên bi trên bàn. Bạn ấy cho Leo 6 viên bi. Kate còn lại bao nhiêu viên bi?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 4
+opt4: 5
+
+---
+id: 045
+en: Leo has 5 cookies at the party. His friend brings 4 more cookies. How many cookies are there now?
+vi: Leo có 5 chiếc bánh quy ở bữa tiệc. Bạn của bạn ấy mang thêm 4 chiếc nữa. Bây giờ có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 046
+en: Tom has 8 balloons at the party. He gives 5 balloons to friends. How many balloons does Tom have left?
+vi: Tom có 8 quả bóng ở bữa tiệc. Bạn ấy tặng bạn bè 5 quả. Tom còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 4
+opt4: 5
+
+---
+id: 047
+en: Mai has 3 books on her shelf. She puts 5 more books on the shelf. How many books are on the shelf now?
+vi: Mai có 3 cuốn sách trên kệ. Bạn ấy đặt thêm 5 cuốn nữa. Bây giờ trên kệ có bao nhiêu cuốn sách?
+answer_type: number
+correct: 8
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 6
+
+---
+id: 048
+en: Lan has 7 stars in her box. She takes out 4 stars. How many stars are left in the box?
+vi: Lan có 7 ngôi sao trong hộp. Bạn ấy lấy ra 4 ngôi sao. Trong hộp còn lại bao nhiêu ngôi sao?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 4
+opt4: 5
+
+---
+id: 049
+en: Hoa has 2 stickers on her desk. Her teacher gives her 8 more stickers. How many stickers does Hoa have now?
+vi: Hoa có 2 nhãn dán trên bàn. Cô giáo cho thêm bạn ấy 8 nhãn dán nữa. Bây giờ Hoa có bao nhiêu nhãn dán?
+answer_type: number
+correct: 10
+opt1: 8
+opt2: 9
+opt3: 10
+opt4: 7
+
+---
+id: 050
+en: Nam has 10 ducks at the pond. Then 7 ducks swim away. How many ducks are at the pond now?
+vi: Nam có 10 con vịt ở ao. Sau đó 7 con vịt bơi đi. Bây giờ ở ao còn bao nhiêu con vịt?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 4
+opt4: 5
+
+---
+id: 051
+en: Lily has 4 pencils in her bag. She finds 2 more pencils. How many pencils does Lily have now?
+vi: Lily có 4 cây bút chì trong túi. Bạn ấy tìm thêm được 2 cây nữa. Bây giờ Lily có bao nhiêu cây bút chì?
+answer_type: number
+correct: 6
+opt1: 5
+opt2: 6
+opt3: 7
+opt4: 8
+
+---
+id: 052
+en: Ben has 9 flowers on the table. He puts 7 flowers in a vase. How many flowers are left on the table?
+vi: Ben có 9 bông hoa trên bàn. Bạn ấy cắm 7 bông vào bình. Trên bàn còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 2
+opt3: 3
+opt4: 4
+
+---
+id: 053
+en: Kate has 3 toys on her shelf. She gets 6 more toys for her birthday. How many toys does Kate have now?
+vi: Kate có 3 món đồ chơi trên kệ. Bạn ấy được tặng thêm 6 món nữa nhân dịp sinh nhật. Bây giờ Kate có bao nhiêu món đồ chơi?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 054
+en: Leo has 6 birds on the table. Then 4 birds fly away. How many birds are left on the table?
+vi: Leo có 6 con chim trên bàn. Sau đó 4 con chim bay đi. Trên bàn còn lại bao nhiêu con chim?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 2
+opt3: 3
+opt4: 4
+
+---
+id: 055
+en: Tom has 5 marbles in his bag. His friend gives him 5 more marbles. How many marbles does Tom have now?
+vi: Tom có 5 viên bi trong túi. Bạn của bạn ấy cho thêm 5 viên nữa. Bây giờ Tom có bao nhiêu viên bi?
+answer_type: number
+correct: 10
+opt1: 8
+opt2: 9
+opt3: 10
+opt4: 7
+
+---
+id: 056
+en: Mai has 8 cookies on the shelf. She eats 3 cookies. How many cookies are left on the shelf?
+vi: Mai có 8 chiếc bánh quy trên kệ. Bạn ấy ăn 3 chiếc. Trên kệ còn lại bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 6
+opt4: 7
+
+---
+id: 057
+en: Lan has 1 balloon on the desk. She gets 8 more balloons. How many balloons does Lan have now?
+vi: Lan có 1 quả bóng trên bàn. Bạn ấy được thêm 8 quả nữa. Bây giờ Lan có bao nhiêu quả bóng?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 058
+en: Hoa has 10 books in her box. She puts away 9 books. How many books are left in her box?
+vi: Hoa có 10 cuốn sách trong hộp. Bạn ấy cất đi 9 cuốn. Trong hộp còn lại bao nhiêu cuốn sách?
+answer_type: number
+correct: 1
+opt1: 0
+opt2: 1
+opt3: 2
+opt4: 3
+
+---
+id: 059
+en: Nam has 6 stars in his bag. He finds 3 more stars. How many stars does Nam have now?
+vi: Nam có 6 ngôi sao trong túi. Bạn ấy tìm thêm được 3 ngôi sao nữa. Bây giờ Nam có bao nhiêu ngôi sao?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 060
+en: Lily has 7 stickers on her desk. She gives 7 stickers to her classmate. How many stickers does Lily have left?
+vi: Lily có 7 nhãn dán trên bàn. Bạn ấy tặng hết 7 nhãn dán cho bạn cùng lớp. Lily còn lại bao nhiêu nhãn dán?
+answer_type: number
+correct: 0
+opt1: 0
+opt2: 1
+opt3: 2
+opt4: 3
+
+---
+id: 061
+en: Ben sees 2 ducks at the pond. Then 7 more ducks come. How many ducks are at the pond now?
+vi: Ben thấy 2 con vịt ở ao. Sau đó có thêm 7 con vịt đến. Bây giờ ở ao có bao nhiêu con vịt?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 062
+en: Kate has 5 pencils on her shelf. She uses 4 pencils. How many pencils does Kate have left?
+vi: Kate có 5 cây bút chì trên kệ. Bạn ấy dùng hết 4 cây. Kate còn lại bao nhiêu cây bút chì?
+answer_type: number
+correct: 1
+opt1: 0
+opt2: 1
+opt3: 2
+opt4: 3
+
+---
+id: 063
+en: Leo has 3 flowers in his box. He picks 4 more flowers. How many flowers does Leo have now?
+vi: Leo có 3 bông hoa trong hộp. Bạn ấy hái thêm 4 bông nữa. Bây giờ Leo có bao nhiêu bông hoa?
+answer_type: number
+correct: 7
+opt1: 5
+opt2: 6
+opt3: 7
+opt4: 8
+
+---
+id: 064
+en: Tom has 8 toys at the party. He puts 5 toys in a box. How many toys are not in the box?
+vi: Tom có 8 món đồ chơi ở bữa tiệc. Bạn ấy bỏ 5 món vào hộp. Có bao nhiêu món đồ chơi không nằm trong hộp?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 4
+opt4: 5
+
+---
+id: 065
+en: Mai has 4 birds on the table. Then 5 more birds land. How many birds are on the table now?
+vi: Mai có 4 con chim trên bàn. Sau đó có thêm 5 con chim đậu xuống. Bây giờ trên bàn có bao nhiêu con chim?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 066
+en: Lan has 6 marbles on her desk. She gives 4 marbles to Kate. How many marbles does Lan have left?
+vi: Lan có 6 viên bi trên bàn. Bạn ấy cho Kate 4 viên bi. Lan còn lại bao nhiêu viên bi?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 2
+opt3: 3
+opt4: 4
+
+---
+id: 067
+en: Hoa has 3 cookies in her bag. Her dad gives her 7 more cookies. How many cookies does Hoa have now?
+vi: Hoa có 3 chiếc bánh quy trong túi. Bố cho thêm bạn ấy 7 chiếc nữa. Bây giờ Hoa có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 10
+opt1: 8
+opt2: 9
+opt3: 10
+opt4: 7
+
+---
+id: 068
+en: Nam has 9 balloons at the party. He gives 6 balloons to his friends. How many balloons does Nam have left?
+vi: Nam có 9 quả bóng ở bữa tiệc. Bạn ấy tặng 6 quả cho bạn bè. Nam còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 4
+opt4: 5
+
+---
+id: 069
+en: Lily has 5 books on her desk. She puts 3 more books on her desk. How many books are on her desk now?
+vi: Lily có 5 cuốn sách trên bàn học. Bạn ấy đặt thêm 3 cuốn nữa. Bây giờ trên bàn có bao nhiêu cuốn sách?
+answer_type: number
+correct: 8
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 6
+
+---
+id: 070
+en: Ben has 7 stars in his box. He takes out 5 stars. How many stars are left in the box?
+vi: Ben có 7 ngôi sao trong hộp. Bạn ấy lấy ra 5 ngôi sao. Trong hộp còn lại bao nhiêu ngôi sao?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 2
+opt3: 3
+opt4: 4
+
+---
+id: 071
+en: Kate has 6 stickers in her bag. She puts 2 more stickers in her bag. How many stickers are in her bag now?
+vi: Kate có 6 nhãn dán trong túi. Bạn ấy bỏ thêm 2 nhãn dán nữa vào túi. Bây giờ trong túi có bao nhiêu nhãn dán?
+answer_type: number
+correct: 8
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 6
+
+---
+id: 072
+en: Leo sees 10 ducks at the pond. Then 4 ducks fly away. How many ducks are at the pond now?
+vi: Leo thấy 10 con vịt ở ao. Sau đó 4 con vịt bay đi. Bây giờ ở ao còn bao nhiêu con vịt?
+answer_type: number
+correct: 6
+opt1: 5
+opt2: 6
+opt3: 7
+opt4: 8
+
+---
+id: 073
+en: Tom has 2 pencils on his shelf. He gets 7 more pencils. How many pencils does Tom have now?
+vi: Tom có 2 cây bút chì trên kệ. Bạn ấy có thêm 7 cây nữa. Bây giờ Tom có bao nhiêu cây bút chì?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 074
+en: Mai has 8 flowers in her box. She gives 6 flowers to Hoa. How many flowers does Mai have left?
+vi: Mai có 8 bông hoa trong hộp. Bạn ấy tặng Hoa 6 bông. Mai còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 2
+opt3: 3
+opt4: 4
+
+---
+id: 075
+en: Lan has 4 toys at the party. She finds 6 more toys. How many toys does Lan have now?
+vi: Lan có 4 món đồ chơi ở bữa tiệc. Bạn ấy tìm thêm được 6 món nữa. Bây giờ Lan có bao nhiêu món đồ chơi?
+answer_type: number
+correct: 10
+opt1: 8
+opt2: 9
+opt3: 10
+opt4: 7
+
+---
+id: 076
+en: Hoa has 5 birds on her desk. Then 2 birds fly away. How many birds are on her desk now?
+vi: Hoa có 5 con chim trên bàn. Sau đó 2 con chim bay đi. Bây giờ trên bàn còn bao nhiêu con chim?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 4
+opt4: 5
+
+---
+id: 077
+en: Nam has 1 marble in his bag. He finds 8 more marbles. How many marbles does Nam have now?
+vi: Nam có 1 viên bi trong túi. Bạn ấy tìm thêm được 8 viên bi nữa. Bây giờ Nam có bao nhiêu viên bi?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 078
+en: Lily has 6 cookies on her desk. She eats 5 cookies. How many cookies does Lily have left?
+vi: Lily có 6 chiếc bánh quy trên bàn. Bạn ấy ăn 5 chiếc. Lily còn lại bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 1
+opt1: 0
+opt2: 1
+opt3: 2
+opt4: 3
+
+---
+id: 079
+en: Ben has 3 balloons at the party. His mom blows up 5 more balloons. How many balloons are there now?
+vi: Ben có 3 quả bóng ở bữa tiệc. Mẹ thổi thêm 5 quả nữa. Bây giờ có bao nhiêu quả bóng?
+answer_type: number
+correct: 8
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 6
+
+---
+id: 080
+en: Kate has 9 books on her shelf. She gives 4 books to the library. How many books does Kate have left?
+vi: Kate có 9 cuốn sách trên kệ. Bạn ấy tặng 4 cuốn cho thư viện. Kate còn lại bao nhiêu cuốn sách?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 6
+opt4: 7
+
+---
+id: 081
+en: Leo has 4 stars on his desk. His friend puts 4 more stars on the desk. How many stars are on the desk now?
+vi: Leo có 4 ngôi sao trên bàn. Bạn của bạn ấy đặt thêm 4 ngôi sao nữa. Bây giờ trên bàn có bao nhiêu ngôi sao?
+answer_type: number
+correct: 8
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 6
+
+---
+id: 082
+en: Tom has 7 stickers in his bag. He loses 5 stickers. How many stickers does Tom have left?
+vi: Tom có 7 nhãn dán trong túi. Bạn ấy làm mất 5 nhãn dán. Tom còn lại bao nhiêu nhãn dán?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 2
+opt3: 3
+opt4: 4
+
+---
+id: 083
+en: Mai sees 5 ducks at the pond. Then 5 more ducks swim over. How many ducks are at the pond now?
+vi: Mai thấy 5 con vịt ở ao. Sau đó có thêm 5 con vịt bơi đến. Bây giờ ở ao có bao nhiêu con vịt?
+answer_type: number
+correct: 10
+opt1: 8
+opt2: 9
+opt3: 10
+opt4: 7
+
+---
+id: 084
+en: Lan has 8 pencils on her shelf. She gives 8 pencils to her brother. How many pencils does Lan have left?
+vi: Lan có 8 cây bút chì trên kệ. Bạn ấy cho anh trai tất cả 8 cây. Lan còn lại bao nhiêu cây bút chì?
+answer_type: number
+correct: 0
+opt1: 0
+opt2: 1
+opt3: 2
+opt4: 3
+
+---
+id: 085
+en: Hoa has 2 flowers in her box. She picks 6 more flowers. How many flowers does Hoa have now?
+vi: Hoa có 2 bông hoa trong hộp. Bạn ấy hái thêm 6 bông nữa. Bây giờ Hoa có bao nhiêu bông hoa?
+answer_type: number
+correct: 8
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 6
+
+---
+id: 086
+en: Nam has 10 toys on his desk. He puts away 3 toys. How many toys are on his desk now?
+vi: Nam có 10 món đồ chơi trên bàn. Bạn ấy cất đi 3 món. Bây giờ trên bàn còn bao nhiêu món đồ chơi?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 8
+opt4: 9
+
+---
+id: 087
+en: Lily sees 3 birds at the pond. Then 6 more birds come. How many birds are at the pond now?
+vi: Lily thấy 3 con chim ở ao. Sau đó có thêm 6 con chim đến. Bây giờ ở ao có bao nhiêu con chim?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 088
+en: Ben has 7 marbles on the table. He gives 7 marbles to Leo. How many marbles does Ben have left?
+vi: Ben có 7 viên bi trên bàn. Bạn ấy cho Leo tất cả 7 viên. Ben còn lại bao nhiêu viên bi?
+answer_type: number
+correct: 0
+opt1: 0
+opt2: 1
+opt3: 2
+opt4: 3
+
+---
+id: 089
+en: Kate has 4 cookies in her bag. She buys 5 more cookies. How many cookies does Kate have now?
+vi: Kate có 4 chiếc bánh quy trong túi. Bạn ấy mua thêm 5 chiếc nữa. Bây giờ Kate có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 8
+opt3: 9
+opt4: 10
+
+---
+id: 090
+en: Leo has 8 balloons on the shelf. He pops 5 balloons. How many balloons are left on the shelf?
+vi: Leo có 8 quả bóng trên kệ. Bạn ấy làm nổ 5 quả. Trên kệ còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 4
+opt4: 5
+
+---
+id: 091
+en: Tom has 3 books in his box. He gets 4 more books. How many books does Tom have now?
+vi: Tom có 3 cuốn sách trong hộp. Bạn ấy được tặng thêm 4 cuốn nữa. Bây giờ Tom có bao nhiêu cuốn sách?
+answer_type: number
+correct: 7
+opt1: 5
+opt2: 6
+opt3: 7
+opt4: 8
+
+---
+id: 092
+en: Mai has 9 stars at the party. She gives 3 stars to Lily. How many stars does Mai have left?
+vi: Mai có 9 ngôi sao ở bữa tiệc. Bạn ấy tặng Lily 3 ngôi sao. Mai còn lại bao nhiêu ngôi sao?
+answer_type: number
+correct: 6
+opt1: 5
+opt2: 6
+opt3: 7
+opt4: 8
+
+---
+id: 093
+en: Lan has 6 stickers in her box. She puts 1 more sticker in the box. How many stickers are in the box now?
+vi: Lan có 6 nhãn dán trong hộp. Bạn ấy bỏ thêm 1 nhãn dán nữa. Bây giờ trong hộp có bao nhiêu nhãn dán?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 8
+opt4: 9
+
+---
+id: 094
+en: Hoa sees 8 ducks at the pond. Then 6 ducks swim away. How many ducks are at the pond now?
+vi: Hoa thấy 8 con vịt ở ao. Sau đó 6 con vịt bơi đi. Bây giờ ở ao còn bao nhiêu con vịt?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 2
+opt3: 3
+opt4: 4
+
+---
+id: 095
+en: Nam has 5 pencils on his desk. He sharpens 2 more pencils and puts them on the desk. How many pencils are on the desk now?
+vi: Nam có 5 cây bút chì trên bàn. Bạn ấy gọt thêm 2 cây nữa và để lên bàn. Bây giờ trên bàn có bao nhiêu cây bút chì?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 8
+opt4: 9
+
+---
+id: 096
+en: Lily has 9 flowers in her bag. She gives 2 flowers to her teacher. How many flowers does Lily have left?
+vi: Lily có 9 bông hoa trong túi. Bạn ấy tặng cô giáo 2 bông. Lily còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 8
+opt4: 9
+
+---
+id: 097
+en: Ben has 0 toys in his box. His grandma gives him 10 toys. How many toys does Ben have now?
+vi: Ben không có món đồ chơi nào trong hộp. Bà tặng cho bạn ấy 10 món đồ chơi. Bây giờ Ben có bao nhiêu món đồ chơi?
+answer_type: number
+correct: 10
+opt1: 8
+opt2: 9
+opt3: 10
+opt4: 7
+
+---
+id: 098
+en: Kate has 7 birds on the shelf. Then 3 birds fly away. How many birds are on the shelf now?
+vi: Kate có 7 con chim trên kệ. Sau đó 3 con chim bay đi. Bây giờ trên kệ còn bao nhiêu con chim?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 4
+opt3: 5
+opt4: 6
+
+---
+id: 099
+en: Leo has 4 marbles at the party. He finds 3 more marbles. How many marbles does Leo have now?
+vi: Leo có 4 viên bi ở bữa tiệc. Bạn ấy tìm thêm được 3 viên nữa. Bây giờ Leo có bao nhiêu viên bi?
+answer_type: number
+correct: 7
+opt1: 5
+opt2: 6
+opt3: 7
+opt4: 8
+
+---
+id: 100
+en: Tom has 10 cookies on his desk. He eats 10 cookies. How many cookies does Tom have left?
+vi: Tom có 10 chiếc bánh quy trên bàn. Bạn ấy ăn hết 10 chiếc. Tom còn lại bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 0
+opt1: 0
+opt2: 1
+opt3: 2
+opt4: 3

@@ -1,0 +1,1007 @@
+# MATH_READING_BANK v1
+# level: rd5
+# title: So sánh số có lời văn
+# desc: Đọc đề và so sánh các lượng trong bài toán có lời văn
+# grade: grade_1
+# answer_type: text
+# target_count: 100
+
+---
+id: 001
+en: Look: Jack has 3 pencils, and Mai has 3. Is it a tie?
+vi: Nhìn này: Jack có 3 cái bút chì, Mai có 3. Có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Mai
+opt2: Both the same
+opt3: Jack
+
+---
+id: 002
+en: Zoe has 4 stars. Jack has 4 stars. Do they have the same amount?
+vi: Zoe có 4 ngôi sao. Jack có 4 ngôi sao. Hai bạn có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Both the same
+opt2: Jack
+opt3: Zoe
+
+---
+id: 003
+en: Tom and Leo each count crayons. Tom has 4 and Leo has 4. Are their amounts equal?
+vi: Tom và Leo cùng đếm cây bút màu. Tom có 4, Leo có 4. Số lượng có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Both the same
+opt2: Tom
+opt3: Leo
+
+---
+id: 004
+en: Who has fewer toys — Noah with 4 or Anna with 5?
+vi: Ai có ít món đồ chơi hơn — Noah (4) hay Anna (5)?
+answer_type: text
+correct: Noah
+opt1: Both the same
+opt2: Anna
+opt3: Noah
+
+---
+id: 005
+en: Max has 5 apples. Dan has 5 apples. Do they have the same amount?
+vi: Max có 5 quả táo. Dan có 5 quả táo. Hai bạn có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Max
+opt2: Both the same
+opt3: Dan
+
+---
+id: 006
+en: At recess, Lily has 4 books and Max has 6. Which child has more books?
+vi: Giờ ra chơi, Lily có 4 quyển sách và Max có 6. Bé nào có nhiều quyển sách hơn?
+answer_type: text
+correct: Max
+opt1: Max
+opt2: Lily
+opt3: Both the same
+
+---
+id: 007
+en: Eva's bag has 6 stars. Tom's bag has 4. Which bag has fewer stars inside?
+vi: Túi Eva có 6 ngôi sao. Túi Tom có 4. Túi nào có ít ngôi sao hơn?
+answer_type: text
+correct: Tom
+opt1: Eva
+opt2: Both the same
+opt3: Tom
+
+---
+id: 008
+en: At recess, Jack has 3 books and Mai has 8. Which child has more books?
+vi: Giờ ra chơi, Jack có 3 quyển sách và Mai có 8. Bé nào có nhiều quyển sách hơn?
+answer_type: text
+correct: Mai
+opt1: Both the same
+opt2: Jack
+opt3: Mai
+
+---
+id: 009
+en: Pick the child with the smaller amount: Noah (7) or Anna (4).
+vi: Chọn bé có số lượng ít hơn: Noah (7) hay Anna (4).
+answer_type: text
+correct: Anna
+opt1: Noah
+opt2: Anna
+opt3: Both the same
+
+---
+id: 010
+en: Who has fewer stickers — Zoe with 4 or Jack with 7?
+vi: Ai có ít nhãn dán hơn — Zoe (4) hay Jack (7)?
+answer_type: text
+correct: Zoe
+opt1: Jack
+opt2: Both the same
+opt3: Zoe
+
+---
+id: 011
+en: Anna has 5 cookies. Zoe has 6 cookies. Who has more cookies?
+vi: Anna có 5 chiếc bánh quy. Zoe có 6 chiếc bánh quy. Ai có nhiều chiếc bánh quy hơn?
+answer_type: text
+correct: Zoe
+opt1: Both the same
+opt2: Zoe
+opt3: Anna
+
+---
+id: 012
+en: Who has fewer toys — Max with 5 or Dan with 7?
+vi: Ai có ít món đồ chơi hơn — Max (5) hay Dan (7)?
+answer_type: text
+correct: Max
+opt1: Max
+opt2: Dan
+opt3: Both the same
+
+---
+id: 013
+en: Leo and Lily each count toys. Leo has 6 and Lily has 6. Are their amounts equal?
+vi: Leo và Lily cùng đếm món đồ chơi. Leo có 6, Lily có 6. Số lượng có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Both the same
+opt2: Leo
+opt3: Lily
+
+---
+id: 014
+en: Pick the child with the smaller amount: Eva (5) or Tom (7).
+vi: Chọn bé có số lượng ít hơn: Eva (5) hay Tom (7).
+answer_type: text
+correct: Eva
+opt1: Both the same
+opt2: Eva
+opt3: Tom
+
+---
+id: 015
+en: Mai has 6 stars. Emma has 6 stars. Do they have the same amount?
+vi: Mai có 6 ngôi sao. Emma có 6 ngôi sao. Hai bạn có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Mai
+opt2: Both the same
+opt3: Emma
+
+---
+id: 016
+en: Who has fewer stickers — Leo with 4 or Lily with 8?
+vi: Ai có ít nhãn dán hơn — Leo (4) hay Lily (8)?
+answer_type: text
+correct: Leo
+opt1: Both the same
+opt2: Leo
+opt3: Lily
+
+---
+id: 017
+en: Leo's bag has 5 apples. Lily's bag has 8. Which bag has fewer apples inside?
+vi: Túi Leo có 5 quả táo. Túi Lily có 8. Túi nào có ít quả táo hơn?
+answer_type: text
+correct: Leo
+opt1: Both the same
+opt2: Leo
+opt3: Lily
+
+---
+id: 018
+en: Zoe's bag has 7 apples. Jack's bag has 6. Which bag has fewer apples inside?
+vi: Túi Zoe có 7 quả táo. Túi Jack có 6. Túi nào có ít quả táo hơn?
+answer_type: text
+correct: Jack
+opt1: Both the same
+opt2: Jack
+opt3: Zoe
+
+---
+id: 019
+en: At recess, Jack has 6 books and Mai has 7. Which child has more books?
+vi: Giờ ra chơi, Jack có 6 quyển sách và Mai có 7. Bé nào có nhiều quyển sách hơn?
+answer_type: text
+correct: Mai
+opt1: Both the same
+opt2: Jack
+opt3: Mai
+
+---
+id: 020
+en: Tom and Leo each count crayons. Tom has 7 and Leo has 7. Are their amounts equal?
+vi: Tom và Leo cùng đếm cây bút màu. Tom có 7, Leo có 7. Số lượng có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Both the same
+opt2: Tom
+opt3: Leo
+
+---
+id: 021
+en: Emma has 6 marbles. Ben has 8 marbles. Who has more marbles?
+vi: Emma có 6 viên bi. Ben có 8 viên bi. Ai có nhiều viên bi hơn?
+answer_type: text
+correct: Ben
+opt1: Emma
+opt2: Ben
+opt3: Both the same
+
+---
+id: 022
+en: Who has fewer stickers — Max with 8 or Dan with 6?
+vi: Ai có ít nhãn dán hơn — Max (8) hay Dan (6)?
+answer_type: text
+correct: Dan
+opt1: Max
+opt2: Dan
+opt3: Both the same
+
+---
+id: 023
+en: Kate has 7 cookies. Noah has 8 cookies. Who has more cookies?
+vi: Kate có 7 chiếc bánh quy. Noah có 8 chiếc bánh quy. Ai có nhiều chiếc bánh quy hơn?
+answer_type: text
+correct: Noah
+opt1: Both the same
+opt2: Kate
+opt3: Noah
+
+---
+id: 024
+en: Look: Emma has 8 books, and Ben has 8. Is it a tie?
+vi: Nhìn này: Emma có 8 quyển sách, Ben có 8. Có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Both the same
+opt2: Emma
+opt3: Ben
+
+---
+id: 025
+en: Tom has 8 cookies. Leo has 8 cookies. Do they have the same amount?
+vi: Tom có 8 chiếc bánh quy. Leo có 8 chiếc bánh quy. Hai bạn có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Both the same
+opt2: Tom
+opt3: Leo
+
+---
+id: 026
+en: At recess, Emma has 4 pencils and Ben has 9. Which child has more pencils?
+vi: Giờ ra chơi, Emma có 4 cái bút chì và Ben có 9. Bé nào có nhiều cái bút chì hơn?
+answer_type: text
+correct: Ben
+opt1: Emma
+opt2: Ben
+opt3: Both the same
+
+---
+id: 027
+en: Who has fewer stickers — Mai with 9 or Emma with 4?
+vi: Ai có ít nhãn dán hơn — Mai (9) hay Emma (4)?
+answer_type: text
+correct: Emma
+opt1: Mai
+opt2: Both the same
+opt3: Emma
+
+---
+id: 028
+en: Pick the child with the smaller amount: Max (5) or Dan (9).
+vi: Chọn bé có số lượng ít hơn: Max (5) hay Dan (9).
+answer_type: text
+correct: Max
+opt1: Max
+opt2: Dan
+opt3: Both the same
+
+---
+id: 029
+en: Dan has 9 marbles. Mia has 6 marbles. Who has more marbles?
+vi: Dan có 9 viên bi. Mia có 6 viên bi. Ai có nhiều viên bi hơn?
+answer_type: text
+correct: Dan
+opt1: Mia
+opt2: Dan
+opt3: Both the same
+
+---
+id: 030
+en: Max's bag has 6 stars. Dan's bag has 9. Which bag has fewer stars inside?
+vi: Túi Max có 6 ngôi sao. Túi Dan có 9. Túi nào có ít ngôi sao hơn?
+answer_type: text
+correct: Max
+opt1: Max
+opt2: Dan
+opt3: Both the same
+
+---
+id: 031
+en: Compare: Jack has 5, Mai has 10. Who has the bigger number of crayons?
+vi: So sánh: Jack có 5, Mai có 10. Ai có số cây bút màu lớn hơn?
+answer_type: text
+correct: Mai
+opt1: Both the same
+opt2: Jack
+opt3: Mai
+
+---
+id: 032
+en: Zoe's bag has 10 stars. Jack's bag has 5. Which bag has fewer stars inside?
+vi: Túi Zoe có 10 ngôi sao. Túi Jack có 5. Túi nào có ít ngôi sao hơn?
+answer_type: text
+correct: Jack
+opt1: Both the same
+opt2: Jack
+opt3: Zoe
+
+---
+id: 033
+en: Compare: Lily has 6, Max has 10. Who has the bigger number of crayons?
+vi: So sánh: Lily có 6, Max có 10. Ai có số cây bút màu lớn hơn?
+answer_type: text
+correct: Max
+opt1: Max
+opt2: Lily
+opt3: Both the same
+
+---
+id: 034
+en: Pick the child with the smaller amount: Zoe (10) or Jack (6).
+vi: Chọn bé có số lượng ít hơn: Zoe (10) hay Jack (6).
+answer_type: text
+correct: Jack
+opt1: Both the same
+opt2: Jack
+opt3: Zoe
+
+---
+id: 035
+en: Who has fewer toys — Mai with 11 or Emma with 5?
+vi: Ai có ít món đồ chơi hơn — Mai (11) hay Emma (5)?
+answer_type: text
+correct: Emma
+opt1: Mai
+opt2: Both the same
+opt3: Emma
+
+---
+id: 036
+en: At recess, Tom has 7 books and Leo has 9. Which child has more books?
+vi: Giờ ra chơi, Tom có 7 quyển sách và Leo có 9. Bé nào có nhiều quyển sách hơn?
+answer_type: text
+correct: Leo
+opt1: Both the same
+opt2: Tom
+opt3: Leo
+
+---
+id: 037
+en: Pick the child with the smaller amount: Leo (9) or Lily (7).
+vi: Chọn bé có số lượng ít hơn: Leo (9) hay Lily (7).
+answer_type: text
+correct: Lily
+opt1: Both the same
+opt2: Leo
+opt3: Lily
+
+---
+id: 038
+en: Ben's bag has 6 stars. Sam's bag has 10. Which bag has fewer stars inside?
+vi: Túi Ben có 6 ngôi sao. Túi Sam có 10. Túi nào có ít ngôi sao hơn?
+answer_type: text
+correct: Ben
+opt1: Ben
+opt2: Both the same
+opt3: Sam
+
+---
+id: 039
+en: At recess, Emma has 5 pencils and Ben has 11. Which child has more pencils?
+vi: Giờ ra chơi, Emma có 5 cái bút chì và Ben có 11. Bé nào có nhiều cái bút chì hơn?
+answer_type: text
+correct: Ben
+opt1: Emma
+opt2: Ben
+opt3: Both the same
+
+---
+id: 040
+en: Tom has 6 marbles. Leo has 11 marbles. Who has more marbles?
+vi: Tom có 6 viên bi. Leo có 11 viên bi. Ai có nhiều viên bi hơn?
+answer_type: text
+correct: Leo
+opt1: Both the same
+opt2: Tom
+opt3: Leo
+
+---
+id: 041
+en: Leo's bag has 10 stars. Lily's bag has 7. Which bag has fewer stars inside?
+vi: Túi Leo có 10 ngôi sao. Túi Lily có 7. Túi nào có ít ngôi sao hơn?
+answer_type: text
+correct: Lily
+opt1: Both the same
+opt2: Leo
+opt3: Lily
+
+---
+id: 042
+en: Compare: Kate has 5, Noah has 12. Who has the bigger number of crayons?
+vi: So sánh: Kate có 5, Noah có 12. Ai có số cây bút màu lớn hơn?
+answer_type: text
+correct: Noah
+opt1: Both the same
+opt2: Kate
+opt3: Noah
+
+---
+id: 043
+en: Compare: Lily has 7, Max has 10. Who has the bigger number of crayons?
+vi: So sánh: Lily có 7, Max có 10. Ai có số cây bút màu lớn hơn?
+answer_type: text
+correct: Max
+opt1: Max
+opt2: Lily
+opt3: Both the same
+
+---
+id: 044
+en: Dan has 8 marbles. Mia has 9 marbles. Who has more marbles?
+vi: Dan có 8 viên bi. Mia có 9 viên bi. Ai có nhiều viên bi hơn?
+answer_type: text
+correct: Mia
+opt1: Dan
+opt2: Mia
+opt3: Both the same
+
+---
+id: 045
+en: Pick the child with the smaller amount: Mai (13) or Emma (5).
+vi: Chọn bé có số lượng ít hơn: Mai (13) hay Emma (5).
+answer_type: text
+correct: Emma
+opt1: Mai
+opt2: Both the same
+opt3: Emma
+
+---
+id: 046
+en: Ben and Sam each count stickers. Ben has 9 and Sam has 9. Are their amounts equal?
+vi: Ben và Sam cùng đếm nhãn dán. Ben có 9, Sam có 9. Số lượng có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Sam
+opt2: Both the same
+opt3: Ben
+
+---
+id: 047
+en: At recess, Anna has 11 books and Zoe has 7. Which child has more books?
+vi: Giờ ra chơi, Anna có 11 quyển sách và Zoe có 7. Bé nào có nhiều quyển sách hơn?
+answer_type: text
+correct: Anna
+opt1: Anna
+opt2: Both the same
+opt3: Zoe
+
+---
+id: 048
+en: Sam has 12 marbles. Eva has 6 marbles. Who has more marbles?
+vi: Sam có 12 viên bi. Eva có 6 viên bi. Ai có nhiều viên bi hơn?
+answer_type: text
+correct: Sam
+opt1: Eva
+opt2: Sam
+opt3: Both the same
+
+---
+id: 049
+en: At recess, Kate has 7 pencils and Noah has 11. Which child has more pencils?
+vi: Giờ ra chơi, Kate có 7 cái bút chì và Noah có 11. Bé nào có nhiều cái bút chì hơn?
+answer_type: text
+correct: Noah
+opt1: Both the same
+opt2: Kate
+opt3: Noah
+
+---
+id: 050
+en: Who has fewer stickers — Mia with 10 or Kate with 8?
+vi: Ai có ít nhãn dán hơn — Mia (10) hay Kate (8)?
+answer_type: text
+correct: Kate
+opt1: Kate
+opt2: Both the same
+opt3: Mia
+
+---
+id: 051
+en: Mia and Kate each count toys. Mia has 9 and Kate has 9. Are their amounts equal?
+vi: Mia và Kate cùng đếm món đồ chơi. Mia có 9, Kate có 9. Số lượng có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Both the same
+opt2: Mia
+opt3: Kate
+
+---
+id: 052
+en: Kate has 7 marbles. Noah has 12 marbles. Who has more marbles?
+vi: Kate có 7 viên bi. Noah có 12 viên bi. Ai có nhiều viên bi hơn?
+answer_type: text
+correct: Noah
+opt1: Both the same
+opt2: Kate
+opt3: Noah
+
+---
+id: 053
+en: Who has fewer toys — Zoe with 8 or Jack with 11?
+vi: Ai có ít món đồ chơi hơn — Zoe (8) hay Jack (11)?
+answer_type: text
+correct: Zoe
+opt1: Jack
+opt2: Both the same
+opt3: Zoe
+
+---
+id: 054
+en: Mia's bag has 11 apples. Kate's bag has 8. Which bag has fewer apples inside?
+vi: Túi Mia có 11 quả táo. Túi Kate có 8. Túi nào có ít quả táo hơn?
+answer_type: text
+correct: Kate
+opt1: Kate
+opt2: Both the same
+opt3: Mia
+
+---
+id: 055
+en: Who has fewer toys — Leo with 10 or Lily with 9?
+vi: Ai có ít món đồ chơi hơn — Leo (10) hay Lily (9)?
+answer_type: text
+correct: Lily
+opt1: Both the same
+opt2: Leo
+opt3: Lily
+
+---
+id: 056
+en: Lily has 8 marbles. Max has 12 marbles. Who has more marbles?
+vi: Lily có 8 viên bi. Max có 12 viên bi. Ai có nhiều viên bi hơn?
+answer_type: text
+correct: Max
+opt1: Max
+opt2: Lily
+opt3: Both the same
+
+---
+id: 057
+en: Who has fewer toys — Eva with 12 or Tom with 8?
+vi: Ai có ít món đồ chơi hơn — Eva (12) hay Tom (8)?
+answer_type: text
+correct: Tom
+opt1: Eva
+opt2: Both the same
+opt3: Tom
+
+---
+id: 058
+en: Emma and Ben each count crayons. Emma has 10 and Ben has 10. Are their amounts equal?
+vi: Emma và Ben cùng đếm cây bút màu. Emma có 10, Ben có 10. Số lượng có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Both the same
+opt2: Emma
+opt3: Ben
+
+---
+id: 059
+en: Who has fewer toys — Ben with 11 or Sam with 9?
+vi: Ai có ít món đồ chơi hơn — Ben (11) hay Sam (9)?
+answer_type: text
+correct: Sam
+opt1: Ben
+opt2: Sam
+opt3: Both the same
+
+---
+id: 060
+en: Who has fewer toys — Max with 9 or Dan with 11?
+vi: Ai có ít món đồ chơi hơn — Max (9) hay Dan (11)?
+answer_type: text
+correct: Max
+opt1: Max
+opt2: Dan
+opt3: Both the same
+
+---
+id: 061
+en: At recess, Sam has 14 pencils and Eva has 6. Which child has more pencils?
+vi: Giờ ra chơi, Sam có 14 cái bút chì và Eva có 6. Bé nào có nhiều cái bút chì hơn?
+answer_type: text
+correct: Sam
+opt1: Eva
+opt2: Sam
+opt3: Both the same
+
+---
+id: 062
+en: Ben's bag has 13 apples. Sam's bag has 8. Which bag has fewer apples inside?
+vi: Túi Ben có 13 quả táo. Túi Sam có 8. Túi nào có ít quả táo hơn?
+answer_type: text
+correct: Sam
+opt1: Ben
+opt2: Sam
+opt3: Both the same
+
+---
+id: 063
+en: Compare: Anna has 9, Zoe has 12. Who has the bigger number of crayons?
+vi: So sánh: Anna có 9, Zoe có 12. Ai có số cây bút màu lớn hơn?
+answer_type: text
+correct: Zoe
+opt1: Both the same
+opt2: Zoe
+opt3: Anna
+
+---
+id: 064
+en: Jack has 14 cookies. Mai has 7 cookies. Who has more cookies?
+vi: Jack có 14 chiếc bánh quy. Mai có 7 chiếc bánh quy. Ai có nhiều chiếc bánh quy hơn?
+answer_type: text
+correct: Jack
+opt1: Mai
+opt2: Both the same
+opt3: Jack
+
+---
+id: 065
+en: Noah's bag has 12 stars. Anna's bag has 9. Which bag has fewer stars inside?
+vi: Túi Noah có 12 ngôi sao. Túi Anna có 9. Túi nào có ít ngôi sao hơn?
+answer_type: text
+correct: Anna
+opt1: Noah
+opt2: Anna
+opt3: Both the same
+
+---
+id: 066
+en: Look: Ben has 11 balloons, and Sam has 11. Is it a tie?
+vi: Nhìn này: Ben có 11 quả bóng bay, Sam có 11. Có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Sam
+opt2: Both the same
+opt3: Ben
+
+---
+id: 067
+en: Anna has 14 cookies. Zoe has 8 cookies. Who has more cookies?
+vi: Anna có 14 chiếc bánh quy. Zoe có 8 chiếc bánh quy. Ai có nhiều chiếc bánh quy hơn?
+answer_type: text
+correct: Anna
+opt1: Anna
+opt2: Both the same
+opt3: Zoe
+
+---
+id: 068
+en: At recess, Anna has 8 pencils and Zoe has 14. Which child has more pencils?
+vi: Giờ ra chơi, Anna có 8 cái bút chì và Zoe có 14. Bé nào có nhiều cái bút chì hơn?
+answer_type: text
+correct: Zoe
+opt1: Both the same
+opt2: Zoe
+opt3: Anna
+
+---
+id: 069
+en: Eva's bag has 9 apples. Tom's bag has 13. Which bag has fewer apples inside?
+vi: Túi Eva có 9 quả táo. Túi Tom có 13. Túi nào có ít quả táo hơn?
+answer_type: text
+correct: Eva
+opt1: Both the same
+opt2: Eva
+opt3: Tom
+
+---
+id: 070
+en: Mai has 11 apples. Emma has 11 apples. Do they have the same amount?
+vi: Mai có 11 quả táo. Emma có 11 quả táo. Hai bạn có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Mai
+opt2: Both the same
+opt3: Emma
+
+---
+id: 071
+en: Compare: Dan has 10, Mia has 12. Who has the bigger number of crayons?
+vi: So sánh: Dan có 10, Mia có 12. Ai có số cây bút màu lớn hơn?
+answer_type: text
+correct: Mia
+opt1: Dan
+opt2: Mia
+opt3: Both the same
+
+---
+id: 072
+en: At recess, Sam has 10 pencils and Eva has 13. Which child has more pencils?
+vi: Giờ ra chơi, Sam có 10 cái bút chì và Eva có 13. Bé nào có nhiều cái bút chì hơn?
+answer_type: text
+correct: Eva
+opt1: Both the same
+opt2: Sam
+opt3: Eva
+
+---
+id: 073
+en: Pick the child with the smaller amount: Mia (14) or Kate (9).
+vi: Chọn bé có số lượng ít hơn: Mia (14) hay Kate (9).
+answer_type: text
+correct: Kate
+opt1: Kate
+opt2: Both the same
+opt3: Mia
+
+---
+id: 074
+en: At recess, Emma has 13 books and Ben has 10. Which child has more books?
+vi: Giờ ra chơi, Emma có 13 quyển sách và Ben có 10. Bé nào có nhiều quyển sách hơn?
+answer_type: text
+correct: Emma
+opt1: Ben
+opt2: Both the same
+opt3: Emma
+
+---
+id: 075
+en: Eva and Tom each count stickers. Eva has 12 and Tom has 12. Are their amounts equal?
+vi: Eva và Tom cùng đếm nhãn dán. Eva có 12, Tom có 12. Số lượng có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Eva
+opt2: Both the same
+opt3: Tom
+
+---
+id: 076
+en: At recess, Tom has 11 pencils and Leo has 13. Which child has more pencils?
+vi: Giờ ra chơi, Tom có 11 cái bút chì và Leo có 13. Bé nào có nhiều cái bút chì hơn?
+answer_type: text
+correct: Leo
+opt1: Both the same
+opt2: Tom
+opt3: Leo
+
+---
+id: 077
+en: Look: Ben has 12 balloons, and Sam has 12. Is it a tie?
+vi: Nhìn này: Ben có 12 quả bóng bay, Sam có 12. Có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Sam
+opt2: Both the same
+opt3: Ben
+
+---
+id: 078
+en: Pick the child with the smaller amount: Mai (13) or Emma (11).
+vi: Chọn bé có số lượng ít hơn: Mai (13) hay Emma (11).
+answer_type: text
+correct: Emma
+opt1: Mai
+opt2: Both the same
+opt3: Emma
+
+---
+id: 079
+en: Noah's bag has 11 apples. Anna's bag has 14. Which bag has fewer apples inside?
+vi: Túi Noah có 11 quả táo. Túi Anna có 14. Túi nào có ít quả táo hơn?
+answer_type: text
+correct: Noah
+opt1: Both the same
+opt2: Anna
+opt3: Noah
+
+---
+id: 080
+en: Jack has 14 marbles. Mai has 11 marbles. Who has more marbles?
+vi: Jack có 14 viên bi. Mai có 11 viên bi. Ai có nhiều viên bi hơn?
+answer_type: text
+correct: Jack
+opt1: Mai
+opt2: Both the same
+opt3: Jack
+
+---
+id: 081
+en: Look: Kate has 13 books, and Noah has 13. Is it a tie?
+vi: Nhìn này: Kate có 13 quyển sách, Noah có 13. Có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Both the same
+opt2: Noah
+opt3: Kate
+
+---
+id: 082
+en: At recess, Sam has 12 books and Eva has 14. Which child has more books?
+vi: Giờ ra chơi, Sam có 12 quyển sách và Eva có 14. Bé nào có nhiều quyển sách hơn?
+answer_type: text
+correct: Eva
+opt1: Both the same
+opt2: Sam
+opt3: Eva
+
+---
+id: 083
+en: Sam and Eva each count crayons. Sam has 14 and Eva has 14. Are their amounts equal?
+vi: Sam và Eva cùng đếm cây bút màu. Sam có 14, Eva có 14. Số lượng có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Eva
+opt2: Sam
+opt3: Both the same
+
+---
+id: 084
+en: Dan has 7 cookies. Mia has 15 cookies. Who has more cookies?
+vi: Dan có 7 chiếc bánh quy. Mia có 15 chiếc bánh quy. Ai có nhiều chiếc bánh quy hơn?
+answer_type: text
+correct: Mia
+opt1: Dan
+opt2: Mia
+opt3: Both the same
+
+---
+id: 085
+en: Sam has 16 cookies. Eva has 7 cookies. Who has more cookies?
+vi: Sam có 16 chiếc bánh quy. Eva có 7 chiếc bánh quy. Ai có nhiều chiếc bánh quy hơn?
+answer_type: text
+correct: Sam
+opt1: Eva
+opt2: Sam
+opt3: Both the same
+
+---
+id: 086
+en: Anna has 15 marbles. Zoe has 8 marbles. Who has more marbles?
+vi: Anna có 15 viên bi. Zoe có 8 viên bi. Ai có nhiều viên bi hơn?
+answer_type: text
+correct: Anna
+opt1: Anna
+opt2: Both the same
+opt3: Zoe
+
+---
+id: 087
+en: Noah's bag has 8 apples. Anna's bag has 15. Which bag has fewer apples inside?
+vi: Túi Noah có 8 quả táo. Túi Anna có 15. Túi nào có ít quả táo hơn?
+answer_type: text
+correct: Noah
+opt1: Both the same
+opt2: Anna
+opt3: Noah
+
+---
+id: 088
+en: Who has fewer stickers — Leo with 15 or Lily with 9?
+vi: Ai có ít nhãn dán hơn — Leo (15) hay Lily (9)?
+answer_type: text
+correct: Lily
+opt1: Both the same
+opt2: Leo
+opt3: Lily
+
+---
+id: 089
+en: Who has fewer stickers — Noah with 15 or Anna with 10?
+vi: Ai có ít nhãn dán hơn — Noah (15) hay Anna (10)?
+answer_type: text
+correct: Anna
+opt1: Noah
+opt2: Anna
+opt3: Both the same
+
+---
+id: 090
+en: Kate has 16 marbles. Noah has 9 marbles. Who has more marbles?
+vi: Kate có 16 viên bi. Noah có 9 viên bi. Ai có nhiều viên bi hơn?
+answer_type: text
+correct: Kate
+opt1: Noah
+opt2: Kate
+opt3: Both the same
+
+---
+id: 091
+en: Mia's bag has 16 apples. Kate's bag has 11. Which bag has fewer apples inside?
+vi: Túi Mia có 16 quả táo. Túi Kate có 11. Túi nào có ít quả táo hơn?
+answer_type: text
+correct: Kate
+opt1: Kate
+opt2: Both the same
+opt3: Mia
+
+---
+id: 092
+en: At recess, Dan has 12 pencils and Mia has 15. Which child has more pencils?
+vi: Giờ ra chơi, Dan có 12 cái bút chì và Mia có 15. Bé nào có nhiều cái bút chì hơn?
+answer_type: text
+correct: Mia
+opt1: Dan
+opt2: Mia
+opt3: Both the same
+
+---
+id: 093
+en: Who has fewer stickers — Eva with 15 or Tom with 12?
+vi: Ai có ít nhãn dán hơn — Eva (15) hay Tom (12)?
+answer_type: text
+correct: Tom
+opt1: Eva
+opt2: Both the same
+opt3: Tom
+
+---
+id: 094
+en: Kate has 18 cookies. Noah has 10 cookies. Who has more cookies?
+vi: Kate có 18 chiếc bánh quy. Noah có 10 chiếc bánh quy. Ai có nhiều chiếc bánh quy hơn?
+answer_type: text
+correct: Kate
+opt1: Noah
+opt2: Kate
+opt3: Both the same
+
+---
+id: 095
+en: At recess, Dan has 17 books and Mia has 12. Which child has more books?
+vi: Giờ ra chơi, Dan có 17 quyển sách và Mia có 12. Bé nào có nhiều quyển sách hơn?
+answer_type: text
+correct: Dan
+opt1: Mia
+opt2: Dan
+opt3: Both the same
+
+---
+id: 096
+en: Emma has 13 cookies. Ben has 16 cookies. Who has more cookies?
+vi: Emma có 13 chiếc bánh quy. Ben có 16 chiếc bánh quy. Ai có nhiều chiếc bánh quy hơn?
+answer_type: text
+correct: Ben
+opt1: Emma
+opt2: Ben
+opt3: Both the same
+
+---
+id: 097
+en: Lily has 15 cookies. Max has 15 cookies. Do they have the same amount?
+vi: Lily có 15 chiếc bánh quy. Max có 15 chiếc bánh quy. Hai bạn có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Max
+opt2: Both the same
+opt3: Lily
+
+---
+id: 098
+en: Mia has 16 stars. Kate has 16 stars. Do they have the same amount?
+vi: Mia có 16 ngôi sao. Kate có 16 ngôi sao. Hai bạn có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Both the same
+opt2: Mia
+opt3: Kate
+
+---
+id: 099
+en: Noah's bag has 20 stars. Anna's bag has 15. Which bag has fewer stars inside?
+vi: Túi Noah có 20 ngôi sao. Túi Anna có 15. Túi nào có ít ngôi sao hơn?
+answer_type: text
+correct: Anna
+opt1: Noah
+opt2: Anna
+opt3: Both the same
+
+---
+id: 100
+en: Look: Lily has 18 pencils, and Max has 18. Is it a tie?
+vi: Nhìn này: Lily có 18 cái bút chì, Max có 18. Có bằng nhau không?
+answer_type: text
+correct: Both the same
+opt1: Max
+opt2: Both the same
+opt3: Lily

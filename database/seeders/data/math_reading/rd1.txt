@@ -1,0 +1,1108 @@
+# MATH_READING_BANK v1
+# level: rd1
+# title: Cộng trừ 1 bước (0-5)
+# desc: Đọc đề và giải bài toán cộng trừ một bước trong phạm vi 0 đến 5
+# grade: kindergarten
+# answer_type: number
+# number_range: 0-5
+# target_count: 100
+
+---
+id: 001
+en: Tom has 2 apples. Mom gives him 3 more apples. How many apples does Tom have now?
+vi: Tom có 2 quả táo. Mẹ cho thêm 3 quả táo nữa. Tom có tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 5
+opt1: 5
+opt2: 4
+opt3: 3
+opt4: 2
+
+---
+id: 002
+en: Mai has 4 cookies. She eats 1 cookie. How many cookies does Mai have left?
+vi: Mai có 4 cái bánh. Cô ấy ăn 1 cái bánh. Mai còn lại bao nhiêu cái bánh?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 5
+opt3: 3
+opt4: 4
+
+---
+id: 003
+en: Lan sees 3 birds in the tree. 2 more birds fly to the tree. How many birds are there now?
+vi: Lan thấy 3 con chim trên cây. 2 con chim nữa bay đến. Bây giờ có tất cả bao nhiêu con chim?
+answer_type: number
+correct: 5
+opt1: 3
+opt2: 4
+opt3: 1
+opt4: 5
+
+---
+id: 004
+en: Sam has 5 balloons. 2 balloons fly away. How many balloons does Sam have left?
+vi: Sam có 5 quả bóng bay. 2 quả bóng bay mất. Sam còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 3
+opt1: 4
+opt2: 3
+opt3: 2
+opt4: 1
+
+---
+id: 005
+en: Anna has 1 flower. Dad gives her 4 more flowers. How many flowers does Anna have now?
+vi: Anna có 1 bông hoa. Bố cho thêm 4 bông hoa nữa. Anna có tất cả bao nhiêu bông hoa?
+answer_type: number
+correct: 5
+opt1: 3
+opt2: 5
+opt3: 4
+opt4: 2
+
+---
+id: 006
+en: Tom has 4 fish in his bowl. 3 fish swim away. How many fish are left?
+vi: Tom có 4 con cá trong bát. 3 con cá bơi đi mất. Còn lại bao nhiêu con cá?
+answer_type: number
+correct: 1
+opt1: 2
+opt2: 0
+opt3: 1
+opt4: 3
+
+---
+id: 007
+en: Mai has 2 stickers. Lan gives her 2 more stickers. How many stickers does Mai have now?
+vi: Mai có 2 miếng dán. Lan cho thêm 2 miếng dán nữa. Mai có tất cả bao nhiêu miếng dán?
+answer_type: number
+correct: 4
+opt1: 4
+opt2: 3
+opt3: 5
+opt4: 2
+
+---
+id: 008
+en: Sam has 5 ducks. 4 ducks waddle away. How many ducks does Sam have left?
+vi: Sam có 5 con vịt. 4 con vịt chạy đi mất. Sam còn lại bao nhiêu con vịt?
+answer_type: number
+correct: 1
+opt1: 2
+opt2: 3
+opt3: 0
+opt4: 1
+
+---
+id: 009
+en: Anna counts 3 stars in the sky. Then she sees 2 more stars. How many stars does she see in all?
+vi: Anna đếm được 3 ngôi sao trên bầu trời. Sau đó cô thấy thêm 2 ngôi sao nữa. Cô thấy tất cả bao nhiêu ngôi sao?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 3
+opt4: 2
+
+---
+id: 010
+en: Lan has 4 toys. She gives 2 toys to her friend. How many toys does Lan have now?
+vi: Lan có 4 món đồ chơi. Cô cho bạn 2 món đồ chơi. Lan còn lại bao nhiêu món đồ chơi?
+answer_type: number
+correct: 2
+opt1: 3
+opt2: 2
+opt3: 1
+opt4: 4
+
+---
+id: 011
+en: Mom bakes 3 cookies. She bakes 2 more cookies. How many cookies are there in all?
+vi: Mẹ nướng 3 cái bánh. Mẹ nướng thêm 2 cái bánh nữa. Có tất cả bao nhiêu cái bánh?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 3
+opt3: 5
+opt4: 2
+
+---
+id: 012
+en: Dad has 5 apples. He gives Tom 3 apples. How many apples does Dad have left?
+vi: Bố có 5 quả táo. Bố cho Tom 3 quả táo. Bố còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 3
+opt3: 2
+opt4: 4
+
+---
+id: 013
+en: Sam has 0 birds. Mom brings home 3 birds. How many birds does Sam have now?
+vi: Sam có 0 con chim. Mẹ mang về 3 con chim. Sam có tất cả bao nhiêu con chim?
+answer_type: number
+correct: 3
+opt1: 3
+opt2: 2
+opt3: 4
+opt4: 1
+
+---
+id: 014
+en: Anna has 5 stickers. She gives 5 stickers to Lan. How many stickers does Anna have left?
+vi: Anna có 5 miếng dán. Cô cho Lan 5 miếng dán. Anna còn lại bao nhiêu miếng dán?
+answer_type: number
+correct: 0
+opt1: 1
+opt2: 0
+opt3: 2
+opt4: 3
+
+---
+id: 015
+en: Tom sees 2 ducks in the pond. 1 more duck swims over. How many ducks are in the pond now?
+vi: Tom thấy 2 con vịt ở ao. 1 con vịt nữa bơi lại. Bây giờ có bao nhiêu con vịt ở ao?
+answer_type: number
+correct: 3
+opt1: 4
+opt2: 2
+opt3: 3
+opt4: 5
+
+---
+id: 016
+en: Mai picks 4 flowers from the garden. 1 flower falls down. How many flowers does Mai have now?
+vi: Mai hái 4 bông hoa trong vườn. 1 bông hoa rơi xuống. Mai còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 4
+opt3: 3
+opt4: 5
+
+---
+id: 017
+en: Lan has 1 balloon. Dad gives her 3 more balloons. How many balloons does Lan have now?
+vi: Lan có 1 quả bóng. Bố cho thêm 3 quả bóng nữa. Lan có tất cả bao nhiêu quả bóng?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 5
+opt3: 4
+opt4: 2
+
+---
+id: 018
+en: Sam has 3 fish. 2 fish swim away. How many fish does Sam have left?
+vi: Sam có 3 con cá. 2 con cá bơi đi mất. Sam còn lại bao nhiêu con cá?
+answer_type: number
+correct: 1
+opt1: 0
+opt2: 2
+opt3: 1
+opt4: 3
+
+---
+id: 019
+en: Anna has 2 toys. Mom buys her 1 more toy. How many toys does Anna have now?
+vi: Anna có 2 món đồ chơi. Mẹ mua thêm 1 món đồ chơi nữa. Anna có tất cả bao nhiêu món đồ chơi?
+answer_type: number
+correct: 3
+opt1: 4
+opt2: 3
+opt3: 2
+opt4: 1
+
+---
+id: 020
+en: Tom has 5 cookies. He eats 3 cookies. How many cookies does Tom have left?
+vi: Tom có 5 cái bánh. Anh ấy ăn 3 cái bánh. Tom còn lại bao nhiêu cái bánh?
+answer_type: number
+correct: 2
+opt1: 3
+opt2: 1
+opt3: 2
+opt4: 4
+
+---
+id: 021
+en: Dad sees 4 birds outside. 2 birds fly away. How many birds are left outside?
+vi: Bố thấy 4 con chim ở ngoài. 2 con chim bay đi. Còn lại bao nhiêu con chim ở ngoài?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 3
+opt3: 2
+opt4: 4
+
+---
+id: 022
+en: Mai has 1 apple. Tom gives her 4 more apples. How many apples does Mai have now?
+vi: Mai có 1 quả táo. Tom cho thêm 4 quả táo nữa. Mai có tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 3
+opt3: 5
+opt4: 2
+
+---
+id: 023
+en: Lan has 3 balloons. 3 balloons pop. How many balloons does Lan have left?
+vi: Lan có 3 quả bóng. 3 quả bóng bị vỡ. Lan còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 0
+opt1: 1
+opt2: 2
+opt3: 0
+opt4: 3
+
+---
+id: 024
+en: Sam puts 2 stars on his paper. Then he puts 3 more stars. How many stars are on his paper now?
+vi: Sam dán 2 ngôi sao lên giấy. Sau đó anh ấy dán thêm 3 ngôi sao nữa. Bây giờ có bao nhiêu ngôi sao trên giấy?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 3
+opt4: 2
+
+---
+id: 025
+en: Anna has 4 ducks. She gives 1 duck to her friend. How many ducks does Anna have now?
+vi: Anna có 4 con vịt. Cô cho bạn 1 con vịt. Anna còn lại bao nhiêu con vịt?
+answer_type: number
+correct: 3
+opt1: 4
+opt2: 2
+opt3: 3
+opt4: 5
+
+---
+id: 026
+en: Tom has 0 stickers. Lan gives him 4 stickers. How many stickers does Tom have now?
+vi: Tom có 0 miếng dán. Lan cho anh ấy 4 miếng dán. Tom có tất cả bao nhiêu miếng dán?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 4
+opt3: 5
+opt4: 2
+
+---
+id: 027
+en: Mom puts 5 flowers in a vase. 2 flowers wilt and fall. How many flowers are still in the vase?
+vi: Mẹ cắm 5 bông hoa vào bình. 2 bông hoa héo và rụng xuống. Còn lại bao nhiêu bông hoa trong bình?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 4
+opt3: 3
+opt4: 1
+
+---
+id: 028
+en: Dad has 3 apples. He buys 2 more apples at the store. How many apples does Dad have now?
+vi: Bố có 3 quả táo. Bố mua thêm 2 quả táo ở cửa hàng. Bố có tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 3
+opt4: 2
+
+---
+id: 029
+en: Mai has 5 fish in her bowl. 2 fish swim out. How many fish are left in the bowl?
+vi: Mai có 5 con cá trong bát. 2 con cá bơi ra ngoài. Còn lại bao nhiêu con cá trong bát?
+answer_type: number
+correct: 3
+opt1: 4
+opt2: 2
+opt3: 3
+opt4: 1
+
+---
+id: 030
+en: Lan has 2 cookies. Mom gives her 2 more cookies. How many cookies does Lan have in all?
+vi: Lan có 2 cái bánh. Mẹ cho thêm 2 cái bánh nữa. Lan có tất cả bao nhiêu cái bánh?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 4
+opt3: 5
+opt4: 2
+
+---
+id: 031
+en: Sam sees 5 birds on the fence. 3 birds fly away. How many birds are on the fence now?
+vi: Sam thấy 5 con chim trên hàng rào. 3 con chim bay đi. Bây giờ có bao nhiêu con chim trên hàng rào?
+answer_type: number
+correct: 2
+opt1: 3
+opt2: 1
+opt3: 2
+opt4: 4
+
+---
+id: 032
+en: Anna holds 1 balloon. Tom gives her 2 more balloons. How many balloons does Anna hold now?
+vi: Anna cầm 1 quả bóng. Tom cho thêm 2 quả bóng nữa. Anna cầm tất cả bao nhiêu quả bóng?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 4
+opt3: 3
+opt4: 5
+
+---
+id: 033
+en: Tom has 3 toys. He puts 2 toys away. How many toys does Tom have left out?
+vi: Tom có 3 món đồ chơi. Anh ấy cất 2 món đồ chơi đi. Tom còn lại bao nhiêu món đồ chơi?
+answer_type: number
+correct: 1
+opt1: 2
+opt2: 1
+opt3: 0
+opt4: 3
+
+---
+id: 034
+en: Mai collects 3 stars from her teacher. Sam gives her 1 more star. How many stars does Mai have now?
+vi: Mai nhận được 3 ngôi sao từ cô giáo. Sam cho thêm 1 ngôi sao nữa. Mai có tất cả bao nhiêu ngôi sao?
+answer_type: number
+correct: 4
+opt1: 5
+opt2: 4
+opt3: 3
+opt4: 2
+
+---
+id: 035
+en: Lan has 4 stickers. She uses 3 stickers to decorate her book. How many stickers does Lan have left?
+vi: Lan có 4 miếng dán. Cô dùng 3 miếng dán để trang trí sách. Lan còn lại bao nhiêu miếng dán?
+answer_type: number
+correct: 1
+opt1: 0
+opt2: 2
+opt3: 1
+opt4: 3
+
+---
+id: 036
+en: Dad sees 2 ducks in the yard. Mom sees 3 more ducks come in. How many ducks are in the yard now?
+vi: Bố thấy 2 con vịt trong sân. Mẹ thấy thêm 3 con vịt đi vào. Bây giờ có bao nhiêu con vịt trong sân?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 3
+opt4: 2
+
+---
+id: 037
+en: Sam has 4 apples. He eats 2 apples for lunch. How many apples does Sam have left?
+vi: Sam có 4 quả táo. Anh ấy ăn 2 quả táo cho bữa trưa. Sam còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 2
+opt1: 3
+opt2: 2
+opt3: 1
+opt4: 4
+
+---
+id: 038
+en: Anna has 0 flowers. Lan picks 5 flowers and gives them to her. How many flowers does Anna have now?
+vi: Anna có 0 bông hoa. Lan hái 5 bông hoa và cho cô ấy. Anna có tất cả bao nhiêu bông hoa?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 3
+opt3: 5
+opt4: 2
+
+---
+id: 039
+en: Tom catches 3 fish. Then he catches 1 more fish. How many fish did Tom catch in all?
+vi: Tom bắt được 3 con cá. Sau đó anh ấy bắt thêm 1 con cá nữa. Tom bắt được tất cả bao nhiêu con cá?
+answer_type: number
+correct: 4
+opt1: 5
+opt2: 3
+opt3: 4
+opt4: 2
+
+---
+id: 040
+en: Mai has 5 balloons. 1 balloon pops. How many balloons does Mai have left?
+vi: Mai có 5 quả bóng. 1 quả bóng bị vỡ. Mai còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 5
+opt3: 4
+opt4: 2
+
+---
+id: 041
+en: Lan has 2 toys. Dad buys her 3 more toys. How many toys does Lan have in all?
+vi: Lan có 2 món đồ chơi. Bố mua thêm 3 món đồ chơi nữa. Lan có tất cả bao nhiêu món đồ chơi?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 3
+opt4: 2
+
+---
+id: 042
+en: Sam has 3 cookies. He gives 3 cookies to Anna. How many cookies does Sam have left?
+vi: Sam có 3 cái bánh. Anh ấy cho Anna 3 cái bánh. Sam còn lại bao nhiêu cái bánh?
+answer_type: number
+correct: 0
+opt1: 1
+opt2: 0
+opt3: 2
+opt4: 3
+
+---
+id: 043
+en: Anna sees 4 stars in the sky at night. 1 cloud covers 1 star. How many stars can Anna see now?
+vi: Anna thấy 4 ngôi sao trên bầu trời ban đêm. 1 đám mây che 1 ngôi sao. Bây giờ Anna thấy bao nhiêu ngôi sao?
+answer_type: number
+correct: 3
+opt1: 4
+opt2: 2
+opt3: 3
+opt4: 5
+
+---
+id: 044
+en: Tom has 1 duck. Mom brings home 2 more ducks. How many ducks does Tom have now?
+vi: Tom có 1 con vịt. Mẹ mang về 2 con vịt nữa. Tom có tất cả bao nhiêu con vịt?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 4
+opt4: 5
+
+---
+id: 045
+en: Mai has 5 stickers. She gives 2 stickers to her sister. How many stickers does Mai have now?
+vi: Mai có 5 miếng dán. Cô cho em gái 2 miếng dán. Mai còn lại bao nhiêu miếng dán?
+answer_type: number
+correct: 3
+opt1: 4
+opt2: 3
+opt3: 2
+opt4: 1
+
+---
+id: 046
+en: Lan finds 2 apples under the tree. She finds 2 more apples nearby. How many apples did Lan find in all?
+vi: Lan tìm thấy 2 quả táo dưới gốc cây. Cô tìm thấy thêm 2 quả táo gần đó. Lan tìm thấy tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 4
+opt3: 5
+opt4: 2
+
+---
+id: 047
+en: Dad has 4 cookies. He eats 4 cookies. How many cookies does Dad have left?
+vi: Bố có 4 cái bánh. Bố ăn 4 cái bánh. Bố còn lại bao nhiêu cái bánh?
+answer_type: number
+correct: 0
+opt1: 0
+opt2: 1
+opt3: 2
+opt4: 3
+
+---
+id: 048
+en: Sam sees 1 bird in the nest. 4 more birds land in the nest. How many birds are in the nest now?
+vi: Sam thấy 1 con chim trong tổ. 4 con chim nữa đáp xuống tổ. Bây giờ có bao nhiêu con chim trong tổ?
+answer_type: number
+correct: 5
+opt1: 3
+opt2: 4
+opt3: 5
+opt4: 2
+
+---
+id: 049
+en: Anna has 3 flowers. She gives 1 flower to Mom. How many flowers does Anna have left?
+vi: Anna có 3 bông hoa. Cô cho Mẹ 1 bông hoa. Anna còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 3
+opt3: 2
+opt4: 4
+
+---
+id: 050
+en: Tom has 2 fish. Lan gives him 3 more fish. How many fish does Tom have now?
+vi: Tom có 2 con cá. Lan cho anh ấy thêm 3 con cá nữa. Tom có tất cả bao nhiêu con cá?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 3
+opt4: 2
+
+---
+id: 051
+en: Mai has 4 balloons. She gives 2 balloons to her brother. How many balloons does Mai have left?
+vi: Mai có 4 quả bóng. Cô cho anh trai 2 quả bóng. Mai còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 2
+opt1: 3
+opt2: 2
+opt3: 1
+opt4: 4
+
+---
+id: 052
+en: Lan has 1 toy car. Dad gives her 4 more toy cars. How many toy cars does Lan have in all?
+vi: Lan có 1 chiếc xe đồ chơi. Bố cho thêm 4 chiếc xe đồ chơi nữa. Lan có tất cả bao nhiêu chiếc xe đồ chơi?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 3
+opt4: 2
+
+---
+id: 053
+en: Sam has 3 stars on his chart. His teacher adds 2 more stars. How many stars does Sam have on his chart now?
+vi: Sam có 3 ngôi sao trên bảng điểm. Cô giáo thêm 2 ngôi sao nữa. Sam có tất cả bao nhiêu ngôi sao trên bảng điểm?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 3
+opt4: 2
+
+---
+id: 054
+en: Anna has 5 ducks. 3 ducks walk away. How many ducks does Anna have left?
+vi: Anna có 5 con vịt. 3 con vịt đi mất. Anna còn lại bao nhiêu con vịt?
+answer_type: number
+correct: 2
+opt1: 3
+opt2: 2
+opt3: 1
+opt4: 4
+
+---
+id: 055
+en: Tom eats 1 apple at breakfast. He eats 2 more apples at lunch. How many apples did Tom eat in all?
+vi: Tom ăn 1 quả táo vào bữa sáng. Anh ấy ăn thêm 2 quả táo nữa vào bữa trưa. Tom ăn tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 4
+opt3: 3
+opt4: 1
+
+---
+id: 056
+en: Mai has 4 fish. She gives 1 fish to Sam. How many fish does Mai have left?
+vi: Mai có 4 con cá. Cô cho Sam 1 con cá. Mai còn lại bao nhiêu con cá?
+answer_type: number
+correct: 3
+opt1: 4
+opt2: 2
+opt3: 3
+opt4: 5
+
+---
+id: 057
+en: Lan sees 0 ducks in the pond. Then 3 ducks swim in. How many ducks are in the pond now?
+vi: Lan thấy 0 con vịt trong ao. Sau đó 3 con vịt bơi vào. Bây giờ có bao nhiêu con vịt trong ao?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 4
+opt4: 1
+
+---
+id: 058
+en: Dad has 5 balloons. He gives 3 balloons to the children. How many balloons does Dad have left?
+vi: Bố có 5 quả bóng. Bố cho các em nhỏ 3 quả bóng. Bố còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 2
+opt1: 3
+opt2: 1
+opt3: 2
+opt4: 4
+
+---
+id: 059
+en: Sam has 2 cookies. Mom bakes 3 more cookies and gives them to Sam. How many cookies does Sam have now?
+vi: Sam có 2 cái bánh. Mẹ nướng thêm 3 cái bánh và cho Sam. Sam có tất cả bao nhiêu cái bánh?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 3
+opt4: 2
+
+---
+id: 060
+en: Anna has 4 stickers. She gives 4 stickers to her brother. How many stickers does Anna have left?
+vi: Anna có 4 miếng dán. Cô cho anh trai 4 miếng dán. Anna còn lại bao nhiêu miếng dán?
+answer_type: number
+correct: 0
+opt1: 1
+opt2: 0
+opt3: 2
+opt4: 3
+
+---
+id: 061
+en: Tom sees 3 flowers in the garden. He picks 2 flowers. How many flowers are left in the garden?
+vi: Tom thấy 3 bông hoa trong vườn. Anh ấy hái 2 bông hoa. Còn lại bao nhiêu bông hoa trong vườn?
+answer_type: number
+correct: 1
+opt1: 2
+opt2: 1
+opt3: 0
+opt4: 3
+
+---
+id: 062
+en: Mai puts 2 fish in her tank. Dad puts in 2 more fish. How many fish are in the tank now?
+vi: Mai thả 2 con cá vào bể. Bố thả thêm 2 con cá nữa. Bây giờ có bao nhiêu con cá trong bể?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 5
+opt3: 4
+opt4: 2
+
+---
+id: 063
+en: Lan has 5 apples. Mom takes 2 apples to make juice. How many apples does Lan have left?
+vi: Lan có 5 quả táo. Mẹ lấy 2 quả táo để làm nước ép. Lan còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 3
+opt1: 4
+opt2: 3
+opt3: 2
+opt4: 1
+
+---
+id: 064
+en: Sam has 1 star. His teacher gives him 3 more stars. How many stars does Sam have now?
+vi: Sam có 1 ngôi sao. Cô giáo cho thêm 3 ngôi sao nữa. Sam có tất cả bao nhiêu ngôi sao?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 4
+opt3: 5
+opt4: 2
+
+---
+id: 065
+en: Anna has 3 ducks. 2 ducks walk into the pond. How many ducks are not in the pond?
+vi: Anna có 3 con vịt. 2 con vịt đi xuống ao. Có bao nhiêu con vịt không ở trong ao?
+answer_type: number
+correct: 1
+opt1: 2
+opt2: 0
+opt3: 1
+opt4: 3
+
+---
+id: 066
+en: Tom has 2 balloons. He gets 2 more balloons at the party. How many balloons does Tom have now?
+vi: Tom có 2 quả bóng. Anh ấy được thêm 2 quả bóng ở bữa tiệc. Tom có tất cả bao nhiêu quả bóng?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 4
+opt3: 5
+opt4: 2
+
+---
+id: 067
+en: Mai has 5 toys. She puts 4 toys in the box. How many toys are still out?
+vi: Mai có 5 món đồ chơi. Cô cất 4 món đồ chơi vào hộp. Còn lại bao nhiêu món đồ chơi chưa được cất?
+answer_type: number
+correct: 1
+opt1: 2
+opt2: 1
+opt3: 0
+opt4: 3
+
+---
+id: 068
+en: Lan has 0 cookies. Mom gives her 4 cookies. How many cookies does Lan have now?
+vi: Lan có 0 cái bánh. Mẹ cho 4 cái bánh. Lan có tất cả bao nhiêu cái bánh?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 5
+opt3: 4
+opt4: 2
+
+---
+id: 069
+en: Dad has 4 stickers. He gives 2 stickers to Tom and 0 to Mai. How many stickers does Dad have left?
+vi: Bố có 4 miếng dán. Bố cho Tom 2 miếng dán và không cho Mai. Bố còn lại bao nhiêu miếng dán?
+answer_type: number
+correct: 2
+opt1: 3
+opt2: 2
+opt3: 1
+opt4: 4
+
+---
+id: 070
+en: Sam has 3 birds in a cage. 1 bird flies out. How many birds are in the cage now?
+vi: Sam có 3 con chim trong lồng. 1 con chim bay ra ngoài. Bây giờ có bao nhiêu con chim trong lồng?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 3
+opt3: 2
+opt4: 4
+
+---
+id: 071
+en: Anna collects 2 flowers and then finds 1 more flower. How many flowers does Anna have now?
+vi: Anna nhặt 2 bông hoa rồi tìm thêm 1 bông hoa nữa. Anna có tất cả bao nhiêu bông hoa?
+answer_type: number
+correct: 3
+opt1: 4
+opt2: 3
+opt3: 2
+opt4: 1
+
+---
+id: 072
+en: Tom has 5 fish. 4 fish swim behind a rock. How many fish can Tom see?
+vi: Tom có 5 con cá. 4 con cá bơi ra sau tảng đá. Tom còn thấy bao nhiêu con cá?
+answer_type: number
+correct: 1
+opt1: 2
+opt2: 0
+opt3: 1
+opt4: 3
+
+---
+id: 073
+en: Mai has 3 apples. Dad gives her 1 more apple. How many apples does Mai have now?
+vi: Mai có 3 quả táo. Bố cho thêm 1 quả táo nữa. Mai có tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 4
+opt1: 5
+opt2: 4
+opt3: 3
+opt4: 2
+
+---
+id: 074
+en: Lan has 4 ducks. 3 ducks run away. How many ducks does Lan have left?
+vi: Lan có 4 con vịt. 3 con vịt chạy đi. Lan còn lại bao nhiêu con vịt?
+answer_type: number
+correct: 1
+opt1: 2
+opt2: 0
+opt3: 1
+opt4: 3
+
+---
+id: 075
+en: Sam puts 1 star on his picture. He adds 4 more stars. How many stars are on his picture in all?
+vi: Sam dán 1 ngôi sao lên tranh. Anh ấy thêm 4 ngôi sao nữa. Có tất cả bao nhiêu ngôi sao trên tranh?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 3
+opt4: 2
+
+---
+id: 076
+en: Anna has 2 balloons. 1 balloon floats away. How many balloons does Anna have left?
+vi: Anna có 2 quả bóng. 1 quả bóng bay đi mất. Anna còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 1
+opt1: 0
+opt2: 2
+opt3: 1
+opt4: 3
+
+---
+id: 077
+en: Tom has 3 stickers. Lan gives him 1 more sticker. How many stickers does Tom have now?
+vi: Tom có 3 miếng dán. Lan cho thêm 1 miếng dán nữa. Tom có tất cả bao nhiêu miếng dán?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 5
+opt3: 4
+opt4: 2
+
+---
+id: 078
+en: Mai has 5 cookies. She eats 5 cookies. How many cookies does Mai have left?
+vi: Mai có 5 cái bánh. Cô ăn hết 5 cái bánh. Mai còn lại bao nhiêu cái bánh?
+answer_type: number
+correct: 0
+opt1: 1
+opt2: 0
+opt3: 2
+opt4: 3
+
+---
+id: 079
+en: Lan sees 2 birds on the branch. 2 more birds land on the branch. How many birds are on the branch now?
+vi: Lan thấy 2 con chim trên cành cây. 2 con chim nữa đáp xuống cành. Bây giờ có bao nhiêu con chim trên cành?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 4
+opt3: 5
+opt4: 2
+
+---
+id: 080
+en: Dad has 3 fish. He gives 2 fish to Sam. How many fish does Dad have left?
+vi: Bố có 3 con cá. Bố cho Sam 2 con cá. Bố còn lại bao nhiêu con cá?
+answer_type: number
+correct: 1
+opt1: 2
+opt2: 1
+opt3: 0
+opt4: 3
+
+---
+id: 081
+en: Sam has 4 toys. His friend gives him 1 more toy. How many toys does Sam have now?
+vi: Sam có 4 món đồ chơi. Bạn cho anh ấy thêm 1 món đồ chơi nữa. Sam có tất cả bao nhiêu món đồ chơi?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 3
+opt4: 2
+
+---
+id: 082
+en: Anna has 3 cookies. She eats 2 cookies. How many cookies does Anna have left?
+vi: Anna có 3 cái bánh. Cô ăn 2 cái bánh. Anna còn lại bao nhiêu cái bánh?
+answer_type: number
+correct: 1
+opt1: 2
+opt2: 1
+opt3: 0
+opt4: 3
+
+---
+id: 083
+en: Tom sees 4 flowers by the road. He picks 3 to bring home. How many flowers are left by the road?
+vi: Tom thấy 4 bông hoa ven đường. Anh ấy hái 3 bông mang về nhà. Còn lại bao nhiêu bông hoa ven đường?
+answer_type: number
+correct: 1
+opt1: 0
+opt2: 2
+opt3: 1
+opt4: 3
+
+---
+id: 084
+en: Mai has 2 ducks. Mom gives her 3 more ducks. How many ducks does Mai have in all?
+vi: Mai có 2 con vịt. Mẹ cho thêm 3 con vịt nữa. Mai có tất cả bao nhiêu con vịt?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 3
+opt4: 2
+
+---
+id: 085
+en: Lan has 4 balloons. 4 balloons fly away. How many balloons does Lan have left?
+vi: Lan có 4 quả bóng. 4 quả bóng bay đi mất. Lan còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 0
+opt1: 1
+opt2: 0
+opt3: 2
+opt4: 3
+
+---
+id: 086
+en: Sam has 2 apples. He finds 1 more apple in his bag. How many apples does Sam have now?
+vi: Sam có 2 quả táo. Anh ấy tìm thêm 1 quả táo trong túi. Sam có tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 3
+opt1: 4
+opt2: 2
+opt3: 3
+opt4: 1
+
+---
+id: 087
+en: Anna has 5 birds in her yard. 2 birds fly to the neighbor's yard. How many birds are still in Anna's yard?
+vi: Anna có 5 con chim trong sân nhà. 2 con chim bay sang sân nhà hàng xóm. Còn lại bao nhiêu con chim trong sân Anna?
+answer_type: number
+correct: 3
+opt1: 4
+opt2: 3
+opt3: 2
+opt4: 1
+
+---
+id: 088
+en: Tom has 1 star on his paper. He draws 3 more stars. How many stars are on his paper now?
+vi: Tom có 1 ngôi sao trên giấy. Anh ấy vẽ thêm 3 ngôi sao nữa. Bây giờ có bao nhiêu ngôi sao trên giấy?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 4
+opt3: 5
+opt4: 2
+
+---
+id: 089
+en: Mai has 3 stickers. She gives 2 stickers to her classmate. How many stickers does Mai have left?
+vi: Mai có 3 miếng dán. Cô cho bạn cùng lớp 2 miếng dán. Mai còn lại bao nhiêu miếng dán?
+answer_type: number
+correct: 1
+opt1: 2
+opt2: 1
+opt3: 0
+opt4: 3
+
+---
+id: 090
+en: Lan puts 3 fish in her bowl. She adds 2 more fish. How many fish are in Lan's bowl now?
+vi: Lan thả 3 con cá vào bát. Cô thêm 2 con cá nữa. Bây giờ có bao nhiêu con cá trong bát của Lan?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 5
+opt3: 3
+opt4: 2
+
+---
+id: 091
+en: Dad has 2 toys. He gives both toys to Sam. How many toys does Dad have left?
+vi: Bố có 2 món đồ chơi. Bố cho Sam cả 2 món đồ chơi. Bố còn lại bao nhiêu món đồ chơi?
+answer_type: number
+correct: 0
+opt1: 1
+opt2: 0
+opt3: 2
+opt4: 3
+
+---
+id: 092
+en: Sam has 4 flowers. He gives 1 flower to his mom. How many flowers does Sam have left?
+vi: Sam có 4 bông hoa. Anh ấy cho mẹ 1 bông hoa. Sam còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 3
+opt1: 4
+opt2: 3
+opt3: 2
+opt4: 5
+
+---
+id: 093
+en: Anna sees 1 duck in the pond. Then 2 more ducks join it. How many ducks are in the pond now?
+vi: Anna thấy 1 con vịt trong ao. Rồi 2 con vịt nữa bơi vào ao. Bây giờ có bao nhiêu con vịt trong ao?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 4
+opt3: 3
+opt4: 1
+
+---
+id: 094
+en: Tom has 5 stickers. He uses 1 sticker on his notebook. How many stickers does Tom have left?
+vi: Tom có 5 miếng dán. Anh ấy dùng 1 miếng dán cho vở. Tom còn lại bao nhiêu miếng dán?
+answer_type: number
+correct: 4
+opt1: 5
+opt2: 3
+opt3: 4
+opt4: 2
+
+---
+id: 095
+en: Mai has 3 balloons. She gets 0 more balloons at the party. How many balloons does Mai have in all?
+vi: Mai có 3 quả bóng. Cô không nhận thêm quả bóng nào ở bữa tiệc. Mai có tất cả bao nhiêu quả bóng?
+answer_type: number
+correct: 3
+opt1: 4
+opt2: 2
+opt3: 3
+opt4: 5
+
+---
+id: 096
+en: Lan has 5 cookies. She shares 2 cookies with Anna. How many cookies does Lan have left?
+vi: Lan có 5 cái bánh. Cô chia 2 cái bánh cho Anna. Lan còn lại bao nhiêu cái bánh?
+answer_type: number
+correct: 3
+opt1: 4
+opt2: 2
+opt3: 3
+opt4: 1
+
+---
+id: 097
+en: Sam sees 2 stars, then he sees 2 more stars. How many stars does Sam see in all?
+vi: Sam nhìn thấy 2 ngôi sao, rồi nhìn thêm 2 ngôi sao nữa. Sam nhìn thấy tất cả bao nhiêu ngôi sao?
+answer_type: number
+correct: 4
+opt1: 3
+opt2: 4
+opt3: 5
+opt4: 2
+
+---
+id: 098
+en: Anna has 4 apples. She gives 3 apples to her friends. How many apples does Anna have left?
+vi: Anna có 4 quả táo. Cô cho bạn bè 3 quả táo. Anna còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 1
+opt1: 2
+opt2: 0
+opt3: 1
+opt4: 3
+
+---
+id: 099
+en: Tom has 0 fish. Dad catches 5 fish and gives them to Tom. How many fish does Tom have now?
+vi: Tom có 0 con cá. Bố bắt 5 con cá và cho Tom. Tom có tất cả bao nhiêu con cá?
+answer_type: number
+correct: 5
+opt1: 4
+opt2: 3
+opt3: 5
+opt4: 2
+
+---
+id: 100
+en: Mai has 3 birds. 1 bird flies away. How many birds does Mai have left?
+vi: Mai có 3 con chim. 1 con chim bay đi. Mai còn lại bao nhiêu con chim?
+answer_type: number
+correct: 2
+opt1: 1
+opt2: 3
+opt3: 2
+opt4: 4

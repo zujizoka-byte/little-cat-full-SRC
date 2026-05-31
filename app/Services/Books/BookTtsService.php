@@ -4,6 +4,7 @@ namespace App\Services\Books;
 
 use App\Models\Book;
 use App\Models\BookLine;
+use App\Services\Tts\KidsEnglishSsmlBuilder;
 use Google\Auth\Credentials\ServiceAccountCredentials;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -148,85 +149,7 @@ class BookTtsService
      */
     private function buildSsml(string $text): array
     {
-        $tokens = preg_split('/\s+/u', trim($text), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-
-        $parts = [];
-        foreach ($tokens as $i => $token) {
-            $safe  = $this->renderToken($token);
-            $break = $this->breakAfter($token);
-            $parts[] = "<mark name=\"w{$i}\"/>{$safe}<break time=\"{$break}\"/>";
-        }
-
-        $ssml = '<speak>' . implode(' ', $parts) . '</speak>';
-
-        return [$ssml, $tokens];
-    }
-
-    /**
-     * Chuyển token thành SSML an toàn, áp dụng <phoneme> override khi cần thiết.
-     *
-     * ══════════════════════════════════════════════════════════════════
-     * NGUYÊN TẮC: Chỉ override khi Neural2 THỰC SỰ đọc sai.
-     * Neural2-F xử lý phần lớn ngữ cảnh tốt — can thiệp sai còn tệ hơn không can thiệp.
-     * Mỗi entry phải có lý do rõ ràng + test case thực tế.
-     * ══════════════════════════════════════════════════════════════════
-     *
-     * KHÔNG override "the":
-     *   "the" có hai cách đọc hợp lệ:
-     *     - /ðə/  trước consonant sound: "the lion", "the book"
-     *     - /ði/  trước vowel sound:    "the elephant", "the apple"
-     *   Neural2-F tự chọn đúng theo ngữ cảnh. Override cứng /ðə/ sẽ
-     *   làm "the elephant" → /ðə 'ɛlɪfənt/ — SAI cho trẻ em học phát âm.
-     *
-     * Override "a" (mạo từ indefinite article):
-     *   Neural2 thường đọc từ đơn "a" là /eɪ/ ("ây") thay vì /ə/ ("ơ").
-     *   Trong câu như "I have a bird", "a" luôn là weak form → /ə/.
-     *   Đây là lỗi đã được confirm qua audio thực tế.
-     */
-    private function renderToken(string $token): string
-    {
-        // Tách phần chữ và phần dấu câu cuối (VD: "a," → word="a", punct=",")
-        preg_match('/^(.*?)([.,!?;:]*)$/u', $token, $m);
-        $word  = $m[1] ?? $token;
-        $punct = $m[2] ?? '';
-
-        // ── Phoneme override map ──────────────────────────────────────────────
-        // Key   = từ viết thường (case-insensitive match)
-        // Value = IPA string
-        //
-        // TRƯỚC KHI THÊM MỚI: test audio thực tế, xác nhận Neural2 đọc sai.
-        // ─────────────────────────────────────────────────────────────────────
-        $phonemeMap = [
-            // Indefinite article — Neural2 đọc /eɪ/ ("ây"), cần /ə/ ("ơ")
-            // Test case: "I have a bird." → nghe thấy "ây" thay vì "ơ"
-            'a' => 'ə',
-        ];
-
-        $lower = mb_strtolower($word);
-
-        if (isset($phonemeMap[$lower])) {
-            $ipa       = $phonemeMap[$lower];
-            $safe      = htmlspecialchars($word, ENT_QUOTES | ENT_XML1, 'UTF-8');
-            $safePunct = htmlspecialchars($punct, ENT_QUOTES | ENT_XML1, 'UTF-8');
-
-            return "<phoneme alphabet=\"ipa\" ph=\"{$ipa}\">{$safe}</phoneme>{$safePunct}";
-        }
-
-        return htmlspecialchars($token, ENT_QUOTES | ENT_XML1, 'UTF-8');
-    }
-
-    /**
-     * Xác định thời gian break dựa trên ký tự cuối token.
-     */
-    private function breakAfter(string $token): string
-    {
-        if (preg_match('/[.!?]+$/u', $token)) {
-            return self::BREAK_SENTENCE;
-        }
-        if (preg_match('/[,;:]+$/u', $token)) {
-            return self::BREAK_CLAUSE;
-        }
-        return self::BREAK_WORD;
+        return KidsEnglishSsmlBuilder::build($text, withMarks: true);
     }
 
     // ── Private: Google Cloud TTS API ────────────────────────────────────────

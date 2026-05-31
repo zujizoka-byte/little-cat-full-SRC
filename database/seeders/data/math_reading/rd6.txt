@@ -1,0 +1,1107 @@
+# MATH_READING_BANK v1
+# level: rd6
+# title: Bẫy đọc hiểu
+# desc: Nhận biết thông tin thừa và bẫy trong đề bài toán
+# grade: grade_2
+# answer_type: number
+# target_count: 100
+
+---
+id: 001
+en: Tom has 5 balls. His favorite color is blue. He gets 3 more balls from his friend. How many balls does Tom have now?
+vi: Tom có 5 quả bóng. Màu sắc yêu thích của cậu là màu xanh. Cậu nhận thêm 3 quả bóng từ bạn. Tom có tất cả bao nhiêu quả bóng?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 8
+
+---
+id: 002
+en: Sara has 7 apples. She gives 2 apples to her friend. Sara is 8 years old. How many apples does Sara have left?
+vi: Sara có 7 quả táo. Cô bé cho bạn 2 quả táo. Sara 8 tuổi. Sara còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 5
+opt1: 2
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 003
+en: Ben loves pizza. He has 4 toy cars and finds 6 more toy cars in the box. How many toy cars does Ben have in all?
+vi: Ben rất thích pizza. Cậu có 4 chiếc xe đồ chơi và tìm thêm 6 chiếc trong hộp. Ben có tất cả bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 10
+opt1: 8
+opt2: 4
+opt3: 10
+opt4: 6
+
+---
+id: 004
+en: Lily has 9 books. It is sunny today. She reads 4 books and puts them away. How many books does Lily still have?
+vi: Lily có 9 cuốn sách. Hôm nay trời nắng. Cô bé đọc xong 4 cuốn và cất đi. Lily còn lại bao nhiêu cuốn sách?
+answer_type: number
+correct: 5
+opt1: 9
+opt2: 5
+opt3: 13
+opt4: 4
+
+---
+id: 005
+en: Max has a dog named Spot. He puts 6 flowers in a vase and then adds 5 more flowers. How many flowers are in the vase?
+vi: Max có một con chó tên là Spot. Cậu cắm 6 bông hoa vào bình và thêm 5 bông nữa. Có tất cả bao nhiêu bông hoa trong bình?
+answer_type: number
+correct: 11
+opt1: 5
+opt2: 6
+opt3: 11
+opt4: 7
+
+---
+id: 006
+en: Anna is 7 years old. She sees 8 birds on a tree. Then 3 birds fly away. How many birds are left on the tree?
+vi: Anna 7 tuổi. Cô bé thấy 8 con chim trên cây. Sau đó 3 con chim bay đi. Trên cây còn lại bao nhiêu con chim?
+answer_type: number
+correct: 5
+opt1: 7
+opt2: 3
+opt3: 11
+opt4: 5
+
+---
+id: 007
+en: Jake has 5 cookies. His best friend is named Leo. Jake bakes 7 more cookies. How many cookies does Jake have now?
+vi: Jake có 5 chiếc bánh quy. Người bạn thân nhất của cậu tên là Leo. Jake nướng thêm 7 chiếc bánh. Jake có tất cả bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 5
+opt3: 10
+opt4: 7
+
+---
+id: 008
+en: Mia puts 3 stars on her paper. It is raining outside. Then she adds 9 more stars. How many stars are on the paper?
+vi: Mia dán 3 ngôi sao lên giấy. Bên ngoài trời đang mưa. Rồi cô bé dán thêm 9 ngôi sao nữa. Có tất cả bao nhiêu ngôi sao trên giấy?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 9
+opt3: 6
+opt4: 3
+
+---
+id: 009
+en: Dan has 10 fish in his tank. His birthday is in March. He gives 4 fish to his cousin. How many fish are left in the tank?
+vi: Dan có 10 con cá trong bể. Sinh nhật của cậu vào tháng Ba. Cậu cho em họ 4 con cá. Còn lại bao nhiêu con cá trong bể?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 10
+opt3: 3
+opt4: 4
+
+---
+id: 010
+en: Emma has 6 toys. She loves eating cake. Her mom gives her 5 more toys. How many toys does Emma have in all?
+vi: Emma có 6 món đồ chơi. Cô bé thích ăn bánh ngọt. Mẹ cô bé cho thêm 5 món đồ chơi nữa. Emma có tất cả bao nhiêu món đồ chơi?
+answer_type: number
+correct: 11
+opt1: 9
+opt2: 5
+opt3: 6
+opt4: 11
+
+---
+id: 011
+en: Sam has 8 apples. He is 9 years old. He eats 3 apples for breakfast. How many apples does Sam have left?
+vi: Sam có 8 quả táo. Cậu 9 tuổi. Cậu ăn 3 quả táo vào bữa sáng. Sam còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 5
+opt1: 3
+opt2: 9
+opt3: 5
+opt4: 8
+
+---
+id: 012
+en: Zoe sees 4 butterflies in the garden. Her pet cat is named Fluffy. Then she sees 7 more butterflies. How many butterflies does Zoe see in all?
+vi: Zoe thấy 4 con bướm trong vườn. Con mèo cưng của cô bé tên là Fluffy. Rồi cô bé thấy thêm 7 con bướm nữa. Zoe nhìn thấy tất cả bao nhiêu con bướm?
+answer_type: number
+correct: 11
+opt1: 9
+opt2: 4
+opt3: 11
+opt4: 7
+
+---
+id: 013
+en: Lucas has 12 books on his shelf. His favorite color is red. He takes 5 books to school. How many books are left on the shelf?
+vi: Lucas có 12 cuốn sách trên kệ. Màu yêu thích của cậu là màu đỏ. Cậu mang 5 cuốn đến trường. Còn lại bao nhiêu cuốn sách trên kệ?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 12
+opt3: 5
+opt4: 8
+
+---
+id: 014
+en: Olivia picks 6 flowers from the yard. It is a cold day. She picks 4 more flowers from the park. How many flowers does Olivia have?
+vi: Olivia hái 6 bông hoa trong sân. Hôm nay trời lạnh. Cô bé hái thêm 4 bông hoa ở công viên. Olivia có tất cả bao nhiêu bông hoa?
+answer_type: number
+correct: 10
+opt1: 8
+opt2: 4
+opt3: 10
+opt4: 6
+
+---
+id: 015
+en: Noah has 7 toy cars. His best friend is Jack. He gives 2 toy cars to his sister. How many toy cars does Noah have now?
+vi: Noah có 7 chiếc xe đồ chơi. Bạn thân nhất của cậu là Jack. Cậu cho em gái 2 chiếc xe. Noah còn lại bao nhiêu chiếc xe đồ chơi?
+answer_type: number
+correct: 5
+opt1: 2
+opt2: 7
+opt3: 9
+opt4: 5
+
+---
+id: 016
+en: Ella has 5 cookies. She puts 8 more cookies on the plate. Ella's birthday is in June. How many cookies are on the plate in all?
+vi: Ella có 5 chiếc bánh quy. Cô bé đặt thêm 8 chiếc bánh lên đĩa. Sinh nhật của Ella vào tháng Sáu. Trên đĩa có tất cả bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 13
+opt1: 5
+opt2: 8
+opt3: 6
+opt4: 13
+
+---
+id: 017
+en: Leo sees 9 birds sitting on a fence. His favorite food is noodles. Two birds fly away. How many birds are on the fence now?
+vi: Leo thấy 9 con chim đang đậu trên hàng rào. Món ăn yêu thích của cậu là mì. Hai con chim bay đi. Trên hàng rào còn bao nhiêu con chim?
+answer_type: number
+correct: 7
+opt1: 2
+opt2: 7
+opt3: 9
+opt4: 11
+
+---
+id: 018
+en: Chloe is 6 years old. She has 3 fish and buys 8 more fish at the store. How many fish does Chloe have now?
+vi: Chloe 6 tuổi. Cô bé có 3 con cá và mua thêm 8 con cá ở cửa hàng. Chloe có tất cả bao nhiêu con cá?
+answer_type: number
+correct: 11
+opt1: 5
+opt2: 6
+opt3: 11
+opt4: 3
+
+---
+id: 019
+en: Ryan has 14 stars on his chart. He loves eating oranges. He adds 3 more stars today. How many stars does Ryan have now?
+vi: Ryan có 14 ngôi sao trên bảng. Cậu thích ăn cam. Hôm nay cậu thêm 3 ngôi sao nữa. Ryan có tất cả bao nhiêu ngôi sao?
+answer_type: number
+correct: 17
+opt1: 17
+opt2: 11
+opt3: 3
+opt4: 14
+
+---
+id: 020
+en: Grace has a rabbit named Snowball. She collects 8 balls and her friend gives her 4 more. How many balls does Grace have in all?
+vi: Grace có một chú thỏ tên là Snowball. Cô bé thu thập 8 quả bóng và bạn cho thêm 4 quả nữa. Grace có tất cả bao nhiêu quả bóng?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 8
+opt3: 4
+opt4: 10
+
+---
+id: 021
+en: Owen has 11 apples in a basket. It is windy today. He eats 5 apples. How many apples does Owen have left?
+vi: Owen có 11 quả táo trong giỏ. Hôm nay trời có gió. Cậu ăn 5 quả táo. Owen còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 11
+opt3: 5
+opt4: 8
+
+---
+id: 022
+en: Lily's best friend is Amy. Lily counts 7 toys in her room and 5 toys in the closet. How many toys does Lily have altogether?
+vi: Bạn thân nhất của Lily là Amy. Lily đếm được 7 món đồ chơi trong phòng và 5 món trong tủ. Lily có tất cả bao nhiêu món đồ chơi?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 9
+opt3: 5
+opt4: 7
+
+---
+id: 023
+en: Mike has 6 cookies. His pet dog is named Rex. He eats 4 cookies after school. How many cookies does Mike have left?
+vi: Mike có 6 chiếc bánh quy. Con chó cưng của cậu tên là Rex. Cậu ăn 4 chiếc bánh sau giờ học. Mike còn lại bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 2
+opt1: 6
+opt2: 2
+opt3: 8
+opt4: 4
+
+---
+id: 024
+en: Ava sees 5 flowers in a vase. Her favorite color is yellow. She adds 6 more flowers to the vase. How many flowers are in the vase now?
+vi: Ava thấy 5 bông hoa trong bình. Màu yêu thích của cô bé là màu vàng. Cô bé thêm 6 bông hoa nữa vào bình. Bình hoa có tất cả bao nhiêu bông hoa?
+answer_type: number
+correct: 11
+opt1: 9
+opt2: 5
+opt3: 6
+opt4: 11
+
+---
+id: 025
+en: Jake is 8 years old. He has 9 books. He borrows 4 more books from the library. How many books does Jake have in all?
+vi: Jake 8 tuổi. Cậu có 9 cuốn sách. Cậu mượn thêm 4 cuốn từ thư viện. Jake có tất cả bao nhiêu cuốn sách?
+answer_type: number
+correct: 13
+opt1: 9
+opt2: 8
+opt3: 4
+opt4: 13
+
+---
+id: 026
+en: Sophie has 15 fish in her tank. She loves eating sushi. She gives 6 fish to her teacher. How many fish are in Sophie's tank now?
+vi: Sophie có 15 con cá trong bể. Cô bé thích ăn sushi. Cô bé cho cô giáo 6 con cá. Bể của Sophie còn bao nhiêu con cá?
+answer_type: number
+correct: 9
+opt1: 11
+opt2: 6
+opt3: 9
+opt4: 8
+
+---
+id: 027
+en: Tom collects 4 stars in the morning. His birthday is in August. He collects 7 more stars in the afternoon. How many stars does Tom have?
+vi: Tom thu được 4 ngôi sao vào buổi sáng. Sinh nhật của cậu vào tháng Tám. Buổi chiều cậu thu thêm 7 ngôi sao. Tom có tất cả bao nhiêu ngôi sao?
+answer_type: number
+correct: 11
+opt1: 4
+opt2: 11
+opt3: 7
+opt4: 3
+
+---
+id: 028
+en: Clara has 10 balls. Her best friend is Nora. She gives 3 balls to her brother. How many balls does Clara have left?
+vi: Clara có 10 quả bóng. Bạn thân nhất của cô bé là Nora. Cô bé cho anh trai 3 quả bóng. Clara còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 3
+opt3: 10
+opt4: 5
+
+---
+id: 029
+en: It is snowing outside. Paul has 6 toy cars. He gets 5 more toy cars for his birthday. How many toy cars does Paul have now?
+vi: Bên ngoài đang có tuyết rơi. Paul có 6 chiếc xe đồ chơi. Cậu nhận thêm 5 chiếc xe trong dịp sinh nhật. Paul có tất cả bao nhiêu chiếc xe đồ chơi?
+answer_type: number
+correct: 11
+opt1: 9
+opt2: 5
+opt3: 6
+opt4: 11
+
+---
+id: 030
+en: Rose has 7 apples. She has a cat named Mimi. She picks 5 more apples from the tree. How many apples does Rose have in all?
+vi: Rose có 7 quả táo. Cô bé có một con mèo tên là Mimi. Cô bé hái thêm 5 quả táo từ cây. Rose có tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 9
+opt3: 5
+opt4: 7
+
+---
+id: 031
+en: Ben is 7 years old. He sees 8 birds in the tree and 4 birds on the ground. How many birds does Ben see altogether?
+vi: Ben 7 tuổi. Cậu thấy 8 con chim trên cây và 4 con chim dưới đất. Ben nhìn thấy tất cả bao nhiêu con chim?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 8
+opt3: 4
+opt4: 7
+
+---
+id: 032
+en: Hana has 9 cookies on the table. She loves eating rice. She eats 6 cookies. How many cookies are left on the table?
+vi: Hana có 9 chiếc bánh quy trên bàn. Cô bé thích ăn cơm. Cô bé ăn 6 chiếc bánh. Còn lại bao nhiêu chiếc bánh quy trên bàn?
+answer_type: number
+correct: 3
+opt1: 6
+opt2: 3
+opt3: 9
+opt4: 12
+
+---
+id: 033
+en: Jack has 5 flowers. His favorite color is green. His sister gives him 8 more flowers. How many flowers does Jack have now?
+vi: Jack có 5 bông hoa. Màu yêu thích của cậu là màu xanh lá. Em gái cho cậu thêm 8 bông hoa. Jack có tất cả bao nhiêu bông hoa?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 5
+opt3: 8
+opt4: 13
+
+---
+id: 034
+en: Isla has 16 books. Her birthday is in December. She donates 7 books to the school. How many books does Isla have left?
+vi: Isla có 16 cuốn sách. Sinh nhật của cô bé vào tháng Mười Hai. Cô bé tặng 7 cuốn cho trường. Isla còn lại bao nhiêu cuốn sách?
+answer_type: number
+correct: 9
+opt1: 11
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 035
+en: Finn has a fish named Bubbles. He puts 6 stars on his notebook, then adds 6 more. How many stars are on the notebook?
+vi: Finn có một con cá tên là Bubbles. Cậu dán 6 ngôi sao lên vở, rồi dán thêm 6 ngôi sao nữa. Có tất cả bao nhiêu ngôi sao trên vở?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 6
+opt3: 10
+opt4: 7
+
+---
+id: 036
+en: Nina sees 13 apples in a basket. It is a hot day. She takes 5 apples home. How many apples are left in the basket?
+vi: Nina thấy 13 quả táo trong giỏ. Hôm nay trời nóng. Cô bé mang 5 quả về nhà. Còn lại bao nhiêu quả táo trong giỏ?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 5
+opt3: 9
+opt4: 8
+
+---
+id: 037
+en: Harry has 3 balls. His best friend is called Sam. He finds 9 more balls in the park. How many balls does Harry have in all?
+vi: Harry có 3 quả bóng. Bạn thân nhất của cậu tên là Sam. Cậu tìm thêm 9 quả bóng trong công viên. Harry có tất cả bao nhiêu quả bóng?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 9
+opt3: 6
+opt4: 3
+
+---
+id: 038
+en: Lucy is 9 years old. She has 7 toy cars and her dad gives her 5 more. How many toy cars does Lucy have now?
+vi: Lucy 9 tuổi. Cô bé có 7 chiếc xe đồ chơi và bố cho thêm 5 chiếc. Lucy có tất cả bao nhiêu chiếc xe đồ chơi?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 9
+opt3: 5
+opt4: 7
+
+---
+id: 039
+en: Victor has 8 cookies. He loves pizza. He gives 3 cookies to his friend. How many cookies does Victor have left?
+vi: Victor có 8 chiếc bánh quy. Cậu thích pizza. Cậu cho bạn 3 chiếc bánh. Victor còn lại bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 8
+
+---
+id: 040
+en: Mia has a dog named Biscuit. She counts 9 flowers in the garden and 3 flowers in a pot. How many flowers does Mia count in all?
+vi: Mia có một con chó tên là Biscuit. Cô bé đếm được 9 bông hoa trong vườn và 3 bông hoa trong chậu. Mia đếm tất cả được bao nhiêu bông hoa?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 9
+opt3: 7
+opt4: 3
+
+---
+id: 041
+en: Leo has 14 fish. His favorite color is orange. He gives 6 fish to his friend. How many fish does Leo have now?
+vi: Leo có 14 con cá. Màu yêu thích của cậu là màu cam. Cậu cho bạn 6 con cá. Leo còn lại bao nhiêu con cá?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 042
+en: Amy's birthday is in April. She has 5 books and finds 7 more books at the library sale. How many books does Amy have in all?
+vi: Sinh nhật của Amy vào tháng Tư. Cô bé có 5 cuốn sách và tìm thêm 7 cuốn ở hội chợ sách. Amy có tất cả bao nhiêu cuốn sách?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 5
+opt3: 4
+opt4: 7
+
+---
+id: 043
+en: Dan sees 11 birds on the wire. It is cloudy today. Three birds fly away. How many birds are left on the wire?
+vi: Dan thấy 11 con chim trên dây điện. Hôm nay trời âm u. Ba con chim bay đi. Còn lại bao nhiêu con chim trên dây điện?
+answer_type: number
+correct: 8
+opt1: 7
+opt2: 3
+opt3: 9
+opt4: 8
+
+---
+id: 044
+en: Eva has 6 balls. Her best friend is called Lily. She buys 7 more balls at the store. How many balls does Eva have now?
+vi: Eva có 6 quả bóng. Bạn thân của cô bé tên là Lily. Cô bé mua thêm 7 quả ở cửa hàng. Eva có tất cả bao nhiêu quả bóng?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 6
+opt3: 7
+opt4: 13
+
+---
+id: 045
+en: Chris loves eating apples. He has 8 stars on his chart and earns 4 more today. How many stars does Chris have in all?
+vi: Chris thích ăn táo. Cậu có 8 ngôi sao trên bảng và kiếm thêm 4 ngôi sao hôm nay. Chris có tất cả bao nhiêu ngôi sao?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 8
+opt3: 4
+opt4: 6
+
+---
+id: 046
+en: Nora is 10 years old. She has 5 apples and her mom gives her 6 more. How many apples does Nora have now?
+vi: Nora 10 tuổi. Cô bé có 5 quả táo và mẹ cho thêm 6 quả. Nora có tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 11
+opt1: 5
+opt2: 6
+opt3: 11
+opt4: 10
+
+---
+id: 047
+en: Sam has a cat named Tiger. He has 9 toy cars and loses 4 of them. How many toy cars does Sam have left?
+vi: Sam có một con mèo tên là Tiger. Cậu có 9 chiếc xe đồ chơi và làm mất 4 chiếc. Sam còn lại bao nhiêu chiếc xe đồ chơi?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 9
+opt3: 5
+opt4: 4
+
+---
+id: 048
+en: Bella collects 7 shells at the beach. It is windy and warm. She finds 5 more shells near the water. How many shells does Bella have in all?
+vi: Bella nhặt được 7 vỏ sò ở bãi biển. Trời có gió và ấm áp. Cô bé tìm thêm 5 vỏ sò gần mép nước. Bella có tất cả bao nhiêu vỏ sò?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 9
+opt3: 5
+opt4: 7
+
+---
+id: 049
+en: Kyle has 13 cookies. His favorite food is tacos. He eats 5 cookies. How many cookies does Kyle have left?
+vi: Kyle có 13 chiếc bánh quy. Món ăn yêu thích của cậu là taco. Cậu ăn 5 chiếc bánh. Kyle còn lại bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 5
+opt3: 9
+opt4: 8
+
+---
+id: 050
+en: Jade has 4 flowers. Her birthday is in July. Her grandmother gives her 9 more flowers. How many flowers does Jade have in all?
+vi: Jade có 4 bông hoa. Sinh nhật của cô bé vào tháng Bảy. Bà ngoại cho cô bé thêm 9 bông hoa. Jade có tất cả bao nhiêu bông hoa?
+answer_type: number
+correct: 13
+opt1: 9
+opt2: 4
+opt3: 7
+opt4: 13
+
+---
+id: 051
+en: Fred has 8 fish in his bowl. His best friend is Pete. He buys 4 more fish. How many fish does Fred have now?
+vi: Fred có 8 con cá trong bát. Bạn thân của cậu là Pete. Cậu mua thêm 4 con cá. Fred có tất cả bao nhiêu con cá?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 8
+opt3: 4
+opt4: 6
+
+---
+id: 052
+en: Abby is 8 years old. She sees 10 birds in the yard. Then 4 more birds land on the grass. How many birds are in the yard now?
+vi: Abby 8 tuổi. Cô bé thấy 10 con chim trong sân. Rồi thêm 4 con chim khác đậu xuống cỏ. Sân nhà có tất cả bao nhiêu con chim?
+answer_type: number
+correct: 14
+opt1: 8
+opt2: 4
+opt3: 6
+opt4: 14
+
+---
+id: 053
+en: Matt loves eating sandwiches. He has 7 balls and his friend gives him 6 more. How many balls does Matt have in all?
+vi: Matt thích ăn bánh sandwich. Cậu có 7 quả bóng và bạn cho thêm 6 quả. Matt có tất cả bao nhiêu quả bóng?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 6
+opt3: 7
+opt4: 13
+
+---
+id: 054
+en: Zara has 15 books on her shelf. Her pet is a rabbit named Coco. She lends 6 books to her classmates. How many books does Zara have left?
+vi: Zara có 15 cuốn sách trên kệ. Thú cưng của cô bé là một chú thỏ tên Coco. Cô bé cho bạn cùng lớp mượn 6 cuốn. Zara còn lại bao nhiêu cuốn sách?
+answer_type: number
+correct: 9
+opt1: 11
+opt2: 6
+opt3: 7
+opt4: 9
+
+---
+id: 055
+en: Ian has 5 toy cars. His favorite color is purple. He gets 8 more toy cars from his uncle. How many toy cars does Ian have now?
+vi: Ian có 5 chiếc xe đồ chơi. Màu yêu thích của cậu là màu tím. Cậu nhận thêm 8 chiếc xe từ chú. Ian có tất cả bao nhiêu chiếc xe đồ chơi?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 5
+opt3: 8
+opt4: 13
+
+---
+id: 056
+en: Cara has 11 apples. Her birthday is in October. She uses 4 apples to make juice. How many apples does Cara have left?
+vi: Cara có 11 quả táo. Sinh nhật của cô bé vào tháng Mười. Cô bé dùng 4 quả táo để làm nước ép. Cara còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 10
+opt3: 8
+opt4: 4
+
+---
+id: 057
+en: Oscar has a goldfish named Goldie. He puts 8 cookies in a jar and adds 5 more cookies later. How many cookies are in the jar?
+vi: Oscar có một con cá vàng tên là Goldie. Cậu bỏ 8 chiếc bánh vào lọ và sau đó thêm 5 chiếc nữa. Lọ có tất cả bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 5
+opt3: 8
+opt4: 13
+
+---
+id: 058
+en: Penny sees 6 flowers by the fence. It is a rainy day. She also sees 7 flowers by the gate. How many flowers does Penny see in all?
+vi: Penny thấy 6 bông hoa gần hàng rào. Hôm nay trời mưa. Cô bé còn thấy 7 bông hoa gần cổng. Penny nhìn thấy tất cả bao nhiêu bông hoa?
+answer_type: number
+correct: 13
+opt1: 9
+opt2: 6
+opt3: 7
+opt4: 13
+
+---
+id: 059
+en: Roy has 12 stars. His best friend is named Alex. He gives 5 stars to his brother. How many stars does Roy have now?
+vi: Roy có 12 ngôi sao. Bạn thân nhất của cậu tên là Alex. Cậu cho anh trai 5 ngôi sao. Roy còn lại bao nhiêu ngôi sao?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 5
+
+---
+id: 060
+en: Tina is 7 years old. She has 4 fish and finds 8 more fish in the pond. How many fish does Tina count in all?
+vi: Tina 7 tuổi. Cô bé có 4 con cá và tìm thấy thêm 8 con cá trong ao. Tina đếm được tất cả bao nhiêu con cá?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 8
+opt3: 4
+opt4: 7
+
+---
+id: 061
+en: Glen has 10 balls. He loves eating ice cream. He gives 3 balls to each of his two friends. How many balls does Glen have left?
+vi: Glen có 10 quả bóng. Cậu thích ăn kem. Cậu cho mỗi người trong hai người bạn 3 quả. Glen còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 4
+opt1: 6
+opt2: 7
+opt3: 3
+opt4: 4
+
+---
+id: 062
+en: Beth has a turtle named Shelly. She reads 6 books in January and 5 books in February. How many books does Beth read in all?
+vi: Beth có một con rùa tên là Shelly. Cô bé đọc 6 cuốn sách vào tháng Một và 5 cuốn vào tháng Hai. Beth đọc tất cả bao nhiêu cuốn sách?
+answer_type: number
+correct: 11
+opt1: 9
+opt2: 5
+opt3: 6
+opt4: 11
+
+---
+id: 063
+en: Kyle's favorite color is white. He has 9 toy cars. He sells 4 toy cars at a yard sale. How many toy cars does Kyle have left?
+vi: Màu yêu thích của Kyle là màu trắng. Cậu có 9 chiếc xe đồ chơi. Cậu bán 4 chiếc ở hội chợ. Kyle còn lại bao nhiêu chiếc xe đồ chơi?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 9
+opt3: 5
+opt4: 4
+
+---
+id: 064
+en: Gina has 7 cookies. Her birthday is in May. She bakes 6 more cookies with her mom. How many cookies does Gina have in all?
+vi: Gina có 7 chiếc bánh quy. Sinh nhật của cô bé vào tháng Năm. Cô bé nướng thêm 6 chiếc cùng mẹ. Gina có tất cả bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 13
+opt1: 5
+opt2: 6
+opt3: 7
+opt4: 13
+
+---
+id: 065
+en: Phil has 8 apples. His best friend is called Carl. He puts 5 apples in his lunchbox. How many apples does Phil have left?
+vi: Phil có 8 quả táo. Bạn thân của cậu tên là Carl. Cậu bỏ 5 quả táo vào hộp cơm. Phil còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 3
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 8
+
+---
+id: 066
+en: Kate is 9 years old. She sees 7 birds in the morning and 6 birds in the evening. How many birds does Kate see in all?
+vi: Kate 9 tuổi. Buổi sáng cô bé thấy 7 con chim và buổi tối thấy 6 con chim. Kate nhìn thấy tất cả bao nhiêu con chim?
+answer_type: number
+correct: 13
+opt1: 9
+opt2: 6
+opt3: 7
+opt4: 13
+
+---
+id: 067
+en: Dora has a dog named Peanut. She plants 8 flowers in the morning and 4 flowers in the afternoon. How many flowers does Dora plant in all?
+vi: Dora có một con chó tên là Peanut. Buổi sáng cô bé trồng 8 bông hoa và buổi chiều trồng thêm 4 bông. Dora trồng tất cả bao nhiêu bông hoa?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 8
+opt3: 4
+opt4: 10
+
+---
+id: 068
+en: Walt loves eating grapes. He has 13 fish. He releases 5 fish into the pond. How many fish does Walt have left?
+vi: Walt thích ăn nho. Cậu có 13 con cá. Cậu thả 5 con cá ra ao. Walt còn lại bao nhiêu con cá?
+answer_type: number
+correct: 8
+opt1: 7
+opt2: 5
+opt3: 9
+opt4: 8
+
+---
+id: 069
+en: Pam has 6 stars on her shirt. Her favorite color is pink. Her teacher gives her 7 more stars. How many stars does Pam have in all?
+vi: Pam có 6 ngôi sao trên áo. Màu yêu thích của cô bé là màu hồng. Cô giáo cho cô bé thêm 7 ngôi sao. Pam có tất cả bao nhiêu ngôi sao?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 6
+opt3: 7
+opt4: 13
+
+---
+id: 070
+en: Cole has 10 balls. His birthday is in September. He loses 4 balls in the river. How many balls does Cole have left?
+vi: Cole có 10 quả bóng. Sinh nhật của cậu vào tháng Chín. Cậu làm mất 4 quả dưới sông. Cole còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 4
+
+---
+id: 071
+en: Vera's best friend is called Mia. She has 9 books and gets 3 more for her birthday. How many books does Vera have in all?
+vi: Bạn thân nhất của Vera tên là Mia. Cô bé có 9 cuốn sách và được tặng thêm 3 cuốn nhân dịp sinh nhật. Vera có tất cả bao nhiêu cuốn sách?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 9
+opt3: 6
+opt4: 3
+
+---
+id: 072
+en: Hugo has a hamster named Pebble. He has 7 toy cars and buys 5 more. How many toy cars does Hugo have now?
+vi: Hugo có một chú chuột hamster tên là Pebble. Cậu có 7 chiếc xe đồ chơi và mua thêm 5 chiếc. Hugo có tất cả bao nhiêu chiếc xe đồ chơi?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 5
+opt3: 10
+opt4: 7
+
+---
+id: 073
+en: Iris is 6 years old. She has 11 apples. She gives 5 apples to her teacher. How many apples does Iris have left?
+vi: Iris 6 tuổi. Cô bé có 11 quả táo. Cô bé cho cô giáo 5 quả táo. Iris còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 11
+opt4: 5
+
+---
+id: 074
+en: Neil loves eating pasta. He sees 8 birds in a tree and 6 birds on the fence. How many birds does Neil see in all?
+vi: Neil thích ăn mì ống. Cậu thấy 8 con chim trên cây và 6 con chim trên hàng rào. Neil nhìn thấy tất cả bao nhiêu con chim?
+answer_type: number
+correct: 14
+opt1: 8
+opt2: 6
+opt3: 7
+opt4: 14
+
+---
+id: 075
+en: Ada has 9 cookies. Her birthday is in February. She decorates 4 cookies with sprinkles. She eats those 4 cookies. How many cookies does Ada have left?
+vi: Ada có 9 chiếc bánh quy. Sinh nhật của cô bé vào tháng Hai. Cô bé trang trí 4 chiếc bánh rồi ăn luôn 4 chiếc đó. Ada còn lại bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 5
+opt1: 2
+opt2: 9
+opt3: 5
+opt4: 4
+
+---
+id: 076
+en: Tom has a parrot named Kiwi. He puts 5 flowers on his desk and 8 flowers on the windowsill. How many flowers does Tom have in all?
+vi: Tom có một con vẹt tên là Kiwi. Cậu đặt 5 bông hoa trên bàn và 8 bông hoa trên bệ cửa sổ. Tom có tất cả bao nhiêu bông hoa?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 5
+opt3: 8
+opt4: 13
+
+---
+id: 077
+en: Sue is 10 years old. She has 14 fish. She gives 6 fish away to her cousin. How many fish does Sue have left?
+vi: Sue 10 tuổi. Cô bé có 14 con cá. Cô bé cho em họ 6 con cá. Sue còn lại bao nhiêu con cá?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 9
+opt3: 8
+opt4: 10
+
+---
+id: 078
+en: Brent's best friend is named Josh. He has 6 toy cars and finds 7 more in his garage. How many toy cars does Brent have in all?
+vi: Bạn thân nhất của Brent tên là Josh. Cậu có 6 chiếc xe đồ chơi và tìm thêm 7 chiếc trong nhà để xe. Brent có tất cả bao nhiêu chiếc xe đồ chơi?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 6
+opt3: 7
+opt4: 13
+
+---
+id: 079
+en: Faye loves eating strawberries. She has 8 balls and gets 4 more from the gym. How many balls does Faye have in all?
+vi: Faye thích ăn dâu tây. Cô bé có 8 quả bóng và lấy thêm 4 quả từ phòng thể dục. Faye có tất cả bao nhiêu quả bóng?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 8
+opt3: 4
+opt4: 6
+
+---
+id: 080
+en: Greg has 7 stars. His favorite color is black. His teacher gives him 5 more stars for good work. How many stars does Greg have now?
+vi: Greg có 7 ngôi sao. Màu yêu thích của cậu là màu đen. Cô giáo thưởng thêm 5 ngôi sao vì cậu học giỏi. Greg có tất cả bao nhiêu ngôi sao?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 9
+opt3: 5
+opt4: 7
+
+---
+id: 081
+en: Lena has 9 apples. Her birthday is in November. Her dad buys 4 more apples. How many apples does Lena have in all?
+vi: Lena có 9 quả táo. Sinh nhật của cô bé vào tháng Mười Một. Bố mua thêm 4 quả táo. Lena có tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 9
+opt3: 4
+opt4: 13
+
+---
+id: 082
+en: Ned has a cat named Whiskers. He has 10 books and returns 3 to the library. How many books does Ned have left?
+vi: Ned có một con mèo tên là Whiskers. Cậu có 10 cuốn sách và trả 3 cuốn về thư viện. Ned còn lại bao nhiêu cuốn sách?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 3
+opt3: 9
+opt4: 5
+
+---
+id: 083
+en: Rita is 8 years old. She sees 5 flowers in a pot. She places 7 more flowers beside them. How many flowers are there in all?
+vi: Rita 8 tuổi. Cô bé thấy 5 bông hoa trong chậu. Cô bé đặt thêm 7 bông hoa bên cạnh. Có tất cả bao nhiêu bông hoa?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 5
+opt3: 8
+opt4: 7
+
+---
+id: 084
+en: Vince loves eating burgers. He has 12 cookies. He shares 4 cookies with his sister. How many cookies does Vince have left?
+vi: Vince thích ăn bánh mì kẹp thịt. Cậu có 12 chiếc bánh quy. Cậu chia cho em gái 4 chiếc. Vince còn lại bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 9
+opt3: 4
+opt4: 8
+
+---
+id: 085
+en: Wren's best friend is called Jade. She finds 5 fish in the river and 8 fish in the pond. How many fish does Wren find in all?
+vi: Bạn thân nhất của Wren tên là Jade. Cô bé tìm thấy 5 con cá ở sông và 8 con cá ở ao. Wren tìm thấy tất cả bao nhiêu con cá?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 5
+opt3: 8
+opt4: 13
+
+---
+id: 086
+en: Knox has 6 birds in a cage. His favorite color is grey. He gets 6 more birds from his aunt. How many birds does Knox have in all?
+vi: Knox có 6 con chim trong lồng. Màu yêu thích của cậu là màu xám. Cậu được cô tặng thêm 6 con chim. Knox có tất cả bao nhiêu con chim?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 8
+opt3: 6
+opt4: 10
+
+---
+id: 087
+en: Dot has 15 balls. Her birthday is in January. She gives 7 balls to the kids at the park. How many balls does Dot have left?
+vi: Dot có 15 quả bóng. Sinh nhật của cô bé vào tháng Giêng. Cô bé cho các bạn trong công viên 7 quả. Dot còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 8
+opt1: 7
+opt2: 1
+opt3: 9
+opt4: 8
+
+---
+id: 088
+en: Russ has a dog named Buddy. He has 9 toy cars. He gets 3 more toy cars as a gift. How many toy cars does Russ have now?
+vi: Russ có một con chó tên là Buddy. Cậu có 9 chiếc xe đồ chơi. Cậu nhận thêm 3 chiếc xe làm quà. Russ có tất cả bao nhiêu chiếc xe đồ chơi?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 9
+opt3: 6
+opt4: 3
+
+---
+id: 089
+en: Fern is 9 years old. She sees 8 butterflies in the garden and 5 more near the pond. How many butterflies does Fern see in all?
+vi: Fern 9 tuổi. Cô bé thấy 8 con bướm trong vườn và 5 con nữa gần ao. Fern nhìn thấy tất cả bao nhiêu con bướm?
+answer_type: number
+correct: 13
+opt1: 9
+opt2: 5
+opt3: 8
+opt4: 13
+
+---
+id: 090
+en: Holt loves eating dumplings. He has 11 stars. He gives 4 stars to his teammate. How many stars does Holt have left?
+vi: Holt thích ăn sủi cảo. Cậu có 11 ngôi sao. Cậu cho bạn cùng đội 4 ngôi sao. Holt còn lại bao nhiêu ngôi sao?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 4
+
+---
+id: 091
+en: Nell has a rabbit named Cotton. She has 8 apples in the kitchen and 4 apples in the garden. How many apples does Nell have in all?
+vi: Nell có một chú thỏ tên là Cotton. Cô bé có 8 quả táo trong bếp và 4 quả táo trong vườn. Nell có tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 8
+opt3: 4
+opt4: 6
+
+---
+id: 092
+en: Troy's best friend is called Drew. He has 13 cookies. He eats 6 cookies after dinner. How many cookies does Troy have left?
+vi: Bạn thân nhất của Troy tên là Drew. Cậu có 13 chiếc bánh quy. Cậu ăn 6 chiếc sau bữa tối. Troy còn lại bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 093
+en: June is 7 years old. She counts 6 fish in the small tank and 7 fish in the big tank. How many fish does June count in all?
+vi: June 7 tuổi. Cô bé đếm được 6 con cá trong bể nhỏ và 7 con cá trong bể lớn. June đếm được tất cả bao nhiêu con cá?
+answer_type: number
+correct: 13
+opt1: 9
+opt2: 6
+opt3: 7
+opt4: 13
+
+---
+id: 094
+en: Clark loves eating noodles. He has 10 flowers. He gives 4 flowers to his mom on her birthday. How many flowers does Clark have left?
+vi: Clark thích ăn mì. Cậu có 10 bông hoa. Cậu tặng mẹ 4 bông hoa nhân ngày sinh nhật. Clark còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 4
+
+---
+id: 095
+en: Gail has a fish named Splash. She has 8 balls and her friend brings 5 more balls to the game. How many balls are there in all?
+vi: Gail có một con cá tên là Splash. Cô bé có 8 quả bóng và bạn mang thêm 5 quả đến chơi. Có tất cả bao nhiêu quả bóng?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 5
+opt3: 8
+opt4: 13
+
+---
+id: 096
+en: Beau's favorite color is brown. He has 9 toy cars. His uncle gives him 4 more toy cars. How many toy cars does Beau have now?
+vi: Màu yêu thích của Beau là màu nâu. Cậu có 9 chiếc xe đồ chơi. Chú cho cậu thêm 4 chiếc. Beau có tất cả bao nhiêu chiếc xe đồ chơi?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 9
+opt3: 4
+opt4: 13
+
+---
+id: 097
+en: Rue has 7 cookies. Her birthday is in March. She puts 5 more cookies on the tray. How many cookies are on the tray in all?
+vi: Rue có 7 chiếc bánh quy. Sinh nhật của cô bé vào tháng Ba. Cô bé đặt thêm 5 chiếc bánh lên khay. Trên khay có tất cả bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 5
+opt3: 7
+opt4: 3
+
+---
+id: 098
+en: Hugh has a cat named Marble. He sees 9 birds in the morning. By noon, 3 more birds arrive. How many birds are there in all?
+vi: Hugh có một con mèo tên là Marble. Cậu thấy 9 con chim vào buổi sáng. Đến trưa, thêm 3 con chim đến. Có tất cả bao nhiêu con chim?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 9
+opt3: 6
+opt4: 3
+
+---
+id: 099
+en: Bess loves eating fruit. She has 11 books. She gives 4 books to the library and keeps the rest. How many books does Bess keep?
+vi: Bess thích ăn trái cây. Cô bé có 11 cuốn sách. Cô bé tặng thư viện 4 cuốn và giữ lại phần còn lại. Bess giữ lại bao nhiêu cuốn sách?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 4
+
+---
+id: 100
+en: Walt is 8 years old. He has 6 stars on Monday and earns 7 more stars on Friday. How many stars does Walt have in all?
+vi: Walt 8 tuổi. Thứ Hai cậu có 6 ngôi sao và thứ Sáu kiếm thêm 7 ngôi sao. Walt có tất cả bao nhiêu ngôi sao?
+answer_type: number
+correct: 13
+opt1: 8
+opt2: 6
+opt3: 7
+opt4: 13

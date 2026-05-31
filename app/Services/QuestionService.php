@@ -23,6 +23,7 @@ class QuestionService
         $questionData = [
             'question_text' => $questionText,
             'instruction' => $validated['instruction'],
+            'question_audio' => $validated['question_audio'] ?? null,
             'subject_id' => $validated['subject_id'],
             'grade_level' => $validated['grade_level'],
             'question_type' => $validated['question_type'],

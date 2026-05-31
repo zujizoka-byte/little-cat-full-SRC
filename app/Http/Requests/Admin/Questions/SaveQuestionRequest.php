@@ -22,6 +22,7 @@ class SaveQuestionRequest extends FormRequest
     {
         $rules = [
             'instruction' => 'nullable|string|max:1000',
+            'question_audio' => 'nullable|string',
             'subject_id' => 'required|exists:subjects,id',
             'grade_level' => 'required|string',
             'question_type' => 'required|string',

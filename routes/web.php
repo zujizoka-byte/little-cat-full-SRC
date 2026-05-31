@@ -8,6 +8,7 @@ use App\Http\Controllers\ExamController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\GameHistoryController;
 use App\Http\Controllers\HomePageController;
+use App\Http\Controllers\MathReadingQuestionController;
 use App\Http\Controllers\MathsController;
 use App\Http\Controllers\MediaRedirectController;
 use App\Http\Controllers\NarrationController;
@@ -117,6 +118,12 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/games/{game:slug}/histories', [GameHistoryController::class, 'store'])
         ->name('games.histories.store');
+
+    Route::get('/games/{game:slug}/reading-questions', [MathReadingQuestionController::class, 'index'])
+        ->name('games.reading-questions.index');
+
+    Route::post('/games/{game:slug}/reading-questions/{question}/audio', [MathReadingQuestionController::class, 'ensureAudio'])
+        ->name('games.reading-questions.ensure-audio');
 
     // Bug report routes
     Route::post('/bug-reports', [App\Http\Controllers\BugReportController::class, 'store'])->name('bug-reports.store');

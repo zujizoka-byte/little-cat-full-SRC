@@ -1,0 +1,1109 @@
+# MATH_READING_BANK v1
+# level: rd4
+# title: Toán có lời văn cộng trừ trong phạm vi 100
+# desc: Giải bài toán có lời văn với phép cộng trừ trong phạm vi 100
+# grade: grade_1
+# answer_type: number
+# number_range: 0-100
+# target_count: 100
+
+
+---
+id: 001
+en: There are 34 books on the library shelf. The librarian adds 25 more books. How many books are on the shelf now?
+vi: Trên kệ thư viện có 34 quyển sách. Thủ thư xếp thêm 25 quyển nữa. Hỏi trên kệ có bao nhiêu quyển sách?
+answer_type: number
+correct: 59
+opt1: 58
+opt2: 54
+opt3: 60
+opt4: 59
+
+---
+id: 002
+en: A store has 72 apples in a basket. The shopkeeper sells 31 apples. How many apples are left in the basket?
+vi: Cửa hàng có 72 quả táo trong rổ. Người bán hàng bán đi 31 quả. Hỏi còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 41
+opt1: 41
+opt2: 40
+opt3: 42
+opt4: 36
+
+---
+id: 003
+en: In the garden, there are 18 red flowers and 47 yellow flowers. How many flowers are there in all?
+vi: Trong vườn có 18 bông hoa đỏ và 47 bông hoa vàng. Hỏi tất cả có bao nhiêu bông hoa?
+answer_type: number
+correct: 65
+opt1: 66
+opt2: 60
+opt3: 64
+opt4: 65
+
+---
+id: 004
+en: A box has 85 stickers inside. A child takes out 42 stickers. How many stickers remain in the box?
+vi: Một hộp có 85 miếng dán bên trong. Một bạn nhỏ lấy ra 42 miếng. Hỏi còn lại bao nhiêu miếng dán?
+answer_type: number
+correct: 43
+opt1: 42
+opt2: 43
+opt3: 38
+opt4: 44
+
+---
+id: 005
+en: At the school market, there are 56 pencils for sale. Students buy 23 pencils. How many pencils are left?
+vi: Tại hội chợ trường học có 56 cây bút chì để bán. Học sinh mua đi 23 cây. Hỏi còn lại bao nhiêu cây bút chì?
+answer_type: number
+correct: 33
+opt1: 28
+opt2: 34
+opt3: 33
+opt4: 32
+
+---
+id: 006
+en: A library has 48 notebooks on the table. Students return 36 more notebooks. How many notebooks are on the table now?
+vi: Thư viện có 48 quyển vở trên bàn. Học sinh trả thêm 36 quyển nữa. Hỏi trên bàn có bao nhiêu quyển vở?
+answer_type: number
+correct: 84
+opt1: 84
+opt2: 85
+opt3: 83
+opt4: 79
+
+---
+id: 007
+en: There are 63 marbles in a basket. Tom gives away 28 marbles to his friends. How many marbles does Tom have left?
+vi: Có 63 viên bi trong rổ. Tom cho bạn bè 28 viên. Hỏi Tom còn lại bao nhiêu viên bi?
+answer_type: number
+correct: 35
+opt1: 34
+opt2: 30
+opt3: 35
+opt4: 36
+
+---
+id: 008
+en: A store shelf has 37 toys on display. The owner places 45 more toys on the shelf. How many toys are on the shelf now?
+vi: Kệ cửa hàng có 37 món đồ chơi. Chủ cửa hàng đặt thêm 45 món nữa. Hỏi trên kệ có bao nhiêu món đồ chơi?
+answer_type: number
+correct: 82
+opt1: 77
+opt2: 81
+opt3: 83
+opt4: 82
+
+---
+id: 009
+en: In the school garden, 54 flower seeds were planted. Only 29 of them grew into flowers. How many seeds did not grow?
+vi: Trong vườn trường có 54 hạt hoa được trồng. Chỉ có 29 hạt nảy mầm thành hoa. Hỏi bao nhiêu hạt không nảy mầm?
+answer_type: number
+correct: 25
+opt1: 20
+opt2: 24
+opt3: 25
+opt4: 26
+
+---
+id: 010
+en: A basket at the market holds 46 cookies. A baker adds 33 more cookies to the basket. How many cookies are in the basket now?
+vi: Một rổ ở chợ có 46 chiếc bánh quy. Người thợ bánh thêm vào 33 chiếc nữa. Hỏi trong rổ có bao nhiêu chiếc bánh?
+answer_type: number
+correct: 79
+opt1: 80
+opt2: 79
+opt3: 74
+opt4: 78
+
+---
+id: 011
+en: The school library has 91 books. The librarian removes 57 damaged books. How many books remain?
+vi: Thư viện trường có 91 quyển sách. Thủ thư lấy ra 57 quyển bị hỏng. Hỏi còn lại bao nhiêu quyển sách?
+answer_type: number
+correct: 34
+opt1: 33
+opt2: 34
+opt3: 29
+opt4: 35
+
+---
+id: 012
+en: A student has 27 cards in a box. Her friend gives her 38 more cards. How many cards does she have now?
+vi: Một học sinh có 27 tấm thẻ trong hộp. Bạn cho thêm 38 tấm nữa. Hỏi bạn ấy có bao nhiêu tấm thẻ?
+answer_type: number
+correct: 65
+opt1: 66
+opt2: 60
+opt3: 64
+opt4: 65
+
+---
+id: 013
+en: There are 80 apples in the market stall. The vendor sells 43 apples in the morning. How many apples are left?
+vi: Quầy chợ có 80 quả táo. Người bán bán đi 43 quả vào buổi sáng. Hỏi còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 37
+opt1: 37
+opt2: 32
+opt3: 36
+opt4: 38
+
+---
+id: 014
+en: In a garden, there are 22 rose bushes and 51 sunflower plants. How many plants are in the garden altogether?
+vi: Trong vườn có 22 bụi hoa hồng và 51 cây hoa hướng dương. Hỏi vườn có tất cả bao nhiêu cây?
+answer_type: number
+correct: 73
+opt1: 73
+opt2: 72
+opt3: 74
+opt4: 68
+
+---
+id: 015
+en: A box contains 68 pencils. A teacher takes out 35 pencils for the class. How many pencils are still in the box?
+vi: Một hộp có 68 cây bút chì. Cô giáo lấy ra 35 cây cho lớp. Hỏi trong hộp còn lại bao nhiêu cây bút chì?
+answer_type: number
+correct: 33
+opt1: 28
+opt2: 34
+opt3: 33
+opt4: 32
+
+---
+id: 016
+en: A store receives 44 new notebooks in the morning and 29 more in the afternoon. How many notebooks did the store receive in total?
+vi: Cửa hàng nhận được 44 quyển vở vào buổi sáng và 29 quyển vào buổi chiều. Hỏi cửa hàng nhận được tất cả bao nhiêu quyển vở?
+answer_type: number
+correct: 73
+opt1: 73
+opt2: 72
+opt3: 74
+opt4: 68
+
+---
+id: 017
+en: There are 58 marbles in a basket at school. 19 marbles roll away. How many marbles are left in the basket?
+vi: Có 58 viên bi trong rổ ở trường. 19 viên bi lăn ra ngoài. Hỏi còn lại bao nhiêu viên bi trong rổ?
+answer_type: number
+correct: 39
+opt1: 40
+opt2: 39
+opt3: 34
+opt4: 38
+
+---
+id: 018
+en: A library shelf has 31 storybooks. The librarian adds 52 more storybooks. How many storybooks are on the shelf now?
+vi: Kệ thư viện có 31 quyển truyện. Thủ thư thêm vào 52 quyển nữa. Hỏi trên kệ có bao nhiêu quyển truyện?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84
+
+---
+id: 019
+en: At the market, a seller has 77 flowers. She sells 48 flowers by noon. How many flowers does she have left?
+vi: Ở chợ, người bán hàng có 77 bông hoa. Bà bán đi 48 bông trước trưa. Hỏi còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 29
+opt1: 29
+opt2: 30
+opt3: 24
+opt4: 28
+
+---
+id: 020
+en: A student collects 16 toy cars and 57 toy animals for his toy box. How many toys does he have altogether?
+vi: Một học sinh thu thập 16 ô tô đồ chơi và 57 con thú đồ chơi cho hộp đồ chơi. Hỏi bạn có tất cả bao nhiêu đồ chơi?
+answer_type: number
+correct: 73
+opt1: 73
+opt2: 72
+opt3: 74
+opt4: 68
+
+---
+id: 021
+en: A basket at the store has 95 cookies. A child eats 38 cookies. How many cookies are left in the basket?
+vi: Một rổ ở cửa hàng có 95 chiếc bánh quy. Một em nhỏ ăn 38 chiếc. Hỏi còn lại bao nhiêu chiếc bánh trong rổ?
+answer_type: number
+correct: 57
+opt1: 58
+opt2: 52
+opt3: 56
+opt4: 57
+
+---
+id: 022
+en: In the school garden, there are 43 tulips and 39 daisies. How many flowers are there in all?
+vi: Trong vườn trường có 43 bông hoa tulip và 39 bông cúc. Hỏi tất cả có bao nhiêu bông hoa?
+answer_type: number
+correct: 82
+opt1: 77
+opt2: 81
+opt3: 83
+opt4: 82
+
+---
+id: 023
+en: A box holds 76 cards. A student gives 49 cards to classmates. How many cards are left in the box?
+vi: Một hộp có 76 tấm thẻ. Một học sinh cho bạn cùng lớp 49 tấm. Hỏi còn lại bao nhiêu tấm thẻ trong hộp?
+answer_type: number
+correct: 27
+opt1: 27
+opt2: 26
+opt3: 22
+opt4: 28
+
+---
+id: 024
+en: A library has 53 picture books. Parents donate 28 more picture books. How many picture books does the library have now?
+vi: Thư viện có 53 quyển sách tranh. Phụ huynh tặng thêm 28 quyển nữa. Hỏi thư viện có bao nhiêu quyển sách tranh?
+answer_type: number
+correct: 81
+opt1: 80
+opt2: 76
+opt3: 81
+opt4: 82
+
+---
+id: 025
+en: A market stall has 62 apples. The vendor restocks 27 more apples in the afternoon. How many apples are there in total?
+vi: Quầy chợ có 62 quả táo. Người bán thêm vào 27 quả vào buổi chiều. Hỏi có tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 89
+opt1: 89
+opt2: 84
+opt3: 88
+opt4: 90
+
+---
+id: 026
+en: There are 74 pencils in a box at the school supply room. Students take 46 pencils. How many pencils remain?
+vi: Có 74 cây bút chì trong hộp ở phòng dụng cụ trường. Học sinh lấy đi 46 cây. Hỏi còn lại bao nhiêu cây bút chì?
+answer_type: number
+correct: 28
+opt1: 23
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 027
+en: A garden has 35 sunflowers. After planting 47 more, how many sunflowers are in the garden?
+vi: Vườn có 35 bông hoa hướng dương. Sau khi trồng thêm 47 bông nữa, vườn có bao nhiêu bông hoa hướng dương?
+answer_type: number
+correct: 82
+opt1: 77
+opt2: 81
+opt3: 83
+opt4: 82
+
+---
+id: 028
+en: A store shelf has 90 notebooks. The store sells 64 notebooks in a week. How many notebooks are left on the shelf?
+vi: Kệ cửa hàng có 90 quyển vở. Cửa hàng bán được 64 quyển trong một tuần. Hỏi còn lại bao nhiêu quyển vở trên kệ?
+answer_type: number
+correct: 26
+opt1: 25
+opt2: 21
+opt3: 27
+opt4: 26
+
+---
+id: 029
+en: A basket contains 49 marbles. A child puts 33 more marbles into the basket. How many marbles are in the basket now?
+vi: Một rổ có 49 viên bi. Một em nhỏ bỏ thêm 33 viên vào rổ. Hỏi trong rổ có bao nhiêu viên bi?
+answer_type: number
+correct: 82
+opt1: 77
+opt2: 81
+opt3: 83
+opt4: 82
+
+---
+id: 030
+en: The library has 66 books checked out by students. 38 students return their books. How many books are still checked out?
+vi: Thư viện có 66 quyển sách đang được học sinh mượn. 38 học sinh trả sách. Hỏi còn bao nhiêu quyển sách chưa được trả?
+answer_type: number
+correct: 28
+opt1: 23
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 031
+en: There are 24 red stickers and 58 blue stickers in a box. How many stickers are there in the box altogether?
+vi: Trong hộp có 24 miếng dán đỏ và 58 miếng dán xanh. Hỏi trong hộp có tất cả bao nhiêu miếng dán?
+answer_type: number
+correct: 82
+opt1: 77
+opt2: 81
+opt3: 83
+opt4: 82
+
+---
+id: 032
+en: A school garden has 71 flowers. Students pick 36 flowers for a school event. How many flowers are left in the garden?
+vi: Vườn trường có 71 bông hoa. Học sinh hái 36 bông cho buổi lễ. Hỏi còn lại bao nhiêu bông hoa trong vườn?
+answer_type: number
+correct: 35
+opt1: 34
+opt2: 30
+opt3: 35
+opt4: 36
+
+---
+id: 033
+en: At the market, there are 57 baskets of cookies. A baker brings 26 more baskets. How many baskets of cookies are there now?
+vi: Ở chợ có 57 rổ bánh quy. Người làm bánh mang thêm 26 rổ nữa. Hỏi có bao nhiêu rổ bánh quy?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84
+
+---
+id: 034
+en: A store has 88 toys on display. A customer buys 53 toys. How many toys are left in the store?
+vi: Cửa hàng có 88 món đồ chơi bày bán. Một khách hàng mua 53 món. Hỏi còn lại bao nhiêu món đồ chơi?
+answer_type: number
+correct: 35
+opt1: 34
+opt2: 30
+opt3: 35
+opt4: 36
+
+---
+id: 035
+en: A student has 45 trading cards in a box. Her brother gives her 37 more cards. How many cards does she have now?
+vi: Một học sinh có 45 tấm thẻ trong hộp. Anh trai cho thêm 37 tấm nữa. Hỏi bạn ấy có bao nhiêu tấm thẻ?
+answer_type: number
+correct: 82
+opt1: 77
+opt2: 81
+opt3: 83
+opt4: 82
+
+---
+id: 036
+en: There are 69 apples in the garden basket. The gardener picks 44 apples to send to the market. How many apples are left?
+vi: Trong rổ vườn có 69 quả táo. Người làm vườn lấy 44 quả để gửi ra chợ. Hỏi còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 25
+opt1: 20
+opt2: 24
+opt3: 25
+opt4: 26
+
+---
+id: 037
+en: A library shelf has 38 science books. The librarian adds 46 more science books. How many science books are on the shelf?
+vi: Kệ thư viện có 38 quyển sách khoa học. Thủ thư thêm vào 46 quyển nữa. Hỏi trên kệ có bao nhiêu quyển sách khoa học?
+answer_type: number
+correct: 84
+opt1: 84
+opt2: 85
+opt3: 83
+opt4: 79
+
+---
+id: 038
+en: A school has 93 pencils in the supply room. The art class uses 57 pencils. How many pencils are left?
+vi: Trường có 93 cây bút chì trong phòng dụng cụ. Lớp mỹ thuật dùng 57 cây. Hỏi còn lại bao nhiêu cây bút chì?
+answer_type: number
+correct: 36
+opt1: 31
+opt2: 35
+opt3: 37
+opt4: 36
+
+---
+id: 039
+en: In a basket at the school fair, there are 52 cookies. Children eat 34 cookies. How many cookies are left?
+vi: Trong rổ ở hội chợ trường có 52 chiếc bánh quy. Các em nhỏ ăn 34 chiếc. Hỏi còn lại bao nhiêu chiếc bánh?
+answer_type: number
+correct: 18
+opt1: 17
+opt2: 13
+opt3: 18
+opt4: 19
+
+---
+id: 040
+en: At the market, a vendor has 41 flowers. She receives 49 more flowers from the farm. How many flowers does she have now?
+vi: Ở chợ, người bán có 41 bông hoa. Bà nhận thêm 49 bông từ trang trại. Hỏi bà có bao nhiêu bông hoa?
+answer_type: number
+correct: 90
+opt1: 90
+opt2: 91
+opt3: 85
+opt4: 89
+
+---
+id: 041
+en: A box has 78 stickers. A student uses 53 stickers to decorate notebooks. How many stickers are left in the box?
+vi: Hộp có 78 miếng dán. Một học sinh dùng 53 miếng để trang trí vở. Hỏi còn lại bao nhiêu miếng dán trong hộp?
+answer_type: number
+correct: 25
+opt1: 20
+opt2: 24
+opt3: 25
+opt4: 26
+
+---
+id: 042
+en: In the school library, there are 36 animal books. The school buys 47 more animal books. How many animal books are there now?
+vi: Trong thư viện trường có 36 quyển sách về động vật. Trường mua thêm 47 quyển nữa. Hỏi có bao nhiêu quyển sách về động vật?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84
+
+---
+id: 043
+en: A garden has 65 rose flowers. After a storm, 28 flowers fall off. How many rose flowers are left?
+vi: Vườn có 65 bông hoa hồng. Sau cơn bão, 28 bông rụng xuống. Hỏi còn lại bao nhiêu bông hoa hồng?
+answer_type: number
+correct: 37
+opt1: 37
+opt2: 32
+opt3: 36
+opt4: 38
+
+---
+id: 044
+en: A store receives 55 new toys and already had 28 toys on the shelf. How many toys does the store have in total?
+vi: Cửa hàng nhận 55 món đồ chơi mới và đã có sẵn 28 món trên kệ. Hỏi cửa hàng có tất cả bao nhiêu món đồ chơi?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84
+
+---
+id: 045
+en: There are 47 notebooks in a classroom box. The teacher hands out 29 notebooks to students. How many notebooks remain?
+vi: Có 47 quyển vở trong hộp ở lớp học. Cô giáo phát 29 quyển cho học sinh. Hỏi còn lại bao nhiêu quyển vở?
+answer_type: number
+correct: 18
+opt1: 17
+opt2: 13
+opt3: 18
+opt4: 19
+
+---
+id: 046
+en: A market basket has 84 apples. The seller gives away 56 apples to a school. How many apples are left in the basket?
+vi: Rổ chợ có 84 quả táo. Người bán tặng 56 quả cho trường học. Hỏi còn lại bao nhiêu quả táo trong rổ?
+answer_type: number
+correct: 28
+opt1: 23
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 047
+en: A child has 33 marbles in a box. He finds 49 more marbles in the garden. How many marbles does he have in all?
+vi: Một em có 33 viên bi trong hộp. Em tìm thêm được 49 viên trong vườn. Hỏi em có tất cả bao nhiêu viên bi?
+answer_type: number
+correct: 82
+opt1: 77
+opt2: 81
+opt3: 83
+opt4: 82
+
+---
+id: 048
+en: The school store has 96 pencils at the start of the week. By Friday, students have bought 67 pencils. How many pencils are left?
+vi: Cửa hàng trường có 96 cây bút chì đầu tuần. Đến thứ Sáu, học sinh đã mua 67 cây. Hỏi còn lại bao nhiêu cây bút chì?
+answer_type: number
+correct: 29
+opt1: 29
+opt2: 30
+opt3: 24
+opt4: 28
+
+---
+id: 049
+en: A library has 42 books on the reading table. Students return 38 books to the table. How many books are on the reading table now?
+vi: Thư viện có 42 quyển sách trên bàn đọc. Học sinh trả 38 quyển lên bàn. Hỏi trên bàn đọc có bao nhiêu quyển sách?
+answer_type: number
+correct: 80
+opt1: 79
+opt2: 75
+opt3: 80
+opt4: 81
+
+---
+id: 050
+en: At the school garden, there are 61 sunflower plants. Students plant 19 more sunflowers. How many sunflowers are there now?
+vi: Ở vườn trường có 61 cây hoa hướng dương. Học sinh trồng thêm 19 cây nữa. Hỏi có bao nhiêu cây hoa hướng dương?
+answer_type: number
+correct: 80
+opt1: 79
+opt2: 75
+opt3: 80
+opt4: 81
+
+---
+id: 051
+en: A basket at the market holds 73 cookies. A baker removes 48 cookies to pack into boxes. How many cookies remain in the basket?
+vi: Rổ ở chợ có 73 chiếc bánh quy. Người làm bánh lấy ra 48 chiếc để đóng hộp. Hỏi còn lại bao nhiêu chiếc bánh trong rổ?
+answer_type: number
+correct: 25
+opt1: 20
+opt2: 24
+opt3: 25
+opt4: 26
+
+---
+id: 052
+en: A store shelf has 26 sticker books and 57 comic books. How many books are on the shelf in all?
+vi: Kệ cửa hàng có 26 quyển sách dán hình và 57 quyển truyện tranh. Hỏi trên kệ có tất cả bao nhiêu quyển sách?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84
+
+---
+id: 053
+en: In the school library, 87 books are on the shelves. A class borrows 59 books. How many books are still on the shelves?
+vi: Trong thư viện trường có 87 quyển sách trên kệ. Một lớp mượn 59 quyển. Hỏi còn lại bao nhiêu quyển trên kệ?
+answer_type: number
+correct: 28
+opt1: 23
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 054
+en: There are 17 toy cars and 64 toy trains in a box. How many toys are in the box altogether?
+vi: Trong hộp có 17 ô tô đồ chơi và 64 tàu hỏa đồ chơi. Hỏi trong hộp có tất cả bao nhiêu đồ chơi?
+answer_type: number
+correct: 81
+opt1: 80
+opt2: 76
+opt3: 81
+opt4: 82
+
+---
+id: 055
+en: A garden basket holds 58 apples. The gardener takes out 34 apples to make juice. How many apples are left?
+vi: Rổ vườn có 58 quả táo. Người làm vườn lấy ra 34 quả để ép nước. Hỏi còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 24
+opt1: 23
+opt2: 24
+opt3: 19
+opt4: 25
+
+---
+id: 056
+en: A student has 39 cards. She buys 44 more cards at the school fair. How many cards does she have now?
+vi: Một học sinh có 39 tấm thẻ. Bạn mua thêm 44 tấm ở hội chợ trường. Hỏi bạn có bao nhiêu tấm thẻ?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84
+
+---
+id: 057
+en: At the market, there are 78 flower bunches on display. The florist sells 53 bunches. How many bunches are left?
+vi: Ở chợ có 78 bó hoa bày bán. Người bán hoa bán đi 53 bó. Hỏi còn lại bao nhiêu bó hoa?
+answer_type: number
+correct: 25
+opt1: 20
+opt2: 24
+opt3: 25
+opt4: 26
+
+---
+id: 058
+en: A library has 44 notebooks for students to borrow. The librarian adds 38 more notebooks. How many notebooks are available now?
+vi: Thư viện có 44 quyển vở để học sinh mượn. Thủ thư thêm vào 38 quyển nữa. Hỏi hiện có bao nhiêu quyển vở?
+answer_type: number
+correct: 82
+opt1: 77
+opt2: 81
+opt3: 83
+opt4: 82
+
+---
+id: 059
+en: A box at the school has 97 marbles. Students play with 68 marbles. How many marbles are left in the box?
+vi: Hộp ở trường có 97 viên bi. Học sinh chơi với 68 viên. Hỏi còn lại bao nhiêu viên bi trong hộp?
+answer_type: number
+correct: 29
+opt1: 29
+opt2: 30
+opt3: 24
+opt4: 28
+
+---
+id: 060
+en: A store has 51 red pencils and 32 blue pencils. How many pencils does the store have in total?
+vi: Cửa hàng có 51 cây bút chì đỏ và 32 cây bút chì xanh. Hỏi cửa hàng có tất cả bao nhiêu cây bút chì?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84
+
+---
+id: 061
+en: In the garden, a child picks 67 flowers. She gives 39 flowers to her teacher. How many flowers does she have left?
+vi: Trong vườn, một em bé hái 67 bông hoa. Em tặng 39 bông cho cô giáo. Hỏi em còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 28
+opt1: 23
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 062
+en: A market stall has 48 baskets of apples. A restaurant orders 29 more baskets. How many baskets are there in all?
+vi: Quầy chợ có 48 rổ táo. Một nhà hàng đặt thêm 29 rổ nữa. Hỏi có tất cả bao nhiêu rổ táo?
+answer_type: number
+correct: 77
+opt1: 78
+opt2: 77
+opt3: 72
+opt4: 76
+
+---
+id: 063
+en: A library box holds 85 stickers. A class uses 47 stickers for a project. How many stickers are left in the box?
+vi: Hộp thư viện có 85 miếng dán. Một lớp dùng 47 miếng cho dự án. Hỏi còn lại bao nhiêu miếng dán trong hộp?
+answer_type: number
+correct: 38
+opt1: 37
+opt2: 33
+opt3: 39
+opt4: 38
+
+---
+id: 064
+en: A store gets a delivery of 63 toy cars. There were already 19 toy cars on the shelf. How many toy cars does the store have now?
+vi: Cửa hàng nhận thêm 63 ô tô đồ chơi. Trên kệ đã có sẵn 19 chiếc. Hỏi cửa hàng có tất cả bao nhiêu ô tô đồ chơi?
+answer_type: number
+correct: 82
+opt1: 77
+opt2: 81
+opt3: 83
+opt4: 82
+
+---
+id: 065
+en: At school, there are 74 notebooks in the supply closet. Teachers take out 46 notebooks. How many notebooks are left?
+vi: Ở trường có 74 quyển vở trong tủ đồ. Các giáo viên lấy ra 46 quyển. Hỏi còn lại bao nhiêu quyển vở?
+answer_type: number
+correct: 28
+opt1: 23
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 066
+en: In a garden basket, there are 53 red apples and 28 green apples. How many apples are in the basket altogether?
+vi: Trong rổ vườn có 53 quả táo đỏ và 28 quả táo xanh. Hỏi trong rổ có tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 81
+opt1: 80
+opt2: 76
+opt3: 81
+opt4: 82
+
+---
+id: 067
+en: A library shelf had 92 books. Some students borrow 65 books. How many books are still on the shelf?
+vi: Kệ thư viện có 92 quyển sách. Một số học sinh mượn 65 quyển. Hỏi còn lại bao nhiêu quyển trên kệ?
+answer_type: number
+correct: 27
+opt1: 27
+opt2: 26
+opt3: 22
+opt4: 28
+
+---
+id: 068
+en: A school store has 38 packs of cards. Students buy 19 packs. How many packs of cards are left in the store?
+vi: Cửa hàng trường có 38 bộ thẻ. Học sinh mua 19 bộ. Hỏi còn lại bao nhiêu bộ thẻ trong cửa hàng?
+answer_type: number
+correct: 19
+opt1: 18
+opt2: 14
+opt3: 20
+opt4: 19
+
+---
+id: 069
+en: A market vendor has 45 cookies in a basket. She bakes 37 more cookies and adds them to the basket. How many cookies are there now?
+vi: Người bán hàng ở chợ có 45 chiếc bánh trong rổ. Bà nướng thêm 37 chiếc và bỏ vào rổ. Hỏi trong rổ có bao nhiêu chiếc bánh?
+answer_type: number
+correct: 82
+opt1: 77
+opt2: 81
+opt3: 83
+opt4: 82
+
+---
+id: 070
+en: In a school garden, 86 flower seeds are planted. Only 57 of them sprout. How many seeds did not sprout?
+vi: Trong vườn trường có 86 hạt hoa được gieo. Chỉ có 57 hạt nảy mầm. Hỏi có bao nhiêu hạt không nảy mầm?
+answer_type: number
+correct: 29
+opt1: 29
+opt2: 30
+opt3: 24
+opt4: 28
+
+---
+id: 071
+en: A toy box holds 54 marbles and 27 toy cars. How many items are in the toy box altogether?
+vi: Hộp đồ chơi có 54 viên bi và 27 ô tô đồ chơi. Hỏi trong hộp có tất cả bao nhiêu vật?
+answer_type: number
+correct: 81
+opt1: 80
+opt2: 76
+opt3: 81
+opt4: 82
+
+---
+id: 072
+en: A store receives 38 new pencils. It already had 34 pencils on the shelf. How many pencils are there in total?
+vi: Cửa hàng nhận thêm 38 cái bút chì. Trên kệ đã có sẵn 34 cái. Hỏi cửa hàng có tất cả bao nhiêu cái bút chì?
+answer_type: number
+correct: 72
+opt1: 70
+opt2: 74
+opt3: 71
+opt4: 72
+
+---
+id: 073
+en: In the garden, there are 46 yellow flowers and 36 purple flowers. How many flowers are there in the garden?
+vi: Trong vườn có 46 bông hoa vàng và 36 bông hoa tím. Hỏi trong vườn có bao nhiêu bông hoa?
+answer_type: number
+correct: 82
+opt1: 77
+opt2: 81
+opt3: 83
+opt4: 82
+
+---
+id: 074
+en: A basket at the market has 94 apples. The shopkeeper sells 67 apples. How many apples are left?
+vi: Rổ ở chợ có 94 quả táo. Người bán bán đi 67 quả. Hỏi còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 27
+opt1: 27
+opt2: 26
+opt3: 22
+opt4: 28
+
+---
+id: 075
+en: A school has 28 red pencils and 54 green pencils in the art room. How many pencils are in the art room in all?
+vi: Trường có 28 cây bút chì đỏ và 54 cây bút chì xanh trong phòng mỹ thuật. Hỏi phòng mỹ thuật có tất cả bao nhiêu cây bút chì?
+answer_type: number
+correct: 82
+opt1: 77
+opt2: 81
+opt3: 83
+opt4: 82
+
+---
+id: 076
+en: A box of stickers has 76 stickers. A child uses 48 stickers for a craft project. How many stickers remain?
+vi: Hộp dán hình có 76 miếng dán. Một em dùng 48 miếng cho dự án thủ công. Hỏi còn lại bao nhiêu miếng dán?
+answer_type: number
+correct: 28
+opt1: 23
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 077
+en: At the school library, 32 students borrow books on Monday and 49 students borrow books on Tuesday. How many students borrowed books in total?
+vi: Ở thư viện trường, 32 học sinh mượn sách ngày thứ Hai và 49 học sinh mượn ngày thứ Ba. Hỏi tất cả có bao nhiêu học sinh mượn sách?
+answer_type: number
+correct: 81
+opt1: 80
+opt2: 76
+opt3: 81
+opt4: 82
+
+---
+id: 078
+en: A market stall has 88 flowers at the start of the day. By evening, 63 flowers have been sold. How many flowers are left?
+vi: Quầy chợ có 88 bông hoa lúc đầu ngày. Đến chiều, 63 bông đã được bán. Hỏi còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 25
+opt1: 20
+opt2: 24
+opt3: 25
+opt4: 26
+
+---
+id: 079
+en: In a school box, there are 57 cards. A teacher adds 26 more cards to the box. How many cards are in the box now?
+vi: Trong hộp ở trường có 57 tấm thẻ. Giáo viên thêm vào 26 tấm nữa. Hỏi trong hộp có bao nhiêu tấm thẻ?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84
+
+---
+id: 080
+en: A garden has 75 tomato plants. 48 of them produce fruit. How many plants have not yet produced fruit?
+vi: Vườn có 75 cây cà chua. 48 cây đã ra quả. Hỏi còn bao nhiêu cây chưa ra quả?
+answer_type: number
+correct: 27
+opt1: 27
+opt2: 26
+opt3: 22
+opt4: 28
+
+---
+id: 081
+en: A store basket has 43 red apples. The store receives 39 more green apples. How many apples does the store have now?
+vi: Rổ cửa hàng có 43 quả táo đỏ. Cửa hàng nhận thêm 39 quả táo xanh. Hỏi cửa hàng có tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 82
+opt1: 77
+opt2: 81
+opt3: 83
+opt4: 82
+
+---
+id: 082
+en: A library has 66 picture books and 17 chapter books on one shelf. How many books are on that shelf in all?
+vi: Thư viện có 66 quyển sách tranh và 17 quyển sách chữ trên một kệ. Hỏi trên kệ đó có tất cả bao nhiêu quyển sách?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84
+
+---
+id: 083
+en: There are 98 cookies in a box at the school bakery. Students eat 72 cookies at lunch. How many cookies are left?
+vi: Có 98 chiếc bánh trong hộp ở lò bánh trường. Học sinh ăn 72 chiếc vào bữa trưa. Hỏi còn lại bao nhiêu chiếc bánh?
+answer_type: number
+correct: 26
+opt1: 25
+opt2: 21
+opt3: 27
+opt4: 26
+
+---
+id: 084
+en: At the garden, a child collects 37 sunflower seeds and 46 pumpkin seeds. How many seeds does she have in total?
+vi: Ở vườn, một em bé thu thập 37 hạt hoa hướng dương và 46 hạt bí ngô. Hỏi em có tất cả bao nhiêu hạt?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84
+
+---
+id: 085
+en: A school market has 82 notebooks for sale. By the end of the day, 54 notebooks have been sold. How many notebooks are left?
+vi: Hội chợ trường có 82 quyển vở để bán. Cuối ngày, 54 quyển đã được bán. Hỏi còn lại bao nhiêu quyển vở?
+answer_type: number
+correct: 28
+opt1: 23
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 086
+en: A basket has 34 marbles. A friend gives the child 48 more marbles. How many marbles does the child have now?
+vi: Rổ có 34 viên bi. Một người bạn cho thêm 48 viên nữa. Hỏi em có bao nhiêu viên bi?
+answer_type: number
+correct: 82
+opt1: 77
+opt2: 81
+opt3: 83
+opt4: 82
+
+---
+id: 087
+en: In the school library, there are 71 books on the top shelf and 12 books on the bottom shelf. How many books are there altogether?
+vi: Trong thư viện trường có 71 quyển sách trên kệ trên và 12 quyển trên kệ dưới. Hỏi có tất cả bao nhiêu quyển sách?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84
+
+---
+id: 088
+en: At the market, a vendor has 96 apples. She uses 68 apples to make apple pie. How many apples does she have left?
+vi: Ở chợ, người bán có 96 quả táo. Bà dùng 68 quả để làm bánh táo. Hỏi bà còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 28
+opt1: 23
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 089
+en: A school garden has 59 flower pots. Students add 24 more flower pots. How many flower pots are in the garden now?
+vi: Vườn trường có 59 chậu hoa. Học sinh thêm vào 24 chậu nữa. Hỏi vườn có bao nhiêu chậu hoa?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84
+
+---
+id: 090
+en: A toy store has 77 stuffed animals in a box. The store sells 49 stuffed animals. How many stuffed animals are left?
+vi: Cửa hàng đồ chơi có 77 thú bông trong hộp. Cửa hàng bán 49 con. Hỏi còn lại bao nhiêu con thú bông?
+answer_type: number
+correct: 28
+opt1: 23
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 091
+en: A library shelf has 46 math books and 37 reading books. How many books are on the shelf in total?
+vi: Kệ thư viện có 46 quyển sách toán và 37 quyển sách đọc. Hỏi trên kệ có tất cả bao nhiêu quyển sách?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84
+
+---
+id: 092
+en: In a market basket, there are 62 cookies. A grandmother buys 38 cookies for her grandchildren. How many cookies are left in the basket?
+vi: Trong rổ ở chợ có 62 chiếc bánh quy. Một bà mua 38 chiếc cho cháu. Hỏi còn lại bao nhiêu chiếc bánh trong rổ?
+answer_type: number
+correct: 24
+opt1: 23
+opt2: 24
+opt3: 19
+opt4: 25
+
+---
+id: 093
+en: A school store has 55 pencil cases. Students buy 27 pencil cases. How many pencil cases remain in the store?
+vi: Cửa hàng trường có 55 hộp bút. Học sinh mua 27 hộp. Hỏi còn lại bao nhiêu hộp bút trong cửa hàng?
+answer_type: number
+correct: 28
+opt1: 23
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 094
+en: A garden has 41 red roses and 42 white roses. How many roses are in the garden altogether?
+vi: Vườn có 41 bông hoa hồng đỏ và 42 bông hoa hồng trắng. Hỏi trong vườn có tất cả bao nhiêu bông hoa hồng?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84
+
+---
+id: 095
+en: A box at the market contains 79 stickers. A child buys the box but uses 51 stickers right away. How many stickers are left?
+vi: Một hộp ở chợ có 79 miếng dán. Một em mua hộp đó nhưng dùng ngay 51 miếng. Hỏi còn lại bao nhiêu miếng dán?
+answer_type: number
+correct: 28
+opt1: 23
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 096
+en: At the school library, there are 38 new books added to the 45 books already on the shelf. How many books are on the shelf now?
+vi: Thư viện trường thêm 38 quyển sách mới vào 45 quyển đã có sẵn trên kệ. Hỏi trên kệ có bao nhiêu quyển sách?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84
+
+---
+id: 097
+en: A market vendor has 87 apples in the morning. She sells 59 apples before noon. How many apples does she have left?
+vi: Người bán hàng ở chợ có 87 quả táo vào buổi sáng. Bà bán 59 quả trước trưa. Hỏi bà còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 28
+opt1: 23
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 098
+en: A school basket has 48 toy blocks and 34 toy animals. How many toys are in the basket in all?
+vi: Rổ ở trường có 48 khối xếp hình và 34 con thú đồ chơi. Hỏi trong rổ có tất cả bao nhiêu đồ chơi?
+answer_type: number
+correct: 82
+opt1: 77
+opt2: 81
+opt3: 83
+opt4: 82
+
+---
+id: 099
+en: There are 91 flowers in the garden. A gardener removes 63 wilted flowers. How many flowers are still in the garden?
+vi: Vườn có 91 bông hoa. Người làm vườn nhổ bỏ 63 bông hoa héo. Hỏi trong vườn còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 28
+opt1: 23
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 100
+en: A library box has 55 notebooks and a school store box has 28 notebooks. How many notebooks are there in both boxes combined?
+vi: Hộp thư viện có 55 quyển vở và hộp cửa hàng trường có 28 quyển vở. Hỏi cả hai hộp có tất cả bao nhiêu quyển vở?
+answer_type: number
+correct: 83
+opt1: 78
+opt2: 83
+opt3: 82
+opt4: 84

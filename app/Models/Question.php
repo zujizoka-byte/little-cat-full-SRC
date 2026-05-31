@@ -17,6 +17,7 @@ class Question extends Model
         'quiz_id',
         'question_text',
         'instruction',
+        'question_audio',
         'question_type',
         'question_data',
         'correct_answer',

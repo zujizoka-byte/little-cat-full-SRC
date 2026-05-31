@@ -1,0 +1,1107 @@
+# MATH_READING_BANK v1
+# level: rd7
+# title: Tìm phần còn thiếu
+# desc: Đọc đề và tìm số hoặc phần còn thiếu trong bài toán
+# grade: grade_2
+# answer_type: number
+# target_count: 100
+
+---
+id: 001
+en: A shelf should hold 20 crayons. Right now there are 16. How many more crayons should be added?
+vi: Kệ cần 20 cây bút màu. Hiện có 16 cây bút màu. Hỏi cần thêm bao nhiêu cây bút màu?
+answer_type: number
+correct: 4
+opt1: 2
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 002
+en: Sam wants to collect 22 marbles. So far Sam has 17. How many more must Sam find?
+vi: Sam muốn thu thập 22 viên bi. Hiện Sam có 17 viên bi. Hỏi Sam cần tìm thêm bao nhiêu viên bi?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 003
+en: A class wants 25 stars for art time. The class has 20 so far. How many more stars are needed?
+vi: Lớp cần 25 ngôi sao cho giờ mỹ thuật. Lớp đã có 20 ngôi sao. Hỏi cần thêm bao nhiêu ngôi sao?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 004
+en: To finish the row, Mai needs 16 candies in all. Mai has placed 11. How many more candies go in the row?
+vi: Để xong hàng, Mai cần 16 viên kẹo. Mai đã xếp 11 viên kẹo. Hỏi cần thêm bao nhiêu viên kẹo?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 005
+en: A tray holds 30 pencils at most. 25 are on the tray. How many more pencils can go on the tray?
+vi: Khay chứa tối đa 30 cái bút chì. Đã có 25 cái bút chì. Hỏi còn đặt thêm được bao nhiêu cái bút chì?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 006
+en: Sara's case fits 24 marbles. Sara has packed 19. How many more marbles can Sara add?
+vi: Hộp của Sara chứa 24 viên bi. Sara đã xếp 19 viên bi. Hỏi còn thêm được bao nhiêu viên bi?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 007
+en: The goal is 23 stickers. Anna has counted 18. How many more stickers does Anna still need?
+vi: Mục tiêu là 23 nhãn dán. Anna đếm được 18 nhãn dán. Hỏi Anna còn thiếu bao nhiêu nhãn dán?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 008
+en: A class wants 25 cookies for art time. The class has 19 so far. How many more cookies are needed?
+vi: Lớp cần 25 chiếc bánh quy cho giờ mỹ thuật. Lớp đã có 19 chiếc bánh quy. Hỏi cần thêm bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 009
+en: The goal is 30 cookies. Ben has counted 24. How many more cookies does Ben still need?
+vi: Mục tiêu là 30 chiếc bánh quy. Ben đếm được 24 chiếc bánh quy. Hỏi Ben còn thiếu bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 010
+en: A tray holds 20 toy cars at most. 14 are on the tray. How many more toy cars can go on the tray?
+vi: Khay chứa tối đa 20 xe đồ chơi. Đã có 14 xe đồ chơi. Hỏi còn đặt thêm được bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 011
+en: A shelf should hold 16 pencils. Right now there are 10. How many more pencils should be added?
+vi: Kệ cần 16 cái bút chì. Hiện có 10 cái bút chì. Hỏi cần thêm bao nhiêu cái bút chì?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 012
+en: Kate is saving cookies. The target is 18 but Kate only has 12. How many more does Kate need?
+vi: Kate đang gom chiếc bánh quy. Mục tiêu 18 nhưng mới có 12. Hỏi Kate cần thêm bao nhiêu?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 013
+en: The goal is 15 stickers. Ben has counted 9. How many more stickers does Ben still need?
+vi: Mục tiêu là 15 nhãn dán. Ben đếm được 9 nhãn dán. Hỏi Ben còn thiếu bao nhiêu nhãn dán?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 014
+en: Leo needs 20 toy cars for a project. Leo already has 14 toy cars. How many more toy cars does Leo need?
+vi: Leo cần 20 xe đồ chơi cho bài tập. Leo đã có 14 xe đồ chơi. Hỏi Leo cần thêm bao nhiêu xe đồ chơi nữa?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 015
+en: Sara wants to collect 24 toy cars. So far Sara has 18. How many more must Sara find?
+vi: Sara muốn thu thập 24 xe đồ chơi. Hiện Sara có 18 xe đồ chơi. Hỏi Sara cần tìm thêm bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 016
+en: A shelf should hold 19 apples. Right now there are 13. How many more apples should be added?
+vi: Kệ cần 19 quả táo. Hiện có 13 quả táo. Hỏi cần thêm bao nhiêu quả táo?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 017
+en: A class wants 22 candies for art time. The class has 16 so far. How many more candies are needed?
+vi: Lớp cần 22 viên kẹo cho giờ mỹ thuật. Lớp đã có 16 viên kẹo. Hỏi cần thêm bao nhiêu viên kẹo?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 018
+en: Lily needs 26 apples for a project. Lily already has 20 apples. How many more apples does Lily need?
+vi: Lily cần 26 quả táo cho bài tập. Lily đã có 20 quả táo. Hỏi Lily cần thêm bao nhiêu quả táo nữa?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 019
+en: The goal is 21 candies. Ben has counted 15. How many more candies does Ben still need?
+vi: Mục tiêu là 21 viên kẹo. Ben đếm được 15 viên kẹo. Hỏi Ben còn thiếu bao nhiêu viên kẹo?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 020
+en: A tray holds 28 stars at most. 22 are on the tray. How many more stars can go on the tray?
+vi: Khay chứa tối đa 28 ngôi sao. Đã có 22 ngôi sao. Hỏi còn đặt thêm được bao nhiêu ngôi sao?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 021
+en: Sam's case fits 18 apples. Sam has packed 11. How many more apples can Sam add?
+vi: Hộp của Sam chứa 18 quả táo. Sam đã xếp 11 quả táo. Hỏi còn thêm được bao nhiêu quả táo?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 022
+en: Sara wants to collect 20 pencils. So far Sara has 13. How many more must Sara find?
+vi: Sara muốn thu thập 20 cái bút chì. Hiện Sara có 13 cái bút chì. Hỏi Sara cần tìm thêm bao nhiêu cái bút chì?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 023
+en: Kate is saving stars. The target is 15 but Kate only has 8. How many more does Kate need?
+vi: Kate đang gom ngôi sao. Mục tiêu 15 nhưng mới có 8. Hỏi Kate cần thêm bao nhiêu?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 024
+en: Jake's case fits 22 candies. Jake has packed 15. How many more candies can Jake add?
+vi: Hộp của Jake chứa 22 viên kẹo. Jake đã xếp 15 viên kẹo. Hỏi còn thêm được bao nhiêu viên kẹo?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 025
+en: The goal is 28 stars. Anna has counted 21. How many more stars does Anna still need?
+vi: Mục tiêu là 28 ngôi sao. Anna đếm được 21 ngôi sao. Hỏi Anna còn thiếu bao nhiêu ngôi sao?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 026
+en: Kate's case fits 25 stickers. Kate has packed 18. How many more stickers can Kate add?
+vi: Hộp của Kate chứa 25 nhãn dán. Kate đã xếp 18 nhãn dán. Hỏi còn thêm được bao nhiêu nhãn dán?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 027
+en: A box can hold up to 26 toy cars. There are already 19 inside. How many more toy cars can fit?
+vi: Hộp chứa tối đa 26 xe đồ chơi. Đã có 19 xe đồ chơi. Hỏi còn xếp thêm được bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 028
+en: Sara wants to collect 18 pencils. So far Sara has 11. How many more must Sara find?
+vi: Sara muốn thu thập 18 cái bút chì. Hiện Sara có 11 cái bút chì. Hỏi Sara cần tìm thêm bao nhiêu cái bút chì?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 029
+en: Sara wants to collect 20 marbles. So far Sara has 12. How many more must Sara find?
+vi: Sara muốn thu thập 20 viên bi. Hiện Sara có 12 viên bi. Hỏi Sara cần tìm thêm bao nhiêu viên bi?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 030
+en: Jake is saving cookies. The target is 25 but Jake only has 17. How many more does Jake need?
+vi: Jake đang gom chiếc bánh quy. Mục tiêu 25 nhưng mới có 17. Hỏi Jake cần thêm bao nhiêu?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 031
+en: A game needs 30 marbles to play. Only 22 are ready. How many more marbles must be gathered?
+vi: Trò chơi cần 30 viên bi. Mới có 22 viên bi. Hỏi cần thu thêm bao nhiêu viên bi?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 032
+en: A box can hold up to 30 stars. There are already 22 inside. How many more stars can fit?
+vi: Hộp chứa tối đa 30 ngôi sao. Đã có 22 ngôi sao. Hỏi còn xếp thêm được bao nhiêu ngôi sao?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 033
+en: A box can hold up to 24 books. There are already 16 inside. How many more books can fit?
+vi: Hộp chứa tối đa 24 quyển sách. Đã có 16 quyển sách. Hỏi còn xếp thêm được bao nhiêu quyển sách?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 034
+en: A tray holds 28 crayons at most. 20 are on the tray. How many more crayons can go on the tray?
+vi: Khay chứa tối đa 28 cây bút màu. Đã có 20 cây bút màu. Hỏi còn đặt thêm được bao nhiêu cây bút màu?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 035
+en: A box can hold up to 20 cookies. There are already 12 inside. How many more cookies can fit?
+vi: Hộp chứa tối đa 20 chiếc bánh quy. Đã có 12 chiếc bánh quy. Hỏi còn xếp thêm được bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 036
+en: Kate is saving books. The target is 17 but Kate only has 9. How many more does Kate need?
+vi: Kate đang gom quyển sách. Mục tiêu 17 nhưng mới có 9. Hỏi Kate cần thêm bao nhiêu?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 037
+en: To finish the row, Eva needs 15 books in all. Eva has placed 7. How many more books go in the row?
+vi: Để xong hàng, Eva cần 15 quyển sách. Eva đã xếp 7 quyển sách. Hỏi cần thêm bao nhiêu quyển sách?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 038
+en: Leo needs 15 pencils for a project. Leo already has 6 pencils. How many more pencils does Leo need?
+vi: Leo cần 15 cái bút chì cho bài tập. Leo đã có 6 cái bút chì. Hỏi Leo cần thêm bao nhiêu cái bút chì nữa?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 10
+opt3: 9
+opt4: 8
+
+---
+id: 039
+en: To finish the row, Mai needs 24 cookies in all. Mai has placed 15. How many more cookies go in the row?
+vi: Để xong hàng, Mai cần 24 chiếc bánh quy. Mai đã xếp 15 chiếc bánh quy. Hỏi cần thêm bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 10
+opt3: 9
+opt4: 8
+
+---
+id: 040
+en: A shelf should hold 18 marbles. Right now there are 9. How many more marbles should be added?
+vi: Kệ cần 18 viên bi. Hiện có 9 viên bi. Hỏi cần thêm bao nhiêu viên bi?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 10
+opt3: 9
+opt4: 8
+
+---
+id: 041
+en: Lily needs 20 marbles for a project. Lily already has 11 marbles. How many more marbles does Lily need?
+vi: Lily cần 20 viên bi cho bài tập. Lily đã có 11 viên bi. Hỏi Lily cần thêm bao nhiêu viên bi nữa?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 10
+opt3: 9
+opt4: 8
+
+---
+id: 042
+en: A bag had some candies. Tom took 5 candies out. 5 candies stayed in the bag. How many candies were in the bag at first?
+vi: Trong túi có một số viên kẹo. Tom lấy ra 5 viên kẹo. Còn lại 5 viên kẹo. Hỏi lúc đầu trong túi có bao nhiêu viên kẹo?
+answer_type: number
+correct: 10
+opt1: 11
+opt2: 9
+opt3: 8
+opt4: 10
+
+---
+id: 043
+en: Eva lost 4 stars at the park. Eva still has 6 stars. How many stars did Eva have before losing any?
+vi: Eva làm mất 4 ngôi sao ở công viên. Eva còn 6 ngôi sao. Hỏi trước khi mất Eva có bao nhiêu ngôi sao?
+answer_type: number
+correct: 10
+opt1: 11
+opt2: 9
+opt3: 8
+opt4: 10
+
+---
+id: 044
+en: There were some stars on a table. A friend brought 4 more. Now there are 14. How many were on the table before?
+vi: Trên bàn có một số ngôi sao. Bạn mang thêm 4 ngôi sao. Bây giờ có 14 ngôi sao. Hỏi trước đó trên bàn có bao nhiêu ngôi sao?
+answer_type: number
+correct: 10
+opt1: 11
+opt2: 9
+opt3: 8
+opt4: 10
+
+---
+id: 045
+en: A jar had some marbles. Noah took 4 for a project. 7 marbles are still in the jar. How many were in the jar at first?
+vi: Lọ có một số viên bi. Noah lấy 4 viên bi làm bài. Còn lại 7 viên bi. Hỏi lúc đầu trong lọ có bao nhiêu viên bi?
+answer_type: number
+correct: 11
+opt1: 12
+opt2: 9
+opt3: 11
+opt4: 10
+
+---
+id: 046
+en: A box had some toy cars. Nina put 5 more inside. The box now has 17. How many were in the box at first?
+vi: Hộp có một số xe đồ chơi. Nina bỏ thêm 5 xe đồ chơi. Bây giờ hộp có 17 xe đồ chơi. Hỏi lúc đầu trong hộp có bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 047
+en: Max had some pencils. Then Max got 3 more. Now Max has 15 pencils in all. How many did Max have before getting more?
+vi: Max có một số cái bút chì. Sau đó được thêm 3 cái bút chì. Bây giờ có 15 cái bút chì. Hỏi trước khi nhận thêm Max có bao nhiêu cái bút chì?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 048
+en: There were some apples on a shelf. Sara removed 8. Now 4 apples are on the shelf. How many were there at first?
+vi: Trên kệ có một số quả táo. Sara bớt đi 8 quả táo. Bây giờ còn 4 quả táo. Hỏi lúc đầu có bao nhiêu quả táo?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 049
+en: A box had some crayons. Nina put 4 more inside. The box now has 16. How many were in the box at first?
+vi: Hộp có một số cây bút màu. Nina bỏ thêm 4 cây bút màu. Bây giờ hộp có 16 cây bút màu. Hỏi lúc đầu trong hộp có bao nhiêu cây bút màu?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 050
+en: A box had some pencils. Noah put 7 more inside. The box now has 19. How many were in the box at first?
+vi: Hộp có một số cái bút chì. Noah bỏ thêm 7 cái bút chì. Bây giờ hộp có 19 cái bút chì. Hỏi lúc đầu trong hộp có bao nhiêu cái bút chì?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 051
+en: A jar had some toy cars. Nina took 4 for a project. 8 toy cars are still in the jar. How many were in the jar at first?
+vi: Lọ có một số xe đồ chơi. Nina lấy 4 xe đồ chơi làm bài. Còn lại 8 xe đồ chơi. Hỏi lúc đầu trong lọ có bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 052
+en: Lily had some apples. Lily used 5 apples. Now Lily has 8 apples left. How many apples did Lily have at first?
+vi: Lily có một số quả táo. Lily dùng 5 quả táo. Bây giờ còn 8 quả táo. Hỏi lúc đầu Lily có bao nhiêu quả táo?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 14
+opt3: 12
+opt4: 13
+
+---
+id: 053
+en: A bag had some stars. Zoe took 8 stars out. 5 stars stayed in the bag. How many stars were in the bag at first?
+vi: Trong túi có một số ngôi sao. Zoe lấy ra 8 ngôi sao. Còn lại 5 ngôi sao. Hỏi lúc đầu trong túi có bao nhiêu ngôi sao?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 14
+opt3: 12
+opt4: 13
+
+---
+id: 054
+en: Eva lost 4 candies at the park. Eva still has 9 candies. How many candies did Eva have before losing any?
+vi: Eva làm mất 4 viên kẹo ở công viên. Eva còn 9 viên kẹo. Hỏi trước khi mất Eva có bao nhiêu viên kẹo?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 14
+opt3: 12
+opt4: 13
+
+---
+id: 055
+en: A jar had some apples. Noah took 6 for a project. 7 apples are still in the jar. How many were in the jar at first?
+vi: Lọ có một số quả táo. Noah lấy 6 quả táo làm bài. Còn lại 7 quả táo. Hỏi lúc đầu trong lọ có bao nhiêu quả táo?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 14
+opt3: 12
+opt4: 13
+
+---
+id: 056
+en: There were some apples on a shelf. Sam removed 7. Now 6 apples are on the shelf. How many were there at first?
+vi: Trên kệ có một số quả táo. Sam bớt đi 7 quả táo. Bây giờ còn 6 quả táo. Hỏi lúc đầu có bao nhiêu quả táo?
+answer_type: number
+correct: 13
+opt1: 11
+opt2: 14
+opt3: 12
+opt4: 13
+
+---
+id: 057
+en: Some stickers were in a jar. Mom added 6 more. Now there are 20 stickers. How many were in the jar before Mom added?
+vi: Trong lọ có một số nhãn dán. Mẹ thêm 6 nhãn dán. Bây giờ có 20 nhãn dán. Hỏi trước khi mẹ thêm trong lọ có bao nhiêu nhãn dán?
+answer_type: number
+correct: 14
+opt1: 12
+opt2: 13
+opt3: 15
+opt4: 14
+
+---
+id: 058
+en: Mai lost 6 stars at the park. Mai still has 8 stars. How many stars did Mai have before losing any?
+vi: Mai làm mất 6 ngôi sao ở công viên. Mai còn 8 ngôi sao. Hỏi trước khi mất Mai có bao nhiêu ngôi sao?
+answer_type: number
+correct: 14
+opt1: 12
+opt2: 13
+opt3: 15
+opt4: 14
+
+---
+id: 059
+en: Some candies were in a box. Ben gave away 4. 11 remain in the box. How many were in the box at first?
+vi: Trong hộp có một số viên kẹo. Ben cho đi 4 viên kẹo. Còn lại 11 viên kẹo. Hỏi lúc đầu trong hộp có bao nhiêu viên kẹo?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13
+
+---
+id: 060
+en: Some stickers were in a box. Anna gave away 3. 12 remain in the box. How many were in the box at first?
+vi: Trong hộp có một số nhãn dán. Anna cho đi 3 nhãn dán. Còn lại 12 nhãn dán. Hỏi lúc đầu trong hộp có bao nhiêu nhãn dán?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13
+
+---
+id: 061
+en: Some candies were in a jar. Mom added 4 more. Now there are 19 candies. How many were in the jar before Mom added?
+vi: Trong lọ có một số viên kẹo. Mẹ thêm 4 viên kẹo. Bây giờ có 19 viên kẹo. Hỏi trước khi mẹ thêm trong lọ có bao nhiêu viên kẹo?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13
+
+---
+id: 062
+en: Mia ate 9 apples from a plate. 6 apples are still on the plate. How many apples were on the plate before Mia ate?
+vi: Trên đĩa có một số quả táo. Mia ăn 9 quả táo. Còn lại 6 quả táo. Hỏi trước khi ăn trên đĩa có bao nhiêu quả táo?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13
+
+---
+id: 063
+en: A jar had some toy cars. Noah took 6 for a project. 9 toy cars are still in the jar. How many were in the jar at first?
+vi: Lọ có một số xe đồ chơi. Noah lấy 6 xe đồ chơi làm bài. Còn lại 9 xe đồ chơi. Hỏi lúc đầu trong lọ có bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13
+
+---
+id: 064
+en: Eva lost 5 cookies at the park. Eva still has 10 cookies. How many cookies did Eva have before losing any?
+vi: Eva làm mất 5 chiếc bánh quy ở công viên. Eva còn 10 chiếc bánh quy. Hỏi trước khi mất Eva có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13
+
+---
+id: 065
+en: Some stars were taken from a set. After 7 were taken, 8 remain. How many were in the set at first?
+vi: Có một nhóm ngôi sao. Lấy đi 7 ngôi sao. Còn lại 8 ngôi sao. Hỏi lúc đầu có bao nhiêu ngôi sao?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13
+
+---
+id: 066
+en: Eva lost 10 stickers at the park. Eva still has 5 stickers. How many stickers did Eva have before losing any?
+vi: Eva làm mất 10 nhãn dán ở công viên. Eva còn 5 nhãn dán. Hỏi trước khi mất Eva có bao nhiêu nhãn dán?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13
+
+---
+id: 067
+en: Leo had some marbles. Then Leo got 3 more. Now Leo has 18 marbles in all. How many did Leo have before getting more?
+vi: Leo có một số viên bi. Sau đó được thêm 3 viên bi. Bây giờ có 18 viên bi. Hỏi trước khi nhận thêm Leo có bao nhiêu viên bi?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13
+
+---
+id: 068
+en: A bag had some stickers. Tom took 7 stickers out. 9 stickers stayed in the bag. How many stickers were in the bag at first?
+vi: Trong túi có một số nhãn dán. Tom lấy ra 7 nhãn dán. Còn lại 9 nhãn dán. Hỏi lúc đầu trong túi có bao nhiêu nhãn dán?
+answer_type: number
+correct: 16
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 17
+
+---
+id: 069
+en: Eva lost 6 books at the park. Eva still has 10 books. How many books did Eva have before losing any?
+vi: Eva làm mất 6 quyển sách ở công viên. Eva còn 10 quyển sách. Hỏi trước khi mất Eva có bao nhiêu quyển sách?
+answer_type: number
+correct: 16
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 17
+
+---
+id: 070
+en: Leo had some crayons. Leo used 8 crayons. Now Leo has 8 crayons left. How many crayons did Leo have at first?
+vi: Leo có một số cây bút màu. Leo dùng 8 cây bút màu. Bây giờ còn 8 cây bút màu. Hỏi lúc đầu Leo có bao nhiêu cây bút màu?
+answer_type: number
+correct: 16
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 17
+
+---
+id: 071
+en: A box had some crayons. Sara put 7 more inside. The box now has 23. How many were in the box at first?
+vi: Hộp có một số cây bút màu. Sara bỏ thêm 7 cây bút màu. Bây giờ hộp có 23 cây bút màu. Hỏi lúc đầu trong hộp có bao nhiêu cây bút màu?
+answer_type: number
+correct: 16
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 17
+
+---
+id: 072
+en: There were some books on a table. A friend brought 5 more. Now there are 21. How many were on the table before?
+vi: Trên bàn có một số quyển sách. Bạn mang thêm 5 quyển sách. Bây giờ có 21 quyển sách. Hỏi trước đó trên bàn có bao nhiêu quyển sách?
+answer_type: number
+correct: 16
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 17
+
+---
+id: 073
+en: There were some books on a table. A friend brought 6 more. Now there are 22. How many were on the table before?
+vi: Trên bàn có một số quyển sách. Bạn mang thêm 6 quyển sách. Bây giờ có 22 quyển sách. Hỏi trước đó trên bàn có bao nhiêu quyển sách?
+answer_type: number
+correct: 16
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 17
+
+---
+id: 074
+en: Lily had some toy cars. Lily used 7 toy cars. Now Lily has 10 toy cars left. How many toy cars did Lily have at first?
+vi: Lily có một số xe đồ chơi. Lily dùng 7 xe đồ chơi. Bây giờ còn 10 xe đồ chơi. Hỏi lúc đầu Lily có bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 17
+opt1: 16
+opt2: 17
+opt3: 15
+opt4: 18
+
+---
+id: 075
+en: Leo had some apples. Then Leo got 8 more. Now Leo has 25 apples in all. How many did Leo have before getting more?
+vi: Leo có một số quả táo. Sau đó được thêm 8 quả táo. Bây giờ có 25 quả táo. Hỏi trước khi nhận thêm Leo có bao nhiêu quả táo?
+answer_type: number
+correct: 17
+opt1: 16
+opt2: 17
+opt3: 15
+opt4: 18
+
+---
+id: 076
+en: There were some pencils on a shelf. Sam removed 6. Now 11 pencils are on the shelf. How many were there at first?
+vi: Trên kệ có một số cái bút chì. Sam bớt đi 6 cái bút chì. Bây giờ còn 11 cái bút chì. Hỏi lúc đầu có bao nhiêu cái bút chì?
+answer_type: number
+correct: 17
+opt1: 16
+opt2: 17
+opt3: 15
+opt4: 18
+
+---
+id: 077
+en: A bag had some cookies. Tom took 11 cookies out. 6 cookies stayed in the bag. How many cookies were in the bag at first?
+vi: Trong túi có một số chiếc bánh quy. Tom lấy ra 11 chiếc bánh quy. Còn lại 6 chiếc bánh quy. Hỏi lúc đầu trong túi có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 17
+opt1: 16
+opt2: 17
+opt3: 15
+opt4: 18
+
+---
+id: 078
+en: A bag had some books. Tom took 10 books out. 7 books stayed in the bag. How many books were in the bag at first?
+vi: Trong túi có một số quyển sách. Tom lấy ra 10 quyển sách. Còn lại 7 quyển sách. Hỏi lúc đầu trong túi có bao nhiêu quyển sách?
+answer_type: number
+correct: 17
+opt1: 16
+opt2: 17
+opt3: 15
+opt4: 18
+
+---
+id: 079
+en: A bag had some books. Tom took 5 books out. 13 books stayed in the bag. How many books were in the bag at first?
+vi: Trong túi có một số quyển sách. Tom lấy ra 5 quyển sách. Còn lại 13 quyển sách. Hỏi lúc đầu trong túi có bao nhiêu quyển sách?
+answer_type: number
+correct: 18
+opt1: 17
+opt2: 16
+opt3: 18
+opt4: 19
+
+---
+id: 080
+en: Max had some apples. Then Max got 9 more. Now Max has 27 apples in all. How many did Max have before getting more?
+vi: Max có một số quả táo. Sau đó được thêm 9 quả táo. Bây giờ có 27 quả táo. Hỏi trước khi nhận thêm Max có bao nhiêu quả táo?
+answer_type: number
+correct: 18
+opt1: 17
+opt2: 16
+opt3: 18
+opt4: 19
+
+---
+id: 081
+en: There were some crayons on a shelf. Sam removed 9. Now 9 crayons are on the shelf. How many were there at first?
+vi: Trên kệ có một số cây bút màu. Sam bớt đi 9 cây bút màu. Bây giờ còn 9 cây bút màu. Hỏi lúc đầu có bao nhiêu cây bút màu?
+answer_type: number
+correct: 18
+opt1: 17
+opt2: 16
+opt3: 18
+opt4: 19
+
+---
+id: 082
+en: Some cookies were in a jar. Mom added 5 more. Now there are 23 cookies. How many were in the jar before Mom added?
+vi: Trong lọ có một số chiếc bánh quy. Mẹ thêm 5 chiếc bánh quy. Bây giờ có 23 chiếc bánh quy. Hỏi trước khi mẹ thêm trong lọ có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 18
+opt1: 17
+opt2: 16
+opt3: 18
+opt4: 19
+
+---
+id: 083
+en: Mai lost 6 cookies at the park. Mai still has 12 cookies. How many cookies did Mai have before losing any?
+vi: Mai làm mất 6 chiếc bánh quy ở công viên. Mai còn 12 chiếc bánh quy. Hỏi trước khi mất Mai có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 18
+opt1: 17
+opt2: 16
+opt3: 18
+opt4: 19
+
+---
+id: 084
+en: A bag had some stickers. Zoe took 11 stickers out. 8 stickers stayed in the bag. How many stickers were in the bag at first?
+vi: Trong túi có một số nhãn dán. Zoe lấy ra 11 nhãn dán. Còn lại 8 nhãn dán. Hỏi lúc đầu trong túi có bao nhiêu nhãn dán?
+answer_type: number
+correct: 19
+opt1: 18
+opt2: 20
+opt3: 19
+opt4: 17
+
+---
+id: 085
+en: Some candies were in a box. Anna gave away 7. 12 remain in the box. How many were in the box at first?
+vi: Trong hộp có một số viên kẹo. Anna cho đi 7 viên kẹo. Còn lại 12 viên kẹo. Hỏi lúc đầu trong hộp có bao nhiêu viên kẹo?
+answer_type: number
+correct: 19
+opt1: 18
+opt2: 20
+opt3: 19
+opt4: 17
+
+---
+id: 086
+en: A bag had some books. Zoe took 12 books out. 7 books stayed in the bag. How many books were in the bag at first?
+vi: Trong túi có một số quyển sách. Zoe lấy ra 12 quyển sách. Còn lại 7 quyển sách. Hỏi lúc đầu trong túi có bao nhiêu quyển sách?
+answer_type: number
+correct: 19
+opt1: 18
+opt2: 20
+opt3: 19
+opt4: 17
+
+---
+id: 087
+en: Max ate 5 toy cars from a plate. 14 toy cars are still on the plate. How many toy cars were on the plate before Max ate?
+vi: Trên đĩa có một số xe đồ chơi. Max ăn 5 xe đồ chơi. Còn lại 14 xe đồ chơi. Hỏi trước khi ăn trên đĩa có bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 19
+opt1: 18
+opt2: 20
+opt3: 19
+opt4: 17
+
+---
+id: 088
+en: Mia ate 8 crayons from a plate. 11 crayons are still on the plate. How many crayons were on the plate before Mia ate?
+vi: Trên đĩa có một số cây bút màu. Mia ăn 8 cây bút màu. Còn lại 11 cây bút màu. Hỏi trước khi ăn trên đĩa có bao nhiêu cây bút màu?
+answer_type: number
+correct: 19
+opt1: 18
+opt2: 20
+opt3: 19
+opt4: 17
+
+---
+id: 089
+en: Some books were taken from a set. After 9 were taken, 11 remain. How many were in the set at first?
+vi: Có một nhóm quyển sách. Lấy đi 9 quyển sách. Còn lại 11 quyển sách. Hỏi lúc đầu có bao nhiêu quyển sách?
+answer_type: number
+correct: 20
+opt1: 20
+opt2: 18
+opt3: 19
+opt4: 21
+
+---
+id: 090
+en: Lily had some crayons. Lily used 8 crayons. Now Lily has 12 crayons left. How many crayons did Lily have at first?
+vi: Lily có một số cây bút màu. Lily dùng 8 cây bút màu. Bây giờ còn 12 cây bút màu. Hỏi lúc đầu Lily có bao nhiêu cây bút màu?
+answer_type: number
+correct: 20
+opt1: 20
+opt2: 18
+opt3: 19
+opt4: 21
+
+---
+id: 091
+en: Max had some marbles. Then Max got 8 more. Now Max has 28 marbles in all. How many did Max have before getting more?
+vi: Max có một số viên bi. Sau đó được thêm 8 viên bi. Bây giờ có 28 viên bi. Hỏi trước khi nhận thêm Max có bao nhiêu viên bi?
+answer_type: number
+correct: 20
+opt1: 20
+opt2: 18
+opt3: 19
+opt4: 21
+
+---
+id: 092
+en: A bag had some stickers. Tom took 12 stickers out. 9 stickers stayed in the bag. How many stickers were in the bag at first?
+vi: Trong túi có một số nhãn dán. Tom lấy ra 12 nhãn dán. Còn lại 9 nhãn dán. Hỏi lúc đầu trong túi có bao nhiêu nhãn dán?
+answer_type: number
+correct: 21
+opt1: 22
+opt2: 20
+opt3: 21
+opt4: 19
+
+---
+id: 093
+en: Some candies were taken from a set. After 9 were taken, 12 remain. How many were in the set at first?
+vi: Có một nhóm viên kẹo. Lấy đi 9 viên kẹo. Còn lại 12 viên kẹo. Hỏi lúc đầu có bao nhiêu viên kẹo?
+answer_type: number
+correct: 21
+opt1: 22
+opt2: 20
+opt3: 21
+opt4: 19
+
+---
+id: 094
+en: Mia ate 9 crayons from a plate. 14 crayons are still on the plate. How many crayons were on the plate before Mia ate?
+vi: Trên đĩa có một số cây bút màu. Mia ăn 9 cây bút màu. Còn lại 14 cây bút màu. Hỏi trước khi ăn trên đĩa có bao nhiêu cây bút màu?
+answer_type: number
+correct: 23
+opt1: 24
+opt2: 21
+opt3: 23
+opt4: 22
+
+---
+id: 095
+en: Lily had some pencils. Lily used 10 pencils. Now Lily has 13 pencils left. How many pencils did Lily have at first?
+vi: Lily có một số cái bút chì. Lily dùng 10 cái bút chì. Bây giờ còn 13 cái bút chì. Hỏi lúc đầu Lily có bao nhiêu cái bút chì?
+answer_type: number
+correct: 23
+opt1: 24
+opt2: 21
+opt3: 23
+opt4: 22
+
+---
+id: 096
+en: Mia ate 9 marbles from a plate. 15 marbles are still on the plate. How many marbles were on the plate before Mia ate?
+vi: Trên đĩa có một số viên bi. Mia ăn 9 viên bi. Còn lại 15 viên bi. Hỏi trước khi ăn trên đĩa có bao nhiêu viên bi?
+answer_type: number
+correct: 24
+opt1: 23
+opt2: 22
+opt3: 24
+opt4: 25
+
+---
+id: 097
+en: Leo had some pencils. Leo used 11 pencils. Now Leo has 13 pencils left. How many pencils did Leo have at first?
+vi: Leo có một số cái bút chì. Leo dùng 11 cái bút chì. Bây giờ còn 13 cái bút chì. Hỏi lúc đầu Leo có bao nhiêu cái bút chì?
+answer_type: number
+correct: 24
+opt1: 23
+opt2: 22
+opt3: 24
+opt4: 25
+
+---
+id: 098
+en: A jar had some crayons. Noah took 11 for a project. 14 crayons are still in the jar. How many were in the jar at first?
+vi: Lọ có một số cây bút màu. Noah lấy 11 cây bút màu làm bài. Còn lại 14 cây bút màu. Hỏi lúc đầu trong lọ có bao nhiêu cây bút màu?
+answer_type: number
+correct: 25
+opt1: 24
+opt2: 25
+opt3: 23
+opt4: 26
+
+---
+id: 099
+en: There were some toy cars on a shelf. Sam removed 10. Now 16 toy cars are on the shelf. How many were there at first?
+vi: Trên kệ có một số xe đồ chơi. Sam bớt đi 10 xe đồ chơi. Bây giờ còn 16 xe đồ chơi. Hỏi lúc đầu có bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 26
+opt1: 24
+opt2: 25
+opt3: 27
+opt4: 26
+
+---
+id: 100
+en: Mai lost 12 stickers at the park. Mai still has 18 stickers. How many stickers did Mai have before losing any?
+vi: Mai làm mất 12 nhãn dán ở công viên. Mai còn 18 nhãn dán. Hỏi trước khi mất Mai có bao nhiêu nhãn dán?
+answer_type: number
+correct: 30
+opt1: 30
+opt2: 28
+opt3: 29
+opt4: 31
