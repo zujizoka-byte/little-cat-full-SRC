@@ -20,8 +20,8 @@ class MathReadingComprehensionSeeder extends Seeder
     /** Override before run(), or set MATH_READING_SUBJECT_ID in .env */
     public ?int $subjectId = null;
 
-    /** Override before run(), or set MATH_READING_TOPIC_ID in .env */
-    public ?int $topicId = null;
+    /** Override before run(), or set MATH_READING_TOPIC_ID in .env (topics.id is a ULID string) */
+    public ?string $topicId = null;
 
     public function run(): void
     {
@@ -189,10 +189,22 @@ class MathReadingComprehensionSeeder extends Seeder
 
     private function resolveTopic(): ?Topic
     {
-        $id = $this->topicId ?? (int) env('MATH_READING_TOPIC_ID', 0);
-        if ($id <= 0) {
+        $id = trim((string) ($this->topicId ?? env('MATH_READING_TOPIC_ID', '')));
+        if ($id === '') {
+            $slug = trim((string) env('MATH_READING_TOPIC_SLUG', ''));
+            if ($slug !== '') {
+                $topic = Topic::query()->where('slug', $slug)->first();
+                if ($topic !== null) {
+                    return $topic;
+                }
+
+                $this->command->error("Topic slug \"{$slug}\" not found.");
+
+                return null;
+            }
+
             $this->command->error(
-                'Topic ID required. Set public $topicId on the seeder or MATH_READING_TOPIC_ID in .env.'
+                'Topic ID required. Set MATH_READING_TOPIC_ID (full ULID) or MATH_READING_TOPIC_SLUG in .env, or public $topicId on the seeder.'
             );
 
             return null;
@@ -200,7 +212,9 @@ class MathReadingComprehensionSeeder extends Seeder
 
         $topic = Topic::query()->find($id);
         if ($topic === null) {
-            $this->command->error("Topic #{$id} not found.");
+            $this->command->error(
+                "Topic \"{$id}\" not found. topics.id is a ULID string — copy the full id from admin/DB, do not use a row number."
+            );
 
             return null;
         }
