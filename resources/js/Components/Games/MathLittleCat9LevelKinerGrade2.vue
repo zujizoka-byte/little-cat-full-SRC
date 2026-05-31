@@ -1287,7 +1287,7 @@ const LEVEL_CONFIG = {
     isReadingComprehension: true,
   },
   rd4: {
-    name: 'Toán có lời văn cộng trừ trong phạm vi 100',
+    name: 'Cộng trừ trong phạm vi 100',
     desc: 'Giải bài toán có lời văn với phép cộng trừ trong phạm vi 100',
     icon: '🔍',
     isReadingComprehension: true,
