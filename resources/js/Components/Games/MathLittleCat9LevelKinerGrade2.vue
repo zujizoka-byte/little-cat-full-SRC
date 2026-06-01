@@ -57,7 +57,7 @@
       <div
         v-if="gameState === 'LOBBY'"
         key="lobby"
-        class="z-10 flex max-w-2xl flex-col items-center px-6 text-center"
+        class="z-10 flex max-w-6xl flex-col items-center px-4 text-center sm:px-6"
       >
         <div
           class="relative mb-12 flex h-48 w-80 items-center justify-center rounded-[50px] border-8 border-yellow-300 bg-white shadow-[0_20px_0_rgba(0,0,0,0.05)] tm-bob"
@@ -82,13 +82,39 @@
           <SparklesIcon class="h-20 w-20 text-blue-400" />
         </div>
         <h1
-          class="mb-6 text-5xl font-black tracking-tight text-blue-600 drop-shadow-[0_8px_0_rgba(0,0,0,0.1)] sm:text-7xl"
+          class="mb-4 text-5xl font-black tracking-tight text-blue-600 drop-shadow-[0_8px_0_rgba(0,0,0,0.1)] sm:mb-6 sm:text-7xl"
         >
           Math
           <span class="text-pink-500 underline decoration-yellow-400"
             >Kids!</span
           >
         </h1>
+        <!-- AGE_BANDS lobby — tạm tắt cho đến khi chia level theo nhóm tuổi/lớp
+        <div
+          class="grid w-full max-w-lg grid-cols-2 gap-3 sm:max-w-xl sm:gap-4"
+        >
+          <button
+            v-for="band in AGE_BANDS"
+            :key="band.id"
+            type="button"
+            class="tm-age-band-btn flex min-h-[5.75rem] min-w-0 flex-col items-center justify-center gap-2 rounded-[28px] bg-gradient-to-b px-4 py-5 text-lg font-black leading-snug text-white ring-4 ring-white/50 transition-all hover:scale-[1.03] active:translate-y-0.5 active:scale-[0.98] active:shadow-none sm:min-h-[6.5rem] sm:gap-2.5 sm:rounded-[32px] sm:px-5 sm:py-6 sm:text-xl"
+            :class="[
+              band.gradientFrom,
+              band.gradientTo,
+              band.id === 'grade-3' ? 'col-span-2' : '',
+            ]"
+            :style="{ '--tm-age-shadow': `rgb(${band.shadowRgb})` }"
+            @click="onAgeBandClick(band.id)"
+          >
+            <span
+              class="text-2xl sm:text-3xl"
+              aria-hidden="true"
+              >{{ band.icon }}</span
+            >
+            <span class="px-1">{{ band.buttonLabel }}</span>
+          </button>
+        </div>
+        -->
         <button
           type="button"
           class="flex w-full max-w-[23rem] items-center justify-center gap-4 rounded-[40px] bg-gradient-to-b from-yellow-300 to-yellow-500 px-12 py-7 text-2xl font-black text-white shadow-[0_12px_0_rgb(202,138,4)] ring-8 ring-white/50 transition-all hover:scale-110 active:translate-y-2 active:scale-95 active:shadow-none sm:text-3xl"
@@ -96,34 +122,6 @@
         >
           START!
         </button>
-        <!-- AGE_BANDS lobby — tạm tắt, bật lại khi đã nhóm câu hỏi theo tuổi/lớp
-        <div class="flex w-full max-w-[23rem] flex-col gap-3 sm:gap-4">
-          <button
-            v-for="band in AGE_BANDS"
-            :key="band.id"
-            type="button"
-            class="tm-age-band-btn flex w-full items-center justify-center gap-3 rounded-[40px] bg-gradient-to-b px-8 py-5 text-xl font-black text-white ring-8 ring-white/50 transition-all hover:scale-[1.04] active:translate-y-2 active:scale-[0.98] active:shadow-none sm:gap-4 sm:px-10 sm:py-6 sm:text-2xl"
-            :class="[band.gradientFrom, band.gradientTo]"
-            :style="{ '--tm-age-shadow': `rgb(${band.shadowRgb})` }"
-            @click="onAgeBandClick(band.id)"
-          >
-            <span
-              v-if="band.gradeNumber != null"
-              class="tm-grade-badge"
-              aria-hidden="true"
-            >
-              {{ band.gradeNumber }}
-            </span>
-            <span
-              v-else
-              class="text-2xl sm:text-3xl"
-              aria-hidden="true"
-              >{{ band.icon }}</span
-            >
-            <span>{{ band.buttonLabel }}</span>
-          </button>
-        </div>
-        -->
         <button
           type="button"
           :disabled="hallOfFameLoading"
@@ -144,7 +142,7 @@
           <h2
             class="px-1 text-[clamp(1.1rem,3.5vw,1.65rem)] font-bold uppercase leading-snug tracking-tight text-slate-800 sm:text-[1.85rem] md:text-[1.95rem]"
           >
-            Math program for ages 3–8
+            {{ levelSelectHeaderTitle }}
           </h2>
         </header>
 
@@ -922,7 +920,7 @@ import SidebarOfGame from './SidebarOfGame.vue';
 import Top10HonorBoard from './Top10HonorBoard.vue';
 import { useMathLittleCatServerHistory } from '@/Components/Games/useMathLittleCatServerHistory';
 import mouseSoundUrl from '@/assets/audio/mouse-sound.mp3';
-// AGE_BANDS lobby — tạm tắt (mathCurriculum.js)
+// Tạm tắt AGE_BANDS — chờ chia level theo mầm non / tiền tiểu học / lớp 1–3
 // import {
 //   AGE_BANDS,
 //   AGE_BAND_STORAGE_KEY,
@@ -1530,14 +1528,15 @@ const levelGroups = computed(() => {
 
 const activeTab = ref('Toán về lượng');
 
-// AGE_BANDS lobby — tạm tắt, bật lại khi đã nhóm câu hỏi theo tuổi/lớp
 // const selectedAgeBandId = ref(/** @type {string | null} */ (null));
 // const selectedAgeBand = computed(() =>
 //   selectedAgeBandId.value ? getAgeBandById(selectedAgeBandId.value) : null
 // );
-// const levelSelectHeaderTitle = computed(
-//   () => selectedAgeBand.value?.headerTitle ?? 'Math program for ages 3–8'
-// );
+const levelSelectHeaderTitle = computed(
+  () => 'Math program for ages 3–8'
+  // () => selectedAgeBand.value?.headerTitle ?? 'Math program for ages 3–8'
+);
+
 // function loadSavedAgeBand() {
 //   if (typeof window === 'undefined') {
 //     return;
@@ -1551,6 +1550,7 @@ const activeTab = ref('Toán về lượng');
 //     //
 //   }
 // }
+//
 // function persistAgeBand(bandId) {
 //   if (typeof window === 'undefined') {
 //     return;
@@ -1814,17 +1814,17 @@ function toggleHints() {
   showHints.value = !showHints.value;
 }
 
-function onStartClick() {
-  playMouseClick();
-  startGameSelect();
-}
-
 // function onAgeBandClick(bandId) {
 //   playMouseClick();
 //   selectedAgeBandId.value = bandId;
 //   persistAgeBand(bandId);
 //   startGameSelect();
 // }
+
+function onStartClick() {
+  playMouseClick();
+  startGameSelect();
+}
 
 async function fetchLevelHistoriesFromServer() {
   const slug = gameSlug.value?.trim();
@@ -2700,7 +2700,13 @@ function optionBtnClass(opt) {
 }
 
 .tm-age-band-btn {
-  box-shadow: 0 12px 0 var(--tm-age-shadow, rgb(202, 138, 4));
+  box-shadow: 0 4px 0 var(--tm-age-shadow, rgb(202, 138, 4));
+}
+
+@media (min-width: 640px) {
+  .tm-age-band-btn {
+    box-shadow: 0 5px 0 var(--tm-age-shadow, rgb(202, 138, 4));
+  }
 }
 
 .tm-grade-badge {
@@ -2733,6 +2739,22 @@ function optionBtnClass(opt) {
     height: 3.125rem;
     width: 3.125rem;
     font-size: 1.875rem;
+  }
+}
+
+.tm-grade-badge--compact {
+  height: 2.5rem;
+  width: 2.5rem;
+  border-radius: 0.875rem;
+  border-width: 2px;
+  font-size: 1.375rem;
+}
+
+@media (min-width: 640px) {
+  .tm-grade-badge--compact {
+    height: 2.875rem;
+    width: 2.875rem;
+    font-size: 1.625rem;
   }
 }
 </style>

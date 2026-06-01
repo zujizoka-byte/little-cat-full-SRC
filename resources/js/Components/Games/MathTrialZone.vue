@@ -13,7 +13,7 @@
         </div>
 
         <!-- Game type cards — compact icon grid -->
-        <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        <div class="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
           <button
             v-for="(mode, i) in TRIAL_MODES"
             :key="mode.id"
@@ -176,7 +176,7 @@
           <div v-if="state === 'PLAYING'" class="relative w-full">
             <component
               :is="TRIAL_MODES[activeTabIndex].component"
-              v-bind="TRIAL_MODES[activeTabIndex].props"
+              v-bind="activeModeProps"
               :key="gameKey"
               @correct="onCorrect"
               @wrong="onWrong"
@@ -280,7 +280,15 @@ import MathematicsOfQuantitySubtraction from '@/Components/Games/MathematicsOfQu
 import MathematicsOfQuantityComparing from '@/Components/Games/MathematicsOfQuantity/MathematicsOfQuantityComparing.vue';
 import MathematicsOfQuantityMissingArithmetic from '@/Components/Games/MathematicsOfQuantity/MathematicsOfQuantityMissingArithmetic.vue';
 import AdditionAndSubtraction from '@/Components/Games/AdditionAndSubtraction.vue';
+import MathTrialReading from '@/Components/Games/MathTrialReading.vue';
 import { route } from 'ziggy-js';
+
+const props = defineProps({
+  gameSlug: {
+    type: String,
+    default: '',
+  },
+});
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const TOTAL_QUESTIONS = 20;
@@ -429,6 +437,84 @@ const TRIAL_MODES = [
     component: AdditionAndSubtraction,
     props: { mode: 'compose', difficulty: 'medium', showHints: true },
   },
+  {
+    id: 'reading-rd1',
+    emoji: '📖',
+    title: 'Toán Lời Văn Cộng Trừ 0–5',
+    shortTitle: 'Lời văn 0–5',
+    desc: 'Đọc đề tiếng Anh và chọn đáp án số trong phạm vi 0–5.',
+    badge: 'Mầm non',
+    headerGradient: 'linear-gradient(135deg,#6366f1,#a855f7)',
+    borderClass: 'border-indigo-200',
+    badgeClass: 'bg-indigo-50 text-indigo-600 border-indigo-200',
+    component: MathTrialReading,
+    props: { levelKey: 'rd1', showHints: true },
+  },
+  {
+    id: 'reading-rd2',
+    emoji: '📚',
+    title: 'Toán Lời Văn Cộng Trừ 0–10',
+    shortTitle: 'Lời văn 0–10',
+    desc: 'Bài toán một bước có lời văn trong phạm vi 0–10.',
+    badge: 'Mầm non',
+    headerGradient: 'linear-gradient(135deg,#4f46e5,#7c3aed)',
+    borderClass: 'border-violet-200',
+    badgeClass: 'bg-violet-50 text-violet-700 border-violet-200',
+    component: MathTrialReading,
+    props: { levelKey: 'rd2', showHints: true },
+  },
+  {
+    id: 'reading-compare',
+    emoji: '⚖️',
+    title: 'So Sánh Có Lời Văn',
+    shortTitle: 'So sánh có lời văn',
+    desc: 'Đọc đề và so sánh hai lượng trong bài toán.',
+    badge: 'Lớp 1',
+    headerGradient: 'linear-gradient(135deg,#0d9488,#06b6d4)',
+    borderClass: 'border-teal-200',
+    badgeClass: 'bg-teal-50 text-teal-700 border-teal-200',
+    component: MathTrialReading,
+    props: { levelKey: 'rd5', showHints: true },
+  },
+  {
+    id: 'missing-operation',
+    emoji: '🔣',
+    title: 'Chọn Phép Tính',
+    shortTitle: 'Chọn phép tính',
+    desc: 'Chọn dấu + hoặc − để hoàn thành phép tính.',
+    badge: 'Nâng cao',
+    headerGradient: 'linear-gradient(135deg,#f97316,#eab308)',
+    borderClass: 'border-amber-200',
+    badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
+    component: MathematicsOfQuantity,
+    props: { mode: 'missing-op', showHints: true },
+  },
+  {
+    id: 'compare-expressions',
+    emoji: '🧮',
+    title: 'Chọn Phép So Sánh',
+    shortTitle: 'Chọn phép so sánh',
+    desc: 'So sánh hai biểu thức: chọn <, = hoặc >.',
+    badge: 'Nâng cao',
+    headerGradient: 'linear-gradient(135deg,#ec4899,#8b5cf6)',
+    borderClass: 'border-fuchsia-200',
+    badgeClass: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
+    component: MathematicsOfQuantity,
+    props: { mode: 'compare-expr', showHints: true },
+  },
+  {
+    id: 'reading-multiply',
+    emoji: '✖️',
+    title: 'Phép Nhân Có Lời Văn',
+    shortTitle: 'Phép nhân có lời văn',
+    desc: 'Giải bài toán nhân có lời văn tiếng Anh.',
+    badge: 'Lớp 2',
+    headerGradient: 'linear-gradient(135deg,#7c3aed,#db2777)',
+    borderClass: 'border-purple-200',
+    badgeClass: 'bg-purple-50 text-purple-700 border-purple-200',
+    component: MathTrialReading,
+    props: { levelKey: 'rd8', showHints: true },
+  },
 ];
 
 const TOTAL_MODES = TRIAL_MODES.length;
@@ -477,6 +563,15 @@ const progressPct = computed(() =>
 );
 
 const limitReached = computed(() => totalAnswers.value >= PLAY_LIMIT);
+
+const activeModeProps = computed(() => {
+  const mode = TRIAL_MODES[activeTabIndex.value];
+  const base = { ...(mode?.props ?? {}) };
+  if (mode?.component === MathTrialReading) {
+    base.gameSlug = props.gameSlug;
+  }
+  return base;
+});
 
 const resultStars = computed(() => {
   const pct = score.value / TOTAL_QUESTIONS;

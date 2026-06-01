@@ -392,6 +392,7 @@ const currentVolume = ref(1); // Mức volume hiện tại (0 -> 1)
 const showVolumeSlider = ref(false);
 const isFullscreen = ref(false);
 const isCCEnabled = ref(false);
+const hasUserSetCCPreference = ref(false);
 const forceHideControls = ref(false);
 
 const mouseIdleTimeout = ref(null);
@@ -527,6 +528,8 @@ watch(
   () => props.src,
   () => {
     loadErrorRetryCount.value = 0;
+    hasUserSetCCPreference.value = false;
+    isCCEnabled.value = false;
     clearNudgeLoadTimeout();
     if (typeof window !== 'undefined' && props.src) {
       scheduleNudgeLoad();
@@ -638,31 +641,42 @@ const seek = e => {
 };
 
 // CC Subtitles
+const syncTextTrackMode = () => {
+  const tracks = videoRef.value?.textTracks;
+  if (!tracks || tracks.length === 0) {
+    return;
+  }
+
+  const mode = isCCEnabled.value ? 'showing' : 'hidden';
+  for (let i = 0; i < tracks.length; i++) {
+    tracks[i].mode = mode;
+  }
+};
+
 const setupCC = () => {
   const tracks = videoRef.value?.textTracks;
-  if (tracks && tracks.length > 0) {
-    const isShowing = Array.from(tracks).some(t => t.mode === 'showing');
-    if (!isShowing) {
-      tracks[0].mode = 'showing';
-      isCCEnabled.value = true;
-    } else {
-      isCCEnabled.value = true;
-    }
+  if (!tracks || tracks.length === 0) {
+    return;
   }
+
+  if (hasUserSetCCPreference.value) {
+    syncTextTrackMode();
+    return;
+  }
+
+  const isShowing = Array.from(tracks).some(t => t.mode === 'showing');
+  if (!isShowing) {
+    tracks[0].mode = 'showing';
+  }
+  isCCEnabled.value = true;
 };
 
 const toggleCC = () => {
   const tracks = videoRef.value?.textTracks;
   if (tracks && tracks.length > 0) {
-    if (isCCEnabled.value) {
-      for (let i = 0; i < tracks.length; i++) {
-        tracks[i].mode = 'hidden';
-      }
-      isCCEnabled.value = false;
-    } else {
-      tracks[0].mode = 'showing';
-      isCCEnabled.value = true;
-    }
+    hasUserSetCCPreference.value = true;
+    isCCEnabled.value = !isCCEnabled.value;
+    syncTextTrackMode();
   } else {
     console.warn('No subtitles available.');
   }
@@ -733,10 +747,13 @@ defineExpose({
     isMouseIdle.value = true;
     showVolumeSlider.value = false;
 
+    syncTextTrackMode();
     el.currentTime = time;
+    syncTextTrackMode();
     pauseOtherVideos(el);
     el.play().catch(() => {});
   },
+  isCCEnabled: () => isCCEnabled.value,
 });
 
 onMounted(() => {

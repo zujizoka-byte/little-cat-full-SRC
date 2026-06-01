@@ -27,23 +27,29 @@ class OrderController extends Controller
             'type' => ['required', 'string', 'in:math,course,book'],
             'slug' => ['required_if:type,game', 'string'],
             'plan' => ['required_if:type,math', 'string', 'in:6m,1y,lifetime'],
+            'sale_off' => ['sometimes', 'boolean'],
             'return_to' => ['nullable', 'string', 'max:2048'],
         ]);
 
         return match ($data['type']) {
-            'math' => $this->createForGameSlug($request, (string) $data['slug'], (string) ($data['plan'] ?? 'lifetime')),
+            'math' => $this->createForGameSlug(
+                $request,
+                (string) $data['slug'],
+                (string) ($data['plan'] ?? 'lifetime'),
+                (bool) ($data['sale_off'] ?? false),
+            ),
             default => response()->json(['message' => 'Unsupported order type'], 422),
         };
     }
 
-    private function createForGame(Request $request, Game $game, string $plan): JsonResponse
+    private function createForGame(Request $request, Game $game, string $plan, bool $saleOff = false): JsonResponse
     {
         return $this->createForOrderable(
             request: $request,
             orderable: $game,
-            amount: $this->resolveGameAmountVnd($game, $plan),
+            amount: $this->resolveGameAmountVnd($game, $plan, $saleOff),
             description: 'Pay to unlock game: '.$game->slug,
-            meta: ['game_slug' => $game->slug, 'plan' => $plan],
+            meta: ['game_slug' => $game->slug, 'plan' => $plan, 'sale_off' => $saleOff],
             nextUrl: route('maths.show', ['game' => $game->slug]),
         );
     }
@@ -66,11 +72,11 @@ class OrderController extends Controller
         ]);
     }
 
-    private function createForGameSlug(Request $request, string $slug, string $plan): JsonResponse
+    private function createForGameSlug(Request $request, string $slug, string $plan, bool $saleOff = false): JsonResponse
     {
         $game = Game::query()->where('slug', $slug)->firstOrFail();
 
-        return $this->createForGame($request, $game, $plan);
+        return $this->createForGame($request, $game, $plan, $saleOff);
     }
 
     /**
@@ -211,12 +217,14 @@ class OrderController extends Controller
         return $raw;
     }
 
-    private function resolveGameAmountVnd(Game $game, string $plan): float
+    private function resolveGameAmountVnd(Game $game, string $plan, bool $saleOff = false): float
     {
+        $lifetimeAmount = $saleOff ? 360000 : 690000;
+
         $planMap = [
             '6m' => 290000,
             '1y' => 490000,
-            'lifetime' => 690000,
+            'lifetime' => $lifetimeAmount,
         ];
         if (array_key_exists($plan, $planMap)) {
             return (float) $planMap[$plan];
