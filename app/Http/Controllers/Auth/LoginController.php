@@ -26,7 +26,8 @@ class LoginController extends Controller
         if (Auth::attempt($credentials, true)) {
             $request->session()->regenerate();
 
-            Auth::logoutOtherDevices($request->password);
+            // Tạm tắt — cho phép đăng nhập nhiều thiết bị (không giới hạn 1 session).
+            // Auth::logoutOtherDevices($request->password);
 
             return redirect()->intended(route('dashboard'));
         }
