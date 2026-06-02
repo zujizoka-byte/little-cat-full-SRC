@@ -12,19 +12,18 @@ class BookController extends Controller
 {
     public function index() 
     {
-        return redirect()->route('stories.index');
-
         $books = Book::where('status', 'published')
             ->get(['id', 'title', 'slug', 'description', 'cover_image_path', 'target_age_min', 'target_age_max', 'language'])
-            ->map(fn(Book $book) => [
-                'id'            => $book->id,
-                'title'         => $book->title,
-                'slug'          => $book->slug,
-                'description'   => $book->description,
-                'cover_image_url' => $book->cover_image_url,
-                'target_age_min' => $book->target_age_min,
-                'target_age_max' => $book->target_age_max,
-                'language'      => $book->language,
+            ->map(fn (Book $book) => [
+                'id'               => $book->id,
+                'title'            => $book->title,
+                'slug'             => $book->slug,
+                'description'      => $book->description,
+                'cover_image_path' => $book->cover_image_path,
+                'cover_image_url'  => $book->cover_image_url,
+                'target_age_min'   => $book->target_age_min,
+                'target_age_max'   => $book->target_age_max,
+                'language'         => $book->language,
             ]);
 
         return Inertia::render('Books/Index', [

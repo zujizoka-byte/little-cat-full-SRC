@@ -44,7 +44,7 @@ class UpdateBookInfoController extends Controller
 
             Storage::disk('vietnix')->put($filename, $webp, 'public');
 
-            $data['cover_image_path'] = Storage::disk('vietnix')->url($filename);
+            $data['cover_image_path'] = $filename;
         }
 
         $book->update($data);

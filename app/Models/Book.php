@@ -37,19 +37,27 @@ class Book extends Model
 
     // ── Accessors ────────────────────────────────────────────────────────────
 
-    public function getCoverImageUrlAttribute(): ?string
+    public function hasCoverImage(): bool
     {
         $path = $this->cover_image_path;
 
-        if ($path === null || $path === '') {
+        return $path !== null && trim($path) !== '';
+    }
+
+    /** URL hiển thị từ cover_image_path (S3 vietnix hoặc URL đầy đủ đã lưu). */
+    public function getCoverImageUrlAttribute(): ?string
+    {
+        if (! $this->hasCoverImage()) {
             return null;
         }
+
+        $path = trim($this->cover_image_path);
 
         if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
             return $path;
         }
 
-        return Storage::disk('public')->url($path);
+        return Storage::disk('vietnix')->url($path);
     }
 
     // ── Relationships ────────────────────────────────────────────────────────

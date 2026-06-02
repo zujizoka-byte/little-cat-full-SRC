@@ -207,7 +207,7 @@
       <button
         class="nav-btn"
         :disabled="currentPage === 0 || isAnimating"
-        @click="goTo(currentPage - 1)"
+        @click="goPrev"
         aria-label="Trang trước"
       >
         <svg
@@ -225,11 +225,19 @@
 
       <!-- Play / Stop -->
       <button
+        type="button"
         class="btn-read"
         :class="{ active: isPlaying }"
+        :aria-label="isPlaying ? 'Dừng' : 'Bắt đầu'"
         @click="togglePlaying"
       >
-        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+        <svg
+          width="22"
+          height="22"
+          fill="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
           <template v-if="!isPlaying">
             <path d="M8 5v14l11-7z" />
           </template>
@@ -238,7 +246,6 @@
             <rect x="14" y="4" width="4" height="16" rx="1" />
           </template>
         </svg>
-        {{ isPlaying ? 'Dừng' : 'Bắt đầu' }}
       </button>
 
       <!-- Speed -->
@@ -258,7 +265,7 @@
       <button
         class="nav-btn"
         :disabled="currentPage >= allPages.length - 1 || isAnimating"
-        @click="goTo(currentPage + 1)"
+        @click="goNext"
         aria-label="Trang sau"
       >
         <svg
@@ -311,7 +318,7 @@ const progressPct = computed(() =>
 const isAnimating = ref(false);
 const slideDir = ref('slide-left');
 
-function goTo(idx) {
+function goTo(idx, autoPlayAfter = false) {
   if (isAnimating.value) return;
   if (idx < 0 || idx >= allPages.value.length) return;
   stopAll();
@@ -320,7 +327,18 @@ function goTo(idx) {
   currentPage.value = idx;
   setTimeout(() => {
     isAnimating.value = false;
+    if (autoPlayAfter) {
+      startPlaying();
+    }
   }, 350);
+}
+
+function goPrev() {
+  goTo(currentPage.value - 1);
+}
+
+function goNext() {
+  goTo(currentPage.value + 1, true);
 }
 
 // ── Playback state ────────────────────────────────────────────────────────────
@@ -535,39 +553,15 @@ async function startPlaying() {
     if (playGen !== gen) return;
   }
 
-  // Finished page
   activeLine.value = -1;
   activeWord.value = -1;
-
-  // Auto-flip to next page — navigate trực tiếp, KHÔNG dùng goTo()
-  // vì goTo() gọi stopAll() → tăng playGen → loop bị hủy trước khi startPlaying()
-  if (currentPage.value < allPages.value.length - 1) {
-    await pause(700);
-    if (playGen !== gen) return;
-
-    // Animate sang trang tiếp theo
-    slideDir.value = 'slide-left';
-    isAnimating.value = true;
-    currentPage.value = currentPage.value + 1;
-    await pause(350); // khớp với transition duration
-    isAnimating.value = false;
-
-    if (playGen !== gen) return;
-    await pause(150);
-    if (playGen !== gen) return;
-
-    // Tiếp tục play trang mới (playGen không đổi → loop còn sống)
-    startPlaying();
-    return;
-  }
-
   isPlaying.value = false;
 }
 
 // ── Keyboard ──────────────────────────────────────────────────────────────────
 function onKey(e) {
-  if (e.key === 'ArrowRight') goTo(currentPage.value + 1);
-  if (e.key === 'ArrowLeft') goTo(currentPage.value - 1);
+  if (e.key === 'ArrowRight') goNext();
+  if (e.key === 'ArrowLeft') goPrev();
   if (e.key === ' ') {
     e.preventDefault();
     togglePlaying();
@@ -1114,15 +1108,14 @@ onBeforeUnmount(() => {
 .btn-read {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 16px;
-  border-radius: 50px;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
   border: 2px solid #4f9cf9;
   background: #fff;
   color: #4f9cf9;
-  font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 900;
   cursor: pointer;
   transition: all 0.18s;
 }
@@ -1232,8 +1225,8 @@ onBeforeUnmount(() => {
     padding: 8px 10px 12px;
   }
   .btn-read {
-    padding: 8px 14px;
-    font-size: 0.88rem;
+    width: 40px;
+    height: 40px;
   }
   .page-card {
     border-radius: 14px;

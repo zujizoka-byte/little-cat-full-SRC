@@ -51,6 +51,27 @@
       >
     </div>
     <div
+      v-else-if="levelConfig?.isMultiplication"
+      class="gts-badge rounded-full border border-white bg-white/40 px-3 py-1.5 text-xs font-black uppercase text-blue-700 sm:px-4 sm:py-2 sm:text-sm"
+      :aria-label="'Bảng nhân ' + levelConfig.table"
+    >
+      ×<span class="tabular-nums text-blue-900">{{ levelConfig.table }}</span>
+    </div>
+    <div
+      v-else-if="levelConfig?.isDivision"
+      class="gts-badge rounded-full border border-white bg-white/40 px-3 py-1.5 text-xs font-black uppercase text-blue-700 sm:px-4 sm:py-2 sm:text-sm"
+      :aria-label="'Bảng chia ' + levelConfig.table"
+    >
+      ÷<span class="tabular-nums text-blue-900">{{ levelConfig.table }}</span>
+    </div>
+    <div
+      v-else-if="levelConfig?.regroupPractice"
+      class="gts-badge rounded-full border border-white bg-white/40 px-3 py-1.5 text-xs font-black uppercase text-blue-700 sm:px-4 sm:py-2 sm:text-sm"
+      aria-label="Current mode Cộng trừ có nhớ"
+    >
+      Cộng trừ có nhớ
+    </div>
+    <div
       v-else
       class="gts-badge rounded-full border border-white bg-white/40 px-3 py-1.5 text-xs font-black uppercase text-blue-700 sm:px-4 sm:py-2 sm:text-sm"
       :aria-label="'Current level ' + level"

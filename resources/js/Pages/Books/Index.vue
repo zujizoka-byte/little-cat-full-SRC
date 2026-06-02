@@ -1,26 +1,26 @@
 <template>
   <SeoHead title="Books" description="Danh sách ebooks dành cho trẻ em." />
   <MasterLayout hide-sidebar>
-    <div class="max-w-6xl mx-auto px-4 py-10">
+    <div class="pb-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <!-- Empty state -->
-      <div v-if="books.length === 0" class="text-center py-20">
+      <div v-if="books.length === 0" class="text-center py-12 sm:py-20">
         <div
-          class="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 max-w-md mx-auto"
+          class="mx-auto max-w-md rounded-2xl border border-gray-100 bg-white px-4 py-10 sm:p-12"
         >
           <div
-            class="w-24 h-24 bg-gradient-to-br from-blue-50 to-indigo-100 rounded-full flex items-center justify-center mx-auto mb-6"
+            class="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-blue-50 to-indigo-100"
           >
             <span class="text-4xl">📚</span>
           </div>
-          <h3 class="text-xl font-semibold text-gray-900 mb-2">
+          <h3 class="mb-2 text-xl font-semibold text-gray-900">
             Chưa có ebooks nào
           </h3>
           <Link
             :href="route('home.page')"
-            class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium transition-colors"
+            class="inline-flex items-center gap-2 font-medium text-blue-600 transition-colors hover:text-blue-700"
           >
             <svg
-              class="w-4 h-4"
+              class="h-4 w-4"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -40,123 +40,135 @@
       <!-- Book grid -->
       <div
         v-else
-        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5"
+        class="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 md:gap-5 lg:gap-6 xl:grid-cols-4"
       >
-        <Link
+        <div
           v-for="book in books"
           :key="book.id"
-          :href="route('books.reading', { slug: book.slug })"
-          class="group flex flex-col rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5"
+          class="group flex h-full touch-manipulation"
         >
-          <!-- Cover -->
           <div
-            class="aspect-[3/4] bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center overflow-hidden relative"
+            class="group/card flex h-full min-h-0 w-full flex-col overflow-hidden rounded-lg border border-gray-100 bg-white transition-colors duration-300 hover:border-gray-200 sm:rounded-xl"
           >
-            <img
-              v-if="book.cover_image_url"
-              :src="book.cover_image_url"
-              :alt="book.title"
-              class="w-full h-full object-cover"
-            />
-            <span v-else class="text-6xl select-none">📖</span>
-
-            <!-- Age badge -->
-            <span
-              v-if="book.target_age_min || book.target_age_max"
-              class="absolute top-2 right-2 bg-white/90 backdrop-blur-sm text-xs font-semibold text-gray-600 px-2 py-0.5 rounded-full shadow-sm"
+            <!-- Cover -->
+            <div
+              class="relative h-32 overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-100 sm:h-36 md:h-40 lg:h-44"
             >
-              {{ book.target_age_min }}–{{ book.target_age_max }}
-              <span class="text-[10px] font-normal">tuổi</span>
-            </span>
-          </div>
-
-          <!-- Info -->
-          <div class="p-3 flex flex-col gap-1 flex-1">
-            <h3
-              class="text-sm font-semibold text-gray-800 leading-snug line-clamp-2 group-hover:text-blue-600 transition-colors"
-            >
-              {{ book.title }}
-            </h3>
-            <p
-              v-if="book.description"
-              class="text-xs text-gray-400 line-clamp-2 leading-relaxed"
-            >
-              {{ book.description }}
-            </p>
-
-            <!-- Actions -->
-            <div class="flex gap-2 mt-auto pt-2">
+              <img
+                v-if="hasBookCover(book)"
+                :src="bookCoverSrc(book)"
+                :alt="book.title"
+                class="h-full w-full object-cover object-center"
+                loading="lazy"
+                decoding="async"
+              />
               <span
-                class="inline-flex items-center gap-1 text-[11px] text-blue-600 font-medium"
+                v-else
+                class="flex h-full items-center justify-center select-none text-4xl sm:text-5xl"
+                >📖</span
               >
-                <svg
-                  class="w-3 h-3"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                  />
-                </svg>
-                Đọc
-              </span>
-              <Link
-                :href="route('books.listening', { slug: book.slug })"
-                @click.stop
-                class="inline-flex items-center gap-1 text-[11px] text-purple-600 font-medium hover:underline"
-              >
-                <svg
-                  class="w-3 h-3"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M15.536 8.464a5 5 0 010 7.072M12 6a7 7 0 010 12m0 0a7 7 0 010-12"
-                  />
-                </svg>
-                Nghe
-              </Link>
 
-              <!-- Print / Download -->
-              <Link
-                :href="route('books.print', { slug: book.slug })"
-                @click.stop
-                target="_blank"
-                class="inline-flex items-center gap-1 text-[11px] text-gray-500 font-medium hover:text-gray-700 hover:underline ml-auto"
-                title="In / Tải về"
+              <div
+                class="pointer-events-none absolute inset-0 bg-black opacity-0 transition-opacity duration-300 group-hover:opacity-10"
+              />
+            </div>
+
+            <!-- Info -->
+            <div class="flex min-h-0 flex-1 flex-col gap-1 p-2 sm:p-3 lg:p-4">
+              <h3
+                class="line-clamp-2 text-sm leading-snug text-gray-900 transition-colors duration-200 group-hover/card:text-blue-600 sm:text-base"
               >
-                <svg
-                  class="w-3 h-3"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
+                {{ book.title }}
+              </h3>
+
+              <!-- Actions: Nghe → Đọc → Quiz -->
+              <div
+                class="mt-auto flex items-stretch justify-center gap-1.5 pt-2 sm:gap-2 sm:pt-3"
+                @click.stop
+              >
+                <button
+                  type="button"
+                  class="inline-flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg border border-sky-200 bg-sky-50 px-1 py-1.5 text-sky-900 transition active:scale-[0.98] active:bg-sky-100 touch-manipulation sm:min-h-[3.5rem] sm:rounded-xl sm:px-1.5"
+                  aria-label="Nghe"
+                  @click="openListening(book)"
                 >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                  />
-                </svg>
-              </Link>
+                  <svg
+                    class="h-4 w-4 shrink-0 text-sky-600 sm:h-5 sm:w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M3 13a9 9 0 0118 0v6a2 2 0 01-2 2h-2v-6h2v-2a7 7 0 10-14 0v2h2v6H5a2 2 0 01-2-2v-6z"
+                    />
+                  </svg>
+                  <span class="text-[9px] font-bold leading-none sm:text-[10px]"
+                    >Nghe</span
+                  >
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg border border-emerald-200 bg-emerald-50 px-1 py-1.5 text-emerald-900 transition active:scale-[0.98] active:bg-emerald-100 touch-manipulation sm:min-h-[3.5rem] sm:rounded-xl sm:px-1.5"
+                  aria-label="Đọc"
+                  @click="openRead(book)"
+                >
+                  <svg
+                    class="h-4 w-4 shrink-0 text-emerald-600 sm:h-5 sm:w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                    />
+                  </svg>
+                  <span class="text-[9px] font-bold leading-none sm:text-[10px]"
+                    >Đọc</span
+                  >
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg border border-violet-200 bg-violet-50 px-1 py-1.5 text-violet-900 transition active:scale-[0.98] active:bg-violet-100 touch-manipulation sm:min-h-[3.5rem] sm:rounded-xl sm:px-1.5"
+                  aria-label="Quiz"
+                  @click="openQuiz"
+                >
+                  <svg
+                    class="h-4 w-4 shrink-0 text-violet-600 sm:h-5 sm:w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 18h.01M9.09 9a3 3 0 115.82 1c0 2-3 2-3 4m0 8a10 10 0 100-20 10 10 0 000 20z"
+                    />
+                  </svg>
+                  <span class="text-[9px] font-bold leading-none sm:text-[10px]"
+                    >Quiz</span
+                  >
+                </button>
+              </div>
             </div>
           </div>
-        </Link>
+        </div>
       </div>
     </div>
   </MasterLayout>
 </template>
 
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import SeoHead from '@/Components/SeoHead.vue';
@@ -167,4 +179,50 @@ defineProps({
     default: () => [],
   },
 });
+
+function hasBookCover(book) {
+  const path = book?.cover_image_path;
+  return typeof path === 'string' && path.trim() !== '';
+}
+
+function bookCoverSrc(book) {
+  if (!hasBookCover(book)) {
+    return '';
+  }
+  return book.cover_image_url || book.cover_image_path;
+}
+
+function openRead(book) {
+  router.visit(route('books.reading', { slug: book.slug }));
+}
+
+function openListening(book) {
+  router.visit(route('books.listening', { slug: book.slug }));
+}
+
+function openQuiz() {
+  router.visit(route('exams.index'));
+}
 </script>
+
+<style scoped>
+@media (hover: hover) and (pointer: fine) {
+  .group:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+</style>

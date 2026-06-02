@@ -235,110 +235,146 @@
 
         <div class="flex w-full flex-col gap-6 px-1 pb-2 sm:px-2 md:gap-8">
           <template v-for="group in levelGroups" :key="group.title">
-            <div v-if="activeTab === group.title" class="flex flex-col">
+            <div v-if="activeTab === group.title" class="flex flex-col gap-5">
               <div
-                class="grid w-full grid-cols-2 content-start gap-3 p-1 sm:grid-cols-3 sm:gap-3.5 sm:p-1.5 md:gap-4"
+                v-for="section in group.sections || [
+                  { title: '', keys: group.keys },
+                ]"
+                :key="`${group.title}-${section.title || 'all'}`"
+                class="flex flex-col"
               >
+                <h3
+                  v-if="section.title"
+                  class="mb-2 px-2 text-left text-sm font-black uppercase tracking-wide text-slate-600 sm:text-base"
+                >
+                  {{ section.title }}
+                </h3>
                 <div
-                  v-for="lvl in group.keys"
-                  :key="lvl"
-                  class="tm-level-card group/card relative flex min-h-[8.25rem] flex-col overflow-visible rounded-xl border border-slate-200/90 bg-white px-3 pb-3 pt-3.5 text-center shadow-sm transition-all hover:border-slate-300 hover:shadow-sm active:translate-y-px sm:min-h-[8.5rem] md:rounded-xl md:px-3.5 md:pb-3.5 md:pt-4"
+                  class="grid w-full grid-cols-2 content-start gap-3 p-1 sm:grid-cols-3 sm:gap-3.5 sm:p-1.5 md:gap-4"
                 >
                   <div
-                    class="pointer-events-auto absolute left-2 right-2 top-2 z-20 flex items-start justify-between gap-2"
+                    v-for="lvl in section.keys"
+                    :key="lvl"
+                    class="tm-level-card group/card relative flex min-h-[8.25rem] flex-col overflow-visible rounded-xl border border-slate-200/90 bg-white px-3 pb-3 pt-3.5 text-center shadow-sm transition-all hover:border-slate-300 hover:shadow-sm active:translate-y-px sm:min-h-[8.5rem] md:rounded-xl md:px-3.5 md:pb-3.5 md:pt-4"
                   >
-                    <label
-                      class="flex cursor-pointer items-center gap-1 rounded-md bg-white/95 px-1 py-0.5 shadow-sm ring-1 ring-slate-200/90"
-                      @click.stop
-                    >
-                      <input
-                        type="checkbox"
-                        class="h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-0"
-                        :checked="!!levelCompletedMap[lvl]"
-                        @change="onLevelCompletedCheckboxChange(lvl, $event)"
-                      />
-                      <span
-                        v-if="levelCompletedMap[lvl]"
-                        class="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-emerald-700"
-                      >
-                        done
-                      </span>
-                      <span class="sr-only"
-                        >Mark level {{ lvl }} as completed</span
-                      >
-                    </label>
                     <div
-                      v-if="
-                        LEVEL_CONFIG[lvl]?.isReadingComprehension ||
-                        (!LEVEL_CONFIG[lvl]?.isTachGop &&
-                          !LEVEL_CONFIG[lvl]?.isQuantity)
-                      "
-                      class="relative shrink-0"
+                      class="pointer-events-auto absolute left-2 right-2 top-2 z-20 flex items-start justify-between gap-2"
                     >
-                      <button
-                        type="button"
-                        class="rounded-full p-0.5 text-slate-500 outline-none ring-offset-1 transition-colors hover:bg-slate-100 hover:text-blue-600 focus-visible:ring-2 focus-visible:ring-blue-400"
-                        :aria-controls="'level-guide-' + lvl"
-                        :aria-expanded="openLevelGuide === lvl"
-                        @click.stop="toggleLevelGuide(lvl, $event)"
+                      <label
+                        class="flex cursor-pointer items-center gap-1 rounded-md bg-white/95 px-1 py-0.5 shadow-sm ring-1 ring-slate-200/90"
+                        @click.stop
                       >
-                        <QuestionMarkCircleIcon
-                          class="h-5 w-5"
-                          aria-hidden="true"
+                        <input
+                          type="checkbox"
+                          class="h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-0"
+                          :checked="!!levelCompletedMap[lvl]"
+                          @change="onLevelCompletedCheckboxChange(lvl, $event)"
                         />
-                      </button>
+                        <span
+                          v-if="levelCompletedMap[lvl]"
+                          class="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-emerald-700"
+                        >
+                          done
+                        </span>
+                        <span class="sr-only"
+                          >Mark level {{ lvl }} as completed</span
+                        >
+                      </label>
                       <div
-                        v-if="openLevelGuide === lvl"
-                        :id="'level-guide-' + lvl"
-                        role="tooltip"
-                        class="absolute right-0 top-full z-[40] mt-1.5 w-[min(18.5rem,calc(100vw-3rem))] whitespace-pre-line rounded-lg bg-slate-900 px-3 py-2 text-left text-sm font-medium leading-relaxed text-white shadow-lg ring-1 ring-white/10 sm:text-[0.95rem]"
+                        v-if="
+                          LEVEL_CONFIG[lvl]?.isReadingComprehension ||
+                          (!LEVEL_CONFIG[lvl]?.isTachGop &&
+                            !LEVEL_CONFIG[lvl]?.isQuantity)
+                        "
+                        class="relative shrink-0"
                       >
-                        {{ getLevelGuideText(lvl) }}
+                        <button
+                          type="button"
+                          class="rounded-full p-0.5 text-slate-500 outline-none ring-offset-1 transition-colors hover:bg-slate-100 hover:text-blue-600 focus-visible:ring-2 focus-visible:ring-blue-400"
+                          :aria-controls="'level-guide-' + lvl"
+                          :aria-expanded="openLevelGuide === lvl"
+                          @click.stop="toggleLevelGuide(lvl, $event)"
+                        >
+                          <QuestionMarkCircleIcon
+                            class="h-5 w-5"
+                            aria-hidden="true"
+                          />
+                        </button>
+                        <div
+                          v-if="openLevelGuide === lvl"
+                          :id="'level-guide-' + lvl"
+                          role="tooltip"
+                          class="absolute right-0 top-full z-[40] mt-1.5 w-[min(18.5rem,calc(100vw-3rem))] whitespace-pre-line rounded-lg bg-slate-900 px-3 py-2 text-left text-sm font-medium leading-relaxed text-white shadow-lg ring-1 ring-white/10 sm:text-[0.95rem]"
+                        >
+                          {{ getLevelGuideText(lvl) }}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <button
-                    type="button"
-                    class="flex min-h-0 flex-1 flex-col items-center rounded-lg pt-7 text-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 active:translate-y-px"
-                    :class="
-                      LEVEL_CONFIG[lvl]?.comingSoon
-                        ? 'cursor-not-allowed opacity-80'
-                        : 'hover:bg-slate-50/70'
-                    "
-                    :disabled="LEVEL_CONFIG[lvl]?.comingSoon"
-                    :aria-label="levelPickAriaLabel(lvl)"
-                    @click="onLevelPickClick(lvl)"
-                  >
-                    <div
-                      class="relative mx-auto mb-2 flex min-h-[3.75rem] w-full max-w-[11.5rem] items-end justify-center overflow-hidden rounded-lg sm:mb-2.5 sm:min-h-[4.35rem] md:max-w-[12rem]"
-                    >
-                      <span
-                        v-if="LEVEL_CONFIG[lvl]?.isReadingComprehension"
-                        class="flex h-[3.75rem] items-center justify-center text-5xl sm:h-[4.35rem] sm:text-6xl"
-                        aria-hidden="true"
-                        >{{ LEVEL_CONFIG[lvl]?.icon || '📖' }}</span
-                      >
-                      <img
-                        v-else
-                        :src="catGameImg"
-                        alt=""
-                        role="presentation"
-                        decoding="async"
-                        class="pointer-events-none max-h-[5.35rem] w-auto max-w-[min(96%,11.5rem)] select-none object-contain transition-transform duration-200 group-hover/card:scale-[1.03] md:max-h-[5.85rem] md:max-w-[min(96%,12rem)]"
-                        :class="levelPickCatImageClasses(lvl)"
-                      />
-                    </div>
-                    <h3
-                      class="mt-0.5 text-[0.9375rem] font-bold leading-tight tracking-tight text-slate-800 sm:text-base md:text-[1.05rem]"
+                    <button
+                      type="button"
+                      class="flex min-h-0 flex-1 flex-col items-center rounded-lg pt-7 text-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 active:translate-y-px"
                       :class="
-                        LEVEL_CONFIG[lvl]?.isReadingComprehension
-                          ? 'normal-case'
-                          : 'uppercase'
+                        LEVEL_CONFIG[lvl]?.comingSoon
+                          ? 'cursor-not-allowed opacity-80'
+                          : 'hover:bg-slate-50/70'
                       "
+                      :disabled="LEVEL_CONFIG[lvl]?.comingSoon"
+                      :aria-label="levelPickAriaLabel(lvl)"
+                      @click="onLevelPickClick(lvl)"
                     >
-                      {{ LEVEL_CONFIG[lvl]?.name || 'Level ' + lvl }}
-                    </h3>
-                  </button>
+                      <div
+                        class="relative mx-auto mb-2 flex min-h-[3.75rem] w-full max-w-[11.5rem] items-end justify-center overflow-hidden rounded-lg sm:mb-2.5 sm:min-h-[4.35rem] md:max-w-[12rem]"
+                      >
+                        <span
+                          v-if="LEVEL_CONFIG[lvl]?.isReadingComprehension"
+                          class="flex h-[3.75rem] items-center justify-center text-5xl sm:h-[4.35rem] sm:text-6xl"
+                          aria-hidden="true"
+                          >{{ LEVEL_CONFIG[lvl]?.icon || '📖' }}</span
+                        >
+                        <span
+                          v-else-if="
+                            LEVEL_CONFIG[lvl]?.isMultiplication ||
+                            LEVEL_CONFIG[lvl]?.isDivision
+                          "
+                          class="flex h-[3.75rem] flex-col items-center justify-center gap-0.5 sm:h-[4.35rem]"
+                          aria-hidden="true"
+                        >
+                          <span class="text-2xl sm:text-3xl">{{
+                            LEVEL_CONFIG[lvl]?.icon ||
+                            (LEVEL_CONFIG[lvl]?.isDivision ? '➗' : '✖️')
+                          }}</span>
+                          <span
+                            class="text-4xl font-black leading-none sm:text-5xl"
+                            :class="
+                              LEVEL_CONFIG[lvl]?.isDivision
+                                ? 'text-teal-600'
+                                : 'text-violet-600'
+                            "
+                            >{{ LEVEL_CONFIG[lvl]?.table }}</span
+                          >
+                        </span>
+                        <img
+                          v-else
+                          :src="catGameImg"
+                          alt=""
+                          role="presentation"
+                          decoding="async"
+                          class="pointer-events-none max-h-[5.35rem] w-auto max-w-[min(96%,11.5rem)] select-none object-contain transition-transform duration-200 group-hover/card:scale-[1.03] md:max-h-[5.85rem] md:max-w-[min(96%,12rem)]"
+                          :class="levelPickCatImageClasses(lvl)"
+                        />
+                      </div>
+                      <h3
+                        class="mt-0.5 text-[0.9375rem] font-bold leading-tight tracking-tight text-slate-800 sm:text-base md:text-[1.05rem]"
+                        :class="
+                          LEVEL_CONFIG[lvl]?.isReadingComprehension
+                            ? 'normal-case'
+                            : 'uppercase'
+                        "
+                      >
+                        {{ LEVEL_CONFIG[lvl]?.name || 'Level ' + lvl }}
+                      </h3>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -436,7 +472,12 @@
             class="relative flex w-full flex-col items-center overflow-visible rounded-[48px] border-[12px] border-yellow-200 bg-white px-3 py-6 shadow-[0_25px_0_rgba(0,0,0,0.05)] shadow-2xl sm:rounded-[70px] sm:px-8 sm:py-12 max-md:landscape:py-5"
           >
             <div
-              v-if="showHints"
+              v-if="
+                showHints &&
+                !LEVEL_CONFIG[level]?.regroupPractice &&
+                !LEVEL_CONFIG[level]?.isMultiplication &&
+                !LEVEL_CONFIG[level]?.isDivision
+              "
               class="mb-6 w-full max-w-full scale-95 overflow-hidden px-1 opacity-80 sm:mb-10 sm:overflow-visible sm:px-0 max-md:landscape:mb-4"
             >
               <div
@@ -656,6 +697,14 @@
       </div>
     </Transition>
 
+    <RegroupingGuideModal
+      :open="showRegroupGuideModal"
+      :num1="problem?.num1 ?? 0"
+      :num2="problem?.num2 ?? 0"
+      :operator="problem?.operator ?? '+'"
+      @close="showRegroupGuideModal = false"
+    />
+
     <Teleport to="body">
       <div
         v-if="showHallOfFameModal"
@@ -724,6 +773,12 @@
                           : 'Gộp Số'
                       }}
                       ({{ LEVEL_CONFIG[level].name.split(' ')[1] }}) History
+                    </template>
+                    <template v-else-if="LEVEL_CONFIG[level]?.isMultiplication">
+                      Bảng nhân {{ LEVEL_CONFIG[level].table }} History
+                    </template>
+                    <template v-else-if="LEVEL_CONFIG[level]?.isDivision">
+                      Bảng chia {{ LEVEL_CONFIG[level].table }} History
                     </template>
                     <template v-else> Level {{ level }} history </template>
                   </h2>
@@ -916,6 +971,7 @@ import {
 import AdditionAndSubtraction from './AdditionAndSubtraction.vue';
 import MathReadingComprehension from './MathReadingComprehension.vue';
 import MathematicsOfQuantity from './MathematicsOfQuantity.vue';
+import RegroupingGuideModal from './RegroupingGuideModal.vue';
 import SidebarOfGame from './SidebarOfGame.vue';
 import Top10HonorBoard from './Top10HonorBoard.vue';
 import { useMathLittleCatServerHistory } from '@/Components/Games/useMathLittleCatServerHistory';
@@ -1202,6 +1258,28 @@ const LEVEL_CONFIG = {
     hiddenOnly: true,
     regroupingOnly: true,
   },
+  18: {
+    name: 'Cộng Có Nhớ',
+    desc: 'Luyện cộng có nhớ trong phạm vi 20-100',
+    icon: '➕',
+    min: 20,
+    max: 100,
+    resultOnly: true,
+    regroupingOnly: true,
+    forceOperator: '+',
+    regroupPractice: true,
+  },
+  19: {
+    name: 'Trừ Có Mượn',
+    desc: 'Luyện trừ có mượn trong phạm vi 20-100',
+    icon: '➖',
+    min: 20,
+    max: 100,
+    resultOnly: true,
+    regroupingOnly: true,
+    forceOperator: '-',
+    regroupPractice: true,
+  },
   10: {
     name: 'Tách 1-6',
     desc: 'Phạm vi 1-6',
@@ -1265,6 +1343,118 @@ const LEVEL_CONFIG = {
     isTachGop: true,
     mode: 'compose',
     difficulty: 'expert',
+  },
+  mul2: {
+    name: '2',
+    desc: '2×1 đến 2×10 và 1×2 đến 10×2 — 20 câu',
+    icon: '✖️',
+    isMultiplication: true,
+    table: 2,
+  },
+  mul3: {
+    name: '3',
+    desc: '3×1 đến 3×10 và 1×3 đến 10×3 — 20 câu',
+    icon: '✖️',
+    isMultiplication: true,
+    table: 3,
+  },
+  mul4: {
+    name: '4',
+    desc: '4×1 đến 4×10 và 1×4 đến 10×4 — 20 câu',
+    icon: '✖️',
+    isMultiplication: true,
+    table: 4,
+  },
+  mul5: {
+    name: '5',
+    desc: '5×1 đến 5×10 và 1×5 đến 10×5 — 20 câu',
+    icon: '✖️',
+    isMultiplication: true,
+    table: 5,
+  },
+  mul6: {
+    name: '6',
+    desc: '6×1 đến 6×10 và 1×6 đến 10×6 — 20 câu',
+    icon: '✖️',
+    isMultiplication: true,
+    table: 6,
+  },
+  mul7: {
+    name: '7',
+    desc: '7×1 đến 7×10 và 1×7 đến 10×7 — 20 câu',
+    icon: '✖️',
+    isMultiplication: true,
+    table: 7,
+  },
+  mul8: {
+    name: '8',
+    desc: '8×1 đến 8×10 và 1×8 đến 10×8 — 20 câu',
+    icon: '✖️',
+    isMultiplication: true,
+    table: 8,
+  },
+  mul9: {
+    name: '9',
+    desc: '9×1 đến 9×10 và 1×9 đến 10×9 — 20 câu',
+    icon: '✖️',
+    isMultiplication: true,
+    table: 9,
+  },
+  div2: {
+    name: '2',
+    desc: 'Chia cho 2 — 20 câu, chia hết (không dư)',
+    icon: '➗',
+    isDivision: true,
+    table: 2,
+  },
+  div3: {
+    name: '3',
+    desc: 'Chia cho 3 — 20 câu, chia hết (không dư)',
+    icon: '➗',
+    isDivision: true,
+    table: 3,
+  },
+  div4: {
+    name: '4',
+    desc: 'Chia cho 4 — 20 câu, chia hết (không dư)',
+    icon: '➗',
+    isDivision: true,
+    table: 4,
+  },
+  div5: {
+    name: '5',
+    desc: 'Chia cho 5 — 20 câu, chia hết (không dư)',
+    icon: '➗',
+    isDivision: true,
+    table: 5,
+  },
+  div6: {
+    name: '6',
+    desc: 'Chia cho 6 — 20 câu, chia hết (không dư)',
+    icon: '➗',
+    isDivision: true,
+    table: 6,
+  },
+  div7: {
+    name: '7',
+    desc: 'Chia cho 7 — 20 câu, chia hết (không dư)',
+    icon: '➗',
+    isDivision: true,
+    table: 7,
+  },
+  div8: {
+    name: '8',
+    desc: 'Chia cho 8 — 20 câu, chia hết (không dư)',
+    icon: '➗',
+    isDivision: true,
+    table: 8,
+  },
+  div9: {
+    name: '9',
+    desc: 'Chia cho 9 — 20 câu, chia hết (không dư)',
+    icon: '➗',
+    isDivision: true,
+    table: 9,
   },
   rd1: {
     name: 'Cộng trừ 1 bước (0-5)',
@@ -1494,14 +1684,42 @@ const levelGroups = computed(() => {
     k =>
       !LEVEL_CONFIG[k].isTachGop &&
       !LEVEL_CONFIG[k].isQuantity &&
-      !LEVEL_CONFIG[k].isReadingComprehension
+      !LEVEL_CONFIG[k].isReadingComprehension &&
+      !LEVEL_CONFIG[k].regroupPractice &&
+      !LEVEL_CONFIG[k].isMultiplication &&
+      !LEVEL_CONFIG[k].isDivision
   );
-  const tachKeys = levelKeys.filter(
-    k => LEVEL_CONFIG[k].isTachGop && LEVEL_CONFIG[k].mode === 'decompose'
+  const multiplicationKeys = [
+    'mul2',
+    'mul3',
+    'mul4',
+    'mul5',
+    'mul6',
+    'mul7',
+    'mul8',
+    'mul9',
+  ];
+  const divisionKeys = [
+    'div2',
+    'div3',
+    'div4',
+    'div5',
+    'div6',
+    'div7',
+    'div8',
+    'div9',
+  ];
+  const regroupAddKeys = levelKeys.filter(
+    k =>
+      LEVEL_CONFIG[k].regroupPractice && LEVEL_CONFIG[k].forceOperator === '+'
   );
-  const gopKeys = levelKeys.filter(
-    k => LEVEL_CONFIG[k].isTachGop && LEVEL_CONFIG[k].mode === 'compose'
+  const regroupSubtractKeys = levelKeys.filter(
+    k =>
+      LEVEL_CONFIG[k].regroupPractice && LEVEL_CONFIG[k].forceOperator === '-'
   );
+  const tachGopKeys = levelKeys
+    .filter(k => LEVEL_CONFIG[k].isTachGop)
+    .sort((a, b) => Number(a) - Number(b));
   const readingKeys = [
     'rd1',
     'rd2',
@@ -1513,11 +1731,30 @@ const levelGroups = computed(() => {
     'rd8',
     'rd9',
   ].filter(k => LEVEL_CONFIG[k]?.isReadingComprehension);
+  const regroupKeys = [...regroupAddKeys, ...regroupSubtractKeys];
   return [
     { title: 'Toán về lượng', keys: quantityKeys, color: 'text-pink-600' },
     { title: '9 levels toán', keys: standardKeys, color: 'text-blue-800' },
-    { title: 'Toán Tách Số', keys: tachKeys, color: 'text-orange-600' },
-    { title: 'Toán Gộp Số', keys: gopKeys, color: 'text-green-600' },
+    {
+      title: 'Cộng trừ có nhớ',
+      keys: regroupKeys,
+      color: 'text-rose-600',
+    },
+    {
+      title: 'Toán tách gộp',
+      keys: tachGopKeys,
+      color: 'text-amber-700',
+    },
+    {
+      title: 'Phép nhân',
+      keys: multiplicationKeys,
+      color: 'text-violet-700',
+    },
+    {
+      title: 'Phép chia',
+      keys: divisionKeys,
+      color: 'text-teal-700',
+    },
     {
       title: 'Toán có lời văn',
       keys: readingKeys,
@@ -1695,6 +1932,14 @@ function getLevelGuideText(levelKey) {
   if (c.isReadingComprehension) {
     return c.desc || c.name;
   }
+  if (c.isMultiplication) {
+    const t = c.table;
+    return `20 questions per round.\n${t}×1 … ${t}×10 and 1×${t} … 10×${t}.\nExample: ${t}×4 = ? and 7×${t} = ?`;
+  }
+  if (c.isDivision) {
+    const t = c.table;
+    return `20 questions per round. Exact division only (no remainder).\n${t * 1}÷${t} … ${t * 10}÷${t}, and ${t * 1}÷1 … ${t * 10}÷10.\nExample: ${t * 6}÷${t} = ? and ${t * 6}÷6 = ?`;
+  }
   const { min, max, noRegrouping, regroupingOnly } = c;
   const span = `from ${min} to ${max}`;
   let s = `Addition and subtraction with numbers ${span}.`;
@@ -1775,13 +2020,17 @@ const feedback = ref(/** @type {Feedback} */ (null));
 const currentIcon = ref(FUN_ICONS[0]);
 const currentColor = ref(FUN_COLORS[0]);
 const showHints = ref(true);
+const showRegroupGuideModal = ref(false);
 
 /** Overlay trên màn Victory khi đang POST /games/:slug/histories. */
 const isSavingServerHistory = ref(false);
 
-/** Hiện HINTS button chỉ cho level 1–6; từ level 7 trở đi ẩn button này. */
+/** Hiện HINTS button cho level 1–6 và nhóm luyện cộng/trừ có nhớ. */
 const showHintsToggleUi = computed(() => {
-  if (!LEVEL_CONFIG[level.value]) return false;
+  const cfg = LEVEL_CONFIG[level.value];
+  if (!cfg) return false;
+  if (cfg.isMultiplication || cfg.isDivision) return false;
+  if (cfg.regroupPractice) return true;
   const numLevel = Number(level.value);
   if (!isNaN(numLevel) && numLevel >= 7) return false;
   return true;
@@ -1811,6 +2060,10 @@ function playMouseClick() {
 
 function toggleHints() {
   playMouseClick();
+  if (LEVEL_CONFIG[level.value]?.regroupPractice) {
+    showRegroupGuideModal.value = true;
+    return;
+  }
   showHints.value = !showHints.value;
 }
 
@@ -1825,6 +2078,13 @@ function onStartClick() {
   playMouseClick();
   startGameSelect();
 }
+
+watch(
+  () => [level.value, gameState.value],
+  () => {
+    showRegroupGuideModal.value = false;
+  }
+);
 
 async function fetchLevelHistoriesFromServer() {
   const slug = gameSlug.value?.trim();
@@ -1913,6 +2173,97 @@ let advanceTimerId = null;
 
 /** Problem fingerprints already used in current play-through (same level session). Cleared when starting a level. */
 let sessionProblemFingerprints = new Set();
+/** Shuffled table drills for current round (length 20). */
+const multiplicationSessionQueue = ref([]);
+const divisionSessionQueue = ref([]);
+
+function shuffleArray(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function buildMultiplicationSessionQueue(table) {
+  const queue = [];
+  for (let i = 1; i <= 10; i++) {
+    queue.push({
+      num1: table,
+      num2: i,
+      operator: '×',
+      result: table * i,
+      missingPart: 2,
+    });
+    queue.push({
+      num1: i,
+      num2: table,
+      operator: '×',
+      result: table * i,
+      missingPart: 2,
+    });
+  }
+  return shuffleArray(queue);
+}
+
+/** Grade-2 division: only dividends that divide evenly (no remainder). */
+function buildDivisionSessionQueue(divisor) {
+  const queue = [];
+  for (let i = 1; i <= 10; i++) {
+    const dividend = divisor * i;
+    queue.push({
+      num1: dividend,
+      num2: divisor,
+      operator: '÷',
+      result: i,
+      missingPart: 2,
+    });
+    queue.push({
+      num1: dividend,
+      num2: i,
+      operator: '÷',
+      result: divisor,
+      missingPart: 2,
+    });
+  }
+  return shuffleArray(queue);
+}
+
+function applyTableSessionProblem(item) {
+  const { num1, num2, operator, result, missingPart } = item;
+  const targetValue = result;
+  const optionsSet = new Set([targetValue]);
+  const rangeMin = Math.max(0, targetValue - 12);
+  const rangeMax = Math.min(100, targetValue + 12);
+  while (optionsSet.size < 6) {
+    const distractor =
+      Math.floor(Math.random() * (rangeMax - rangeMin + 1)) + rangeMin;
+    if (distractor >= 0) {
+      optionsSet.add(distractor);
+    }
+  }
+  const options = Array.from(optionsSet).sort(() => Math.random() - 0.5);
+  problem.value = {
+    num1,
+    num2,
+    operator,
+    result,
+    missingPart,
+    targetValue,
+    options,
+  };
+  currentIcon.value = FUN_ICONS[Math.floor(Math.random() * FUN_ICONS.length)];
+  currentColor.value =
+    FUN_COLORS[Math.floor(Math.random() * FUN_COLORS.length)];
+  userAnswer.value = '';
+  feedback.value = null;
+  clearAdvanceTimer();
+  advanceTimerId = window.setTimeout(() => {
+    advanceTimerId = null;
+    speak(speechPromptForProblem(problem.value));
+  }, 600);
+}
 
 function problemFingerprint(num1, num2, operator, missingPart) {
   return `${operator}:${num1}:${num2}:${missingPart}`;
@@ -2170,6 +2521,12 @@ function speechPromptForProblem(pr) {
       ? `${capitalizeWord(a)} plus what equals ${r}?`
       : `${capitalizeWord(a)} minus what equals ${r}?`;
   }
+  if (operator === '×') {
+    return `${capitalizeWord(a)} times ${b} equals?`;
+  }
+  if (operator === '÷') {
+    return `${capitalizeWord(a)} divided by ${b} equals?`;
+  }
   return operator === '+'
     ? `${capitalizeWord(a)} plus ${b} equals?`
     : `${capitalizeWord(a)} minus ${b} equals?`;
@@ -2193,8 +2550,33 @@ function generateProblem(currentLevelKey) {
     return;
   }
 
-  const { min, max, noRegrouping, regroupingOnly, hiddenOnly, resultOnly } =
-    cfg;
+  if (cfg.isMultiplication) {
+    const item = multiplicationSessionQueue.value[questionCount.value];
+    if (!item) {
+      return;
+    }
+    applyTableSessionProblem(item);
+    return;
+  }
+
+  if (cfg.isDivision) {
+    const item = divisionSessionQueue.value[questionCount.value];
+    if (!item) {
+      return;
+    }
+    applyTableSessionProblem(item);
+    return;
+  }
+
+  const {
+    min,
+    max,
+    noRegrouping,
+    regroupingOnly,
+    hiddenOnly,
+    resultOnly,
+    forceOperator,
+  } = cfg;
 
   let num1 = 0;
   let num2 = 0;
@@ -2204,7 +2586,12 @@ function generateProblem(currentLevelKey) {
 
   const maxDedupPasses = 400;
   for (let pass = 0; pass < maxDedupPasses; pass++) {
-    operator = Math.random() > 0.5 ? '+' : '-';
+    operator =
+      forceOperator === '+' || forceOperator === '-'
+        ? forceOperator
+        : Math.random() > 0.5
+          ? '+'
+          : '-';
     let valid = false;
     let attempts = 0;
     while (!valid && attempts < 100) {
@@ -2358,13 +2745,26 @@ async function startLevel(selectedLevelKey) {
   sessionScore.value = 0;
   questionCount.value = 0;
   sessionProblemFingerprints.clear();
+  multiplicationSessionQueue.value = [];
+  divisionSessionQueue.value = [];
   resetRoundLog();
   readingQuestions.value = [];
   readingLoadError.value = '';
 
+  const cfg = LEVEL_CONFIG[selectedLevelKey];
   const numLevel = Number(selectedLevelKey);
-  showHints.value =
-    !isNaN(numLevel) && numLevel >= 7 ? false : hintGlobal.value;
+  if (cfg?.isMultiplication) {
+    showHints.value = false;
+    multiplicationSessionQueue.value = buildMultiplicationSessionQueue(
+      cfg.table
+    );
+  } else if (cfg?.isDivision) {
+    showHints.value = false;
+    divisionSessionQueue.value = buildDivisionSessionQueue(cfg.table);
+  } else {
+    showHints.value =
+      !isNaN(numLevel) && numLevel >= 7 ? false : hintGlobal.value;
+  }
 
   if (LEVEL_CONFIG[selectedLevelKey]?.isReadingComprehension) {
     gameState.value = 'PLAYING';

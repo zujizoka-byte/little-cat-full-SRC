@@ -211,8 +211,8 @@
         </Transition>
       </div>
 
-      <!-- ── Dubbing overlay — absolute inside .scene (position: relative) ── -->
-      <BookReadingDubbingBar :book-title="book.title" />
+      <!-- ── Camera mirror — absolute inside .scene (position: relative) ── -->
+      <BookReadingDubbingBar />
     </main>
 
     <!-- ── Footer controls ───────────────────────────────────────────────── -->
@@ -221,7 +221,7 @@
       <button
         class="nav-btn"
         :disabled="currentPage === 0 || isAnimating"
-        @click="goTo(currentPage - 1)"
+        @click="goPrev"
         aria-label="Trang trước"
       >
         <svg
@@ -239,11 +239,19 @@
 
       <!-- Start / Stop -->
       <button
+        type="button"
         class="btn-read"
         :class="{ active: isReading }"
+        :aria-label="isReading ? 'Dừng' : 'Bắt đầu'"
         @click="toggleReading"
       >
-        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+        <svg
+          width="22"
+          height="22"
+          fill="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
           <template v-if="!isReading">
             <path d="M8 5v14l11-7z" />
           </template>
@@ -252,7 +260,6 @@
             <rect x="14" y="4" width="4" height="16" rx="1" />
           </template>
         </svg>
-        {{ isReading ? 'Dừng' : 'Bắt đầu' }}
       </button>
 
       <!-- Speed -->
@@ -275,7 +282,7 @@
       <button
         class="nav-btn"
         :disabled="currentPage >= allPages.length - 1 || isAnimating"
-        @click="goTo(currentPage + 1)"
+        @click="goNext"
         aria-label="Trang sau"
       >
         <svg
@@ -329,16 +336,28 @@ const progressPct = computed(() =>
 const isAnimating = ref(false);
 const slideDir = ref('slide-left');
 
-function goTo(idx) {
+function goTo(idx, autoReadAfter = false) {
   if (isAnimating.value) return;
   if (idx < 0 || idx >= allPages.value.length) return;
   stopReading();
+  stopLineAudio();
   slideDir.value = idx > currentPage.value ? 'slide-left' : 'slide-right';
   isAnimating.value = true;
   currentPage.value = idx;
   setTimeout(() => {
     isAnimating.value = false;
+    if (autoReadAfter) {
+      startReading();
+    }
   }, 350);
+}
+
+function goPrev() {
+  goTo(currentPage.value - 1);
+}
+
+function goNext() {
+  goTo(currentPage.value + 1, true);
 }
 
 // ── Highlight demo (timer-based, no TTS) ──────────────────────────────────────
@@ -396,16 +415,6 @@ async function startReading() {
   isReading.value = false;
   activeLine.value = -1;
   activeWord.value = -1;
-
-  // Tự chuyển trang tiếp theo
-  if (currentPage.value < allPages.value.length - 1) {
-    await wait(500);
-    if (readingGen !== gen) return;
-    goTo(currentPage.value + 1);
-    await wait(400);
-    if (readingGen !== gen) return;
-    startReading();
-  }
 }
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -487,8 +496,8 @@ function playLineAudio(line, li) {
 
 // ── Keyboard ───────────────────────────────────────────────────────────────────
 function onKey(e) {
-  if (e.key === 'ArrowRight') goTo(currentPage.value + 1);
-  if (e.key === 'ArrowLeft') goTo(currentPage.value - 1);
+  if (e.key === 'ArrowRight') goNext();
+  if (e.key === 'ArrowLeft') goPrev();
   if (e.key === ' ') {
     e.preventDefault();
     toggleReading();
@@ -1025,15 +1034,14 @@ onBeforeUnmount(() => {
 .btn-read {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 16px;
-  border-radius: 50px;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
   border: 2px solid #4f9cf9;
   background: #fff;
   color: #4f9cf9;
-  font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 900;
   cursor: pointer;
   transition: all 0.18s;
 }
@@ -1111,8 +1119,8 @@ onBeforeUnmount(() => {
     padding: 8px 10px 12px;
   }
   .btn-read {
-    padding: 8px 14px;
-    font-size: 0.88rem;
+    width: 40px;
+    height: 40px;
   }
   .page-card {
     border-radius: 14px;
