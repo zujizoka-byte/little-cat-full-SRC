@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
@@ -23,7 +24,12 @@ class ProfileUpdateRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:5', 'max:255', 'regex:/^[a-zA-ZÀ-ỹ\s]+$/u'],
-            'phone' => ['nullable', 'string', 'regex:/^0[0-9]{9}$/'],
+            'phone' => [
+                'nullable',
+                'string',
+                'regex:/^0[0-9]{9}$/',
+                Rule::unique('users', 'phone')->ignore($this->user()->id),
+            ],
             'address' => ['nullable', 'string', 'max:255'],
             'province_id' => ['nullable', 'integer', 'exists:provinces,id'],
             'ward_id' => ['nullable', 'integer', 'exists:wards,id'],
@@ -42,6 +48,7 @@ class ProfileUpdateRequest extends FormRequest
             'name.max' => 'Họ và tên không được vượt quá 255 ký tự.',
             'name.regex' => 'Họ và tên không được chứa ký tự đặc biệt.',
             'phone.regex' => 'Số điện thoại phải có 10 số và bắt đầu bằng số 0.',
+            'phone.unique' => 'Số điện thoại đã được đăng ký bởi người dùng khác',
             'address.max' => 'Địa chỉ không được vượt quá 255 ký tự.',
             'province_id.exists' => 'Tỉnh/thành phố không tồn tại.',
             'ward_id.exists' => 'Phường/xã không tồn tại.',

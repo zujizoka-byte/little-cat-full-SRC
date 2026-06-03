@@ -22,20 +22,21 @@
               for="email"
               class="block text-sm font-medium text-default-color mb-2"
             >
-              Email
+              Email hoặc số điện thoại
             </label>
             <input
               id="email"
               v-model="form.email"
-              type="email"
+              type="text"
               required
+              autocomplete="username"
               :class="[
                 'w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent',
                 errors.email
                   ? 'border-red-500 focus:ring-red-500'
                   : 'border-primary-300 focus:ring-secondary-500',
               ]"
-              placeholder="Nhập email của bạn"
+              placeholder="Email hoặc số điện thoại"
             />
             <div v-if="errors.email" class="mt-1 text-sm text-red-600">
               {{ errors.email }}

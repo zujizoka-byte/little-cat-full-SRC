@@ -30,6 +30,7 @@ class RegisterPageController extends Controller
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,
+                'phone' => $request->phone,
                 'password' => Hash::make($request->password),
                 'type' => 1, // Default to member
             ]);

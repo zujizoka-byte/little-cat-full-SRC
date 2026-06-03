@@ -72,6 +72,37 @@
             </div>
           </div>
 
+          <!-- Số điện thoại -->
+          <div>
+            <label
+              for="phone"
+              class="block text-sm font-medium text-default-color mb-2"
+            >
+              Số điện thoại
+            </label>
+            <p class="text-xs text-gray-500 mb-2">
+              Dùng số điện thoại này để đăng nhập sau khi đăng ký
+            </p>
+            <input
+              id="phone"
+              v-model="form.phone"
+              type="tel"
+              required
+              maxlength="10"
+              pattern="^0[0-9]{9}$"
+              :class="[
+                'w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent',
+                errors.phone
+                  ? 'border-red-500 focus:ring-red-500'
+                  : 'border-primary-300 focus:ring-secondary-500',
+              ]"
+              placeholder="Nhập số điện thoại (10 số, bắt đầu bằng 0)"
+            />
+            <div v-if="errors.phone" class="mt-1 text-sm text-red-600">
+              {{ errors.phone }}
+            </div>
+          </div>
+
           <!-- Mật khẩu -->
           <div>
             <label
@@ -208,6 +239,7 @@ const showPassword = ref(false);
 const form = useForm({
   name: '',
   email: '',
+  phone: '',
   password: '',
 });
 

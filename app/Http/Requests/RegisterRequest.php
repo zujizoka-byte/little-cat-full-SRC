@@ -44,6 +44,7 @@ class RegisterRequest extends FormRequest
                     }
                 },
             ],
+            'phone' => ['required', 'string', 'regex:/^0[0-9]{9}$/', 'unique:users,phone'],
             'password' => ['required', Password::defaults()],
         ];
     }
@@ -61,6 +62,9 @@ class RegisterRequest extends FormRequest
             'email.required' => 'Email là bắt buộc.',
             'email.email' => 'Email không đúng định dạng.',
             'email.unique' => 'Email này đã được sử dụng.',
+            'phone.required' => 'Số điện thoại là bắt buộc.',
+            'phone.regex' => 'Số điện thoại phải có 10 số và bắt đầu bằng số 0.',
+            'phone.unique' => 'Số điện thoại đã được đăng ký bởi người dùng khác',
             'password.required' => 'Mật khẩu là bắt buộc.',
         ];
     }
