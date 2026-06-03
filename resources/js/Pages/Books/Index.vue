@@ -50,21 +50,21 @@
           <div
             class="group/card flex h-full min-h-0 w-full flex-col overflow-hidden rounded-lg border border-gray-100 bg-white transition-colors duration-300 hover:border-gray-200 sm:rounded-xl"
           >
-            <!-- Cover -->
+            <!-- Cover: full width của card, chiều cao theo tỷ lệ ảnh gốc -->
             <div
-              class="relative h-32 overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-100 sm:h-36 md:h-40 lg:h-44"
+              class="relative w-full max-w-full overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-100"
             >
               <img
                 v-if="hasBookCover(book)"
                 :src="bookCoverSrc(book)"
                 :alt="book.title"
-                class="h-full w-full object-cover object-center"
+                class="block h-auto w-full max-w-full"
                 loading="lazy"
                 decoding="async"
               />
               <span
                 v-else
-                class="flex h-full items-center justify-center select-none text-4xl sm:text-5xl"
+                class="flex min-h-32 items-center justify-center select-none py-8 text-4xl sm:min-h-36 sm:text-5xl"
                 >📖</span
               >
 
