@@ -98,6 +98,11 @@ class ProfileController extends Controller
             $user->address = $data['address'] ?? null;
             $user->province_id = $data['province_id'] ?? null;
             $user->ward_id = $data['ward_id'] ?? null;
+            $user->child_name = $data['child_name'] ?? null;
+            $user->child_birth_year = $data['child_birth_year'] ?? null;
+            $user->child_learning_goals = ! empty($data['child_learning_goals'])
+                ? array_values($data['child_learning_goals'])
+                : null;
 
             if (isset($data['avatar'])) {
                 $user->avatar = $data['avatar'];

@@ -19,7 +19,25 @@ class User extends Authenticatable
     const TYPE_PARENT = 2;
     const TYPE_ADMIN = 3;
     const TYPE_MOD = 4;
-    
+
+    /** Mục tiêu học của con (lưu trong child_learning_goals) */
+    public const LEARNING_GOAL_ENGLISH = 'english';
+
+    public const LEARNING_GOAL_MATH = 'math';
+
+    public const LEARNING_GOAL_CHINESE = 'chinese';
+
+    public const LEARNING_GOAL_JAPANESE = 'japanese';
+
+    public const LEARNING_GOAL_PROGRAMMING = 'programming';
+
+    public const LEARNING_GOAL_KEYS = [
+        self::LEARNING_GOAL_ENGLISH,
+        self::LEARNING_GOAL_MATH,
+        self::LEARNING_GOAL_CHINESE,
+        self::LEARNING_GOAL_JAPANESE,
+        self::LEARNING_GOAL_PROGRAMMING,
+    ];
 
     /**
      * The attributes that are mass assignable.
@@ -40,6 +58,9 @@ class User extends Authenticatable
         'type',
         'province_id',
         'ward_id',
+        'child_name',
+        'child_birth_year',
+        'child_learning_goals',
     ];
 
     /**
@@ -64,6 +85,8 @@ class User extends Authenticatable
             'is_manual_verify' => 'boolean',
             'password' => 'hashed',
             'type' => 'integer',
+            'child_birth_year' => 'integer',
+            'child_learning_goals' => 'array',
         ];
     }
 
