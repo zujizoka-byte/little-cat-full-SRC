@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\QuizzeLittlefox;
 
+use App\Console\Commands\QuizzeLittlefox\Concerns\PreparesQuizVideoSteps;
 use App\Models\Lesson;
 use App\Models\Narration;
 use App\Models\Question;
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\DB;
 
 class SeedQuizMultipleChoiceCommand extends Command
 {
+    use PreparesQuizVideoSteps;
+
     protected $signature = 'quiz:littlefox:seed-multiple-choice
                             {--lesson-id= : Seed a single lesson id}
                             {--course-id= : Seed lessons in a specific course id}
@@ -27,11 +30,6 @@ class SeedQuizMultipleChoiceCommand extends Command
     private const OPTION_COUNT = 4;
 
     private const GENERIC_INSTRUCTION = 'Listen and choose the correct sentence';
-
-    private const NOISE_WORDS = [
-        'ouch', 'yeah', 'yea', 'yep', 'yup', 'uhm', 'umm', 'um', 'uh', 'hmm', 'hm',
-        'ah', 'oh', 'wow', 'oops', 'nope', 'ok', 'okay', 'Uh oh! Ouch!',
-    ];
 
     public function handle(): int
     {
@@ -71,11 +69,11 @@ class SeedQuizMultipleChoiceCommand extends Command
 
             $this->info('Total video steps: '.$steps->count());
 
-            $optionPool = $this->prepareOptionPoolSteps($steps);
-            $correctSteps = $this->prepareCorrectSteps($steps);
+            $quizSteps = $this->prepareQuizSteps($steps);
+            $correctSteps = $quizSteps;
+            $optionPool = $quizSteps;
 
-            $this->info('Correct-step candidates (ignore_quiz=false): '.$correctSteps->count());
-            $this->info('Option pool after filtering: '.$optionPool->count());
+            $this->info('Quiz-enabled steps (ignore_quiz=false): '.$quizSteps->count());
 
             if ($correctSteps->isEmpty()) {
                 $summary['skipped']++;
@@ -133,7 +131,7 @@ class SeedQuizMultipleChoiceCommand extends Command
                 continue;
             }
 
-            DB::transaction(function () use ($dryRun, $force, $quiz, $steps, $correctSteps, $optionPool, $questionType, &$summary) {
+            DB::transaction(function () use ($dryRun, $force, $quiz, $correctSteps, $optionPool, $questionType, &$summary) {
                 if ($dryRun) {
                     return;
                 }
@@ -146,7 +144,7 @@ class SeedQuizMultipleChoiceCommand extends Command
 
                 foreach ($correctSteps as $index => $correctStep) {
                     $correctSentence = (string) $correctStep->content;
-                    $distractors = $this->pickDistractorSteps($steps, $optionPool, $correctStep, self::OPTION_COUNT - 1);
+                    $distractors = $this->pickDistractorSteps($optionPool, $optionPool, $correctStep, self::OPTION_COUNT - 1);
 
                     if ($distractors->count() < self::OPTION_COUNT - 1) {
                         continue;
@@ -282,58 +280,6 @@ class SeedQuizMultipleChoiceCommand extends Command
         return $query->orderBy('order_number')->orderBy('created_at');
     }
 
-    private function prepareCorrectSteps(EloquentCollection $steps): EloquentCollection
-    {
-        return $this->prepareValidSteps(
-            $steps->filter(fn (VideoStep $step) => ! (bool) $step->ignore_quiz)
-        );
-    }
-
-    private function prepareOptionPoolSteps(EloquentCollection $steps): EloquentCollection
-    {
-        return $this->prepareValidSteps($steps);
-    }
-
-    private function prepareValidSteps(EloquentCollection $steps): EloquentCollection
-    {
-        $seenKeys = [];
-
-        return $steps
-            ->map(function (VideoStep $step) {
-                $step->content = $this->normalizeStepContent((string) $step->content);
-
-                return $step;
-            })
-            ->filter(function (VideoStep $step) {
-                $content = (string) $step->content;
-
-                if ($content === '' || mb_strlen($content) < 3) {
-                    return false;
-                }
-
-                if (! (bool) preg_match('/[A-Za-z]/', $content)) {
-                    return false;
-                }
-
-                if ($this->isNoiseInterjection($content)) {
-                    return false;
-                }
-
-                return $this->hasAtLeastThreeWords($content);
-            })
-            ->reject(function (VideoStep $step) use (&$seenKeys) {
-                $dedupKey = $this->buildDedupKey((string) $step->content);
-                if ($dedupKey === '' || isset($seenKeys[$dedupKey])) {
-                    return true;
-                }
-
-                $seenKeys[$dedupKey] = true;
-
-                return false;
-            })
-            ->values();
-    }
-
     private function pickDistractorSteps(
         EloquentCollection $allSteps,
         EloquentCollection $optionPool,
@@ -384,68 +330,4 @@ class SeedQuizMultipleChoiceCommand extends Command
         return new EloquentCollection($picked->values()->all());
     }
 
-    private function normalizeStepContent(string $content): string
-    {
-        $content = str_replace(["\xE2\x80\x98", "\xE2\x80\x99", "\xE2\x80\x9C", "\xE2\x80\x9D"], ["'", "'", '"', '"'], $content);
-        $content = preg_replace('/\s+/u', ' ', $content);
-
-        return trim((string) $content);
-    }
-
-    private function hasAtLeastThreeWords(string $content): bool
-    {
-        $withoutPunctuation = preg_replace('/[.,!?]+/u', ' ', $content);
-        $withoutPunctuation = trim((string) preg_replace('/\s+/u', ' ', $withoutPunctuation));
-
-        if ($withoutPunctuation === '') {
-            return false;
-        }
-
-        $words = preg_split('/\s+/u', $withoutPunctuation, -1, PREG_SPLIT_NO_EMPTY);
-
-        return is_array($words) && count($words) >= 3;
-    }
-
-    private function isNoiseInterjection(string $content): bool
-    {
-        $normalized = mb_strtolower($content);
-        $normalized = preg_replace('/[^\p{L}\p{N}\s\']+/u', ' ', $normalized);
-        $normalized = trim((string) preg_replace('/\s+/u', ' ', $normalized));
-
-        if ($normalized === '') {
-            return true;
-        }
-
-        if (in_array($normalized, self::NOISE_WORDS, true)) {
-            return true;
-        }
-
-        $noisePhrases = [
-            'uh oh',
-            'oh no',
-            'oh my',
-            'oh wow',
-            'uh uh',
-            'mm hmm',
-            'oh oh',
-        ];
-
-        if (in_array($normalized, $noisePhrases, true)) {
-            return true;
-        }
-
-        if ((bool) preg_match('/^(u+h+|u+m+|h+m+|a+h+|o+h+|m+m+)$/u', $normalized)) {
-            return true;
-        }
-
-        return false;
-    }
-
-    private function buildDedupKey(string $content): string
-    {
-        $key = mb_strtolower($this->normalizeStepContent($content));
-        $key = trim((string) preg_replace('/\s+/u', ' ', $key));
-
-        return $key;
-    }
 }

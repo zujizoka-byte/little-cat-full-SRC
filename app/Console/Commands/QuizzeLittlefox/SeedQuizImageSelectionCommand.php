@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\QuizzeLittlefox;
 
+use App\Console\Commands\QuizzeLittlefox\Concerns\PreparesQuizVideoSteps;
 use App\Models\Lesson;
 use App\Models\Narration;
 use App\Models\Question;
@@ -13,12 +14,13 @@ use Illuminate\Support\Facades\DB;
 
 class SeedQuizImageSelectionCommand extends Command
 {
+    use PreparesQuizVideoSteps;
+
     protected $signature = 'quiz:littlefox:seed-image-selection
                             {--lesson-id= : Seed a single lesson id}
                             {--course-id= : Seed lessons in a specific course id}
                             {--limit= : Limit number of lessons to process}
                             {--questions-limit= : Limit number of generated questions per lesson}
-                            {--min-words=3 : Minimum number of words required (0 to skip check)}
                             {--force : Regenerate questions if quiz already has questions}
                             {--dry-run : Preview output without writing data}';
 
@@ -28,7 +30,6 @@ class SeedQuizImageSelectionCommand extends Command
     {
         $dryRun = (bool) $this->option('dry-run');
         $force = (bool) $this->option('force');
-        $minWords = max(0, (int) $this->option('min-words'));
         $questionLimit = $this->option('questions-limit') !== null
             ? max(1, (int) $this->option('questions-limit'))
             : null;
@@ -63,10 +64,9 @@ class SeedQuizImageSelectionCommand extends Command
 
             $this->info('Total video steps: '.$steps->count());
 
-            $validSteps = $this->prepareValidSteps($steps, $minWords);
+            $validSteps = $this->prepareQuizSteps($steps);
 
-            $this->info('Valid steps after filtering: '.$validSteps->count());
-            $this->info('Filtered out: '.($steps->count() - $validSteps->count()).' steps');
+            $this->info('Quiz-enabled steps (ignore_quiz=false): '.$validSteps->count());
 
             if ($validSteps->count() < 2) {
                 $summary['skipped']++;
@@ -120,7 +120,7 @@ class SeedQuizImageSelectionCommand extends Command
                 continue;
             }
 
-            DB::transaction(function () use ($dryRun, $force, $quiz, $steps, $validSteps, $questionType, &$summary) {
+            DB::transaction(function () use ($dryRun, $force, $quiz, $validSteps, $questionType, &$summary) {
                 if ($dryRun) {
                     return;
                 }
@@ -133,8 +133,7 @@ class SeedQuizImageSelectionCommand extends Command
                 $createdCount = 0;
 
                 foreach ($validSteps as $index => $correctStep) {
-                    // Use the full original $steps collection to pick distractors
-                    $distractor = $this->pickDistractorStep($steps, $correctStep);
+                    $distractor = $this->pickDistractorStep($validSteps, $correctStep);
                     if (! $distractor) {
                         continue;
                     }
@@ -250,217 +249,6 @@ class SeedQuizImageSelectionCommand extends Command
         }
 
         return $query->orderBy('order_number')->orderBy('created_at');
-    }
-
-    private function isUsableStep(VideoStep $step): bool
-    {
-        $content = $this->normalizeStepContent((string) $step->content);
-        if ($content === '') {
-            return false;
-        }
-
-        if (mb_strlen($content) < 3) {
-            return false;
-        }
-
-        if (! (bool) preg_match('/[A-Za-z]/', $content)) {
-            return false;
-        }
-
-        if ($this->isNoiseInterjection($content)) {
-            return false;
-        }
-
-        // Keep only texts with at least 3 words after removing .,!? and comma.
-        return $this->hasAtLeastThreeWords($content);
-    }
-
-    private function prepareValidSteps(EloquentCollection $steps, int $minWords = 3): EloquentCollection
-    {
-        $seenKeys = [];
-        $filterStats = [
-            'empty_after_normalize' => 0,
-            'too_short' => 0,
-            'no_english' => 0,
-            'noise_interjection' => 0,
-            'less_than_three_words' => 0,
-            'duplicate' => 0,
-        ];
-
-        $normalized = $steps
-            ->map(function (VideoStep $step) {
-                $step->content = $this->normalizeStepContent((string) $step->content);
-                return $step;
-            })
-            ->values();
-
-        $filtered = $normalized
-            ->filter(function (VideoStep $step) use (&$filterStats, $minWords) {
-                $content = (string) $step->content;
-                
-                if ($content === '') {
-                    $filterStats['empty_after_normalize']++;
-                    return false;
-                }
-
-                if (mb_strlen($content) < 3) {
-                    $filterStats['too_short']++;
-                    return false;
-                }
-
-                if (! (bool) preg_match('/[A-Za-z]/', $content)) {
-                    $filterStats['no_english']++;
-                    return false;
-                }
-
-                if ($this->isNoiseInterjection($content)) {
-                    $filterStats['noise_interjection']++;
-                    return false;
-                }
-
-                if ($minWords > 0 && ! $this->hasAtLeastNWords($content, $minWords)) {
-                    $filterStats['less_than_three_words']++;
-                    return false;
-                }
-
-                return true;
-            })
-            ->reject(function (VideoStep $step) use (&$filterStats, &$seenKeys) {
-                $dedupKey = $this->buildDedupKey((string) $step->content);
-                if ($dedupKey === '') {
-                    $filterStats['duplicate']++;
-                    return true;
-                }
-
-                if (isset($seenKeys[$dedupKey])) {
-                    $filterStats['duplicate']++;
-                    return true;
-                }
-
-                $seenKeys[$dedupKey] = true;
-
-                return false;
-            })
-            ->values();
-
-        // Log filter stats
-        $totalFiltered = array_sum($filterStats);
-        if ($totalFiltered > 0) {
-            $this->line('  <fg=yellow>Filter breakdown:</>');
-            if ($filterStats['empty_after_normalize'] > 0) {
-                $this->line('    • Empty after normalize: '.$filterStats['empty_after_normalize']);
-            }
-            if ($filterStats['too_short'] > 0) {
-                $this->line('    • Too short: '.$filterStats['too_short']);
-            }
-            if ($filterStats['no_english'] > 0) {
-                $this->line('    • No English: '.$filterStats['no_english']);
-            }
-            if ($filterStats['noise_interjection'] > 0) {
-                $this->line('    • Noise/Interjections: '.$filterStats['noise_interjection']);
-            }
-            if ($filterStats['less_than_three_words'] > 0) {
-                $this->line('    • Less than 3 words: '.$filterStats['less_than_three_words']);
-            }
-            if ($filterStats['duplicate'] > 0) {
-                $this->line('    • Duplicates: '.$filterStats['duplicate']);
-            }
-        }
-
-        return $filtered;
-    }
-
-    private function normalizeStepContent(string $content): string
-    {
-        // Normalize some common smart quotes before de-dup/filter checks.
-        $content = str_replace(["\xE2\x80\x98", "\xE2\x80\x99", "\xE2\x80\x9C", "\xE2\x80\x9D"], ["'", "'", '"', '"'], $content);
-        $content = preg_replace('/\s+/u', ' ', $content);
-
-        return trim((string) $content);
-    }
-
-    private function hasAtLeastThreeWords(string $content): bool
-    {
-        return $this->hasAtLeastNWords($content, 3);
-    }
-
-    private function hasAtLeastNWords(string $content, int $minWords): bool
-    {
-        $withoutPunctuation = preg_replace('/[.,!?]+/u', ' ', $content);
-        $withoutPunctuation = trim((string) preg_replace('/\s+/u', ' ', $withoutPunctuation));
-
-        if ($withoutPunctuation === '') {
-            return false;
-        }
-
-        $words = preg_split('/\s+/u', $withoutPunctuation, -1, PREG_SPLIT_NO_EMPTY);
-
-        return is_array($words) && count($words) >= $minWords;
-    }
-
-    private function isNoiseInterjection(string $content): bool
-    {
-        $normalized = mb_strtolower($content);
-        $normalized = preg_replace('/[^\p{L}\p{N}\s\']+/u', ' ', $normalized);
-        $normalized = trim((string) preg_replace('/\s+/u', ' ', $normalized));
-
-        if ($normalized === '') {
-            return true;
-        }
-
-        $noiseWords = [
-            'ouch',
-            'yeah',
-            'yea',
-            'yep',
-            'yup',
-            'uhm',
-            'umm',
-            'um',
-            'uh',
-            'hmm',
-            'hm',
-            'ah',
-            'oh',
-            'wow',
-            'oops',
-            'nope',
-            'ok',
-            'okay',
-        ];
-
-        if (in_array($normalized, $noiseWords, true)) {
-            return true;
-        }
-
-        $noisePhrases = [
-            'uh oh',
-            'oh no',
-            'oh my',
-            'oh wow',
-            'uh uh',
-            'mm hmm',
-            'oh oh',
-            'Uh oh! Ouch!'
-        ];
-
-        if (in_array($normalized, $noisePhrases, true)) {
-            return true;
-        }
-
-        if ((bool) preg_match('/^(u+h+|u+m+|h+m+|a+h+|o+h+|m+m+)$/u', $normalized)) {
-            return true;
-        }
-
-        return false;
-    }
-
-    private function buildDedupKey(string $content): string
-    {
-        $key = mb_strtolower($this->normalizeStepContent($content));
-        $key = trim((string) preg_replace('/\s+/u', ' ', $key));
-
-        return $key;
     }
 
     private function pickDistractorStep(EloquentCollection $steps, VideoStep $correctStep): ?VideoStep
