@@ -527,14 +527,7 @@
     </div>
   </section>
 
-  <SaleOffMathPricingSection
-    v-if="useSaleOffPricingSection"
-    :is-access-game="props.isAccessGame"
-    :go-to-game-href="primaryCtaHref"
-    @buy-plan="openPurchaseConfirm"
-  />
   <MathPricingSection
-    v-else
     :is-access-game="props.isAccessGame"
     :go-to-game-href="primaryCtaHref"
     :price6-mo="price6Mo"
@@ -624,7 +617,6 @@ import avatarDefault from '@/assets/img/avatar-default.png';
 import HeroInner from '@/Components/Maths/HeroInner.vue';
 import MathPricingSection from '@/Components/Maths/MathPricingSection.vue';
 import MathProgramCardDemo from '@/Components/Maths/MathProgramCardDemo.vue';
-import SaleOffMathPricingSection from '@/Components/Maths/SaleOffMathPricingSection.vue';
 import MathTrialZone from '@/Components/Games/MathTrialZone.vue';
 import QrPaymentModal from '@/Components/Payments/QrPaymentModal.vue';
 import ShowConfirmPayment from '@/Components/Payments/ShowConfirmPayment.vue';
@@ -659,7 +651,6 @@ const props = defineProps({
 });
 
 const game = computed(() => props.game);
-const useSaleOffPricingSection = ref(true);
 
 const activeProgramTab = ref('levels');
 
@@ -994,14 +985,9 @@ const formatVnd = amount => {
 
 const price6Mo = ref(290000);
 const price1Yr = ref(490000);
-const priceLifetimeRegular = 690000;
-const priceLifetimeSale = 360000;
+const priceLifetime = ref(690000);
 
-const priceLifetime = computed(() =>
-  useSaleOffPricingSection.value ? priceLifetimeSale : priceLifetimeRegular
-);
-
-const selectedPlanPrice = ref(priceLifetimeSale);
+const selectedPlanPrice = ref(690000);
 const selectedPlan = ref('lifetime');
 
 const primaryCtaHref = computed(() => {
@@ -1130,9 +1116,6 @@ async function requestGamePayment() {
       plan: selectedPlan.value,
       return_to: window.location?.href || '/maths',
     };
-    if (useSaleOffPricingSection.value && selectedPlan.value === 'lifetime') {
-      params.sale_off = 1;
-    }
 
     const { data } = await window.axios.post('/api/orders/checkout', null, {
       params,
