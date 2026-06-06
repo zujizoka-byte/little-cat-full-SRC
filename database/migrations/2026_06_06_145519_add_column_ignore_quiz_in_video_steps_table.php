@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('video_steps', function (Blueprint $table) {
-            $table->boolean('ignore_quiz')->default(false);
+            $table->boolean('ignore_quiz')->default(false)->after('content');
         });
     }
 
