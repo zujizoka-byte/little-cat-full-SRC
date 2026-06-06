@@ -210,6 +210,10 @@ class SeedQuizUnscrambleWordCommand extends Command
                             'content_type' => 'sentence',
                             'correct_content' => $originalSentence,
                             'scrambled_items' => $scrambledItems,
+                            'video_id' => $step->video_id,
+                            'video_step_id' => $step->id,
+                            'start_time' => $step->start_time,
+                            'end_time' => $step->end_time,
                         ],
                         'correct_answer' => [
                             'correct_order' => $correctOrder,

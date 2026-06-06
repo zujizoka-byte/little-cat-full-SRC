@@ -16,6 +16,11 @@ class VideoStep extends Model
         'start_time',
         'end_time',
         'content',
+        'ignore_quiz',
+    ];
+
+    protected $casts = [
+        'ignore_quiz' => 'boolean',
     ];
 
     public function video(): BelongsTo
