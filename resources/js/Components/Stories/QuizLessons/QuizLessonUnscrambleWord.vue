@@ -1,13 +1,15 @@
 <template>
   <div class="p-4 sm:p-8">
-    <div class="mb-4 font-semibold text-gray-600">
-      Câu {{ currentIndex + 1 }} / {{ totalQuestions }}
-    </div>
-
     <!-- Instruction -->
     <div class="mb-6 text-left">
-      <div class="flex items-center gap-2">
-        <SpeakButton :narrations="question?.narrations ?? []" />
+      <div class="flex items-center gap-2 flex-wrap">
+        <QuizLessonVideoAudio
+          ref="videoAudioRef"
+          :question="question"
+          :video-src="videoSrc"
+          :video-id="videoId"
+          :fallback-narrations="speakNarrations"
+        />
         <span class="text-lg sm:text-xl font-bold text-blue-800">{{
           question.question_text
         }}</span>
@@ -31,9 +33,10 @@
         <!-- Placeholder -->
         <div
           v-if="selectedIndices.length === 0"
-          class="w-full text-center text-gray-400 text-sm py-2 select-none"
+          class="w-full flex items-center justify-center gap-1.5 text-gray-400 text-sm py-2 select-none"
         >
-          👆 Tap the words below to make a sentence.
+          <QuizLessonIcon name="hint" size="xs" class="text-gray-400" />
+          Tap the words below to make a sentence.
         </div>
 
         <!-- Show plain sentence when correct -->
@@ -55,7 +58,8 @@
             v-for="(itemIndex, position) in selectedIndices"
             :key="`sel-${position}-${itemIndex}`"
             @click="removeWord(position)"
-            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-base sm:text-lg shadow-sm transition-all duration-150 active:scale-95"
+            :disabled="isAnswerLocked"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-base sm:text-lg shadow-sm transition-all duration-150 active:scale-95 disabled:cursor-not-allowed"
             :class="
               checkAttempt && !isCorrect
                 ? 'bg-red-400 text-white shadow-red-200'
@@ -76,10 +80,8 @@
             key="wrong"
             class="flex items-center gap-2"
           >
-            <span class="text-xl">😅</span>
-            <span class="text-sm font-bold text-red-500"
-              >Chưa đúng, thử lại nhé!</span
-            >
+            <QuizLessonIcon name="wrong" size="sm" class="text-red-500" />
+            <span class="text-sm font-bold text-red-500">Not correct</span>
           </div>
           <div
             v-else-if="!checkAttempt"
@@ -93,7 +95,7 @@
 
         <Transition name="fade">
           <button
-            v-if="selectedIndices.length > 0 && !(checkAttempt && isCorrect)"
+            v-if="selectedIndices.length > 0 && !isAnswerLocked"
             @click="clearSelection"
             class="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-500 text-xs font-semibold hover:bg-red-100 hover:border-red-300 active:scale-95 transition-all duration-150"
           >
@@ -118,17 +120,12 @@
 
     <!-- Word Bank -->
     <div class="mb-8">
-      <p
-        class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 text-center"
-      >
-        Words to arrange
-      </p>
       <div class="flex flex-wrap justify-center gap-3">
         <button
           v-for="(item, index) in question.question_data?.scrambled_items ?? []"
           :key="item.id"
           @click="selectWord(index)"
-          :disabled="isWordSelected(index)"
+          :disabled="isWordSelected(index) || isAnswerLocked"
           class="px-5 py-3 rounded-2xl font-bold text-lg sm:text-xl transition-all duration-150 select-none"
           :class="
             isWordSelected(index)
@@ -206,14 +203,17 @@
 <script setup>
 import { ref, watch, computed } from 'vue';
 import { useAnswerSound } from '@/composables/useAnswerSound';
-import { useFireworks } from '@/composables/useFireworks';
-import { useNarrationAudio } from '@/composables/useNarrationAudio';
-import SpeakButton from './SpeakButton.vue';
+import QuizLessonVideoAudio from './QuizLessonVideoAudio.vue';
+import QuizLessonIcon from './QuizLessonIcon.vue';
 
 const props = defineProps({
   question: {
     type: Object,
     required: true,
+  },
+  savedAnswer: {
+    type: Object,
+    default: null,
   },
   currentIndex: {
     type: Number,
@@ -223,15 +223,23 @@ const props = defineProps({
     type: Number,
     required: true,
   },
+  videoSrc: {
+    type: String,
+    default: '',
+  },
+  videoId: {
+    type: [String, Number],
+    default: null,
+  },
 });
 
-const emit = defineEmits(['next', 'previous']);
+const emit = defineEmits(['next', 'previous', 'answered']);
 
 const selectedIndices = ref([]);
 const checkAttempt = ref(false);
-const fireworks = useFireworks();
+const hasEmittedAnswer = ref(false);
+const videoAudioRef = ref(null);
 const { playAnswerSound } = useAnswerSound();
-const { stopAudio } = useNarrationAudio();
 
 const getWordByIndex = index => {
   const items = props.question?.question_data?.scrambled_items ?? [];
@@ -240,30 +248,84 @@ const getWordByIndex = index => {
 
 const isWordSelected = index => selectedIndices.value.includes(index);
 
-const selectWord = index => {
-  if (!isWordSelected(index)) {
-    selectedIndices.value.push(index);
-    checkAttempt.value = false;
+const isAnswerLocked = computed(() => checkAttempt.value);
+
+const correctSentenceText = computed(() => {
+  const questionData = props.question?.question_data ?? {};
+  return (questionData.sentence ?? questionData.correct_content ?? '').trim();
+});
+
+const speakNarrations = computed(() => {
+  const narrations = props.question?.narrations ?? [];
+  const questionId = props.question?.id;
+  const sentenceText = correctSentenceText.value;
+
+  const matched = narrations.find(narration => {
+    if (questionId && narration.pivot?.narratable_id === questionId) {
+      return true;
+    }
+
+    if (sentenceText && narration.text === sentenceText) {
+      return true;
+    }
+
+    return false;
+  });
+
+  if (sentenceText) {
+    if (matched?.text === sentenceText && matched.narration_path) {
+      return [matched];
+    }
+
+    if (matched) {
+      return [{ ...matched, text: sentenceText, narration_path: '' }];
+    }
+
+    return [{ id: null, text: sentenceText, narration_path: '' }];
   }
+
+  if (matched) {
+    return [matched];
+  }
+
+  return narrations.length > 0 ? [narrations[0]] : [];
+});
+
+const stopAllAudio = () => {
+  videoAudioRef.value?.stopAllAudio();
+};
+
+const selectWord = index => {
+  if (isAnswerLocked.value || isWordSelected(index)) {
+    return;
+  }
+
+  selectedIndices.value.push(index);
 };
 
 const removeWord = position => {
+  if (isAnswerLocked.value) {
+    return;
+  }
+
   selectedIndices.value.splice(position, 1);
-  checkAttempt.value = false;
 };
 
 const clearSelection = () => {
+  if (isAnswerLocked.value) {
+    return;
+  }
+
   selectedIndices.value = [];
-  checkAttempt.value = false;
 };
 
 const onPrevious = () => {
-  stopAudio();
+  stopAllAudio();
   emit('previous');
 };
 
 const onNext = () => {
-  stopAudio();
+  stopAllAudio();
   emit('next');
 };
 
@@ -280,14 +342,23 @@ const selectedSentence = computed(() => {
     .trim();
 });
 
-const narrationText = computed(() => {
-  const narrations = props.question?.narrations ?? [];
-  const questionId = props.question?.id;
-  const matched = narrations.find(n => n.pivot?.narratable_id === questionId);
-  return matched?.text ?? narrations[0]?.text ?? '';
-});
+const emitAnswered = () => {
+  if (hasEmittedAnswer.value) {
+    return;
+  }
 
-// Auto-check when all words are placed
+  hasEmittedAnswer.value = true;
+  emit('answered', {
+    questionId: props.question?.id ?? null,
+    index: props.currentIndex,
+    isCorrect: isCorrect.value,
+    answerData: {
+      selectedIndices: [...selectedIndices.value],
+      checkAttempt: true,
+    },
+  });
+};
+
 watch(
   () => selectedIndices.value.length,
   len => {
@@ -295,33 +366,46 @@ watch(
     if (len === correctOrder.length) {
       checkAttempt.value = true;
       playAnswerSound(isCorrect.value);
+      emitAnswered();
     }
   }
 );
 
-watch(isCorrect, (isNowCorrect, wasCorrect) => {
-  if (isNowCorrect && !wasCorrect) {
-    // Burst from the center of the screen with a short double-pop effect.
-    fireworks.burstAtCenter({
-      particles: 36,
-      minDistance: 70,
-      maxDistance: 280,
-    });
-    window.setTimeout(() => {
-      fireworks.burstAtCenter({
-        particles: 24,
-        minDistance: 50,
-        maxDistance: 220,
-      });
-    }, 180);
-  }
-});
+const restoreSavedAnswer = () => {
+  const savedIndices = props.savedAnswer?.answerData?.selectedIndices;
+  selectedIndices.value = Array.isArray(savedIndices) ? [...savedIndices] : [];
+  checkAttempt.value = Boolean(props.savedAnswer?.answerData?.checkAttempt);
+  hasEmittedAnswer.value = Boolean(props.savedAnswer);
+};
 
 watch(
   () => props.currentIndex,
   () => {
-    selectedIndices.value = [];
-    checkAttempt.value = false;
+    stopAllAudio();
+    restoreSavedAnswer();
+    if (!props.savedAnswer) {
+      hasEmittedAnswer.value = false;
+    }
+  },
+  { flush: 'post' }
+);
+
+watch(
+  () => props.savedAnswer,
+  () => {
+    restoreSavedAnswer();
+  },
+  { immediate: true }
+);
+
+watch(
+  () => props.question?.id,
+  () => {
+    stopAllAudio();
+    restoreSavedAnswer();
+    if (!props.savedAnswer) {
+      hasEmittedAnswer.value = false;
+    }
   },
   { flush: 'post' }
 );

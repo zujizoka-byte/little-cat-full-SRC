@@ -263,6 +263,10 @@ const props = defineProps({
     type: String,
     default: 'Bài học hiện tại',
   },
+  questionId: {
+    type: [Number, String],
+    default: null,
+  },
 });
 
 const emit = defineEmits(['close', 'submitted']);
@@ -321,10 +325,21 @@ const submitReport = async () => {
   errors.value = {};
 
   try {
-    await axios.post(route('bug-reports.store'), form.value);
+    const payload = {
+      content: form.value.content,
+      course_id: form.value.course_id,
+      lesson_id: form.value.lesson_id,
+      screen_url: form.value.screen_url,
+    };
+
+    if (props.questionId) {
+      payload.question_id = props.questionId;
+    }
+
+    await axios.post(route('bug-reports.store'), payload);
     form.value.content = '';
     submitted.value = true;
-    emit('submitted');
+    emit('submitted', { questionId: props.questionId ?? null });
   } catch (error) {
     if (error.response?.status === 422) {
       errors.value = error.response.data.errors ?? {};

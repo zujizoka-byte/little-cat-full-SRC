@@ -348,27 +348,22 @@ class StoryController extends Controller
         $lesson->load(['video', 'quiz']);
         $quiz = $lesson->quiz;
 
-        // Get 5 random unscramble_word questions with narrations
-        $unscrambleQuestions = Question::where('quiz_id', $quiz->id)
-            ->where('question_type', 'unscramble_word')
-            ->inRandomOrder()
-            ->limit(5)
-            ->with('narrations')
-            ->get();
+        if ($quiz) {
+            $allQuestions = Question::query()
+                ->where('quiz_id', $quiz->id)
+                ->whereIn('question_type', [
+                    'image_selection',
+                    'unscramble_word',
+                    'fill_blank',
+                    'multiple_choice',
+                ])
+                ->orderBy('order_index')
+                ->orderBy('id')
+                ->with(['narrations', 'options'])
+                ->get();
 
-        // Get 5 random image_selection questions with narrations
-        $imageSelectionQuestions = Question::where('quiz_id', $quiz->id)
-            ->where('question_type', 'image_selection')
-            ->inRandomOrder()
-            ->limit(5)
-            ->with('narrations')
-            ->get();
-
-        // Merge and shuffle the questions
-        $allQuestions = $unscrambleQuestions->merge($imageSelectionQuestions)->shuffle();
-
-        // Set the questions relation on the quiz
-        $quiz->setRelation('questions', $allQuestions);
+            $quiz->setRelation('questions', $allQuestions);
+        }
 
         $this->applyUserLessonOrder($course, Auth::id());
         $this->attachStoryHistories($course, $lesson);

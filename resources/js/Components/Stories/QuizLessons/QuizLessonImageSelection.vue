@@ -1,9 +1,5 @@
 <template>
   <div class="p-4 sm:p-8">
-    <div class="mb-4 font-semibold text-gray-600">
-      Câu {{ currentIndex + 1 }} / {{ totalQuestions }}
-    </div>
-
     <!-- Question Text -->
     <div class="mb-6 text-left">
       <div class="flex items-center justify-between gap-3">
@@ -142,26 +138,26 @@
         </button>
       </div>
 
-      <div class="mt-4 flex justify-center">
+      <div v-if="resultState" class="mt-4 flex justify-center">
         <div
           v-if="resultState === 'correct'"
           class="inline-flex items-center gap-2 rounded-xl bg-green-50 border border-green-200 px-3 py-2 text-green-700 font-semibold"
         >
-          <span>🎉</span>
+          <QuizLessonIcon name="success" size="sm" class="text-green-600" />
           <span>Great job!</span>
         </div>
         <div
-          v-else-if="resultState === 'wrong'"
+          v-else
           class="inline-flex items-center gap-2 rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-red-700 font-semibold"
         >
-          <span>🤔</span>
-          <span>Try again!</span>
+          <QuizLessonIcon name="wrong" size="sm" class="text-red-500" />
+          <span>Not correct</span>
         </div>
       </div>
     </div>
 
     <!-- Navigation Buttons -->
-    <div class="flex items-center justify-between gap-4">
+    <div class="mt-6 sm:mt-8 flex items-center justify-between gap-4">
       <button
         @click="onPrevious"
         :disabled="currentIndex === 0"
@@ -241,9 +237,18 @@
 
     <!-- Tip for saving progress -->
     <div class="mt-6 px-3 py-2">
-      <p class="text-sm text-gray-500 text-center">
-        💡 Hãy lưu kết quả làm bài để so sánh sự tiến bộ của bạn ở những lần
-        tiếp theo
+      <p
+        class="inline-flex items-start justify-center gap-1.5 text-sm text-gray-500 text-center"
+      >
+        <QuizLessonIcon
+          name="tip"
+          size="xs"
+          class="text-amber-500 mt-0.5 shrink-0"
+        />
+        <span>
+          Hãy lưu kết quả làm bài để so sánh sự tiến bộ của bạn ở những lần tiếp
+          theo
+        </span>
       </p>
     </div>
 
@@ -269,6 +274,7 @@ import { parseToSeconds } from '@/utils/time.js';
 import { useAnswerSound } from '@/composables/useAnswerSound';
 import { useNarrationAudio } from '@/composables/useNarrationAudio';
 import SpeakButton from './SpeakButton.vue';
+import QuizLessonIcon from './QuizLessonIcon.vue';
 
 const props = defineProps({
   question: {
@@ -409,14 +415,24 @@ const isCorrectOption = optionId => {
   return correctIds.value.includes(optionId);
 };
 
-// Reset when navigating to a new question
+const resetQuestionState = () => {
+  selectedAnswer.value = props.savedAnswer?.answerData?.selectedAnswer ?? null;
+  videoRefs.value = {};
+  resetFrameLoadingState();
+};
+
 watch(
   () => props.currentIndex,
   () => {
-    selectedAnswer.value =
-      props.savedAnswer?.answerData?.selectedAnswer ?? null;
-    videoRefs.value = {};
-    resetFrameLoadingState();
+    resetQuestionState();
+  },
+  { flush: 'post' }
+);
+
+watch(
+  () => props.question?.id,
+  () => {
+    resetQuestionState();
   },
   { flush: 'post' }
 );

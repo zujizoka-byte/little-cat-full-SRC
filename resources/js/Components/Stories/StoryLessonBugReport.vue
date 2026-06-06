@@ -26,10 +26,12 @@
       :show="showBugReportModal"
       :course-id="courseId"
       :lesson-id="lesson.id"
+      :question-id="questionId"
       :screen-url="currentPageUrl"
       :course-name="courseName"
       :lesson-name="lessonName"
       @close="showBugReportModal = false"
+      @submitted="onSubmitted"
     />
   </div>
 </template>
@@ -53,9 +55,20 @@ const props = defineProps({
     default: false,
   },
   /** dùng với lớp absolute bên ngoài — để tách pointer-events nếu cần */
+  questionId: {
+    type: [Number, String],
+    default: null,
+  },
 });
 
+const emit = defineEmits(['submitted']);
+
 const showBugReportModal = ref(false);
+
+const onSubmitted = payload => {
+  showBugReportModal.value = false;
+  emit('submitted', payload);
+};
 
 const courseId = computed(
   () => props.lesson?.course_id || props.course?.id || ''
