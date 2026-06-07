@@ -15,15 +15,15 @@
       <div class="lt-plans-grid">
         <div class="lt-col-card lt-card reveal">
           <div class="lt-col-top">
-            <div class="lt-plan-badge-sm">📅 6 THÁNG</div>
-            <div class="lt-plan-name">Gói 6 Tháng</div>
-            <div class="lt-plan-tagline">Phù hợp để thử nghiệm</div>
+            <div class="lt-plan-badge-sm">📅 1 NĂM</div>
+            <div class="lt-plan-name">Gói 1 Năm</div>
+            <div class="lt-plan-tagline">Phù hợp để bé luyện tập đều đặn</div>
             <div class="lt-col-price-block">
               <div class="lt-price-row lt-price-center">
                 <span class="lt-currency">đ</span>
-                <span class="lt-amount lt-amount-col">{{ price6MoVnd }}</span>
+                <span class="lt-amount lt-amount-col">{{ price1YrVnd }}</span>
               </div>
-              <div class="lt-lifetime-badge">📅 Hết hạn sau 6 tháng</div>
+              <div class="lt-lifetime-badge">📅 Hết hạn sau 12 tháng</div>
             </div>
           </div>
           <div class="lt-card-body lt-col-body">
@@ -78,7 +78,7 @@
             <div class="lt-feature">
               <div class="lt-feat-check yellow">✓</div>
               <div class="lt-feat-text">
-                <strong>Thời gian sử dụng 6 tháng</strong>
+                <strong>Thời gian sử dụng 12 tháng</strong>
               </div>
             </div>
           </div>
@@ -90,9 +90,9 @@
               v-else
               type="button"
               class="lt-buy-btn"
-              @click="$emit('buy-plan', '6m')"
+              @click="$emit('buy-plan', '1y')"
             >
-              Mua Gói 6 Tháng
+              Mua Gói 1 Năm
             </button>
           </div>
         </div>
@@ -101,11 +101,11 @@
           <div class="lt-col-top lt-col-top-featured">
             <div class="lt-plan-badge-sm lt-plan-badge-blue">📅 2 NĂM</div>
             <div class="lt-plan-name">Gói 2 Năm</div>
-            <div class="lt-plan-tagline">Tiết kiệm hơn mua 4 lần 6 tháng</div>
+            <div class="lt-plan-tagline">Tiết kiệm hơn mua 2 lần 1 năm</div>
             <div class="lt-col-price-block">
               <div class="lt-price-row lt-price-center">
                 <span class="lt-currency">đ</span>
-                <span class="lt-amount lt-amount-col">{{ price1YrVnd }}</span>
+                <span class="lt-amount lt-amount-col">{{ price2YrVnd }}</span>
               </div>
               <div class="lt-lifetime-badge">📅 Hết hạn sau 24 tháng</div>
             </div>
@@ -177,7 +177,7 @@
               v-else
               type="button"
               class="lt-buy-btn lt-buy-blue"
-              @click="$emit('buy-plan', '1y')"
+              @click="$emit('buy-plan', '2y')"
             >
               Mua Gói 2 Năm
             </button>
@@ -309,8 +309,8 @@ import { computed } from 'vue';
 const props = defineProps({
   isAccessGame: { type: Boolean, default: false },
   goToGameHref: { type: String, default: '#' },
-  price6Mo: { type: Number, required: true },
   price1Yr: { type: Number, required: true },
+  price2Yr: { type: Number, required: true },
   priceLifetime: { type: Number, required: true },
 });
 
@@ -322,8 +322,8 @@ const formatVnd = amount => {
   return safe.toLocaleString('vi-VN');
 };
 
-const price6MoVnd = computed(() => formatVnd(props.price6Mo));
 const price1YrVnd = computed(() => formatVnd(props.price1Yr));
+const price2YrVnd = computed(() => formatVnd(props.price2Yr));
 const priceLifetimeVnd = computed(() => formatVnd(props.priceLifetime));
 const priceK = computed(() => `${Math.round(props.priceLifetime / 1000)}K`);
 const pricePerMonthVnd = computed(() => formatVnd(props.priceLifetime / 30));

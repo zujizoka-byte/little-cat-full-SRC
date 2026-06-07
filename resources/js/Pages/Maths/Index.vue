@@ -530,8 +530,8 @@
   <MathPricingSection
     :is-access-game="props.isAccessGame"
     :go-to-game-href="primaryCtaHref"
-    :price6-mo="price6Mo"
     :price1-yr="price1Yr"
+    :price2-yr="price2Yr"
     :price-lifetime="priceLifetime"
     @buy-plan="openPurchaseConfirm"
   />
@@ -983,8 +983,8 @@ const formatVnd = amount => {
   return safe.toLocaleString('vi-VN');
 };
 
-const price6Mo = ref(290000);
-const price1Yr = ref(490000);
+const price1Yr = ref(360000);
+const price2Yr = ref(490000);
 const priceLifetime = ref(690000);
 
 const selectedPlanPrice = ref(690000);
@@ -1154,12 +1154,12 @@ async function onConfirmBuy() {
 
 const openPurchaseConfirm = async (plan = 'lifetime') => {
   selectedPlan.value =
-    plan === '6m' || plan === '1y' || plan === 'lifetime' ? plan : 'lifetime';
+    plan === '1y' || plan === '2y' || plan === 'lifetime' ? plan : 'lifetime';
   selectedPlanPrice.value =
-    selectedPlan.value === '6m'
-      ? price6Mo.value
-      : selectedPlan.value === '1y'
-        ? price1Yr.value
+    selectedPlan.value === '1y'
+      ? price1Yr.value
+      : selectedPlan.value === '2y'
+        ? price2Yr.value
         : priceLifetime.value;
   confirmBlockMessage.value = '';
   confirmBlockLinkHref.value = '';

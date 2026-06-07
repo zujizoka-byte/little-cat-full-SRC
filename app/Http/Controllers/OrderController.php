@@ -26,7 +26,7 @@ class OrderController extends Controller
         $data = $request->validate([
             'type' => ['required', 'string', 'in:math,course,book'],
             'slug' => ['required_if:type,game', 'string'],
-            'plan' => ['required_if:type,math', 'string', 'in:6m,1y,lifetime'],
+            'plan' => ['required_if:type,math', 'string', 'in:1y,2y,lifetime'],
             'sale_off' => ['sometimes', 'boolean'],
             'return_to' => ['nullable', 'string', 'max:2048'],
         ]);
@@ -222,8 +222,8 @@ class OrderController extends Controller
         $lifetimeAmount = $saleOff ? 360000 : 690000;
 
         $planMap = [
-            '6m' => 290000,
-            '1y' => 490000,
+            '1y' => 360000,
+            '2y' => 490000,
             'lifetime' => $lifetimeAmount,
         ];
         if (array_key_exists($plan, $planMap)) {
