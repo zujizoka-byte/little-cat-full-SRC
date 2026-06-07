@@ -85,18 +85,10 @@
                 : 'border-gray-200 hover:border-sky-300 hover:shadow-md hover:shadow-sky-100'
           "
         >
-          <!-- Video Frame Display -->
           <div class="relative bg-black overflow-hidden">
-            <video
-              :ref="el => setVideoRef(option.id, el)"
-              :src="getVideoUrlForOption(option)"
+            <canvas
+              :ref="el => setCanvasRef(option.id, el)"
               class="aspect-video w-full object-cover"
-              playsinline
-              muted
-              preload="metadata"
-              crossorigin="anonymous"
-              @loadedmetadata="onOptionVideoLoaded(option)"
-              @seeked="onOptionVideoSeeked(option.id)"
             />
           </div>
 
@@ -137,6 +129,19 @@
           </div>
         </button>
       </div>
+
+      <video
+        v-if="sharedVideoUrl"
+        ref="sharedVideoRef"
+        :key="sharedVideoUrl"
+        :src="sharedVideoUrl"
+        class="hidden"
+        playsinline
+        muted
+        preload="auto"
+        crossorigin="anonymous"
+        @loadedmetadata="onSharedVideoMetadataLoaded"
+      />
 
       <div v-if="resultState" class="mt-4 flex justify-center">
         <div
@@ -268,7 +273,7 @@
 </template>
 
 <script setup>
-import { ref, watch, computed } from 'vue';
+import { ref, watch, computed, nextTick } from 'vue';
 import { route } from 'ziggy-js';
 import { parseToSeconds } from '@/utils/time.js';
 import { useAnswerSound } from '@/composables/useAnswerSound';
@@ -298,7 +303,8 @@ const props = defineProps({
 const emit = defineEmits(['next', 'previous', 'answered']);
 
 const selectedAnswer = ref(null);
-const videoRefs = ref({});
+const canvasRefs = ref({});
+const sharedVideoRef = ref(null);
 const isLoadingQuestion = ref(true);
 const loadedOptionIds = ref({});
 const { playAnswerSound } = useAnswerSound();
@@ -309,6 +315,18 @@ const correctIds = computed(() => {
   return Array.isArray(ids) ? ids : [];
 });
 
+const questionOptions = computed(
+  () => props.question?.question_data?.options ?? []
+);
+
+const sharedVideoUrl = computed(() => {
+  const videoId =
+    props.question?.question_data?.video_id ??
+    questionOptions.value.find(option => option?.video_id)?.video_id;
+
+  return videoId ? route('media.video', { video: videoId }) : null;
+});
+
 const resultState = computed(() => {
   if (!selectedAnswer.value) {
     return null;
@@ -317,68 +335,130 @@ const resultState = computed(() => {
   return correctIds.value.includes(selectedAnswer.value) ? 'correct' : 'wrong';
 });
 
-const getVideoUrlForOption = option => {
-  const startTime = parseToSeconds(option.start_time);
-  return route('media.video', { video: option.video_id }) + '#t=' + startTime;
-};
-
-const setVideoRef = (optionId, el) => {
-  if (el) videoRefs.value[optionId] = el;
+const setCanvasRef = (optionId, el) => {
+  if (el) {
+    canvasRefs.value[optionId] = el;
+  }
 };
 
 const resetFrameLoadingState = () => {
   loadedOptionIds.value = {};
-  const totalOptions = props.question?.question_data?.options?.length ?? 0;
+  const totalOptions = questionOptions.value.length;
   isLoadingQuestion.value = totalOptions > 0;
 };
 
-// Called when each option's video metadata is ready — seek to the exact start_time
-const onOptionVideoLoaded = option => {
-  const video = videoRefs.value[option.id];
-  if (!video) return;
-  video.currentTime = parseToSeconds(option.start_time);
-};
-
-// Called when seek completes — track how many options have their frame ready
-const onOptionVideoSeeked = optionId => {
+const markOptionLoaded = optionId => {
   if (loadedOptionIds.value[optionId]) {
     return;
   }
 
   loadedOptionIds.value[optionId] = true;
-  const loadedCount = Object.keys(loadedOptionIds.value).length;
-  const totalOptions = props.question?.question_data?.options?.length ?? 0;
-  if (loadedCount >= totalOptions && totalOptions > 0) {
-    isLoadingQuestion.value = false;
-  }
+  checkAllOptionsLoaded();
 };
 
-const reloadQuestionFrames = () => {
-  const options = props.question?.question_data?.options ?? [];
-  if (options.length === 0) {
+const checkAllOptionsLoaded = () => {
+  const totalOptions = questionOptions.value.length;
+  if (totalOptions === 0) {
     isLoadingQuestion.value = false;
     return;
   }
 
+  if (Object.keys(loadedOptionIds.value).length >= totalOptions) {
+    isLoadingQuestion.value = false;
+  }
+};
+
+const onSharedVideoMetadataLoaded = () => {
+  void scheduleVideoFrameCapture();
+};
+
+const scheduleVideoFrameCapture = async () => {
+  const options = questionOptions.value;
+  if (options.length === 0) {
+    checkAllOptionsLoaded();
+    return;
+  }
+
+  await nextTick();
+
+  const video = sharedVideoRef.value;
+  if (!video || video.readyState < 1) {
+    return;
+  }
+
+  await beginVideoFrameCapture();
+};
+
+const beginVideoFrameCapture = async () => {
+  const options = questionOptions.value;
+  if (options.length === 0) {
+    checkAllOptionsLoaded();
+    return;
+  }
+
+  isLoadingQuestion.value = true;
+  await nextTick();
+  captureFramesSequentially(options, 0);
+};
+
+const captureFramesSequentially = (options, index) => {
+  if (index >= options.length) {
+    return;
+  }
+
+  const option = options[index];
+  captureFrame(option.id, option.start_time, () => {
+    setTimeout(() => {
+      captureFramesSequentially(options, index + 1);
+    }, 50);
+  });
+};
+
+const captureFrame = (optionId, timeStr, callback) => {
+  const video = sharedVideoRef.value;
+  const canvas = canvasRefs.value[optionId];
+
+  if (!video || !canvas) {
+    callback?.();
+    return;
+  }
+
+  const onSeeked = () => {
+    video.removeEventListener('seeked', onSeeked);
+
+    try {
+      const ctx = canvas.getContext('2d');
+      if (ctx && video.videoWidth > 0 && video.videoHeight > 0) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      }
+    } catch (error) {
+      console.error('Error capturing frame:', error);
+    }
+
+    markOptionLoaded(optionId);
+    callback?.();
+  };
+
+  video.addEventListener('seeked', onSeeked);
+  video.currentTime = parseToSeconds(timeStr);
+};
+
+const reloadQuestionFrames = () => {
   resetFrameLoadingState();
 
-  options.forEach(option => {
-    const video = videoRefs.value[option.id];
-    if (!video) {
-      return;
-    }
+  const video = sharedVideoRef.value;
+  if (!video) {
+    return;
+  }
 
-    const seekToStart = () => {
-      const startTime = parseToSeconds(option.start_time);
-      video.currentTime = startTime;
-    };
+  if (video.readyState >= 1) {
+    void scheduleVideoFrameCapture();
+    return;
+  }
 
-    if (video.readyState >= 1) {
-      seekToStart();
-    } else {
-      video.load();
-    }
-  });
+  video.load();
 };
 
 const onPrevious = () => {
@@ -417,8 +497,9 @@ const isCorrectOption = optionId => {
 
 const resetQuestionState = () => {
   selectedAnswer.value = props.savedAnswer?.answerData?.selectedAnswer ?? null;
-  videoRefs.value = {};
+  canvasRefs.value = {};
   resetFrameLoadingState();
+  void scheduleVideoFrameCapture();
 };
 
 watch(
@@ -450,6 +531,7 @@ watch(
   () => props.question?.question_data?.options,
   options => {
     resetFrameLoadingState();
+
     if (!options || options.length === 0) {
       isLoadingQuestion.value = false;
     }
