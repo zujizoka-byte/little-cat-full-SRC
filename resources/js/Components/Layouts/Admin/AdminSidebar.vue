@@ -18,6 +18,13 @@
             label="Quản lý sách"
             :icon="BookmarkSquareIcon"
           />
+          <SidebarItem
+            v-if="canViewBugReports"
+            :href="route('admin.bug-reports.index')"
+            :active="route().current('admin.bug-reports.*')"
+            label="Báo lỗi Stories"
+            :icon="BugAntIcon"
+          />
         </template>
 
         <!-- ADMIN: toàn bộ menu -->
@@ -112,6 +119,14 @@
               />
 
               <SidebarItem
+                v-if="canViewBugReports"
+                :href="route('admin.bug-reports.index')"
+                :active="route().current('admin.bug-reports.*')"
+                label="Báo lỗi Stories"
+                :icon="BugAntIcon"
+              />
+
+              <SidebarItem
                 :href="route('admin.exam-results.index')"
                 :active="route().current('admin.exam-results.*')"
                 label="Lịch sử làm bài"
@@ -168,9 +183,16 @@ import {
   TagIcon,
   ClipboardDocumentListIcon,
   ShieldCheckIcon,
+  BugAntIcon,
 } from '@heroicons/vue/24/outline';
 
-const isMod = computed(() => usePage().props.auth?.user?.type === 4);
+const userType = computed(() => usePage().props.auth?.user?.type ?? null);
+
+const isMod = computed(() => userType.value === 4);
+
+const canViewBugReports = computed(
+  () => userType.value === 3 || userType.value === 4
+);
 
 // Props for counts (would come from backend)
 defineProps({

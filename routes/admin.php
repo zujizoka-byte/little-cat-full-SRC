@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\BugReports\BugReportController as AdminBugReportController;
 use App\Http\Controllers\Admin\Books\BookEditorController;
 use App\Http\Controllers\Admin\Books\CreateBookController;
 use App\Http\Controllers\Admin\Books\DeleteBookPageController;
@@ -152,6 +153,11 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('settings', [UpdateSettingController::class, 'update'])->name('settings.update');
 
     }); // end admin_only
+
+    // Bug reports — admin (3) và mod (4)
+    Route::get('bug-reports', [AdminBugReportController::class, 'index'])->name('bug-reports.index');
+    Route::get('bug-reports/{bugReport}', [AdminBugReportController::class, 'show'])->name('bug-reports.show');
+    Route::put('bug-reports/{bugReport}', [AdminBugReportController::class, 'update'])->name('bug-reports.update');
 
     // ── Books Management ──────────────────────────────────────────────────────
     Route::get('books', [ListBookController::class, 'index'])->name('books.index');

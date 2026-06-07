@@ -36,6 +36,7 @@ class BugReportController extends Controller
         }
 
         $validated['user_id'] = Auth::id();
+        $validated['status'] = BugReport::STATUS_OPEN;
 
         DB::transaction(function () use ($validated, $questionId) {
             BugReport::create($validated);
