@@ -83,7 +83,7 @@
 
     <!-- System Info Modal (Home Page Only) -->
     <SystemInfoModal
-      v-if="currentRoute === '/'"
+      v-if="currentRoute === '/' && !isStoriesPage"
       :show="showSystemInfoModal"
       @close="handleSystemInfoClose"
     />
@@ -92,10 +92,10 @@
     <MathProgramPromotion v-if="!isGamePage" :disabled="isVoiceActingPage" />
 
     <!-- Zalo Join Group Modal (Global) -->
-    <ZaloJoinGroupModal v-if="!isGamePage" />
+    <ZaloJoinGroupModal v-if="!isGamePage && !isStoriesPage" />
 
     <!-- Facebook Messenger Chat Widget (Global) -->
-    <FacebookMessengerChat />
+    <FacebookMessengerChat v-if="!isStoriesPage" />
   </div>
 </template>
 
@@ -136,6 +136,11 @@ const isGamePage = computed(() => {
   return comp === 'Games/Show' || url.includes('/maths/');
 });
 
+const isStoriesPage = computed(() => {
+  const url = String(page.url || '').split('?')[0];
+  return url === '/stories' || url.startsWith('/stories/');
+});
+
 const { isOpen, open, close } = useMobileSidebarDrawer();
 
 const showSystemInfoModal = ref(false);
@@ -159,6 +164,9 @@ const handleOpenMobileSidebar = () => {
 };
 
 const handleOpenSystemInfoModal = () => {
+  if (isStoriesPage.value) {
+    return;
+  }
   showSystemInfoModal.value = true;
 };
 
