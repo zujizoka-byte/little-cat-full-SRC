@@ -137,10 +137,12 @@
         :src="sharedVideoUrl"
         class="hidden"
         playsinline
+        webkit-playsinline
         muted
         preload="auto"
         crossorigin="anonymous"
-        @loadedmetadata="onSharedVideoMetadataLoaded"
+        @loadedmetadata="onSharedVideoReady"
+        @loadeddata="onSharedVideoReady"
       />
 
       <div v-if="resultState" class="mt-4 flex justify-center">
@@ -307,8 +309,28 @@ const canvasRefs = ref({});
 const sharedVideoRef = ref(null);
 const isLoadingQuestion = ref(true);
 const loadedOptionIds = ref({});
+let captureGeneration = 0;
+let activeSeekCleanup = null;
+let videoReadyScheduled = false;
 const { playAnswerSound } = useAnswerSound();
 const { stopAudio } = useNarrationAudio();
+
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+const isMobileLikeDevice = () => {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+
+  const ua = navigator.userAgent || '';
+  return (
+    /iPad|iPhone|iPod|Android/i.test(ua) ||
+    (navigator.maxTouchPoints > 1 && window.innerWidth < 1280)
+  );
+};
+
+const captureGapMs = () => (isMobileLikeDevice() ? 220 : 80);
+const seekTimeoutMs = () => (isMobileLikeDevice() ? 3500 : 2000);
 
 const correctIds = computed(() => {
   const ids = props.question?.correct_answer?.correct_ids ?? [];
@@ -368,7 +390,149 @@ const checkAllOptionsLoaded = () => {
   }
 };
 
-const onSharedVideoMetadataLoaded = () => {
+const abortActiveCapture = () => {
+  captureGeneration += 1;
+  videoReadyScheduled = false;
+
+  if (activeSeekCleanup) {
+    activeSeekCleanup();
+    activeSeekCleanup = null;
+  }
+};
+
+const drawFrameToCanvas = (video, canvas) => {
+  try {
+    const ctx = canvas.getContext('2d');
+    if (!ctx || video.videoWidth <= 0 || video.videoHeight <= 0) {
+      return false;
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    return true;
+  } catch (error) {
+    console.error('Error capturing frame:', error);
+    return false;
+  }
+};
+
+const seekAndCaptureFrame = (optionId, timeStr, attempt, generation) => {
+  return new Promise(resolve => {
+    if (generation !== captureGeneration) {
+      resolve(false);
+      return;
+    }
+
+    const video = sharedVideoRef.value;
+    const canvas = canvasRefs.value[optionId];
+
+    if (!video || !canvas) {
+      resolve(false);
+      return;
+    }
+
+    const baseTime = parseToSeconds(timeStr);
+    const seekTime = Math.max(0, baseTime + attempt * 0.2);
+    let settled = false;
+
+    const finish = success => {
+      if (settled || generation !== captureGeneration) {
+        return;
+      }
+
+      settled = true;
+      cleanup();
+      resolve(success);
+    };
+
+    const tryDraw = () => {
+      if (generation !== captureGeneration) {
+        return;
+      }
+
+      finish(drawFrameToCanvas(video, canvas));
+    };
+
+    const onSeeked = () => {
+      // iOS/Safari: đợi thêm 1 nhịp sau seeked để frame ổn định.
+      requestAnimationFrame(() => {
+        setTimeout(tryDraw, isMobileLikeDevice() ? 80 : 30);
+      });
+    };
+
+    const timeoutId = setTimeout(() => {
+      if (Math.abs(video.currentTime - seekTime) < 0.6) {
+        tryDraw();
+        return;
+      }
+
+      finish(false);
+    }, seekTimeoutMs());
+
+    const cleanup = () => {
+      clearTimeout(timeoutId);
+      video.removeEventListener('seeked', onSeeked);
+      if (activeSeekCleanup === cleanup) {
+        activeSeekCleanup = null;
+      }
+    };
+
+    activeSeekCleanup = cleanup;
+    video.addEventListener('seeked', onSeeked);
+
+    const current = video.currentTime;
+    if (Math.abs(current - seekTime) < 0.04) {
+      // Safari đôi khi không fire seeked nếu currentTime gần bằng target.
+      video.currentTime = seekTime + 0.001;
+      setTimeout(() => {
+        if (!settled && generation === captureGeneration) {
+          video.currentTime = seekTime;
+        }
+      }, 0);
+    } else {
+      video.currentTime = seekTime;
+    }
+  });
+};
+
+const captureFramesSequentially = async (options, index, generation) => {
+  if (index >= options.length || generation !== captureGeneration) {
+    return;
+  }
+
+  const option = options[index];
+  let captured = false;
+
+  for (let attempt = 0; attempt < 3 && !captured; attempt += 1) {
+    captured = await seekAndCaptureFrame(
+      option.id,
+      option.start_time,
+      attempt,
+      generation
+    );
+
+    if (!captured && attempt < 2) {
+      await delay(isMobileLikeDevice() ? 180 : 100);
+    }
+  }
+
+  markOptionLoaded(option.id);
+  await delay(captureGapMs());
+  await captureFramesSequentially(options, index + 1, generation);
+};
+
+const onSharedVideoReady = () => {
+  if (videoReadyScheduled) {
+    return;
+  }
+
+  const video = sharedVideoRef.value;
+  if (!video || video.readyState < 2) {
+    return;
+  }
+
+  videoReadyScheduled = true;
   void scheduleVideoFrameCapture();
 };
 
@@ -382,7 +546,7 @@ const scheduleVideoFrameCapture = async () => {
   await nextTick();
 
   const video = sharedVideoRef.value;
-  if (!video || video.readyState < 1) {
+  if (!video || video.readyState < 2) {
     return;
   }
 
@@ -396,64 +560,26 @@ const beginVideoFrameCapture = async () => {
     return;
   }
 
+  abortActiveCapture();
+  const generation = captureGeneration;
+
   isLoadingQuestion.value = true;
   await nextTick();
-  captureFramesSequentially(options, 0);
-};
-
-const captureFramesSequentially = (options, index) => {
-  if (index >= options.length) {
-    return;
-  }
-
-  const option = options[index];
-  captureFrame(option.id, option.start_time, () => {
-    setTimeout(() => {
-      captureFramesSequentially(options, index + 1);
-    }, 50);
-  });
-};
-
-const captureFrame = (optionId, timeStr, callback) => {
-  const video = sharedVideoRef.value;
-  const canvas = canvasRefs.value[optionId];
-
-  if (!video || !canvas) {
-    callback?.();
-    return;
-  }
-
-  const onSeeked = () => {
-    video.removeEventListener('seeked', onSeeked);
-
-    try {
-      const ctx = canvas.getContext('2d');
-      if (ctx && video.videoWidth > 0 && video.videoHeight > 0) {
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      }
-    } catch (error) {
-      console.error('Error capturing frame:', error);
-    }
-
-    markOptionLoaded(optionId);
-    callback?.();
-  };
-
-  video.addEventListener('seeked', onSeeked);
-  video.currentTime = parseToSeconds(timeStr);
+  await captureFramesSequentially(options, 0, generation);
 };
 
 const reloadQuestionFrames = () => {
+  abortActiveCapture();
   resetFrameLoadingState();
+  videoReadyScheduled = false;
 
   const video = sharedVideoRef.value;
   if (!video) {
     return;
   }
 
-  if (video.readyState >= 1) {
+  if (video.readyState >= 2) {
+    videoReadyScheduled = true;
     void scheduleVideoFrameCapture();
     return;
   }
@@ -496,9 +622,11 @@ const isCorrectOption = optionId => {
 };
 
 const resetQuestionState = () => {
+  abortActiveCapture();
   selectedAnswer.value = props.savedAnswer?.answerData?.selectedAnswer ?? null;
   canvasRefs.value = {};
   resetFrameLoadingState();
+  videoReadyScheduled = false;
   void scheduleVideoFrameCapture();
 };
 
