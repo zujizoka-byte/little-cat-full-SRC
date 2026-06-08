@@ -10,6 +10,7 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::get('/courses', [CourseController::class, 'index'])->name('api.courses.index');
+Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('api.courses.show');
 
 // SePay: no CSRF (api middleware). Configure full URL in dashboard: {APP_URL}/api/...
 Route::post('/webhooks/sepay', [SePayWebhookController::class, 'handle'])->name('webhooks.sepay');
