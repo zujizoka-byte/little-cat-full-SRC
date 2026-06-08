@@ -4,7 +4,14 @@
     <div class="mb-6 text-left">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-2 min-w-0">
-          <SpeakButton :narrations="question?.narrations ?? []" />
+          <QuizLessonVideoAudio
+            ref="videoAudioRef"
+            :question="question"
+            :video-src="videoSrc"
+            :video-id="videoId"
+            :segment="correctAnswerSegment"
+            :fallback-narrations="question?.narrations ?? []"
+          />
           <span class="text-lg sm:text-xl font-bold text-blue-800 truncate">
             {{ question.question_text }}
           </span>
@@ -131,18 +138,17 @@
       </div>
 
       <video
-        v-if="sharedVideoUrl"
-        ref="sharedVideoRef"
-        :key="sharedVideoUrl"
-        :src="sharedVideoUrl"
+        v-for="option in questionOptions"
+        :key="`capture-${question?.id ?? 'q'}-${option.id}`"
+        :ref="el => setCaptureVideoRef(option.id, el)"
+        :src="resolveOptionVideoUrl(option)"
         class="hidden"
         playsinline
         webkit-playsinline
         muted
         preload="auto"
         crossorigin="anonymous"
-        @loadedmetadata="onSharedVideoReady"
-        @loadeddata="onSharedVideoReady"
+        @loadeddata="onOptionVideoReady(option.id)"
       />
 
       <div v-if="resultState" class="mt-4 flex justify-center">
@@ -277,10 +283,10 @@
 <script setup>
 import { ref, watch, computed, nextTick } from 'vue';
 import { route } from 'ziggy-js';
-import { parseToSeconds } from '@/utils/time.js';
+import { captureVideoFrameAt } from '@/utils/captureVideoFrame.js';
+import { getQuizFrameTime } from '@/utils/quizFrameTime.js';
 import { useAnswerSound } from '@/composables/useAnswerSound';
-import { useNarrationAudio } from '@/composables/useNarrationAudio';
-import SpeakButton from './SpeakButton.vue';
+import QuizLessonVideoAudio from './QuizLessonVideoAudio.vue';
 import QuizLessonIcon from './QuizLessonIcon.vue';
 
 const props = defineProps({
@@ -300,20 +306,29 @@ const props = defineProps({
     type: Number,
     required: true,
   },
+  videoSrc: {
+    type: String,
+    default: '',
+  },
+  videoId: {
+    type: [String, Number],
+    default: null,
+  },
 });
 
 const emit = defineEmits(['next', 'previous', 'answered']);
 
 const selectedAnswer = ref(null);
+const videoAudioRef = ref(null);
 const canvasRefs = ref({});
-const sharedVideoRef = ref(null);
+const captureVideoRefs = ref({});
+const readyCaptureVideoIds = ref({});
 const isLoadingQuestion = ref(true);
 const loadedOptionIds = ref({});
 let captureGeneration = 0;
-let activeSeekCleanup = null;
 let videoReadyScheduled = false;
+let shouldAutoPlayAudio = true;
 const { playAnswerSound } = useAnswerSound();
-const { stopAudio } = useNarrationAudio();
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -329,8 +344,7 @@ const isMobileLikeDevice = () => {
   );
 };
 
-const captureGapMs = () => (isMobileLikeDevice() ? 220 : 80);
-const seekTimeoutMs = () => (isMobileLikeDevice() ? 3500 : 2000);
+const seekTimeoutMs = () => (isMobileLikeDevice() ? 4000 : 2500);
 
 const correctIds = computed(() => {
   const ids = props.question?.correct_answer?.correct_ids ?? [];
@@ -341,6 +355,27 @@ const questionOptions = computed(
   () => props.question?.question_data?.options ?? []
 );
 
+const correctAnswerOption = computed(() => {
+  const ids = correctIds.value;
+  if (ids.length === 0) {
+    return null;
+  }
+
+  return questionOptions.value.find(option => ids.includes(option.id)) ?? null;
+});
+
+const correctAnswerSegment = computed(() => {
+  const option = correctAnswerOption.value;
+  if (!option?.start_time || !option?.end_time) {
+    return null;
+  }
+
+  return {
+    startTime: option.start_time,
+    endTime: option.end_time,
+  };
+});
+
 const sharedVideoUrl = computed(() => {
   const videoId =
     props.question?.question_data?.video_id ??
@@ -348,6 +383,15 @@ const sharedVideoUrl = computed(() => {
 
   return videoId ? route('media.video', { video: videoId }) : null;
 });
+
+const resolveOptionVideoUrl = option => {
+  if (sharedVideoUrl.value) {
+    return sharedVideoUrl.value;
+  }
+
+  const videoId = option?.video_id;
+  return videoId ? route('media.video', { video: videoId }) : '';
+};
 
 const resultState = computed(() => {
   if (!selectedAnswer.value) {
@@ -361,6 +405,33 @@ const setCanvasRef = (optionId, el) => {
   if (el) {
     canvasRefs.value[optionId] = el;
   }
+};
+
+const setCaptureVideoRef = (optionId, el) => {
+  if (el) {
+    captureVideoRefs.value[optionId] = el;
+  }
+};
+
+const areAllCaptureVideosReady = () => {
+  const options = questionOptions.value;
+  if (options.length === 0) {
+    return false;
+  }
+
+  return options.every(option => {
+    const video = captureVideoRefs.value[option.id];
+    return video && video.readyState >= 2;
+  });
+};
+
+const maybeStartFrameCapture = () => {
+  if (videoReadyScheduled || !areAllCaptureVideosReady()) {
+    return;
+  }
+
+  videoReadyScheduled = true;
+  void scheduleVideoFrameCapture();
 };
 
 const resetFrameLoadingState = () => {
@@ -387,153 +458,73 @@ const checkAllOptionsLoaded = () => {
 
   if (Object.keys(loadedOptionIds.value).length >= totalOptions) {
     isLoadingQuestion.value = false;
+
+    if (shouldAutoPlayAudio && correctAnswerSegment.value) {
+      shouldAutoPlayAudio = false;
+      void videoAudioRef.value?.speakFromVideo();
+    }
   }
+};
+
+const stopAllAudio = () => {
+  videoAudioRef.value?.stopAllAudio();
 };
 
 const abortActiveCapture = () => {
   captureGeneration += 1;
   videoReadyScheduled = false;
-
-  if (activeSeekCleanup) {
-    activeSeekCleanup();
-    activeSeekCleanup = null;
-  }
-};
-
-const drawFrameToCanvas = (video, canvas) => {
-  try {
-    const ctx = canvas.getContext('2d');
-    if (!ctx || video.videoWidth <= 0 || video.videoHeight <= 0) {
-      return false;
-    }
-
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    return true;
-  } catch (error) {
-    console.error('Error capturing frame:', error);
-    return false;
-  }
 };
 
 const seekAndCaptureFrame = (optionId, timeStr, attempt, generation) => {
-  return new Promise(resolve => {
-    if (generation !== captureGeneration) {
-      resolve(false);
-      return;
-    }
+  const video = captureVideoRefs.value[optionId];
+  const canvas = canvasRefs.value[optionId];
 
-    const video = sharedVideoRef.value;
-    const canvas = canvasRefs.value[optionId];
-
-    if (!video || !canvas) {
-      resolve(false);
-      return;
-    }
-
-    const baseTime = parseToSeconds(timeStr);
-    const seekTime = Math.max(0, baseTime + attempt * 0.2);
-    let settled = false;
-
-    const finish = success => {
-      if (settled || generation !== captureGeneration) {
-        return;
-      }
-
-      settled = true;
-      cleanup();
-      resolve(success);
-    };
-
-    const tryDraw = () => {
-      if (generation !== captureGeneration) {
-        return;
-      }
-
-      finish(drawFrameToCanvas(video, canvas));
-    };
-
-    const onSeeked = () => {
-      // iOS/Safari: đợi thêm 1 nhịp sau seeked để frame ổn định.
-      requestAnimationFrame(() => {
-        setTimeout(tryDraw, isMobileLikeDevice() ? 80 : 30);
-      });
-    };
-
-    const timeoutId = setTimeout(() => {
-      if (Math.abs(video.currentTime - seekTime) < 0.6) {
-        tryDraw();
-        return;
-      }
-
-      finish(false);
-    }, seekTimeoutMs());
-
-    const cleanup = () => {
-      clearTimeout(timeoutId);
-      video.removeEventListener('seeked', onSeeked);
-      if (activeSeekCleanup === cleanup) {
-        activeSeekCleanup = null;
-      }
-    };
-
-    activeSeekCleanup = cleanup;
-    video.addEventListener('seeked', onSeeked);
-
-    const current = video.currentTime;
-    if (Math.abs(current - seekTime) < 0.04) {
-      // Safari đôi khi không fire seeked nếu currentTime gần bằng target.
-      video.currentTime = seekTime + 0.001;
-      setTimeout(() => {
-        if (!settled && generation === captureGeneration) {
-          video.currentTime = seekTime;
-        }
-      }, 0);
-    } else {
-      video.currentTime = seekTime;
-    }
+  return captureVideoFrameAt(video, canvas, timeStr, {
+    attempt,
+    seekTimeoutMs: seekTimeoutMs(),
+    postSeekDelayMs: isMobileLikeDevice() ? 120 : 80,
+    isCanceled: () => generation !== captureGeneration,
   });
 };
 
-const captureFramesSequentially = async (options, index, generation) => {
-  if (index >= options.length || generation !== captureGeneration) {
+const captureOptionFrame = async (option, generation) => {
+  if (generation !== captureGeneration) {
     return;
   }
 
-  const option = options[index];
+  const frameTime = getQuizFrameTime(option);
   let captured = false;
 
-  for (let attempt = 0; attempt < 3 && !captured; attempt += 1) {
+  for (let attempt = 0; attempt < 4 && !captured; attempt += 1) {
     captured = await seekAndCaptureFrame(
       option.id,
-      option.start_time,
+      frameTime,
       attempt,
       generation
     );
 
-    if (!captured && attempt < 2) {
-      await delay(isMobileLikeDevice() ? 180 : 100);
+    if (!captured && attempt < 3) {
+      await delay(isMobileLikeDevice() ? 220 : 120);
     }
   }
 
   markOptionLoaded(option.id);
-  await delay(captureGapMs());
-  await captureFramesSequentially(options, index + 1, generation);
 };
 
-const onSharedVideoReady = () => {
-  if (videoReadyScheduled) {
-    return;
-  }
+const captureAllOptionFrames = async (options, generation) => {
+  await Promise.all(
+    options.map(option => captureOptionFrame(option, generation))
+  );
+};
 
-  const video = sharedVideoRef.value;
+const onOptionVideoReady = optionId => {
+  const video = captureVideoRefs.value[optionId];
   if (!video || video.readyState < 2) {
     return;
   }
 
-  videoReadyScheduled = true;
-  void scheduleVideoFrameCapture();
+  readyCaptureVideoIds.value[optionId] = true;
+  maybeStartFrameCapture();
 };
 
 const scheduleVideoFrameCapture = async () => {
@@ -545,8 +536,7 @@ const scheduleVideoFrameCapture = async () => {
 
   await nextTick();
 
-  const video = sharedVideoRef.value;
-  if (!video || video.readyState < 2) {
+  if (!areAllCaptureVideosReady()) {
     return;
   }
 
@@ -565,35 +555,34 @@ const beginVideoFrameCapture = async () => {
 
   isLoadingQuestion.value = true;
   await nextTick();
-  await captureFramesSequentially(options, 0, generation);
+  await captureAllOptionFrames(options, generation);
 };
 
 const reloadQuestionFrames = () => {
+  shouldAutoPlayAudio = false;
   abortActiveCapture();
   resetFrameLoadingState();
   videoReadyScheduled = false;
+  readyCaptureVideoIds.value = {};
 
-  const video = sharedVideoRef.value;
-  if (!video) {
-    return;
-  }
-
-  if (video.readyState >= 2) {
+  if (areAllCaptureVideosReady()) {
     videoReadyScheduled = true;
     void scheduleVideoFrameCapture();
     return;
   }
 
-  video.load();
+  questionOptions.value.forEach(option => {
+    captureVideoRefs.value[option.id]?.load();
+  });
 };
 
 const onPrevious = () => {
-  stopAudio();
+  stopAllAudio();
   emit('previous');
 };
 
 const onNext = () => {
-  stopAudio();
+  stopAllAudio();
   emit('next');
 };
 
@@ -622,12 +611,21 @@ const isCorrectOption = optionId => {
 };
 
 const resetQuestionState = () => {
+  shouldAutoPlayAudio = true;
   abortActiveCapture();
+  stopAllAudio();
   selectedAnswer.value = props.savedAnswer?.answerData?.selectedAnswer ?? null;
   canvasRefs.value = {};
+  captureVideoRefs.value = {};
+  readyCaptureVideoIds.value = {};
   resetFrameLoadingState();
   videoReadyScheduled = false;
-  void scheduleVideoFrameCapture();
+
+  nextTick(() => {
+    if (areAllCaptureVideosReady()) {
+      maybeStartFrameCapture();
+    }
+  });
 };
 
 watch(
