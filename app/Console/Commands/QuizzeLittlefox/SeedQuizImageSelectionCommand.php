@@ -158,12 +158,14 @@ class SeedQuizImageSelectionCommand extends Command
                             'video_id' => $correctStep->video_id,
                             'start_time' => $correctStep->start_time,
                             'end_time' => $correctStep->end_time,
+                            'time_of_frame_quiz' => $correctStep->start_time,
                         ],
                         [
                             'id' => $wrongOptionId,
                             'video_id' => $distractor->video_id,
                             'start_time' => $midpointTime, // Using midpoint for distractor
                             'end_time' => $distractor->end_time,
+                            'time_of_frame_quiz' => $distractor->start_time,
                         ],
                     ];
 
