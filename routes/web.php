@@ -18,7 +18,6 @@ use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuizResultController;
 use App\Http\Controllers\StoryController;
 use App\Http\Controllers\VideoStepController;
-use App\Http\Controllers\VideoStepQuestionController;
 use App\Http\Controllers\VoiceActingRecordingController;
 use Illuminate\Support\Facades\Route;
 
@@ -75,18 +74,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/stories/{course:slug}/{lesson:id}/history', [StoryController::class, 'updateStoryHistory'])->name('stories.history.update');
     Route::put('/stories/{course:slug}/lesson-order', [StoryController::class, 'updateLessonOrder'])->name('stories.lesson-order.update');
 
-    Route::match(['get', 'head', 'options'], '/media/videos/{video}', [MediaRedirectController::class, 'video'])->name('media.video');
-    Route::match(['get', 'head', 'options'], '/media/videos/{video}/voice-acting', [MediaRedirectController::class, 'voiceActingVideo'])->name('media.video-voice-acting');
+    Route::get('/media/videos/{video}', [MediaRedirectController::class, 'video'])->name('media.video');
+    Route::get('/media/videos/{video}/voice-acting', [MediaRedirectController::class, 'voiceActingVideo'])->name('media.video-voice-acting');
     Route::get('/media/videos/{video}/subtitle-vtt', [MediaRedirectController::class, 'videoSubtitleVtt'])->name('media.video-subtitle-vtt');
     Route::post('/media/videos/{video}/steps/bulk-update', [VideoStepController::class, 'bulkUpdate'])
         ->middleware('admin_or_mod')
         ->name('media.video-steps.bulk-update');
-    Route::get('/media/videos/{video}/steps/{step}/questions', [VideoStepQuestionController::class, 'index'])
-        ->middleware('admin_or_mod')
-        ->name('media.video-steps.questions.index');
-    Route::put('/media/videos/{video}/steps/{step}/questions/{question}', [VideoStepQuestionController::class, 'update'])
-        ->middleware('admin_or_mod')
-        ->name('media.video-steps.questions.update');
     // Profile routes
     Route::get('/profile', [App\Http\Controllers\Auth\ProfileController::class, 'show'])->name('profile.show');
     Route::get('/profile/orders', [App\Http\Controllers\Auth\ProfileController::class, 'orders'])->name('profile.orders');

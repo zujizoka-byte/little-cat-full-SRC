@@ -135,7 +135,7 @@ class AddTimeOfFrameQuizToImageSelectionCommand extends Command
         }
 
         if ($this->option('lesson-id')) {
-            $lesson = Lesson::query()->find(trim((string) $this->option('lesson-id')));
+            $lesson = Lesson::query()->find((int) $this->option('lesson-id'));
             if ($lesson?->quiz_id) {
                 $query->where('quiz_id', $lesson->quiz_id);
             } else {

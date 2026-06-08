@@ -102,8 +102,6 @@
                 :saved-answer="currentQuestionSavedAnswer"
                 :current-index="currentQuestionIndex"
                 :total-questions="activeQuestions.length"
-                :video-src="lesson.video?.public_url ?? ''"
-                :video-id="lesson.video?.id ?? null"
                 @next="goToNextQuestion"
                 @previous="goToPreviousQuestion"
                 @answered="onQuestionAnswered"
@@ -518,9 +516,12 @@ const onQuestionAnswered = async payload => {
 
   typeResults[key] = payload;
 
+  const answeredCount = Object.keys(typeResults).length;
   const isOnLastQuestion = payload.index === activeQuestions.value.length - 1;
+  const isLastQuestion =
+    isOnLastQuestion && answeredCount >= activeQuestions.value.length;
 
-  if (isOnLastQuestion && !handledFinalSteps.value[type]) {
+  if (isLastQuestion && !handledFinalSteps.value[type]) {
     handledFinalSteps.value[type] = true;
     handleTypeFinalStep(type);
   }

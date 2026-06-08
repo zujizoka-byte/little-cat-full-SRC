@@ -243,9 +243,9 @@ class ExtractQuizImageSelectionFramesCommand extends Command
             return null;
         }
 
-        $lesson = Lesson::query()->find(trim((string) $lessonId));
+        $lesson = Lesson::query()->find((int) $lessonId);
         if (! $lesson) {
-            $this->error('Lesson '.$lessonId.' not found.');
+            $this->error('Lesson #'.$lessonId.' not found.');
 
             return false;
         }

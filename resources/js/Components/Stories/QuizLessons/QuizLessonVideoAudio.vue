@@ -58,10 +58,6 @@ const props = defineProps({
     type: String,
     default: '',
   },
-  segment: {
-    type: Object,
-    default: null,
-  },
 });
 
 const { stopAudio } = useNarrationAudio();
@@ -76,13 +72,6 @@ const {
 } = useVideoStepAudio();
 
 const videoSegment = computed(() => {
-  if (props.segment?.startTime && props.segment?.endTime) {
-    return {
-      startTime: props.segment.startTime,
-      endTime: props.segment.endTime,
-    };
-  }
-
   const questionData = props.question?.question_data ?? {};
 
   if (!questionData.start_time || !questionData.end_time) {
