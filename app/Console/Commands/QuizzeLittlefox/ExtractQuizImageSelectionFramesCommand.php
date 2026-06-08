@@ -8,40 +8,108 @@ use App\Models\Video;
 use App\Services\Quiz\QuizImageSelectionFrameService;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Symfony\Component\Process\Process;
 
 class ExtractQuizImageSelectionFramesCommand extends Command
 {
+    private const QUIZ_TYPE = 'littlefox';
+
     protected $signature = 'quiz:littlefox:extract-image-selection-frames
+                            {--lesson-id= : Scope by lesson quiz (recommended)}
+                            {--question-type=image_selection : Question type to process}
                             {--question-id= : Process a single question id}
                             {--quiz-id= : Process questions in a quiz id}
-                            {--lesson-id= : Process questions for a lesson quiz}
                             {--limit= : Limit number of questions}
                             {--width=640 : Output frame width in pixels}
+                            {--verify : Verify frame files on storage for lesson/question type (no extract)}
                             {--force : Re-extract frames even when image_path already exists}
                             {--dry-run : Preview without writing files or DB}';
 
-    protected $description = 'Extract video frames as WebP for Littlefox image_selection quiz options';
+    protected $description = 'Extract or verify WebP quiz frames for Littlefox questions by lesson and question type';
 
     public function handle(QuizImageSelectionFrameService $frameService): int
     {
+        $verify = (bool) $this->option('verify');
+        $questionType = (string) $this->option('question-type');
+
+        if ($verify) {
+            return $this->handleVerify($frameService, $questionType);
+        }
+
         if (! $this->assertFfmpegAvailable()) {
             return self::FAILURE;
         }
 
+        return $this->handleExtract($frameService, $questionType);
+    }
+
+    private function handleVerify(QuizImageSelectionFrameService $frameService, string $questionType): int
+    {
+        $questions = $this->resolveQuestions($questionType);
+
+        if ($questions->isEmpty()) {
+            return self::SUCCESS;
+        }
+
+        $this->info(
+            'Verifying '.$questions->count().' '
+            .$questionType.' question(s)...'
+        );
+
+        $summary = [
+            'questions' => 0,
+            'options_ok' => 0,
+            'options_missing_file' => 0,
+            'options_missing_meta' => 0,
+        ];
+
+        foreach ($questions as $question) {
+            $this->line('');
+            $this->line('Question #'.$question->id.' | quiz #'.$question->quiz_id);
+
+            $result = $this->inspectQuestionOptions($question, $frameService, false);
+
+            foreach ($result['lines'] as $line) {
+                $this->line($line);
+            }
+
+            $summary['questions']++;
+            $summary['options_ok'] += $result['options_ok'];
+            $summary['options_missing_file'] += $result['options_missing_file'];
+            $summary['options_missing_meta'] += $result['options_missing_meta'];
+        }
+
+        $this->line('');
+        $this->info('Verify complete.');
+        $this->table(
+            ['questions', 'options_ok', 'options_missing_file', 'options_missing_meta'],
+            [[
+                $summary['questions'],
+                $summary['options_ok'],
+                $summary['options_missing_file'],
+                $summary['options_missing_meta'],
+            ]]
+        );
+
+        return $summary['options_missing_file'] > 0 || $summary['options_missing_meta'] > 0
+            ? self::FAILURE
+            : self::SUCCESS;
+    }
+
+    private function handleExtract(QuizImageSelectionFrameService $frameService, string $questionType): int
+    {
         $dryRun = (bool) $this->option('dry-run');
         $force = (bool) $this->option('force');
         $width = max(160, (int) $this->option('width'));
 
-        $questions = $this->buildQuestionQuery()->get();
+        $questions = $this->resolveQuestions($questionType);
 
         if ($questions->isEmpty()) {
-            $this->warn('No image_selection questions found for littlefox quizzes.');
-
             return self::SUCCESS;
         }
 
-        $this->info('Found '.$questions->count().' questions to process.');
+        $this->info('Found '.$questions->count().' '.$questionType.' question(s) to process.');
 
         $summary = [
             'questions' => 0,
@@ -71,20 +139,17 @@ class ExtractQuizImageSelectionFramesCommand extends Command
                     continue;
                 }
 
-                $optionId = (string) ($option['id'] ?? '');
-                $videoId = (string) ($option['video_id'] ?? '');
-                $frameTime = (string) ($option['time_of_frame_quiz'] ?? $option['start_time'] ?? '');
+                $inspected = $this->inspectOption($question, $index, $option, $frameService);
 
-                if ($optionId === '' || $videoId === '' || $frameTime === '') {
+                if ($inspected['status'] === 'missing_meta') {
                     $summary['options_failed']++;
-                    $this->warn('Option #'.$index.': missing id/video_id/frame time.');
+                    $this->warn($inspected['message']);
                     continue;
                 }
 
-                $storageKey = (string) ($option['image_path'] ?? '');
-                if ($storageKey === '') {
-                    $storageKey = $frameService->buildStorageKey($question->id, $optionId);
-                }
+                $optionId = $inspected['option_id'];
+                $frameTime = $inspected['frame_time'];
+                $storageKey = $inspected['storage_key'];
 
                 if (! $force && $frameService->frameExists($storageKey)) {
                     $summary['options_skipped']++;
@@ -105,6 +170,7 @@ class ExtractQuizImageSelectionFramesCommand extends Command
                 }
 
                 try {
+                    $videoId = (string) ($option['video_id'] ?? '');
                     $video = $videoCache[$videoId] ?? Video::query()->find($videoId);
                     if (! $video instanceof Video) {
                         throw new \RuntimeException('Video not found: '.$videoId);
@@ -125,8 +191,7 @@ class ExtractQuizImageSelectionFramesCommand extends Command
 
             if ($changed && ! $dryRun) {
                 $questionData['options'] = $options;
-                $question->question_data = $questionData;
-                $question->save();
+                $question->update(['question_data' => $questionData]);
             }
 
             $summary['questions']++;
@@ -147,41 +212,195 @@ class ExtractQuizImageSelectionFramesCommand extends Command
         return $summary['options_failed'] > 0 ? self::FAILURE : self::SUCCESS;
     }
 
-    private function buildQuestionQuery(): Builder
+    /**
+     * @return Collection<int, Question>
+     */
+    private function resolveQuestions(string $questionType): Collection
+    {
+        $lesson = $this->resolveLessonContext();
+
+        if ($lesson === false) {
+            return collect();
+        }
+
+        $query = $this->buildQuestionQuery($questionType, $lesson);
+        $questions = $query->get();
+
+        if ($questions->isEmpty()) {
+            $this->warn($this->buildEmptyResultMessage($questionType, $lesson));
+        }
+
+        return $questions;
+    }
+
+    /**
+     * @return Lesson|null|false null = no lesson filter, false = invalid lesson context
+     */
+    private function resolveLessonContext(): Lesson|null|false
+    {
+        $lessonId = $this->option('lesson-id');
+        if ($lessonId === null) {
+            return null;
+        }
+
+        $lesson = Lesson::query()->find((int) $lessonId);
+        if (! $lesson) {
+            $this->error('Lesson #'.$lessonId.' not found.');
+
+            return false;
+        }
+
+        $this->line('Lesson #'.$lesson->id.' | '.$lesson->name.' | quiz_id='.($lesson->quiz_id ?? 'null'));
+
+        if (! $lesson->quiz_id) {
+            $this->error('Lesson #'.$lesson->id.' has no quiz_id. Run seed command first.');
+
+            return false;
+        }
+
+        return $lesson;
+    }
+
+    private function buildEmptyResultMessage(string $questionType, ?Lesson $lesson): string
+    {
+        if ($lesson) {
+            return 'No '.$questionType.' questions found for lesson #'
+                .$lesson->id.' (quiz #'.$lesson->quiz_id.').';
+        }
+
+        return 'No '.$questionType.' questions found for '.self::QUIZ_TYPE.' quizzes.';
+    }
+
+    private function buildQuestionQuery(string $questionType, Lesson|null|false $lesson): Builder
     {
         $query = Question::query()
-            ->where('question_type', 'image_selection')
-            ->whereHas('quiz', fn (Builder $q) => $q->where('type', 'littlefox'))
+            ->where('question_type', $questionType)
             ->orderBy('quiz_id')
             ->orderBy('order_index')
             ->orderBy('id');
 
-        $questionId = $this->option('question-id');
-        if ($questionId !== null) {
-            $query->where('id', (int) $questionId);
+        if ($lesson instanceof Lesson) {
+            $query->where('quiz_id', $lesson->quiz_id);
+        } else {
+            $query->whereHas('quiz', fn (Builder $q) => $q->where('type', self::QUIZ_TYPE));
         }
 
-        $quizId = $this->option('quiz-id');
-        if ($quizId !== null) {
-            $query->where('quiz_id', (int) $quizId);
+        if ($this->option('question-id')) {
+            $query->where('id', (int) $this->option('question-id'));
         }
 
-        $lessonId = $this->option('lesson-id');
-        if ($lessonId !== null) {
-            $lesson = Lesson::query()->find((int) $lessonId);
-            if ($lesson?->quiz_id) {
-                $query->where('quiz_id', $lesson->quiz_id);
-            } else {
-                $query->whereRaw('1 = 0');
-            }
+        if ($this->option('quiz-id')) {
+            $query->where('quiz_id', (int) $this->option('quiz-id'));
         }
 
-        $limit = $this->option('limit');
-        if ($limit !== null) {
-            $query->limit(max(1, (int) $limit));
+        if ($this->option('limit')) {
+            $query->limit(max(1, (int) $this->option('limit')));
         }
 
         return $query;
+    }
+
+    /**
+     * @return array{
+     *     lines: list<string>,
+     *     options_ok: int,
+     *     options_missing_file: int,
+     *     options_missing_meta: int
+     * }
+     */
+    private function inspectQuestionOptions(
+        Question $question,
+        QuizImageSelectionFrameService $frameService,
+        bool $verboseMissingMeta = true
+    ): array {
+        $questionData = $question->question_data ?? [];
+        $options = $questionData['options'] ?? [];
+
+        $result = [
+            'lines' => [],
+            'options_ok' => 0,
+            'options_missing_file' => 0,
+            'options_missing_meta' => 0,
+        ];
+
+        if (! is_array($options) || $options === []) {
+            $result['lines'][] = '  (no options)';
+
+            return $result;
+        }
+
+        foreach ($options as $index => $option) {
+            if (! is_array($option)) {
+                continue;
+            }
+
+            $inspected = $this->inspectOption($question, $index, $option, $frameService);
+
+            if ($inspected['status'] === 'missing_meta') {
+                $result['options_missing_meta']++;
+                if ($verboseMissingMeta) {
+                    $result['lines'][] = '  '.$inspected['message'];
+                }
+                continue;
+            }
+
+            if ($frameService->frameExists($inspected['storage_key'])) {
+                $result['options_ok']++;
+                $result['lines'][] = '  ['.$inspected['option_id'].'] ok — '.$inspected['storage_key'];
+                continue;
+            }
+
+            $result['options_missing_file']++;
+            $result['lines'][] = '  ['.$inspected['option_id'].'] missing — '
+                .$inspected['storage_key']
+                .' @ '.$inspected['frame_time'];
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param  array<string, mixed>  $option
+     * @return array{
+     *     status: 'ok'|'missing_meta',
+     *     option_id: string,
+     *     frame_time: string,
+     *     storage_key: string,
+     *     message: string
+     * }
+     */
+    private function inspectOption(
+        Question $question,
+        int $index,
+        array $option,
+        QuizImageSelectionFrameService $frameService
+    ): array {
+        $optionId = (string) ($option['id'] ?? '');
+        $videoId = (string) ($option['video_id'] ?? '');
+        $frameTime = (string) ($option['time_of_frame_quiz'] ?? $option['start_time'] ?? '');
+
+        if ($optionId === '' || $videoId === '' || $frameTime === '') {
+            return [
+                'status' => 'missing_meta',
+                'option_id' => $optionId !== '' ? $optionId : '#'.$index,
+                'frame_time' => $frameTime,
+                'storage_key' => '',
+                'message' => '['.($optionId !== '' ? $optionId : 'option #'.$index).'] missing id/video_id/frame time.',
+            ];
+        }
+
+        $storageKey = (string) ($option['image_path'] ?? '');
+        if ($storageKey === '') {
+            $storageKey = $frameService->buildStorageKey($question->id, $optionId);
+        }
+
+        return [
+            'status' => 'ok',
+            'option_id' => $optionId,
+            'frame_time' => $frameTime,
+            'storage_key' => $storageKey,
+            'message' => '',
+        ];
     }
 
     private function assertFfmpegAvailable(): bool
