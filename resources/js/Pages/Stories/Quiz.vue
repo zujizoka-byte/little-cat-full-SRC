@@ -102,6 +102,8 @@
                 :saved-answer="currentQuestionSavedAnswer"
                 :current-index="currentQuestionIndex"
                 :total-questions="activeQuestions.length"
+                :video-src="lesson.video?.public_url ?? ''"
+                :video-id="lesson.video?.id ?? null"
                 @next="goToNextQuestion"
                 @previous="goToPreviousQuestion"
                 @answered="onQuestionAnswered"

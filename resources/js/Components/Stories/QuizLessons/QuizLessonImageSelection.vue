@@ -4,7 +4,14 @@
     <div class="mb-6 text-left">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-2 min-w-0">
-          <SpeakButton :narrations="question?.narrations ?? []" />
+          <QuizLessonVideoAudio
+            ref="videoAudioRef"
+            :question="question"
+            :video-src="videoSrc"
+            :video-id="videoId"
+            :segment="correctAnswerSegment"
+            :fallback-narrations="question?.narrations ?? []"
+          />
           <span class="text-lg sm:text-xl font-bold text-blue-800 truncate">
             {{ question.question_text }}
           </span>
@@ -278,9 +285,9 @@
 import { ref, watch, computed, nextTick } from 'vue';
 import { route } from 'ziggy-js';
 import { parseToSeconds } from '@/utils/time.js';
+import { getQuizFrameTime } from '@/utils/quizFrameTime.js';
 import { useAnswerSound } from '@/composables/useAnswerSound';
-import { useNarrationAudio } from '@/composables/useNarrationAudio';
-import SpeakButton from './SpeakButton.vue';
+import QuizLessonVideoAudio from './QuizLessonVideoAudio.vue';
 import QuizLessonIcon from './QuizLessonIcon.vue';
 
 const props = defineProps({
@@ -300,11 +307,20 @@ const props = defineProps({
     type: Number,
     required: true,
   },
+  videoSrc: {
+    type: String,
+    default: '',
+  },
+  videoId: {
+    type: [String, Number],
+    default: null,
+  },
 });
 
 const emit = defineEmits(['next', 'previous', 'answered']);
 
 const selectedAnswer = ref(null);
+const videoAudioRef = ref(null);
 const canvasRefs = ref({});
 const sharedVideoRef = ref(null);
 const isLoadingQuestion = ref(true);
@@ -312,8 +328,12 @@ const loadedOptionIds = ref({});
 let captureGeneration = 0;
 let activeSeekCleanup = null;
 let videoReadyScheduled = false;
+let shouldAutoPlayAudio = true;
 const { playAnswerSound } = useAnswerSound();
-const { stopAudio } = useNarrationAudio();
+
+const stopAllAudio = () => {
+  videoAudioRef.value?.stopAllAudio();
+};
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -340,6 +360,27 @@ const correctIds = computed(() => {
 const questionOptions = computed(
   () => props.question?.question_data?.options ?? []
 );
+
+const correctAnswerOption = computed(() => {
+  const ids = correctIds.value;
+  if (ids.length === 0) {
+    return null;
+  }
+
+  return questionOptions.value.find(option => ids.includes(option.id)) ?? null;
+});
+
+const correctAnswerSegment = computed(() => {
+  const option = correctAnswerOption.value;
+  if (!option?.start_time || !option?.end_time) {
+    return null;
+  }
+
+  return {
+    startTime: option.start_time,
+    endTime: option.end_time,
+  };
+});
 
 const sharedVideoUrl = computed(() => {
   const videoId =
@@ -387,6 +428,15 @@ const checkAllOptionsLoaded = () => {
 
   if (Object.keys(loadedOptionIds.value).length >= totalOptions) {
     isLoadingQuestion.value = false;
+
+    if (
+      shouldAutoPlayAudio &&
+      !selectedAnswer.value &&
+      correctAnswerSegment.value
+    ) {
+      shouldAutoPlayAudio = false;
+      void videoAudioRef.value?.speakFromVideo();
+    }
   }
 };
 
@@ -507,7 +557,7 @@ const captureFramesSequentially = async (options, index, generation) => {
   for (let attempt = 0; attempt < 3 && !captured; attempt += 1) {
     captured = await seekAndCaptureFrame(
       option.id,
-      option.start_time,
+      getQuizFrameTime(option),
       attempt,
       generation
     );
@@ -569,6 +619,7 @@ const beginVideoFrameCapture = async () => {
 };
 
 const reloadQuestionFrames = () => {
+  shouldAutoPlayAudio = false;
   abortActiveCapture();
   resetFrameLoadingState();
   videoReadyScheduled = false;
@@ -588,12 +639,12 @@ const reloadQuestionFrames = () => {
 };
 
 const onPrevious = () => {
-  stopAudio();
+  stopAllAudio();
   emit('previous');
 };
 
 const onNext = () => {
-  stopAudio();
+  stopAllAudio();
   emit('next');
 };
 
@@ -622,8 +673,10 @@ const isCorrectOption = optionId => {
 };
 
 const resetQuestionState = () => {
+  stopAllAudio();
   abortActiveCapture();
   selectedAnswer.value = props.savedAnswer?.answerData?.selectedAnswer ?? null;
+  shouldAutoPlayAudio = selectedAnswer.value === null;
   canvasRefs.value = {};
   resetFrameLoadingState();
   videoReadyScheduled = false;

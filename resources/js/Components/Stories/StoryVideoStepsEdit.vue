@@ -409,6 +409,37 @@
                   </svg>
                 </button>
                 <button
+                  type="button"
+                  :disabled="!step.id"
+                  @click.stop="toggleQuizPanel(step)"
+                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all disabled:opacity-40 disabled:pointer-events-none"
+                  :class="
+                    openQuizStepId === stepKey(step)
+                      ? 'bg-violet-500 text-white shadow-lg shadow-violet-500/20'
+                      : 'bg-violet-50 text-violet-700 hover:bg-violet-100'
+                  "
+                  :title="
+                    step.id
+                      ? 'Sửa time_of_frame_quiz'
+                      : 'Lưu step trước để mở quiz'
+                  "
+                >
+                  <svg
+                    class="w-3.5 h-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                  QUIZ
+                </button>
+                <button
                   @click.stop="previewStep(step)"
                   class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all"
                   :class="
@@ -556,6 +587,19 @@
                 ></textarea>
               </div>
             </div>
+
+            <StoryVideoStepQuizPanel
+              v-if="openQuizStepId === stepKey(step) && step.id"
+              :video-id="videoId"
+              :video-src="videoSrc"
+              :step-id="step.id"
+              :step-number="step.step"
+              :step-start-time="step.start_time"
+              :open="openQuizStepId === stepKey(step)"
+              @close="openQuizStepId = null"
+              @seek-video="seekVideoToFrame"
+            />
+
             <div
               v-if="activeLineId === stepKey(step)"
               class="absolute -left-[2px] top-4 bottom-4 w-1 bg-sky-500 rounded-full"
@@ -581,6 +625,7 @@ import { route } from 'ziggy-js';
 import { useAlert } from '@/composables/useAlert';
 import { parseToSeconds } from '@/utils/time.js';
 import { pauseOtherVideos } from '@/composables/useStoryExclusiveVideo';
+import StoryVideoStepQuizPanel from '@/Components/Stories/StoryVideoStepQuizPanel.vue';
 
 const props = defineProps({
   videoId: { type: String, required: true },
@@ -626,6 +671,7 @@ const { notice, noticeError } = useAlert();
 const invalidStepIndices = ref([]);
 const progressContainer = ref(null);
 const syncTarget = ref({ stepId: null, field: null });
+const openQuizStepId = ref(null);
 
 // Computed: Find the step that matches the current video time
 const activeSubtitleStep = computed(() => {
@@ -1063,6 +1109,12 @@ const handleTranscriptionInput = (e, index) => {
   clearInvalidHighlightForStep(index);
 };
 
+const toggleQuizPanel = step => {
+  const key = stepKey(step);
+  openQuizStepId.value = openQuizStepId.value === key ? null : key;
+  activeLineId.value = key;
+};
+
 const previewStep = step => {
   const startSec = parseToSeconds(step.start_time);
   const endSec = parseToSeconds(step.end_time);
@@ -1076,6 +1128,20 @@ const previewStep = step => {
     pauseOtherVideos(videoRef.value);
     videoRef.value.play().catch(() => {});
   }
+};
+
+const seekVideoToFrame = timeStr => {
+  if (!videoRef.value || !timeStr) {
+    return;
+  }
+
+  const targetSec = Math.max(0, parseToSeconds(timeStr));
+
+  isStepSegmentPlaying.value = false;
+  currentStepEndSec.value = null;
+  videoRef.value.pause();
+  videoRef.value.currentTime = targetSec;
+  currentTime.value = targetSec;
 };
 
 const resizeAllTextareas = () => {
