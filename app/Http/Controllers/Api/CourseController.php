@@ -3,63 +3,32 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\CourseResource;
 use App\Models\Course;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CourseController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(): AnonymousResourceCollection
     {
         $courses = Course::query()
             ->select('id', 'name', 'image', 'slug')
             ->with('tags:id,name,slug')
             ->orderBy('name')
-            ->get()
-            ->map(fn (Course $course) => [
-                'id' => $course->id,
-                'name' => $course->name,
-                'slug' => $course->slug,
-                'tags' => $course->tags->map(fn ($tag) => [
-                    'id' => $tag->id,
-                    'name' => $tag->name,
-                    'slug' => $tag->slug,
-                ]),
-                'image_url' => $course->image_url,
-            ]);
+            ->get();
 
-        return response()->json([
-            'data' => $courses,
-        ]);
+        return CourseResource::collection($courses);
     }
 
-    public function show(Course $course): JsonResponse
+    public function show(Course $course): CourseResource
     {
         $course->loadMissing([
             'tags:id,name,slug',
             'lessons' => fn ($query) => $query
                 ->select('lessons.id', 'lessons.name', 'lessons.course_id', 'lessons.video_id', 'lessons.order_number')
-                ->with(['video:id,file_path']),
+                ->with(['video:id,file_path,voice_acting_file']),
         ]);
 
-        $lessons = $course->lessons->map(fn ($lesson) => [
-            'id' => $lesson->id,
-            'name' => $lesson->name,
-            'video_url' => $lesson->video?->stream_url,
-        ]);
-
-        return response()->json([
-            'data' => [
-                'id' => $course->id,
-                'name' => $course->name,
-                'slug' => $course->slug,
-                'tags' => $course->tags->map(fn ($tag) => [
-                    'id' => $tag->id,
-                    'name' => $tag->name,
-                    'slug' => $tag->slug,
-                ]),
-                'image_url' => $course->image_url,
-                'lessons' => $lessons,
-            ],
-        ]);
+        return new CourseResource($course);
     }
 }
