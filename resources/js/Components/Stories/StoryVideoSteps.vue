@@ -175,16 +175,17 @@ watch(
       // Note: We DO NOT reset activeStepId here so it stays highlighted "after click"
     }
 
-    // 2. Synchronize activeStepId with playback time if not playing a specific segment
-    // (or even if playing, it helps keep it in sync)
-    const currentStep = props.steps.find(step => {
-      const s = parseToSeconds(step.start_time);
-      const e = parseToSeconds(step.end_time);
-      return newTime >= s && newTime < e;
-    });
+    // 2. Sync highlight from playback only when user is not playing a clicked segment
+    if (!isStepSegmentPlaying.value) {
+      const currentStep = props.steps.find(step => {
+        const s = parseToSeconds(step.start_time);
+        const e = parseToSeconds(step.end_time);
+        return newTime >= s && newTime < e;
+      });
 
-    if (currentStep) {
-      activeStepId.value = currentStep.id;
+      if (currentStep) {
+        activeStepId.value = currentStep.id;
+      }
     }
   }
 );

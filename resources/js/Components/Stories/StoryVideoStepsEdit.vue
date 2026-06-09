@@ -1115,6 +1115,41 @@ const toggleQuizPanel = step => {
   activeLineId.value = key;
 };
 
+const seekVideoToTimeAndPlay = (video, targetSec) => {
+  const target = Math.max(0, targetSec);
+  let settled = false;
+
+  const finish = () => {
+    if (settled) {
+      return;
+    }
+    settled = true;
+    cleanup();
+    currentTime.value = video.currentTime;
+    pauseOtherVideos(video);
+    video.play().catch(() => {});
+  };
+
+  const cleanup = () => {
+    clearTimeout(timeoutId);
+    video.removeEventListener('seeked', onSeeked);
+  };
+
+  const onSeeked = () => {
+    if (Math.abs(video.currentTime - target) > 0.6) {
+      return;
+    }
+    finish();
+  };
+
+  const timeoutId = setTimeout(finish, 4500);
+
+  video.pause();
+  video.addEventListener('seeked', onSeeked);
+  video.currentTime = target;
+  currentTime.value = target;
+};
+
 const previewStep = step => {
   const startSec = parseToSeconds(step.start_time);
   const endSec = parseToSeconds(step.end_time);
@@ -1124,9 +1159,7 @@ const previewStep = step => {
   isStepSegmentPlaying.value = true;
 
   if (videoRef.value) {
-    videoRef.value.currentTime = startSec;
-    pauseOtherVideos(videoRef.value);
-    videoRef.value.play().catch(() => {});
+    seekVideoToTimeAndPlay(videoRef.value, startSec);
   }
 };
 

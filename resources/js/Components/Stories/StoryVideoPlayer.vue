@@ -743,15 +743,69 @@ defineExpose({
     const el = videoRef.value;
     if (!el) return;
 
+    const target = Math.max(0, Number(time) || 0);
+
     forceHideControls.value = true;
     isMouseIdle.value = true;
     showVolumeSlider.value = false;
+    syncTextTrackMode();
 
-    syncTextTrackMode();
-    el.currentTime = time;
-    syncTextTrackMode();
-    pauseOtherVideos(el);
-    el.play().catch(() => {});
+    const startPlayback = () => {
+      syncTextTrackMode();
+      pauseOtherVideos(el);
+      el.play().catch(() => {});
+    };
+
+    const seekToTarget = () => {
+      if (Math.abs(el.currentTime - target) < 0.12) {
+        currentTime.value = el.currentTime;
+        startPlayback();
+        return;
+      }
+
+      let settled = false;
+
+      const finish = () => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        cleanup();
+        currentTime.value = el.currentTime;
+        startPlayback();
+      };
+
+      const cleanup = () => {
+        clearTimeout(timeoutId);
+        el.removeEventListener('seeked', onSeeked);
+      };
+
+      const onSeeked = () => {
+        if (Math.abs(el.currentTime - target) > 0.6) {
+          return;
+        }
+        finish();
+      };
+
+      const timeoutId = setTimeout(finish, 4500);
+
+      el.pause();
+      el.addEventListener('seeked', onSeeked);
+      el.currentTime = target;
+      currentTime.value = target;
+    };
+
+    if (el.readyState >= 1) {
+      seekToTarget();
+      return;
+    }
+
+    const onMetadata = () => {
+      el.removeEventListener('loadedmetadata', onMetadata);
+      seekToTarget();
+    };
+
+    el.addEventListener('loadedmetadata', onMetadata);
   },
   isCCEnabled: () => isCCEnabled.value,
 });
