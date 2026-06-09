@@ -15,11 +15,11 @@ class AuthController extends Controller
     public function login(Request $request): JsonResponse
     {
         $request->validate([
-            'login' => ['required', 'string'],
+            'email' => ['required', 'string'],
             'password' => ['required', 'string'],
         ]);
 
-        $login = trim($request->login);
+        $login = trim($request->email);
         $isPhone = preg_match('/^[0-9+\s\-()]{8,20}$/', $login);
 
         $user = User::query()
@@ -29,7 +29,7 @@ class AuthController extends Controller
 
         if (! $user || ! Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
-                'login' => ['Thông tin đăng nhập hoặc mật khẩu không đúng.'],
+                'email' => ['Thông tin đăng nhập hoặc mật khẩu không đúng.'],
             ]);
         }
 
