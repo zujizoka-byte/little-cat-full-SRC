@@ -14,6 +14,11 @@ class LessonResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'video_url' => $this->whenLoaded('video', fn () => $this->video?->stream_url),
+            'subtitle_vtt_url' => $this->whenLoaded('video', function () {
+                $path = (string) ($this->video?->getRawOriginal('subtitle_vtt') ?? '');
+
+                return $path !== '' ? Storage::disk('vietnix')->url($path) : null;
+            }),
             'voice_acting_url' => $this->whenLoaded('video', function () {
                 $path = (string) ($this->video?->voice_acting_file ?? '');
 
