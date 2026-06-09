@@ -44,7 +44,7 @@ class CourseController extends Controller
         $lessons = $course->lessons->map(fn ($lesson) => [
             'id' => $lesson->id,
             'name' => $lesson->name,
-            'video_url' => $lesson->video?->public_url,
+            'video_url' => $lesson->video?->stream_url,
         ]);
 
         return response()->json([
