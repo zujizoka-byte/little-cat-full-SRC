@@ -46,6 +46,15 @@ class Video extends Model
         return route('media.video', $this, absolute: true);
     }
 
+    public function getStreamUrlAttribute(): ?string
+    {
+        if (! $this->file_path) {
+            return null;
+        }
+
+        return Storage::disk('vietnix')->url($this->file_path);
+    }
+
     public function getVoiceActingPublicUrlAttribute(): ?string
     {
         $voicePath = (string) ($this->voice_acting_file ?? '');
