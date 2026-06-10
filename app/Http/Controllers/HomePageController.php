@@ -23,7 +23,7 @@ class HomePageController extends Controller
         if ($user) {
             $hasPaidOrder = Order::query()
                 ->where('user_id', $user->id)
-                ->where('status', 'PAID')
+                ->paidWithActivePlan()
                 ->exists();
         }
 

@@ -17,7 +17,7 @@ class GamePaymentController extends Controller
             ->where('user_id', $user?->id)
             ->where('orderable_type', $game->getMorphClass())
             ->where('orderable_id', $game->getKey())
-            ->where('status', 'PAID')
+            ->paidWithActivePlan()
             ->exists();
 
         return response()->json([

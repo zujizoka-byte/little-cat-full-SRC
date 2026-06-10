@@ -219,7 +219,7 @@ class OrderController extends Controller
 
     private function resolveGameAmountVnd(Game $game, string $plan, bool $saleOff = false): float
     {
-        $lifetimeAmount = $saleOff ? 360000 : 690000;
+        $lifetimeAmount = $saleOff ? 390000 : 690000;
 
         $planMap = [
             '1y' => 360000,

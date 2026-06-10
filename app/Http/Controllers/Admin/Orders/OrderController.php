@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\Order;
 use App\Models\User;
+use App\Services\OrderPackageExpiryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,6 +17,10 @@ use Inertia\Response;
 
 class OrderController extends Controller
 {
+    public function __construct(
+        private readonly OrderPackageExpiryService $packageExpiry,
+    ) {}
+
     public function index(Request $request): Response
     {
         $query = Order::query()
@@ -54,6 +59,7 @@ class OrderController extends Controller
                 ->orderBy('name')
                 ->get(['id', 'slug', 'name', 'price']),
             'statusOptions' => $this->statusOptions(),
+            'planOptions' => $this->packageExpiry->planOptions(),
         ]);
     }
 
@@ -67,6 +73,7 @@ class OrderController extends Controller
                 ->orderBy('name')
                 ->get(['id', 'slug', 'name', 'price']),
             'statusOptions' => $this->statusOptions(),
+            'planOptions' => $this->packageExpiry->planOptions(),
         ]);
     }
 
@@ -111,23 +118,25 @@ class OrderController extends Controller
             'currency' => ['nullable', 'string', 'max:10'],
             'description' => ['nullable', 'string', 'max:500'],
             'paid_at' => ['nullable', 'date'],
+            'plan' => ['required', 'string', 'in:1y,2y,lifetime'],
             'meta' => ['nullable', 'string'],
         ]);
 
         $game = Game::query()->findOrFail($validated['game_id']);
         $amount = (float) $validated['amount'];
 
-        $meta = null;
-        $metaRaw = isset($validated['meta']) ? trim((string) $validated['meta']) : '';
-        if ($metaRaw !== '') {
-            $decoded = json_decode($metaRaw, true);
-            if (json_last_error() !== JSON_ERROR_NONE) {
-                return redirect()->back()->withErrors([
-                    'meta' => 'Meta phải là JSON hợp lệ.',
-                ])->withInput();
-            }
-            $meta = is_array($decoded) ? $decoded : null;
+        $meta = $this->parseMetaInput($validated['meta'] ?? null);
+        if ($meta === false) {
+            return redirect()->back()->withErrors([
+                'meta' => 'Meta phải là JSON hợp lệ.',
+            ])->withInput();
         }
+
+        $meta = $this->mergeOrderMeta(
+            $meta,
+            $game,
+            $validated['plan'] ?? null,
+        );
 
         $paidAtInput = $validated['paid_at'] ?? null;
 
@@ -148,7 +157,7 @@ class OrderController extends Controller
         $currency = $validated['currency'] ?? 'VND';
         $description = $validated['description'] ?? ('Thanh toán game: '.$game->slug);
 
-        Order::create([
+        $order = new Order([
             'user_id' => (int) $validated['user_id'],
             'orderable_type' => $game->getMorphClass(),
             'orderable_id' => $game->getKey(),
@@ -157,10 +166,13 @@ class OrderController extends Controller
             'currency' => $currency,
             'amount' => $amount,
             'description' => $description,
-            'meta' => $meta ?? ['game_slug' => $game->slug, 'source' => 'admin'],
+            'meta' => $meta,
             'expires_at' => $expiresAt,
             'paid_at' => $paidAt,
         ]);
+
+        $this->syncPlanExpiry($order, $paidAt);
+        $order->save();
 
         return redirect()
             ->route('admin.orders.index')
@@ -178,22 +190,24 @@ class OrderController extends Controller
             'description' => ['nullable', 'string', 'max:500'],
             'paid_at' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date'],
+            'plan' => ['nullable', 'string', 'in:1y,2y,lifetime'],
             'meta' => ['nullable', 'string'],
         ]);
 
         $game = Game::query()->findOrFail($validated['game_id']);
 
-        $meta = null;
-        $metaRaw = isset($validated['meta']) ? trim((string) $validated['meta']) : '';
-        if ($metaRaw !== '') {
-            $decoded = json_decode($metaRaw, true);
-            if (json_last_error() !== JSON_ERROR_NONE) {
-                return redirect()->back()->withErrors([
-                    'meta' => 'Meta phải là JSON hợp lệ.',
-                ])->withInput();
-            }
-            $meta = is_array($decoded) ? $decoded : null;
+        $meta = $this->parseMetaInput($validated['meta'] ?? null);
+        if ($meta === false) {
+            return redirect()->back()->withErrors([
+                'meta' => 'Meta phải là JSON hợp lệ.',
+            ])->withInput();
         }
+
+        $meta = $this->mergeOrderMeta(
+            $meta,
+            $game,
+            $validated['plan'] ?? null,
+        );
 
         $paidAtInput = $validated['paid_at'] ?? null;
         $paidAt = $validated['status'] === 'PAID'
@@ -205,7 +219,7 @@ class OrderController extends Controller
             ? Carbon::parse($expiresAtInput)
             : (($order->expires_at ?? now())->copy()->addMinutes(15));
 
-        $order->update([
+        $order->fill([
             'user_id' => (int) $validated['user_id'],
             'orderable_type' => $game->getMorphClass(),
             'orderable_id' => $game->getKey(),
@@ -213,10 +227,13 @@ class OrderController extends Controller
             'currency' => $validated['currency'] ?? 'VND',
             'amount' => (float) $validated['amount'],
             'description' => $validated['description'] ?? ('Thanh toán game: '.$game->slug),
-            'meta' => $meta ?? ['game_slug' => $game->slug, 'source' => 'admin'],
+            'meta' => $meta,
             'expires_at' => $expiresAt,
             'paid_at' => $paidAt,
         ]);
+
+        $this->syncPlanExpiry($order, $paidAt);
+        $order->save();
 
         return redirect()
             ->route('admin.orders.index')
@@ -235,8 +252,10 @@ class OrderController extends Controller
             if ($order->paid_at === null) {
                 $order->paid_at = now();
             }
+            $this->syncPlanExpiry($order);
         } else {
             $order->paid_at = null;
+            $order->plan_expires_at = null;
         }
 
         $order->save();
@@ -274,6 +293,52 @@ class OrderController extends Controller
         }
 
         return 'INV-'.(string) Str::ulid();
+    }
+
+    /**
+     * @return array<string, mixed>|null|false
+     */
+    private function parseMetaInput(?string $metaRaw): array|null|false
+    {
+        $metaRaw = trim((string) ($metaRaw ?? ''));
+        if ($metaRaw === '') {
+            return null;
+        }
+
+        $decoded = json_decode($metaRaw, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return false;
+        }
+
+        return is_array($decoded) ? $decoded : null;
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $meta
+     * @return array<string, mixed>
+     */
+    private function mergeOrderMeta(?array $meta, Game $game, ?string $plan): array
+    {
+        $meta = $meta ?? [];
+        $meta['game_slug'] = $game->slug;
+        $meta['source'] = $meta['source'] ?? 'admin';
+
+        if ($plan !== null && $plan !== '') {
+            $meta['plan'] = $plan;
+        }
+
+        return $meta;
+    }
+
+    private function syncPlanExpiry(Order $order, ?Carbon $paidAt = null): void
+    {
+        if ($order->status !== 'PAID') {
+            $order->plan_expires_at = null;
+
+            return;
+        }
+
+        $this->packageExpiry->applyPlanExpiryOnPaid($order, $paidAt);
     }
 
 }

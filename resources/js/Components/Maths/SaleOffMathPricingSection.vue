@@ -6,9 +6,10 @@
 
     <div class="lt-inner">
       <div class="lt-eyebrow">🔥 Ưu Đãi Đặc Biệt</div>
-      <h2 class="lt-heading">Sale Off Tết Thiếu Nhi</h2>
+      <h2 class="lt-heading">Ưu Đãi Trọn Đời</h2>
       <p class="lt-sub">
-        Chỉ 1 gói duy nhất cho toàn bộ chương trình toán, dùng vĩnh viễn.
+        Chỉ 1 gói duy nhất cho toàn bộ chương trình toán — dùng vĩnh viễn, không
+        hết hạn.
       </p>
 
       <div class="lt-card">
@@ -63,7 +64,7 @@
             class="lt-buy-btn"
             @click="$emit('buy-plan', 'lifetime')"
           >
-            Mua Gói Trọn Đời 360.000đ
+            Mua Gói Trọn Đời {{ salePriceVnd }}đ
           </button>
         </div>
       </div>
@@ -77,12 +78,18 @@ import { computed } from 'vue';
 const props = defineProps({
   isAccessGame: { type: Boolean, default: false },
   goToGameHref: { type: String, default: '#' },
+  salePrice: { type: Number, default: 390000 },
+  originalPrice: { type: Number, default: 690000 },
 });
 
 defineEmits(['buy-plan']);
 
-const salePriceVnd = computed(() => Number(360000).toLocaleString('vi-VN'));
-const originalPriceVnd = computed(() => Number(690000).toLocaleString('vi-VN'));
+const salePriceVnd = computed(() =>
+  Number(props.salePrice).toLocaleString('vi-VN')
+);
+const originalPriceVnd = computed(() =>
+  Number(props.originalPrice).toLocaleString('vi-VN')
+);
 </script>
 
 <style scoped>

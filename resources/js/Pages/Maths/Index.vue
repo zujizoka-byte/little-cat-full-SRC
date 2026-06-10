@@ -527,12 +527,21 @@
     </div>
   </section>
 
+  <SaleOffMathPricingSection
+    v-if="useSaleOffPricingSection"
+    :is-access-game="props.isAccessGame"
+    :go-to-game-href="primaryCtaHref"
+    :sale-price="priceLifetimeSale"
+    :original-price="priceLifetimeRegular"
+    @buy-plan="openPurchaseConfirm"
+  />
   <MathPricingSection
+    v-else
     :is-access-game="props.isAccessGame"
     :go-to-game-href="primaryCtaHref"
     :price1-yr="price1Yr"
     :price2-yr="price2Yr"
-    :price-lifetime="priceLifetime"
+    :price-lifetime="priceLifetimeRegular"
     @buy-plan="openPurchaseConfirm"
   />
 
@@ -616,6 +625,7 @@ import logoImage from '@/assets/img/logo.png';
 import avatarDefault from '@/assets/img/avatar-default.png';
 import HeroInner from '@/Components/Maths/HeroInner.vue';
 import MathPricingSection from '@/Components/Maths/MathPricingSection.vue';
+import SaleOffMathPricingSection from '@/Components/Maths/SaleOffMathPricingSection.vue';
 import MathProgramCardDemo from '@/Components/Maths/MathProgramCardDemo.vue';
 import MathTrialZone from '@/Components/Games/MathTrialZone.vue';
 import QrPaymentModal from '@/Components/Payments/QrPaymentModal.vue';
@@ -983,11 +993,16 @@ const formatVnd = amount => {
   return safe.toLocaleString('vi-VN');
 };
 
+const useSaleOffPricingSection = ref(true);
 const price1Yr = ref(360000);
 const price2Yr = ref(490000);
-const priceLifetime = ref(690000);
+const priceLifetimeRegular = 690000;
+const priceLifetimeSale = 390000;
+const priceLifetime = computed(() =>
+  useSaleOffPricingSection.value ? priceLifetimeSale : priceLifetimeRegular
+);
 
-const selectedPlanPrice = ref(690000);
+const selectedPlanPrice = ref(priceLifetimeSale);
 const selectedPlan = ref('lifetime');
 
 const primaryCtaHref = computed(() => {
@@ -1116,6 +1131,10 @@ async function requestGamePayment() {
       plan: selectedPlan.value,
       return_to: window.location?.href || '/maths',
     };
+
+    if (useSaleOffPricingSection.value && selectedPlan.value === 'lifetime') {
+      params.sale_off = 1;
+    }
 
     const { data } = await window.axios.post('/api/orders/checkout', null, {
       params,

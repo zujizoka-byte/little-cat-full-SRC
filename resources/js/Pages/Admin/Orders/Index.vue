@@ -197,10 +197,22 @@
                   TT: {{ formatDateTime(order.paid_at) }}
                 </div>
                 <div v-if="order.expires_at">
-                  Hết hạn: {{ formatDateTime(order.expires_at) }}
+                  Hạn QR: {{ formatDateTime(order.expires_at) }}
+                </div>
+                <div v-if="order.status === 'PAID'">
+                  Gói:
+                  {{
+                    order.plan_expires_at
+                      ? formatDateTime(order.plan_expires_at)
+                      : 'Vĩnh viễn'
+                  }}
                 </div>
                 <span
-                  v-if="!order.paid_at && !order.expires_at"
+                  v-if="
+                    !order.paid_at &&
+                    !order.expires_at &&
+                    order.status !== 'PAID'
+                  "
                   class="text-gray-400"
                   >—</span
                 >

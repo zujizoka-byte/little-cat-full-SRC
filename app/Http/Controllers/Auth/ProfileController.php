@@ -53,6 +53,7 @@ class ProfileController extends Controller
                 'meta',
                 'paid_at',
                 'expires_at',
+                'plan_expires_at',
                 'created_at',
             ]);
 

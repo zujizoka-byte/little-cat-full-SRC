@@ -167,6 +167,30 @@
         <div class="space-y-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Gói <span class="text-red-500">*</span></label
+            >
+            <select
+              v-model="form.plan"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              :class="{ 'border-red-500': form.errors.plan }"
+            >
+              <option disabled value="">— Chọn gói —</option>
+              <option
+                v-for="opt in planOptions"
+                :key="opt.value"
+                :value="opt.value"
+              >
+                {{ opt.label }}
+              </option>
+            </select>
+            <p v-if="form.errors.plan" class="mt-1 text-sm text-red-600">
+              {{ form.errors.plan }}
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
               >Giá tiền (VND) <span class="text-red-500">*</span></label
             >
             <input
@@ -180,7 +204,8 @@
               placeholder="Ví dụ: 490000"
             />
             <p class="mt-1 text-xs text-gray-500">
-              Nhập đúng giá của gói user chọn (290000 / 490000 / 690000).
+              Nhập đúng giá của gói user chọn (360000 / 490000 / 690000 / 390000
+              sale).
             </p>
             <p v-if="form.errors.amount" class="mt-1 text-sm text-red-600">
               {{ form.errors.amount }}
@@ -234,6 +259,12 @@
               class="mt-2 text-xs font-medium text-blue-800 bg-blue-50 border border-blue-100 rounded-md px-3 py-2"
             >
               Hết hạn thanh toán (lưu DB): {{ expiresPreviewLabel }}
+            </p>
+            <p
+              v-if="planExpiresPreviewLabel"
+              class="mt-2 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-md px-3 py-2"
+            >
+              Hết hạn gói (khi đã thanh toán): {{ planExpiresPreviewLabel }}
             </p>
           </div>
 
@@ -303,6 +334,7 @@ import AdminLayout from '@/Components/Layouts/Admin/AdminLayout.vue';
 const props = defineProps({
   games: { type: Array, default: () => [] },
   statusOptions: { type: Array, default: () => [] },
+  planOptions: { type: Array, default: () => [] },
 });
 
 const processing = ref(false);
@@ -320,6 +352,7 @@ let userSearchAbort = null;
 const form = useForm({
   user_id: '',
   game_id: '',
+  plan: '',
   amount: '',
   status: 'PENDING',
   currency: 'VND',
@@ -339,6 +372,30 @@ const expiresPreviewLabel = computed(() => {
   }
   const x = new Date(d.getTime());
   x.setMinutes(x.getMinutes() + 15);
+  return x.toLocaleString('vi-VN');
+});
+
+const planExpiresPreviewLabel = computed(() => {
+  if (form.status !== 'PAID' || !form.plan) {
+    return '';
+  }
+
+  if (form.plan === 'lifetime') {
+    return 'Vĩnh viễn (null)';
+  }
+
+  const base = form.paid_at ? new Date(form.paid_at) : new Date();
+  if (Number.isNaN(base.getTime())) {
+    return '';
+  }
+
+  const x = new Date(base.getTime());
+  if (form.plan === '1y') {
+    x.setFullYear(x.getFullYear() + 1);
+  } else if (form.plan === '2y') {
+    x.setFullYear(x.getFullYear() + 2);
+  }
+
   return x.toLocaleString('vi-VN');
 });
 

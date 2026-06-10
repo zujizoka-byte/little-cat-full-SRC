@@ -65,6 +65,34 @@
           <div
             class="min-w-0 overflow-y-auto flex-1 bg-gradient-to-br from-sky-50 via-white to-indigo-50"
           >
+            <div
+              class="mx-2 mt-2 sm:mx-4 sm:mt-3 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 via-orange-50 to-pink-50 px-4 py-3 sm:px-5 sm:py-4 shadow-sm"
+            >
+              <p
+                class="text-[11px] font-extrabold uppercase tracking-wide text-orange-600"
+              >
+                Ưu đãi trọn đời
+              </p>
+              <div class="mt-1 flex flex-wrap items-end gap-x-3 gap-y-1">
+                <p class="text-2xl sm:text-3xl font-black text-slate-900">
+                  {{ salePriceLabel }}đ
+                </p>
+                <p class="text-sm font-semibold text-slate-400 line-through">
+                  {{ originalPriceLabel }}đ
+                </p>
+              </div>
+              <p class="mt-1 text-sm text-slate-600">
+                Mở khoá toàn bộ Math Kids — dùng vĩnh viễn, chỉ trả một lần.
+              </p>
+              <a
+                :href="pricingHref"
+                class="mt-3 inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-pink-500 to-orange-500 px-4 py-2 text-sm font-black text-white shadow-md transition hover:brightness-105"
+                @click="close('promo-cta')"
+              >
+                Xem bảng giá & mua ngay
+              </a>
+            </div>
+
             <div class="px-2 py-2 sm:px-4 sm:py-3">
               <HeroInner
                 :register-href="registerHref"
@@ -124,6 +152,8 @@ const page = usePage();
 
 const DISMISSED_KEY = 'promotion_math_program_dismissed';
 const AUTO_CLOSE_SECONDS = 5;
+const SALE_LIFETIME_PRICE = 390000;
+const REGULAR_LIFETIME_PRICE = 690000;
 
 const open = ref(false);
 const dismissed = ref(false);
@@ -131,10 +161,16 @@ const openedByUser = ref(false);
 const countdown = ref(AUTO_CLOSE_SECONDS);
 let timerId = null;
 
-const registerHref = computed(() => route('maths.index'));
-const qtypesHref = computed(() => `${route('maths.index')}#pricing`);
-const registerLabel = computed(() => 'Đăng ký ngay!');
+const registerHref = computed(() => `${route('maths.index')}#pricing`);
+const pricingHref = computed(() => `${route('maths.index')}#pricing`);
+const qtypesHref = computed(() => `${route('maths.index')}#qtypes`);
+const registerLabel = computed(() => 'Mua gói 390.000đ');
 const qtypesLabel = computed(() => 'Xem lộ trình!');
+
+const formatVnd = amount => Number(amount).toLocaleString('vi-VN');
+
+const salePriceLabel = computed(() => formatVnd(SALE_LIFETIME_PRICE));
+const originalPriceLabel = computed(() => formatVnd(REGULAR_LIFETIME_PRICE));
 
 const isMathKidsPlayPage = computed(() => {
   const url = String(page.url || '');

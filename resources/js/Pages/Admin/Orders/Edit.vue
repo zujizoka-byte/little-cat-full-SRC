@@ -154,6 +154,29 @@
         <div class="space-y-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Gói</label
+            >
+            <select
+              v-model="form.plan"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              :class="{ 'border-red-500': form.errors.plan }"
+            >
+              <option value="">— Không xác định —</option>
+              <option
+                v-for="opt in planOptions"
+                :key="opt.value"
+                :value="opt.value"
+              >
+                {{ opt.label }}
+              </option>
+            </select>
+            <p v-if="form.errors.plan" class="mt-1 text-sm text-red-600">
+              {{ form.errors.plan }}
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
               >Giá tiền (VND) <span class="text-red-500">*</span></label
             >
             <input
@@ -204,6 +227,23 @@
             />
             <p v-if="form.errors.paid_at" class="mt-1 text-sm text-red-600">
               {{ form.errors.paid_at }}
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Hết hạn gói (tự tính khi PAID)</label
+            >
+            <p
+              class="w-full px-3 py-2 border border-gray-200 rounded-lg bg-gray-50 text-sm text-gray-700"
+            >
+              {{
+                order.plan_expires_at
+                  ? formatDateTime(order.plan_expires_at)
+                  : order.status === 'PAID'
+                    ? 'Vĩnh viễn'
+                    : '—'
+              }}
             </p>
           </div>
 
@@ -287,6 +327,7 @@ const props = defineProps({
   order: { type: Object, required: true },
   games: { type: Array, default: () => [] },
   statusOptions: { type: Array, default: () => [] },
+  planOptions: { type: Array, default: () => [] },
 });
 
 const processing = ref(false);
@@ -322,6 +363,7 @@ const toLocalInputDateTime = value => {
 const form = useForm({
   user_id: props.order?.user_id || props.order?.user?.id || '',
   game_id: props.order?.orderable_id || props.order?.orderable?.id || '',
+  plan: props.order?.meta?.plan || '',
   amount: String(Math.round(Number(props.order?.amount || 0))),
   status: props.order?.status || 'PENDING',
   currency: props.order?.currency || 'VND',
@@ -330,6 +372,13 @@ const form = useForm({
   expires_at: toLocalInputDateTime(props.order?.expires_at),
   meta: props.order?.meta ? JSON.stringify(props.order.meta) : '',
 });
+
+const formatDateTime = value => {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString('vi-VN');
+};
 
 const submitForm = () => {
   processing.value = true;

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentTransaction;
+use App\Services\OrderPackageExpiryService;
 use App\Services\SepayService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -19,6 +20,7 @@ class SePayWebhookController extends Controller
 
     public function __construct(
         private readonly SepayService $sepay,
+        private readonly OrderPackageExpiryService $packageExpiry,
     ) {}
 
     /**
@@ -146,9 +148,7 @@ class SePayWebhookController extends Controller
         }
 
         if ($order->status !== 'PAID') {
-            $order->status = 'PAID';
-            $order->paid_at = now();
-            $order->save();
+            $this->markOrderAsPaid($order);
         }
 
         $payment = Payment::create([
@@ -263,9 +263,7 @@ class SePayWebhookController extends Controller
         }
 
         if ($order->status !== 'PAID') {
-            $order->status = 'PAID';
-            $order->paid_at = now();
-            $order->save();
+            $this->markOrderAsPaid($order);
         }
 
         $payment = Payment::create([
@@ -354,5 +352,13 @@ class SePayWebhookController extends Controller
         $code = (int) ($e->errorInfo[1] ?? 0);
 
         return in_array($code, [1062, 19], true);
+    }
+
+    private function markOrderAsPaid(Order $order): void
+    {
+        $order->status = 'PAID';
+        $order->paid_at = now();
+        $this->packageExpiry->applyPlanExpiryOnPaid($order);
+        $order->save();
     }
 }

@@ -20,7 +20,7 @@ class CanUseLittleCatService
                 ->where('user_id', $userId)
                 ->where('orderable_type', $game->getMorphClass())
                 ->where('orderable_id', $game->getKey())
-                ->where('status', 'PAID')
+                ->paidWithActivePlan()
                 ->exists();
         }
 
