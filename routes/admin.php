@@ -45,6 +45,7 @@ use App\Http\Controllers\Admin\Topics\ListTopicController;
 use App\Http\Controllers\Admin\Topics\StoreTopicController;
 use App\Http\Controllers\Admin\Topics\UpdateTopicController as TopicUpdateController;
 use App\Http\Controllers\Admin\Orders\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\Stories\StoryController;
 use App\Http\Controllers\Admin\StoryAccess\VerifiedOtpController as AdminStoryAccessVerifiedOtpController;
 use App\Http\Controllers\Admin\Users\UserController;
 use Illuminate\Support\Facades\Route;
@@ -147,6 +148,21 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::get('quiz-attempts', [HistoryOfExamController::class, 'index'])->name('quiz-attempts.index');
     Route::get('quiz-attempts/{attempt}', [HistoryOfExamController::class, 'show'])->name('quiz-attempts.show');
     Route::delete('quiz-attempts/{attempt}', [HistoryOfExamController::class, 'destroy'])->name('quiz-attempts.destroy');
+
+    // Story Management
+    Route::get('stories/videos', [StoryController::class, 'searchVideos'])->name('stories.videos.search');
+    Route::get('stories/create', [StoryController::class, 'create'])->name('stories.create');
+    Route::post('stories', [StoryController::class, 'store'])->name('stories.store');
+    Route::get('stories', [StoryController::class, 'index'])->name('stories.index');
+    Route::get('stories/{course:id}/edit', [StoryController::class, 'edit'])->name('stories.edit');
+    Route::post('stories/{course:id}/convert-image-webp', [StoryController::class, 'convertImageToWebp'])->name('stories.convert-image-webp');
+    Route::put('stories/{course:id}', [StoryController::class, 'update'])->name('stories.update');
+    Route::delete('stories/{course:id}', [StoryController::class, 'destroy'])->name('stories.destroy');
+    Route::get('stories/{course:id}/lessons', [StoryController::class, 'lessons'])->name('stories.lessons');
+    Route::put('stories/{course:id}/lessons/reorder', [StoryController::class, 'reorderLessons'])->name('stories.lessons.reorder');
+    Route::put('stories/{course:id}/lessons/{lesson}', [StoryController::class, 'updateLesson'])->name('stories.lessons.update');
+    Route::put('stories/{course:id}/lessons/{lesson}/video', [StoryController::class, 'updateLessonVideo'])->name('stories.lessons.update-video');
+    Route::delete('stories/{course:id}/lessons/{lesson}', [StoryController::class, 'destroyLesson'])->name('stories.lessons.destroy');
 
     // System Settings
     Route::get('settings', [PageSettingController::class, 'index'])->name('settings.index');

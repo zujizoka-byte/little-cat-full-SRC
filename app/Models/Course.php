@@ -23,6 +23,8 @@ class Course extends Model
         'description',
         'image',
         'level',
+        'is_draft',
+        'order_by',
         'seo_tittle',
         'seo_description',
         'price',
@@ -31,6 +33,8 @@ class Course extends Model
 
     protected $casts = [
         'price' => 'decimal:2',
+        'is_draft' => 'boolean',
+        'order_by' => 'integer',
     ];
 
     protected $appends = [

@@ -5,14 +5,15 @@ namespace App\Services;
 use Illuminate\Http\UploadedFile;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
+use RuntimeException;
 
 class ImageWebpConverter
 {
-    private ImageManager $manager;
+    private ?ImageManager $manager = null;
 
     public function __construct(?ImageManager $manager = null)
     {
-        $this->manager = $manager ?? new ImageManager(new Driver());
+        $this->manager = $manager;
     }
 
     /**
@@ -29,7 +30,7 @@ class ImageWebpConverter
         }
 
         return $this->toWebpPayload(
-            $this->manager->read($file->getRealPath())->toWebp(quality: 85)->toString()
+            $this->imageManager()->read($file->getRealPath())->toWebp(quality: 85)->toString()
         );
     }
 
@@ -38,9 +39,23 @@ class ImageWebpConverter
      */
     public function fromBinary(string $binary): array
     {
-        return $this->toWebpPayload(
-            $this->manager->read($binary)->toWebp(quality: 85)->toString()
-        );
+        if ($binary === '') {
+            throw new RuntimeException('Dữ liệu ảnh rỗng.');
+        }
+
+        if ($this->isWebpBinary($binary)) {
+            return $this->toWebpPayload($binary);
+        }
+
+        $tmpPath = $this->writeTempImage($binary);
+
+        try {
+            return $this->toWebpPayload(
+                $this->imageManager()->read($tmpPath)->toWebp(quality: 85)->toString()
+            );
+        } finally {
+            @unlink($tmpPath);
+        }
     }
 
     /**
@@ -77,9 +92,11 @@ class ImageWebpConverter
             ];
         }
 
-        return $this->toWebpPayload(
-            $this->manager->read($binary)->toWebp(quality: 85)->toString()
-        );
+        if ($imageType === 'webp') {
+            return $this->toWebpPayload($binary);
+        }
+
+        return $this->fromBinary($binary);
     }
 
     public function isSvgUpload(UploadedFile $file): bool
@@ -101,5 +118,65 @@ class ImageWebpConverter
             'extension' => 'webp',
             'mime_type' => 'image/webp',
         ];
+    }
+
+    private function imageManager(): ImageManager
+    {
+        if ($this->manager !== null) {
+            return $this->manager;
+        }
+
+        if (! function_exists('imagewebp')) {
+            throw new RuntimeException('PHP GD chưa bật hỗ trợ WebP (imagewebp).');
+        }
+
+        return $this->manager = new ImageManager(new Driver());
+    }
+
+    private function isWebpBinary(string $binary): bool
+    {
+        return strlen($binary) >= 12
+            && substr($binary, 0, 4) === 'RIFF'
+            && substr($binary, 8, 4) === 'WEBP';
+    }
+
+    private function writeTempImage(string $binary): string
+    {
+        $extension = $this->guessExtension($binary);
+        $tmpPath = tempnam(sys_get_temp_dir(), 'course_img_');
+
+        if ($tmpPath === false) {
+            throw new RuntimeException('Không tạo được file tạm để convert ảnh.');
+        }
+
+        $pathWithExt = $tmpPath.'.'.$extension;
+        @unlink($tmpPath);
+
+        if (file_put_contents($pathWithExt, $binary) === false) {
+            throw new RuntimeException('Không ghi được file tạm để convert ảnh.');
+        }
+
+        return $pathWithExt;
+    }
+
+    private function guessExtension(string $binary): string
+    {
+        if (str_starts_with($binary, "\xFF\xD8\xFF")) {
+            return 'jpg';
+        }
+
+        if (str_starts_with($binary, "\x89PNG\r\n\x1a\n")) {
+            return 'png';
+        }
+
+        if (str_starts_with($binary, 'GIF87a') || str_starts_with($binary, 'GIF89a')) {
+            return 'gif';
+        }
+
+        if ($this->isWebpBinary($binary)) {
+            return 'webp';
+        }
+
+        throw new RuntimeException('Định dạng ảnh không được hỗ trợ (chỉ JPG/PNG/GIF/WebP).');
     }
 }

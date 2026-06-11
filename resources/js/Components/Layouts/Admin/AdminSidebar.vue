@@ -55,6 +55,13 @@
               />
 
               <SidebarItem
+                :href="route('admin.stories.index')"
+                :active="route().current('admin.stories.*')"
+                label="Quản lý Stories"
+                :icon="FilmIcon"
+              />
+
+              <SidebarItem
                 :href="route('admin.subjects.index')"
                 :active="route().current('admin.subjects.*')"
                 label="Quản lý môn học"
@@ -181,6 +188,7 @@ import {
   ChartBarIcon,
   CogIcon,
   TagIcon,
+  FilmIcon,
   ClipboardDocumentListIcon,
   ShieldCheckIcon,
   BugAntIcon,
