@@ -1,13 +1,13 @@
 <template>
   <section class="mb-3 w-full sm:mb-4">
-    <!-- Mobile & tablet: tối đa 4 hàng -->
+    <!-- &lt; 2xl: nhiều hàng (điện thoại, iPad, laptop nhỏ) -->
     <div
-      class="overflow-hidden rounded-md border border-slate-200 bg-white xl:hidden"
+      class="overflow-hidden rounded-md border border-slate-200 bg-white 2xl:hidden"
       role="toolbar"
       aria-label="Lối tắt nhanh"
     >
       <div
-        v-for="(row, rowIndex) in mobileRows"
+        v-for="(row, rowIndex) in stackedRows"
         :key="`row-${rowIndex}`"
         class="flex border-t border-slate-200 first:border-t-0"
       >
@@ -15,40 +15,42 @@
           <Link
             v-if="action.kind === 'link'"
             :href="action.href"
-            class="action-tile action-tile--touch flex-1"
+            class="flex min-h-[3rem] min-w-0 flex-1 items-center justify-start gap-2.5 py-2.5 pl-4 pr-2 transition-colors sm:min-h-[3.25rem] sm:gap-3 sm:pl-5 sm:pr-2.5"
             :class="[
               actionIndex > 0 ? 'border-l border-slate-200' : '',
               action.toneClass,
             ]"
           >
             <ActionIcon :name="action.icon" size="lg" />
-            <span class="action-label action-label--touch">{{
-              action.label
-            }}</span>
+            <span
+              class="min-w-0 flex-1 text-left text-sm font-bold leading-snug sm:text-base"
+              >{{ action.label }}</span
+            >
           </Link>
           <a
             v-else
             :href="action.href"
             target="_blank"
             rel="noopener noreferrer"
-            class="action-tile action-tile--touch flex-1"
+            class="flex min-h-[3rem] min-w-0 flex-1 items-center justify-start gap-2.5 py-2.5 pl-4 pr-2 transition-colors sm:min-h-[3.25rem] sm:gap-3 sm:pl-5 sm:pr-2.5"
             :class="[
               actionIndex > 0 ? 'border-l border-slate-200' : '',
               action.toneClass,
             ]"
           >
             <ActionIcon :name="action.icon" size="lg" />
-            <span class="action-label action-label--touch">{{
-              action.label
-            }}</span>
+            <span
+              class="min-w-0 flex-1 text-left text-sm font-bold leading-snug sm:text-base"
+              >{{ action.label }}</span
+            >
           </a>
         </template>
       </div>
     </div>
 
-    <!-- Desktop: một hàng ngang -->
+    <!-- 2xl+: một hàng ngang (màn rộng) -->
     <div
-      class="hidden overflow-hidden rounded-md border border-slate-200 bg-white xl:flex"
+      class="hidden overflow-hidden rounded-md border border-slate-200 bg-white 2xl:flex"
       role="toolbar"
       aria-label="Lối tắt nhanh"
     >
@@ -56,28 +58,34 @@
         <Link
           v-if="action.kind === 'link'"
           :href="action.href"
-          class="action-tile"
+          class="flex min-h-[3rem] min-w-0 flex-1 items-center justify-start gap-2 py-2 pl-4 pr-2 transition-colors"
           :class="[
             index > 0 ? 'border-l border-slate-200' : '',
             action.toneClass,
           ]"
         >
-          <ActionIcon :name="action.icon" />
-          <span class="action-label">{{ action.label }}</span>
+          <ActionIcon :name="action.icon" size="lg" />
+          <span
+            class="min-w-0 flex-1 text-left text-sm font-semibold leading-snug"
+            >{{ action.label }}</span
+          >
         </Link>
         <a
           v-else
           :href="action.href"
           target="_blank"
           rel="noopener noreferrer"
-          class="action-tile"
+          class="flex min-h-[3rem] min-w-0 flex-1 items-center justify-start gap-2 py-2 pl-4 pr-2 transition-colors"
           :class="[
             index > 0 ? 'border-l border-slate-200' : '',
             action.toneClass,
           ]"
         >
-          <ActionIcon :name="action.icon" />
-          <span class="action-label">{{ action.label }}</span>
+          <ActionIcon :name="action.icon" size="lg" />
+          <span
+            class="min-w-0 flex-1 text-left text-sm font-semibold leading-snug"
+            >{{ action.label }}</span
+          >
         </a>
       </template>
     </div>
@@ -92,7 +100,6 @@ import ActionIcon from '@/Components/HomeUserActionBarIcon.vue';
 
 const page = usePage();
 const user = page.props.auth?.user || null;
-const hasPaidOrder = Boolean(page.props?.hasPaidOrder);
 
 const actions = computed(() => {
   const items = [];
@@ -114,16 +121,6 @@ const actions = computed(() => {
       label: 'Xem video đã lồng tiếng',
       toneClass: 'text-sky-700 hover:bg-sky-50',
     });
-    if (hasPaidOrder) {
-      items.push({
-        key: 'orders',
-        kind: 'link',
-        icon: 'receipt',
-        href: route('profile.orders'),
-        label: 'Đơn hàng của bạn',
-        toneClass: 'text-amber-800 hover:bg-amber-50',
-      });
-    }
   }
 
   items.push(
@@ -171,7 +168,7 @@ function chunkIntoRows(items, rowSizes) {
   return rows;
 }
 
-const mobileRows = computed(() => {
+const stackedRows = computed(() => {
   const items = actions.value;
   const count = items.length;
 
@@ -191,21 +188,3 @@ const mobileRows = computed(() => {
   return chunkIntoRows(items, Array(count).fill(1));
 });
 </script>
-
-<style scoped>
-.action-tile {
-  @apply flex min-h-[2.75rem] min-w-0 flex-1 items-center justify-start gap-1.5 py-2 pl-3 pr-1.5 transition-colors sm:min-h-[3rem] sm:gap-2 sm:pl-3.5 sm:pr-2;
-}
-
-.action-label {
-  @apply min-w-0 flex-1 text-left text-xs font-semibold leading-snug sm:text-sm;
-}
-
-.action-tile--touch {
-  @apply min-h-[3rem] gap-2.5 py-2.5 pl-4 pr-2 sm:min-h-[3.25rem] sm:gap-3 sm:pl-5 sm:pr-2.5;
-}
-
-.action-label--touch {
-  @apply text-left text-sm font-bold leading-snug sm:text-base;
-}
-</style>
