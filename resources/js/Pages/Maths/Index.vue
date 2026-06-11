@@ -674,8 +674,8 @@ const mathProgramGroups = [
     items: [
       {
         icon: '🔢',
-        name: 'Dãy số 0–9',
-        desc: 'Học đếm và bảng số từ 0–10',
+        name: 'Number Line 0–100',
+        desc: 'Count by range 0–9 … 90–100, or Read Numbers',
         tag: 'Cơ bản',
         demoId: 'sequence',
       },

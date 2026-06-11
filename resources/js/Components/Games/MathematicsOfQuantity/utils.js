@@ -281,10 +281,25 @@ function numToEnglishWordNonNegative(n) {
     }
     return `${SPEECH_ONES[h]} hundred ${numToEnglishWordNonNegative(rest)}`;
   }
+  if (n < 1_000_000) {
+    const thousands = Math.floor(n / 1000);
+    const rest = n % 1000;
+    const thousandPart =
+      thousands === 1
+        ? 'one thousand'
+        : `${numToEnglishWordNonNegative(thousands)} thousand`;
+    if (rest === 0) {
+      return thousandPart;
+    }
+    return `${thousandPart} ${numToEnglishWordNonNegative(rest)}`;
+  }
+  if (n === 1_000_000) {
+    return 'one million';
+  }
   return String(n);
 }
 
-/** Cardinal words for integers 0–999 (speech-friendly for kids). */
+/** Cardinal words for integers 0–1,000,000 (speech-friendly for kids). */
 export function numToEnglishWord(n) {
   const x = Number(n);
   if (!Number.isFinite(x)) {
