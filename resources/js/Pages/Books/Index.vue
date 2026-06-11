@@ -2,6 +2,8 @@
   <SeoHead title="Books" description="Danh sách ebooks dành cho trẻ em." />
   <MasterLayout hide-sidebar>
     <div class="pb-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <StoriesMathTrialPromo class="mb-5 sm:mb-6" />
+
       <!-- Empty state -->
       <div v-if="books.length === 0" class="text-center py-12 sm:py-20">
         <div
@@ -171,6 +173,7 @@
 import { Link, router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
+import StoriesMathTrialPromo from '@/Components/Stories/StoriesMathTrialPromo.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 
 defineProps({

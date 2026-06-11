@@ -123,7 +123,10 @@
   <!-- ===== MATH TRIAL ZONE — chỉ hiển thị khi chưa mua ===== -->
   <section v-if="!isAccessGame" class="qtypes-section" id="trial-zone">
     <div class="section-inner">
-      <MathTrialZone :game-slug="game?.slug ?? ''" style="margin-top: 15px" />
+      <StoriesMathTrialPromo
+        :game-slug="game?.slug ?? ''"
+        style="margin-top: 15px"
+      />
     </div>
   </section>
 
@@ -627,7 +630,7 @@ import HeroInner from '@/Components/Maths/HeroInner.vue';
 import MathPricingSection from '@/Components/Maths/MathPricingSection.vue';
 import SaleOffMathPricingSection from '@/Components/Maths/SaleOffMathPricingSection.vue';
 import MathProgramCardDemo from '@/Components/Maths/MathProgramCardDemo.vue';
-import MathTrialZone from '@/Components/Games/MathTrialZone.vue';
+import StoriesMathTrialPromo from '@/Components/Stories/StoriesMathTrialPromo.vue';
 import QrPaymentModal from '@/Components/Payments/QrPaymentModal.vue';
 import ShowConfirmPayment from '@/Components/Payments/ShowConfirmPayment.vue';
 

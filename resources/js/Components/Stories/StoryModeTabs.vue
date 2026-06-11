@@ -214,58 +214,67 @@
       <span class="hidden whitespace-nowrap sm:inline">Quiz</span>
     </button>
 
-    <button
+    <Link
+      :href="mathTabHref"
+      as="button"
       type="button"
-      aria-label="Game"
-      disabled
-      class="shrink-0 rounded-2xl border px-2 py-1 text-xs font-extrabold transition-colors sm:px-2.5 sm:text-sm md:text-base flex items-center justify-center gap-1 sm:gap-1.5 touch-manipulation opacity-50 cursor-not-allowed"
+      aria-label="Học toán"
+      class="shrink-0 rounded-2xl border px-2 py-1 text-xs font-extrabold transition-colors sm:px-2.5 sm:text-sm md:text-base flex items-center justify-center gap-1 sm:gap-1.5 touch-manipulation"
       :class="
-        activeTab === 'game'
-          ? 'bg-sky-500 text-white border-sky-500'
-          : 'bg-white text-gray-800 border-gray-200'
+        activeTab === 'math'
+          ? 'bg-pink-500 text-white border-pink-500'
+          : 'bg-white text-gray-800 border-gray-200 hover:bg-pink-50 hover:border-pink-200'
       "
     >
       <span
-        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-2xl bg-white/20 sm:h-8 sm:w-8"
+        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-2xl sm:h-8 sm:w-8"
+        :class="
+          activeTab === 'math'
+            ? 'bg-white/25 ring-1 ring-white/30'
+            : 'bg-gradient-to-br from-pink-100 to-orange-100 text-pink-600 ring-1 ring-pink-200/80'
+        "
       >
         <svg
-          class="h-3.5 w-3.5 sm:h-4 sm:w-4"
+          class="h-4 w-4 sm:h-[1.125rem] sm:w-[1.125rem]"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          stroke-width="2"
+          stroke-width="2.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
         >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M7 12h3l1-2h2l1 2h3"
+          <path d="M4 7h6M7 4v6" />
+          <path d="M14 7h6" />
+          <path d="M4 17l5-5M4 12l5 5" />
+          <circle
+            cx="17"
+            cy="12.5"
+            r="1.35"
+            fill="currentColor"
+            stroke="none"
           />
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M7 12v4a2 2 0 002 2h6a2 2 0 002-2v-4"
+          <circle
+            cx="17"
+            cy="17.5"
+            r="1.35"
+            fill="currentColor"
+            stroke="none"
           />
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M9 10l-1-2H6l1 2"
-          />
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M15 10l1-2h2l-1 2"
-          />
+          <path d="M13.5 15h7" />
         </svg>
       </span>
-      <span class="hidden whitespace-nowrap sm:inline">Game</span>
-    </button>
+      <span class="hidden whitespace-nowrap sm:inline">Học toán</span>
+    </Link>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
+
+const page = usePage();
 
 const props = defineProps({
   activeTab: {
@@ -280,6 +289,18 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+});
+
+const mathTabHref = computed(() => {
+  const slug = page.props.mathGameSlug;
+  if (page.props.isAccessMath && slug) {
+    return route('maths.show', slug);
+  }
+
+  return route('stories.math', {
+    course: props.course.slug,
+    lesson: props.lesson.id,
+  });
 });
 
 const hasVoiceActingVideo = computed(() => {

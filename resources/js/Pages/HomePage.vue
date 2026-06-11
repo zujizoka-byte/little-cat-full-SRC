@@ -5,8 +5,9 @@
   />
   <MasterLayout>
     <div class="w-full">
-      <MathTrialZone v-if="!isAccessMath" />
       <HomeUserActionBar />
+
+      <StoriesMathTrialPromo class="mb-5 sm:mb-6" />
 
       <!-- Hero -->
       <section class="relative overflow-hidden bg-[#4f67ff]">
@@ -399,15 +400,14 @@
 <script setup>
 import Notice from '@/Components/Licenses/Notice.vue';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
-import MathTrialZone from '@/Components/Games/MathTrialZone.vue';
+import StoriesMathTrialPromo from '@/Components/Stories/StoriesMathTrialPromo.vue';
 import HomeUserActionBar from '@/Components/HomeUserActionBar.vue';
 import HeroInner from '@/Components/Maths/HeroInner.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 
-const props = defineProps({
+defineProps({
   hasPaidOrder: { type: Boolean, default: false },
-  isAccessMath: { type: Boolean, default: false },
 });
 </script>

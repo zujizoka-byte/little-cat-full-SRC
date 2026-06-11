@@ -5,7 +5,9 @@
   />
   <MasterLayout hide-sidebar>
     <div class="pb-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
-      <FilterStory class="mb-5 sm:mb-6" />
+      <FilterStory class="mb-2 sm:mb-2.5" />
+
+      <StoriesMathTrialPromo class="mb-2 sm:mb-2.5" :default-expanded="true" />
 
       <!-- Courses list (similar layout to Dashboard.vue) -->
       <div
@@ -166,6 +168,7 @@ import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 import FilterStory from '@/Components/Stories/FilterStory.vue';
+import StoriesMathTrialPromo from '@/Components/Stories/StoriesMathTrialPromo.vue';
 
 const props = defineProps({
   auth: Object,

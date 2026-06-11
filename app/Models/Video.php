@@ -18,11 +18,13 @@ class Video extends Model
     protected $fillable = [
         'name',
         'file_path',
+        'voice_acting_file',
         'user_id',
     ];
 
     protected $appends = [
         'public_url',
+        'stream_url',
         'voice_acting_public_url',
         'voice_acting_stream_url',
     ];

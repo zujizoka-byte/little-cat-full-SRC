@@ -46,6 +46,7 @@ use App\Http\Controllers\Admin\Topics\StoreTopicController;
 use App\Http\Controllers\Admin\Topics\UpdateTopicController as TopicUpdateController;
 use App\Http\Controllers\Admin\Orders\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\Stories\StoryController;
+use App\Http\Controllers\Admin\Stories\StoryLessonImportController;
 use App\Http\Controllers\Admin\StoryAccess\VerifiedOtpController as AdminStoryAccessVerifiedOtpController;
 use App\Http\Controllers\Admin\Users\UserController;
 use Illuminate\Support\Facades\Route;
@@ -159,6 +160,10 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::put('stories/{course:id}', [StoryController::class, 'update'])->name('stories.update');
     Route::delete('stories/{course:id}', [StoryController::class, 'destroy'])->name('stories.destroy');
     Route::get('stories/{course:id}/lessons', [StoryController::class, 'lessons'])->name('stories.lessons');
+    Route::get('stories/{course:id}/lessons/import/browse', [StoryLessonImportController::class, 'browse'])->name('stories.lessons.import.browse');
+    Route::post('stories/{course:id}/lessons/import/preview', [StoryLessonImportController::class, 'preview'])->name('stories.lessons.import.preview');
+    Route::post('stories/{course:id}/lessons/import', [StoryLessonImportController::class, 'store'])->name('stories.lessons.import.store');
+    Route::post('stories/{course:id}/lessons/import/repair', [StoryLessonImportController::class, 'repair'])->name('stories.lessons.import.repair');
     Route::put('stories/{course:id}/lessons/reorder', [StoryController::class, 'reorderLessons'])->name('stories.lessons.reorder');
     Route::put('stories/{course:id}/lessons/{lesson}', [StoryController::class, 'updateLesson'])->name('stories.lessons.update');
     Route::put('stories/{course:id}/lessons/{lesson}/video', [StoryController::class, 'updateLessonVideo'])->name('stories.lessons.update-video');

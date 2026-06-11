@@ -8,6 +8,7 @@ use App\Models\Lesson;
 use App\Models\Question;
 use App\Models\StoryHistory;
 use App\Models\StoryUserLessonOrder;
+use App\Support\MathTrialProps;
 use App\Support\VietnixLittlefoxStories;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -369,6 +370,36 @@ class StoryController extends Controller
         $this->attachStoryHistories($course, $lesson);
 
         return Inertia::render('Stories/Quiz', [
+            'course' => $course,
+            'lesson' => $lesson,
+        ]);
+    }
+
+    public function math(Course $course, Lesson $lesson)
+    {
+        abort_unless((string) $lesson->course_id === (string) $course->id, 404);
+
+        $mathTrial = MathTrialProps::resolve();
+        if ($mathTrial['isAccessMath'] && $mathTrial['mathGameSlug'] !== '') {
+            return redirect()->route('maths.show', ['game' => $mathTrial['mathGameSlug']]);
+        }
+
+        $course->load([
+            'lessons' => function ($q) {
+                $q->orderByRaw('(order_number = 0)')
+                    ->orderBy('order_number')
+                    ->orderBy('created_at');
+            },
+            'lessons.video',
+            'tags',
+        ]);
+
+        $lesson->load('video');
+
+        $this->applyUserLessonOrder($course, Auth::id());
+        $this->attachStoryHistories($course, $lesson);
+
+        return Inertia::render('Stories/Math', [
             'course' => $course,
             'lesson' => $lesson,
         ]);

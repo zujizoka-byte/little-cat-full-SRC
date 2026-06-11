@@ -127,6 +127,8 @@
           </div>
         </div>
 
+        <StoriesMathTrialPromo class="mt-4 sm:mt-5" :default-expanded="false" />
+
         <!-- Danh sách bài: số tăng theo chiều dọc từng cột (1→2→3 cột 1, rồi cột 2...) -->
         <div v-if="lessons.length">
           <div
@@ -215,6 +217,7 @@ import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
 import RelatedStoriesByLevel from '@/Components/Stories/RelatedStoriesByLevel.vue';
+import StoriesMathTrialPromo from '@/Components/Stories/StoriesMathTrialPromo.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 import {
   courseDocumentTitle,

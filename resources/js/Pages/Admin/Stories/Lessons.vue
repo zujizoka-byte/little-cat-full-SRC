@@ -25,6 +25,13 @@
           </div>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="px-3 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700"
+            @click="importModalOpen = true"
+          >
+            Import lesson
+          </button>
           <Link
             :href="route('admin.stories.edit', course.id)"
             class="px-3 py-2 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50"
@@ -112,13 +119,6 @@
             <div class="flex flex-shrink-0 items-center gap-1">
               <button
                 type="button"
-                class="rounded-lg px-3 py-1.5 text-xs font-medium text-violet-700 hover:bg-violet-50"
-                @click="openVideoModal(lesson)"
-              >
-                Video
-              </button>
-              <button
-                type="button"
                 class="rounded-lg px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50"
                 @click="startEdit(lesson)"
               >
@@ -140,41 +140,45 @@
           v-if="editingId === lesson.id"
           class="border-t border-gray-100 bg-gray-50 px-4 py-4 sm:pl-14"
         >
-          <div class="grid grid-cols-1 gap-4 max-w-2xl">
-            <div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-5xl">
+            <div class="lg:col-span-2">
               <label class="block text-sm font-medium text-gray-700 mb-1">
                 Tên bài học
               </label>
               <input
                 v-model="editForm.name"
                 type="text"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
               />
               <p v-if="editErrors.name" class="mt-1 text-sm text-red-600">
                 {{ editErrors.name }}
               </p>
+              <p v-if="editErrors.video_id" class="mt-1 text-sm text-red-600">
+                {{ editErrors.video_id }}
+              </p>
             </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
-                SEO Title
-              </label>
-              <input
-                v-model="editForm.seo_tittle"
-                type="text"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
-                SEO Description
-              </label>
-              <textarea
-                v-model="editForm.seo_description"
-                rows="2"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div class="flex gap-2">
+
+            <AdminVideoPicker
+              :key="'orig-' + lesson.id"
+              v-model="editForm.video_id"
+              :initial-model-value="editSnapshot.video_id"
+              :initial-video="editSnapshot.video"
+              label="Video gốc"
+              mode="original"
+              clearable
+            />
+
+            <AdminVideoPicker
+              :key="'acting-' + lesson.id"
+              v-model="editForm.voice_acting_file"
+              :initial-model-value="editSnapshot.voice_acting_file"
+              :initial-video="editSnapshot.video"
+              label="Voice acting"
+              mode="acting"
+              clearable
+            />
+
+            <div class="lg:col-span-2 flex gap-2">
               <button
                 type="button"
                 class="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
@@ -196,192 +200,24 @@
       </div>
     </VueDraggable>
 
-    <!-- Video modal -->
-    <Teleport to="body">
-      <div
-        v-if="videoModalLesson"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4"
-      >
-        <div class="absolute inset-0 bg-gray-900/50" @click="closeVideoModal" />
-        <div
-          class="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-white shadow-xl"
-          role="dialog"
-          aria-modal="true"
-          :aria-label="'Video — ' + videoModalLesson.name"
-        >
-          <div
-            class="flex items-center justify-between border-b border-gray-200 px-5 py-4"
-          >
-            <div class="min-w-0 pr-4">
-              <h2 class="text-lg font-semibold text-gray-900 truncate">
-                Video — {{ videoModalLesson.name }}
-              </h2>
-              <p class="text-sm text-gray-500 mt-0.5">
-                Xem và chọn video từ thư viện
-              </p>
-            </div>
-            <button
-              type="button"
-              class="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-              aria-label="Đóng"
-              @click="closeVideoModal"
-            >
-              <svg
-                class="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
-            <div
-              v-if="selectedVideo?.public_url"
-              class="aspect-video overflow-hidden rounded-lg border border-gray-200 bg-black"
-            >
-              <video
-                :key="selectedVideo.id"
-                :src="selectedVideo.public_url"
-                class="h-full w-full object-contain"
-                controls
-                preload="metadata"
-                playsinline
-              />
-            </div>
-            <div
-              v-else
-              class="flex aspect-video items-center justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50 text-sm text-gray-400"
-            >
-              Chọn video bên dưới để xem trước
-            </div>
-
-            <div
-              v-if="selectedVideo"
-              class="rounded-lg bg-gray-50 px-3 py-2 text-sm"
-            >
-              <span class="font-medium text-gray-700">Đang chọn: </span>
-              <span class="text-gray-900">{{ selectedVideo.name }}</span>
-              <span class="ml-2 text-xs font-mono text-gray-400">{{
-                selectedVideo.id
-              }}</span>
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                Tìm video
-              </label>
-              <input
-                v-model="videoSearch"
-                type="text"
-                placeholder="Tên, ID hoặc đường dẫn file..."
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                @input="handleVideoSearch"
-              />
-            </div>
-
-            <div
-              v-if="loadingVideos"
-              class="py-6 text-center text-sm text-gray-500"
-            >
-              Đang tải danh sách video...
-            </div>
-
-            <div
-              v-else-if="!videoOptions.length"
-              class="py-6 text-center text-sm text-gray-500"
-            >
-              Không tìm thấy video.
-            </div>
-
-            <ul
-              v-else
-              class="max-h-56 overflow-y-auto rounded-lg border border-gray-200 divide-y divide-gray-100"
-            >
-              <li v-for="video in videoOptions" :key="video.id">
-                <button
-                  type="button"
-                  class="flex w-full items-start gap-3 px-3 py-2.5 text-left transition-colors hover:bg-gray-50"
-                  :class="
-                    selectedVideoId === video.id
-                      ? 'bg-blue-50 hover:bg-blue-50'
-                      : ''
-                  "
-                  @click="selectVideo(video)"
-                >
-                  <span
-                    class="mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full border"
-                    :class="
-                      selectedVideoId === video.id
-                        ? 'border-blue-600 bg-blue-600'
-                        : 'border-gray-300'
-                    "
-                  >
-                    <span
-                      v-if="selectedVideoId === video.id"
-                      class="h-1.5 w-1.5 rounded-full bg-white"
-                    />
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span
-                      class="block text-sm font-medium text-gray-900 truncate"
-                    >
-                      {{ video.name }}
-                    </span>
-                    <span class="block text-xs text-gray-400 truncate mt-0.5">
-                      {{ video.file_path || video.id }}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          <div
-            class="flex items-center justify-end gap-2 border-t border-gray-200 px-5 py-4"
-          >
-            <button
-              type="button"
-              class="px-4 py-2 text-sm text-gray-700 rounded-lg hover:bg-gray-100"
-              @click="closeVideoModal"
-            >
-              Đóng
-            </button>
-            <button
-              type="button"
-              class="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
-              :disabled="
-                !selectedVideoId || savingVideoId === videoModalLesson.id
-              "
-              @click="saveLessonVideo"
-            >
-              {{
-                savingVideoId === videoModalLesson.id
-                  ? 'Đang lưu...'
-                  : 'Lưu video'
-              }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </Teleport>
+    <StoryLessonImportModal
+      :open="importModalOpen"
+      :course-id="course.id"
+      @close="importModalOpen = false"
+      @imported="handleImportComplete"
+    />
   </AdminLayout>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { ref, watch } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import { VueDraggable } from 'vue-draggable-plus';
 import axios from 'axios';
 import AdminLayout from '@/Components/Layouts/Admin/AdminLayout.vue';
+import AdminVideoPicker from '@/Components/Admin/Stories/AdminVideoPicker.vue';
+import StoryLessonImportModal from '@/Components/Admin/Stories/StoryLessonImportModal.vue';
 import { useAlert } from '@/composables/useAlert';
 
 const props = defineProps({
@@ -391,11 +227,19 @@ const props = defineProps({
 
 const { confirm } = useAlert();
 
-const localLessons = ref(
-  (props.lessons || []).map(lesson => ({
+const mapLessons = lessons =>
+  (lessons || []).map(lesson => ({
     ...lesson,
     video: lesson.video ?? null,
-  }))
+  }));
+
+const localLessons = ref(mapLessons(props.lessons));
+
+watch(
+  () => props.lessons,
+  lessons => {
+    localLessons.value = mapLessons(lessons);
+  }
 );
 const editingId = ref(null);
 const savingId = ref(null);
@@ -405,21 +249,49 @@ const statusMessage = ref('');
 const statusType = ref('success');
 const editErrors = ref({});
 
-const videoModalLesson = ref(null);
-const videoSearch = ref('');
-const videoOptions = ref([]);
-const loadingVideos = ref(false);
-const selectedVideoId = ref(null);
-const selectedVideo = ref(null);
-const savingVideoId = ref(null);
+const importModalOpen = ref(false);
 
-let videoSearchTimer = null;
+const editSnapshot = ref({
+  video_id: '',
+  voice_acting_file: '',
+  video: null,
+});
 
 const editForm = ref({
   name: '',
-  seo_tittle: '',
-  seo_description: '',
+  video_id: '',
+  voice_acting_file: '',
 });
+
+const handleImportComplete = data => {
+  const stats = data.stats || {};
+  const parts = [];
+  if (stats.videos_path_fixed) {
+    parts.push(`${stats.videos_path_fixed} video đã sửa path`);
+  }
+  if (stats.lessons_created) {
+    parts.push(`${stats.lessons_created} lesson mới`);
+  }
+  if (stats.lessons_updated) {
+    parts.push(`${stats.lessons_updated} lesson cập nhật`);
+  }
+  if (stats.lessons_linked) {
+    parts.push(`${stats.lessons_linked} lesson đã liên kết`);
+  }
+  if (stats.s3_public_set) {
+    parts.push(`${stats.s3_public_set} file S3 đã public`);
+  }
+  if (stats.s3_public_failed) {
+    parts.push(`${stats.s3_public_failed} file S3 public thất bại`);
+  }
+  showStatus(
+    parts.length
+      ? `${data.message || 'Xong'}: ${parts.join(', ')}.`
+      : data.message || 'Hoàn tất.',
+    'success'
+  );
+  router.reload({ only: ['lessons'] });
+};
 
 const showStatus = (message, type = 'success') => {
   statusMessage.value = message;
@@ -429,116 +301,19 @@ const showStatus = (message, type = 'success') => {
   }, 3500);
 };
 
-const fetchVideos = async (search = '') => {
-  loadingVideos.value = true;
-  try {
-    const { data } = await axios.get(route('admin.stories.videos.search'), {
-      params: { search },
-    });
-    videoOptions.value = data.videos || [];
-  } catch {
-    videoOptions.value = [];
-    showStatus('Không thể tải danh sách video.', 'error');
-  } finally {
-    loadingVideos.value = false;
-  }
-};
-
-const resolveSelectedVideo = async videoId => {
-  if (!videoId) {
-    selectedVideo.value = null;
-    return;
-  }
-
-  const fromList = videoOptions.value.find(v => v.id === videoId);
-  if (fromList) {
-    selectedVideo.value = fromList;
-    return;
-  }
-
-  try {
-    const { data } = await axios.get(route('admin.stories.videos.search'), {
-      params: { search: videoId },
-    });
-    const match = (data.videos || []).find(v => v.id === videoId);
-    selectedVideo.value = match || null;
-  } catch {
-    selectedVideo.value = null;
-  }
-};
-
-const openVideoModal = async lesson => {
-  videoModalLesson.value = lesson;
-  videoSearch.value = '';
-  selectedVideoId.value = lesson.video_id || null;
-  selectedVideo.value = lesson.video || null;
-  await fetchVideos();
-  if (selectedVideoId.value && !selectedVideo.value) {
-    await resolveSelectedVideo(selectedVideoId.value);
-  }
-};
-
-const closeVideoModal = () => {
-  videoModalLesson.value = null;
-  videoSearch.value = '';
-  videoOptions.value = [];
-  selectedVideoId.value = null;
-  selectedVideo.value = null;
-};
-
-const handleVideoSearch = () => {
-  clearTimeout(videoSearchTimer);
-  videoSearchTimer = setTimeout(() => {
-    fetchVideos(videoSearch.value);
-  }, 300);
-};
-
-const selectVideo = video => {
-  selectedVideoId.value = video.id;
-  selectedVideo.value = video;
-};
-
-const saveLessonVideo = async () => {
-  if (!videoModalLesson.value || !selectedVideoId.value) return;
-
-  const lesson = videoModalLesson.value;
-  savingVideoId.value = lesson.id;
-
-  try {
-    const { data } = await axios.put(
-      route('admin.stories.lessons.update-video', {
-        course: props.course.id,
-        lesson: lesson.id,
-      }),
-      { video_id: selectedVideoId.value }
-    );
-
-    const idx = localLessons.value.findIndex(l => l.id === lesson.id);
-    if (idx !== -1) {
-      localLessons.value[idx] = {
-        ...localLessons.value[idx],
-        video_id: data.lesson.video_id,
-        video: data.lesson.video,
-      };
-    }
-
-    showStatus(data.message || 'Đã cập nhật video.');
-    closeVideoModal();
-  } catch (err) {
-    showStatus(err.response?.data?.message || 'Không thể lưu video.', 'error');
-  } finally {
-    savingVideoId.value = null;
-  }
-};
-
 const startEdit = lesson => {
   if (editingId.value === lesson.id) return;
   editingId.value = lesson.id;
   editErrors.value = {};
+  editSnapshot.value = {
+    video_id: lesson.video_id || '',
+    voice_acting_file: lesson.video?.voice_acting_file || '',
+    video: lesson.video ? { ...lesson.video } : null,
+  };
   editForm.value = {
     name: lesson.name,
-    seo_tittle: lesson.seo_tittle || '',
-    seo_description: lesson.seo_description || '',
+    video_id: editSnapshot.value.video_id,
+    voice_acting_file: editSnapshot.value.voice_acting_file,
   };
 };
 
@@ -565,6 +340,7 @@ const saveLesson = async lesson => {
       localLessons.value[idx] = {
         ...localLessons.value[idx],
         ...data.lesson,
+        video: data.lesson.video ?? null,
       };
     }
 

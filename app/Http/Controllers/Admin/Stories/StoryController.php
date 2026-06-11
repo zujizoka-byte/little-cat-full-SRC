@@ -187,7 +187,7 @@ class StoryController extends Controller
     {
         $course->load([
             'lessons' => function ($q) {
-                $q->with('video:id,name,file_path');
+                $q->with('video:id,name,file_path,voice_acting_file');
             },
         ]);
 
@@ -199,7 +199,7 @@ class StoryController extends Controller
                 'image_url' => $course->image_url,
             ],
             'lessons' => $course->lessons
-                ->map(fn (Lesson $lesson) => $this->formatLesson($lesson, includeVideo: false))
+                ->map(fn (Lesson $lesson) => $this->formatLesson($lesson, includeVideo: true))
                 ->values(),
         ]);
     }
@@ -208,13 +208,14 @@ class StoryController extends Controller
     {
         $search = trim((string) $request->get('search', ''));
 
-        $query = Video::query()->select(['id', 'name', 'file_path']);
+        $query = Video::query()->select(['id', 'name', 'file_path', 'voice_acting_file']);
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', '%'.$search.'%')
                     ->orWhere('id', 'like', '%'.$search.'%')
-                    ->orWhere('file_path', 'like', '%'.$search.'%');
+                    ->orWhere('file_path', 'like', '%'.$search.'%')
+                    ->orWhere('voice_acting_file', 'like', '%'.$search.'%');
             });
         }
 
@@ -276,17 +277,36 @@ class StoryController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'seo_tittle' => ['nullable', 'string', 'max:255'],
-            'seo_description' => ['nullable', 'string'],
+            'video_id' => ['required', 'string', 'exists:videos,id'],
+            'voice_acting_file' => ['nullable', 'string', 'max:1024'],
         ]);
 
-        $lesson->update($validated);
+        $voicePath = isset($validated['voice_acting_file'])
+            ? trim((string) $validated['voice_acting_file'])
+            : null;
+        if ($voicePath === '') {
+            $voicePath = null;
+        }
 
-        $lesson->load('video:id,name,file_path');
+        DB::transaction(function () use ($lesson, $validated, $voicePath): void {
+            $lesson->update([
+                'name' => $validated['name'],
+                'video_id' => $validated['video_id'],
+            ]);
+
+            $video = Video::query()->find($validated['video_id']);
+            if ($video !== null) {
+                $video->voice_acting_file = $voicePath;
+                $video->save();
+            }
+        });
+
+        $lesson->refresh();
+        $lesson->load('video');
 
         return response()->json([
             'message' => 'Đã lưu bài học.',
-            'lesson' => $this->formatLesson($lesson, includeVideo: false),
+            'lesson' => $this->formatLesson($lesson, includeVideo: true),
         ]);
     }
 
@@ -371,7 +391,14 @@ class StoryController extends Controller
             'id' => $video->id,
             'name' => $video->name,
             'file_path' => $video->file_path,
+            'voice_acting_file' => $video->voice_acting_file,
             'public_url' => $video->public_url,
+            'stream_url' => $video->stream_url,
+            'playback_url' => $video->stream_url ?: $video->public_url,
+            'voice_acting_stream_url' => $video->voice_acting_stream_url,
+            'voice_acting_public_url' => $video->voice_acting_public_url,
+            'voice_acting_playback_url' => $video->voice_acting_stream_url
+                ?: $video->voice_acting_public_url,
         ];
     }
 
