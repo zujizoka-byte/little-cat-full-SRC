@@ -327,6 +327,22 @@ class StoryController extends Controller
         ]);
     }
 
+    public function updateLessonName(Request $request, Course $course, Lesson $lesson): JsonResponse
+    {
+        abort_unless((string) $lesson->course_id === (string) $course->id, 404);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $lesson->update(['name' => $validated['name']]);
+
+        return response()->json([
+            'message' => 'Đã lưu tên bài học.',
+            'lesson' => $this->formatLesson($lesson->fresh(), includeVideo: true),
+        ]);
+    }
+
     public function destroyLesson(Course $course, Lesson $lesson): JsonResponse
     {
         abort_unless((string) $lesson->course_id === (string) $course->id, 404);

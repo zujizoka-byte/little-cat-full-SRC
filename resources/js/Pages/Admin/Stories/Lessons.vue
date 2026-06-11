@@ -20,7 +20,8 @@
               Bài học — {{ course.name }}
             </h1>
             <p class="text-sm text-gray-600">
-              Kéo thả để sắp xếp · {{ localLessons.length }} bài học
+              Kéo thả để sắp xếp · Double-click tên để sửa nhanh ·
+              {{ localLessons.length }} bài học
             </p>
           </div>
         </div>
@@ -47,18 +48,6 @@
         </div>
       </div>
     </template>
-
-    <div
-      v-if="statusMessage"
-      class="mb-4 rounded-lg border px-4 py-3 text-sm"
-      :class="
-        statusType === 'error'
-          ? 'border-red-200 bg-red-50 text-red-800'
-          : 'border-green-200 bg-green-50 text-green-800'
-      "
-    >
-      {{ statusMessage }}
-    </div>
 
     <div
       v-if="reordering"
@@ -112,9 +101,27 @@
               {{ index + 1 }}
             </span>
 
-            <h3 class="min-w-0 flex-1 font-medium text-gray-900 truncate">
-              {{ lesson.name }}
-            </h3>
+            <div class="min-w-0 flex-1">
+              <input
+                v-if="inlineEditingId === lesson.id"
+                :ref="el => setInlineNameInputRef(el, lesson.id)"
+                v-model="inlineNameDraft"
+                type="text"
+                class="w-full rounded border border-blue-400 bg-white px-2 py-1 text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                :disabled="inlineSavingId === lesson.id"
+                @keydown.enter.prevent="commitInlineEdit(lesson)"
+                @keydown.esc.prevent="cancelInlineEdit"
+                @blur="commitInlineEdit(lesson)"
+              />
+              <h3
+                v-else
+                class="font-medium text-gray-900 truncate cursor-text select-none"
+                title="Double-click để sửa tên"
+                @dblclick="startInlineEdit(lesson)"
+              >
+                {{ lesson.name }}
+              </h3>
+            </div>
 
             <div class="flex flex-shrink-0 items-center gap-1">
               <button
@@ -141,22 +148,12 @@
           class="border-t border-gray-100 bg-gray-50 px-4 py-4 sm:pl-14"
         >
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-5xl">
-            <div class="lg:col-span-2">
-              <label class="block text-sm font-medium text-gray-700 mb-1">
-                Tên bài học
-              </label>
-              <input
-                v-model="editForm.name"
-                type="text"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-              />
-              <p v-if="editErrors.name" class="mt-1 text-sm text-red-600">
-                {{ editErrors.name }}
-              </p>
-              <p v-if="editErrors.video_id" class="mt-1 text-sm text-red-600">
-                {{ editErrors.video_id }}
-              </p>
-            </div>
+            <p
+              v-if="editErrors.video_id"
+              class="lg:col-span-2 text-sm text-red-600"
+            >
+              {{ editErrors.video_id }}
+            </p>
 
             <AdminVideoPicker
               :key="'orig-' + lesson.id"
@@ -210,7 +207,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, nextTick } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import { VueDraggable } from 'vue-draggable-plus';
@@ -225,7 +222,7 @@ const props = defineProps({
   lessons: Array,
 });
 
-const { confirm } = useAlert();
+const { confirm, notice, noticeError } = useAlert();
 
 const mapLessons = lessons =>
   (lessons || []).map(lesson => ({
@@ -242,11 +239,13 @@ watch(
   }
 );
 const editingId = ref(null);
+const inlineEditingId = ref(null);
+const inlineNameDraft = ref('');
+const inlineSavingId = ref(null);
+let inlineNameInputEl = null;
 const savingId = ref(null);
 const deletingId = ref(null);
 const reordering = ref(false);
-const statusMessage = ref('');
-const statusType = ref('success');
 const editErrors = ref({});
 
 const importModalOpen = ref(false);
@@ -258,7 +257,6 @@ const editSnapshot = ref({
 });
 
 const editForm = ref({
-  name: '',
   video_id: '',
   voice_acting_file: '',
 });
@@ -284,25 +282,93 @@ const handleImportComplete = data => {
   if (stats.s3_public_failed) {
     parts.push(`${stats.s3_public_failed} file S3 public thất bại`);
   }
-  showStatus(
+  notice(
     parts.length
       ? `${data.message || 'Xong'}: ${parts.join(', ')}.`
-      : data.message || 'Hoàn tất.',
-    'success'
+      : data.message || 'Hoàn tất.'
   );
   router.reload({ only: ['lessons'] });
 };
 
-const showStatus = (message, type = 'success') => {
-  statusMessage.value = message;
-  statusType.value = type;
-  setTimeout(() => {
-    statusMessage.value = '';
-  }, 3500);
+const setInlineNameInputRef = (el, lessonId) => {
+  if (el && inlineEditingId.value === lessonId) {
+    inlineNameInputEl = el;
+  }
+};
+
+const startInlineEdit = async lesson => {
+  if (inlineSavingId.value === lesson.id) return;
+  inlineEditingId.value = lesson.id;
+  inlineNameDraft.value = lesson.name;
+  await nextTick();
+  inlineNameInputEl?.focus();
+  inlineNameInputEl?.select();
+};
+
+const cancelInlineEdit = () => {
+  inlineEditingId.value = null;
+  inlineNameDraft.value = '';
+  inlineNameInputEl = null;
+};
+
+const commitInlineEdit = async lesson => {
+  if (
+    inlineEditingId.value !== lesson.id ||
+    inlineSavingId.value === lesson.id
+  ) {
+    return;
+  }
+
+  const trimmed = inlineNameDraft.value.trim();
+  if (!trimmed) {
+    noticeError('Tên bài học không được để trống.');
+    await nextTick();
+    inlineNameInputEl?.focus();
+    return;
+  }
+
+  if (trimmed === lesson.name) {
+    cancelInlineEdit();
+    return;
+  }
+
+  inlineSavingId.value = lesson.id;
+  inlineEditingId.value = null;
+
+  try {
+    const { data } = await axios.patch(
+      route('admin.stories.lessons.update-name', {
+        course: props.course.id,
+        lesson: lesson.id,
+      }),
+      { name: trimmed }
+    );
+
+    const idx = localLessons.value.findIndex(l => l.id === lesson.id);
+    if (idx !== -1) {
+      localLessons.value[idx] = {
+        ...localLessons.value[idx],
+        name: data.lesson.name,
+      };
+    }
+
+    inlineNameDraft.value = '';
+    notice(data.message || 'Đã lưu tên bài học.');
+  } catch (err) {
+    inlineEditingId.value = lesson.id;
+    inlineNameDraft.value = trimmed;
+    await nextTick();
+    inlineNameInputEl?.focus();
+    noticeError(err.response?.data?.message || 'Không thể lưu tên bài học.');
+  } finally {
+    inlineSavingId.value = null;
+    inlineNameInputEl = null;
+  }
 };
 
 const startEdit = lesson => {
   if (editingId.value === lesson.id) return;
+  cancelInlineEdit();
   editingId.value = lesson.id;
   editErrors.value = {};
   editSnapshot.value = {
@@ -311,7 +377,6 @@ const startEdit = lesson => {
     video: lesson.video ? { ...lesson.video } : null,
   };
   editForm.value = {
-    name: lesson.name,
     video_id: editSnapshot.value.video_id,
     voice_acting_file: editSnapshot.value.voice_acting_file,
   };
@@ -332,7 +397,10 @@ const saveLesson = async lesson => {
         course: props.course.id,
         lesson: lesson.id,
       }),
-      editForm.value
+      {
+        name: lesson.name,
+        ...editForm.value,
+      }
     );
 
     const idx = localLessons.value.findIndex(l => l.id === lesson.id);
@@ -345,15 +413,12 @@ const saveLesson = async lesson => {
     }
 
     editingId.value = null;
-    showStatus(data.message || 'Đã lưu bài học.');
+    notice(data.message || 'Đã lưu bài học.');
   } catch (err) {
     if (err.response?.status === 422) {
       editErrors.value = err.response.data.errors || {};
     }
-    showStatus(
-      err.response?.data?.message || 'Không thể lưu bài học.',
-      'error'
-    );
+    noticeError(err.response?.data?.message || 'Không thể lưu bài học.');
   } finally {
     savingId.value = null;
   }
@@ -380,12 +445,10 @@ const deleteLesson = async lesson => {
 
     localLessons.value = localLessons.value.filter(l => l.id !== lesson.id);
     if (editingId.value === lesson.id) cancelEdit();
-    showStatus('Đã xóa bài học.');
+    if (inlineEditingId.value === lesson.id) cancelInlineEdit();
+    notice('Đã xóa bài học.');
   } catch (err) {
-    showStatus(
-      err.response?.data?.message || 'Không thể xóa bài học.',
-      'error'
-    );
+    noticeError(err.response?.data?.message || 'Không thể xóa bài học.');
   } finally {
     deletingId.value = null;
   }
@@ -401,9 +464,9 @@ const persistLessonOrder = async () => {
         lesson_ids: localLessons.value.map(l => l.id),
       }
     );
-    showStatus('Đã lưu thứ tự bài học.');
+    notice('Đã lưu thứ tự bài học.');
   } catch (err) {
-    showStatus(err.response?.data?.message || 'Không thể lưu thứ tự.', 'error');
+    noticeError(err.response?.data?.message || 'Không thể lưu thứ tự.');
   } finally {
     reordering.value = false;
   }

@@ -186,6 +186,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('stories/{course:id}/lessons/import/repair', [StoryLessonImportController::class, 'repair'])->name('stories.lessons.import.repair');
     Route::put('stories/{course:id}/lessons/reorder', [StoryController::class, 'reorderLessons'])->name('stories.lessons.reorder');
     Route::put('stories/{course:id}/lessons/{lesson}', [StoryController::class, 'updateLesson'])->name('stories.lessons.update');
+    Route::patch('stories/{course:id}/lessons/{lesson}/name', [StoryController::class, 'updateLessonName'])->name('stories.lessons.update-name');
     Route::put('stories/{course:id}/lessons/{lesson}/video', [StoryController::class, 'updateLessonVideo'])->name('stories.lessons.update-video');
     Route::delete('stories/{course:id}/lessons/{lesson}', [StoryController::class, 'destroyLesson'])->name('stories.lessons.destroy');
 
