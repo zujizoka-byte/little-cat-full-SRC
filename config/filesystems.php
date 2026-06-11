@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
+            // Dùng path tương đối để cùng hoạt động trên host hiện tại
+            // (desktop, mobile, LAN IP, local domain...) mà không phụ thuộc APP_URL.
+            'url' => env('PUBLIC_STORAGE_URL', '/storage'),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
@@ -56,6 +58,21 @@ return [
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // VIETNIX_S3_PUBLIC_URL: base URL công khai (bucket/path-style), không có / cuối để tránh URL // trong app.
+        'vietnix' => [
+            'driver' => 's3',
+            'key' => env('VIETNIX_S3_ACCESS_KEY'),
+            'secret' => env('VIETNIX_S3_SECRET_KEY'),
+            'region' => env('VIETNIX_S3_REGION', 'auto'),
+            'bucket' => env('VIETNIX_S3_BUCKET'),
+            'url' => env('VIETNIX_S3_PUBLIC_URL'),
+            'endpoint' => env('VIETNIX_S3_ENDPOINT', 'https://s3.vn-hcm-1.vietnix.cloud'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'public',
             'throw' => false,
             'report' => false,
         ],

@@ -16,6 +16,7 @@ class Quiz extends Model
         'feature_image',
         'seo_title',
         'seo_description',
+        'type',
         'topic_id',
         'subject_id',
         'grade_level',
@@ -57,9 +58,14 @@ class Quiz extends Model
         return $this->belongsTo(Topic::class);
     }
 
+    public function lessons()
+    {
+        return $this->hasMany(Lesson::class);
+    }
+
     public function getFeatureImageAttribute($value)
     {
-        return $value ? Storage::url($value) : null;
+        return $value ? Storage::disk('public')->url($value) : null;
     }
 
     public function getTimeLimitLabelAttribute()

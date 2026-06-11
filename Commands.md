@@ -1,0 +1,35 @@
+1. Assign voice-acting file to video
+
+php artisan video:assign-voice-acting --prefix="Stories/littlefox/L1/L1-ABC BOOK 26" --dry-run
+
+2. Upload file remove logo to S3
+
+php artisan vietnix:upload:folder "storage/app/public/Stories/littlefox/L1/L1-word families 20" "Stories/littlefox/L1/L1-word families 20"
+
+3. Remove logo
+
+ php artisan video:remove-logo --vietnix --prefix="Stories/littlefox/L2/Single Stories(67)/" --from=9
+
+4. Convert to shadowing
+
+ php artisan video:s3-demucs-voice-acting \
+  --vietnix \
+  --prefix="storage/app/public/Stories/littlefox/L2/Magic Marker（73）" \
+  --disk=vietnix \
+  --model=htdemucs \
+
+
+php artisan video:s3-demucs-voice-acting \
+  --vietnix \
+  --prefix="Stories/littlefox/L1/L1-Dino Buddies 48" \ 
+  --disk=vietnix \
+  --model=htdemucs \
+
+
+artisan video:s3-demucs-voice-acting \               
+  --vietnix \
+  --prefix="Stories/littlefox/L1/L1 Where Am I （20）/" \ 
+  --disk=vietnix \
+  --model=htdemucs \
+  --force
+

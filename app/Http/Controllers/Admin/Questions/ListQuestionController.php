@@ -7,6 +7,7 @@ use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\Subject;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 
 class ListQuestionController extends Controller
@@ -16,7 +17,17 @@ class ListQuestionController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Question::with(['subject', 'options']);
+        $query = Question::query()
+            ->select([
+                'id',
+                'subject_id',
+                'question_text',
+                'content_type',
+                'question_type',
+                'grade_level',
+                'updated_at',
+            ])
+            ->with(['subject:id,name']);
 
         // Apply search filter
         if ($request->filled('search')) {
@@ -44,7 +55,7 @@ class ListQuestionController extends Controller
 
         // Apply type filter
         if ($request->filled('type')) {
-            $query->where('type', $request->get('type'));
+            $query->where('question_type', $request->get('type'));
         }
 
         // Apply level filter
@@ -58,45 +69,31 @@ class ListQuestionController extends Controller
         // Paginate results
         $questions = $query->paginate(15)->withQueryString();
 
-        // Get subjects for filter dropdown
-        $subjects = Subject::orderBy('name')->get();
+        $subjects = Subject::query()
+            ->select(['id', 'name'])
+            ->orderBy('name')
+            ->get();
 
-        // Get quizzes for filter dropdown
-        $quizzes = Quiz::orderBy('title')->get();
+        $quizzes = Quiz::query()
+            ->select(['id', 'title'])
+            ->orderBy('title')
+            ->get();
 
-        // Get available grade levels
-        $grades = Question::distinct('grade_level')
-            ->whereNotNull('grade_level')
-            ->orderBy('grade_level')
-            ->pluck('grade_level')
-            ->toArray();
-
-        // Get available question types
-        $questionTypes = [
-            'multiple_choice' => 'Trắc nghiệm',
-            'true_false' => 'Đúng/Sai',
-            'fill_blank' => 'Điền chỗ trống',
-            'matching' => 'Ghép cặp',
-            'select_number' => 'Chọn số',
-            'sort_numbers' => 'Sắp xếp số',
-            'comparison' => 'So sánh',
-            'unscramble_word' => 'Sắp xếp chữ cái'
-        ];
-
-        // Get available levels
-        $levels = [
-            'easy' => 'Dễ',
-            'medium' => 'Trung bình',
-            'hard' => 'Khó'
-        ];
+        $grades = Cache::remember('admin.questions.grade_levels', now()->addHour(), function () {
+            return Question::query()
+                ->select('grade_level')
+                ->whereNotNull('grade_level')
+                ->groupBy('grade_level')
+                ->orderBy('grade_level')
+                ->pluck('grade_level')
+                ->toArray();
+        });
 
         return Inertia::render('Admin/Questions/Index', [
             'questions' => $questions,
             'subjects' => $subjects,
             'quizzes' => $quizzes,
             'grades' => $grades,
-            'questionTypes' => $questionTypes,
-            'levels' => $levels,
             'filters' => $request->only(['search', 'quiz_id', 'subject_id', 'grade_level', 'type', 'level'])
         ]);
     }

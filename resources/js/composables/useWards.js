@@ -1,27 +1,33 @@
 import { ref } from 'vue';
 
-export function useWards(provinces, wards) {
+export function useWards(provinces, wards, initialProvinceId = null) {
   const filteredWards = ref([]);
 
-  const loadWards = provinceId => {
+  const filterWardsByProvince = provinceId => {
     if (!provinceId) {
       filteredWards.value = [];
-      return '';
+      return;
     }
 
-    // Find the selected province to get its province_code
     const selectedProvince = provinces.find(p => p.id == provinceId);
     if (selectedProvince) {
-      // Filter wards by province_code
       filteredWards.value = wards.filter(
         ward => ward.province_code === selectedProvince.province_code
       );
     } else {
       filteredWards.value = [];
     }
-
-    return ''; // Reset ward selection
   };
+
+  /** @param {boolean} resetWard — true khi user đổi tỉnh; false khi khởi tạo trang */
+  const loadWards = (provinceId, resetWard = true) => {
+    filterWardsByProvince(provinceId);
+    return resetWard ? '' : null;
+  };
+
+  if (initialProvinceId) {
+    filterWardsByProvince(initialProvinceId);
+  }
 
   return {
     filteredWards,

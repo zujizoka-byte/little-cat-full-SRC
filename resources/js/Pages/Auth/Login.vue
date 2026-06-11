@@ -5,7 +5,7 @@
     <div class="max-w-md w-full space-y-8">
       <!-- Logo -->
       <div class="flex justify-center">
-        <Link :href="route('dashboard')">
+        <Link :href="route('home.page')">
           <img src="@/assets/img/logo.png" alt="Logo" class="h-10 w-auto" />
         </Link>
       </div>
@@ -22,20 +22,21 @@
               for="email"
               class="block text-sm font-medium text-default-color mb-2"
             >
-              Email
+              Email hoặc số điện thoại
             </label>
             <input
               id="email"
               v-model="form.email"
-              type="email"
+              type="text"
               required
+              autocomplete="username"
               :class="[
                 'w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent',
                 errors.email
                   ? 'border-red-500 focus:ring-red-500'
                   : 'border-primary-300 focus:ring-secondary-500',
               ]"
-              placeholder="Nhập email của bạn"
+              placeholder="Email hoặc số điện thoại"
             />
             <div v-if="errors.email" class="mt-1 text-sm text-red-600">
               {{ errors.email }}
@@ -136,6 +137,15 @@
             </div>
           </div>
 
+          <!-- Register Now -->
+          <Link
+            :href="route('register')"
+            type="button"
+            class="w-full mt-4 flex items-center justify-center px-4 py-3 border border-primary-300 rounded-lg shadow-sm bg-primary-50 text-sm font-medium text-primary-600 hover:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+          >
+            Đăng ký ngay
+          </Link>
+
           <button
             type="button"
             @click="loginWithGoogle"
@@ -177,22 +187,13 @@
         </div>
 
         <div class="mt-6 text-center">
-          <div class="flex justify-between items-center">
+          <div class="flex justify-center">
             <a
               href="#"
               class="text-sm text-default-color hover:text-primary-500"
             >
               Quên mật khẩu?
             </a>
-            <div>
-              <span class="text-sm text-gray-600">Chưa có tài khoản? </span>
-              <Link
-                :href="route('register')"
-                class="text-sm text-default-color hover:text-primary-500 font-medium"
-              >
-                Đăng ký ngay
-              </Link>
-            </div>
           </div>
         </div>
       </div>

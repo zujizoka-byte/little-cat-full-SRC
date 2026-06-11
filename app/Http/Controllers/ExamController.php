@@ -4,36 +4,78 @@ namespace App\Http\Controllers;
 
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
+use App\Models\Subject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
-class DashboardController extends Controller
+class ExamController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $quizzes = Quiz::where('is_active', true)
-            ->with(['questions' => function ($query) {
-                $query->inRandomOrder();
-            }, 'topic', 'subject'])
-            ->orderBy('id', 'desc')
-            ->get();
+        $segment = (string) $request->query('segment', 'all');
+        $perPage = (int) $request->query('per_page', 12);
+        $perPage = max(6, min($perPage, 48));
 
-        // Get statistics for the report if user is authenticated
+        $quizzesQuery = Quiz::query()
+            ->where('is_active', true)
+            ->whereNull('type')
+            ->with([
+                'topic',
+                'subject',
+                'lessons' => function ($query) {
+                    $query->select(['id', 'quiz_id', 'course_id'])
+                        ->with(['course' => function ($courseQuery) {
+                            $courseQuery->select(['id', 'slug']);
+                        }])
+                        ->orderByRaw('(order_number = 0)')
+                        ->orderBy('order_number')
+                        ->orderBy('created_at')
+                        ->limit(1);
+                },
+            ])
+            ->orderBy('id', 'asc');
+
+        if ($segment !== 'all') {
+            $quizzesQuery->whereHas('subject', function ($query) use ($segment) {
+                $query->where('slug', $segment);
+            });
+        }
+
+        $quizzes = $quizzesQuery
+            ->paginate($perPage)
+            ->withQueryString();
+
+        $segments = Subject::query()
+            ->where('is_draft', false)
+            ->whereHas('quizzes', function ($query) {
+                $query->where('is_active', true);
+            })
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug'])
+            ->map(function (Subject $subject) {
+                return [
+                    'label' => $subject->name,
+                    'value' => $subject->slug,
+                ];
+            })
+            ->prepend([
+                'label' => 'Tất cả',
+                'value' => 'all',
+            ])
+            ->values();
+
         $reportData = null;
         if (Auth::check()) {
             $userId = Auth::id();
 
-            // Get total attempts
             $totalAttempts = QuizAttempt::where('user_id', $userId)->count();
 
-            // Get completed attempts (different quizzes)
             $completedQuizzes = QuizAttempt::where('user_id', $userId)
                 ->where('is_completed', true)
                 ->distinct('quiz_id')
                 ->count('quiz_id');
 
-            // Get average score from completed attempts
             $completedAttempts = QuizAttempt::where('user_id', $userId)
                 ->where('is_completed', true)
                 ->get();
@@ -44,7 +86,6 @@ class DashboardController extends Controller
                 $averageScore = round($totalScore / $completedAttempts->count(), 2);
             }
 
-            // Calculate current rank (simplified - you might want to implement a more sophisticated ranking system)
             $currentRank = $this->calculateUserRank($userId);
 
             $reportData = [
@@ -64,30 +105,28 @@ class DashboardController extends Controller
                 ] : null,
             ],
             'quizzes' => $quizzes,
+            'segments' => $segments,
+            'currentSegment' => $segment,
             'reportData' => $reportData,
         ]);
     }
 
     private function calculateUserRank($userId)
     {
-        // Check if user has any completed quiz attempts
         $userCompletedAttempts = QuizAttempt::where('user_id', $userId)
             ->where('is_completed', true)
             ->count();
 
-        // If user has never completed any quiz, return "không xác định"
         if ($userCompletedAttempts == 0) {
             return 'không xác định';
         }
 
-        // Get all users with their average scores
         $userScores = QuizAttempt::where('is_completed', true)
             ->selectRaw('user_id, AVG(score) as avg_score')
             ->groupBy('user_id')
             ->orderBy('avg_score', 'desc')
             ->get();
 
-        // Find current user's rank
         $rank = 1;
         foreach ($userScores as $userScore) {
             if ($userScore->user_id == $userId) {
@@ -96,6 +135,7 @@ class DashboardController extends Controller
             $rank++;
         }
 
-        return $userScores->count() + 1; // If user not found, they're last
+        return $userScores->count() + 1;
     }
 }
+

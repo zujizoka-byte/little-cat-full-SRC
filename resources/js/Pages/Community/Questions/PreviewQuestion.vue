@@ -6,7 +6,7 @@
         <div class="bg-blue-600 px-6 py-4 flex items-center justify-between">
           <h1 class="text-xl font-bold text-white">Xem trước câu hỏi</h1>
           <button
-            @click="$router.back()"
+            @click="$inertia.visit('/bank-questions/')"
             class="text-blue-100 hover:text-white flex items-center space-x-2"
           >
             <svg

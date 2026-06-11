@@ -1,140 +1,221 @@
 <template>
   <div class="min-h-screen bg-gray-50">
-    <!-- Conditional Header -->
+    <ImpersonationBanner v-if="isQuizPage" />
     <Header v-if="!isQuizPage" />
-    <div class="flex">
-      <!-- Sidebar - Only show if not on home page -->
-      <div v-if="showSidebar" class="w-64 bg-white shadow-lg min-h-screen">
-        <div class="p-4">
-          <!-- Navigation Links -->
-          <div class="space-y-2 mb-8">
-            <h3
-              class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4"
-            >
-              Lớp học
-            </h3>
-            <a
-              href="/"
-              class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 rounded-md transition-colors"
-            >
-              <ion-icon name="compass" class="mr-3 h-5 w-5"></ion-icon>
-              Tất cả
-            </a>
-            <a
-              href="/quizzes"
-              class="flex items-center px-3 py-2 text-sm font-medium bg-blue-50 text-blue-700 rounded-md"
-            >
-              <ion-icon name="play-circle" class="mr-3 h-5 w-5"></ion-icon>
-              Lớp 1
-            </a>
-            <a
-              href="/quiz-results"
-              class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 rounded-md transition-colors"
-            >
-              <ion-icon name="albums" class="mr-3 h-5 w-5"></ion-icon>
-              Lớp 2
-            </a>
-          </div>
-
-          <!-- Subject Links -->
-          <div class="space-y-2">
-            <h3
-              class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4"
-            >
-              Chủ đề
-            </h3>
-            <a
-              href="/page-pricing"
-              class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 rounded-md transition-colors"
-            >
-              <ion-icon name="card-outline" class="mr-3 h-5 w-5"></ion-icon>
-              Môn toán
-            </a>
-            <a
-              href="/page-faq"
-              class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 rounded-md transition-colors"
-            >
-              <ion-icon name="albums-outline" class="mr-3 h-5 w-5"></ion-icon>
-              Tiếng Việt
-            </a>
-            <a
-              href="/pages-cart"
-              class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 rounded-md transition-colors"
-            >
-              <ion-icon name="receipt-outline" class="mr-3 h-5 w-5"></ion-icon>
-              Tiếng Anh
-            </a>
-            <a
-              href="/pages-payment-info"
-              class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 rounded-md transition-colors"
-            >
-              <ion-icon name="wallet-outline" class="mr-3 h-5 w-5"></ion-icon>
-              Trạng nguyên tiếng việt
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Main Content -->
-      <div class="flex-1">
+    <div v-if="showSidebarLayout" class="flex min-h-[calc(100dvh-4rem)]">
+      <div
+        v-show="isOpen"
+        class="lg:hidden fixed inset-0 z-30 bg-black/40"
+        aria-hidden="true"
+        @click="close"
+      />
+      <aside
+        class="fixed z-40 top-16 bottom-0 left-0 flex flex-col overflow-hidden border-r bg-white transition-[width,transform] duration-300 ease-in-out lg:relative lg:top-auto lg:bottom-auto lg:z-0 lg:h-[calc(100dvh-4rem)] lg:min-h-0"
+        :class="[
+          isOpen
+            ? 'translate-x-0 w-[min(22rem,88vw)] max-w-sm border-gray-100'
+            : '-translate-x-full w-[min(22rem,88vw)] max-w-sm border-gray-100',
+          isDesktopOpen
+            ? 'lg:translate-x-0 lg:w-96 lg:max-w-none lg:shrink-0 lg:border-gray-100'
+            : 'lg:w-0 lg:border-transparent lg:overflow-hidden',
+        ]"
+      >
         <div
-          v-if="showSidebar"
-          class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 md:space-y-10 space-y-5 py-6"
+          class="flex min-h-0 flex-1 flex-col overflow-hidden w-[min(22rem,88vw)] lg:w-96"
         >
-          <slot />
+          <slot name="sidebar" />
         </div>
-        <!-- Full width content for home page -->
+      </aside>
+      <div
+        class="flex min-w-0 flex-1 flex-col relative transition-all duration-300"
+      >
+        <!-- Nút toggle sidebar trên Desktop -->
         <div
-          v-else
-          class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 md:space-y-10 space-y-5 py-6"
+          class="hidden lg:flex absolute top-6 z-30 items-center gap-2"
+          :class="isDesktopOpen ? '-left-4' : 'left-4'"
+        >
+          <button
+            type="button"
+            @click="toggleDesktopSidebar"
+            class="inline-flex items-center justify-center w-8 h-8 bg-white border border-gray-200 rounded-full shadow-sm text-gray-500 hover:text-sky-600 hover:border-sky-300 hover:bg-sky-50 transition-all duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-1"
+            :class="isDesktopOpen ? 'rotate-180' : 'rotate-0'"
+            title="Ẩn/Hiện danh sách bài học"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+
+          <button
+            v-if="!isDesktopOpen && currentLessonName"
+            type="button"
+            class="hidden xl:inline-flex max-w-[11rem] truncate rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-sm transition hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-1"
+            :title="currentLessonName"
+            @click="toggleDesktopSidebar"
+          >
+            {{ currentLessonName }}
+          </button>
+        </div>
+
+        <div
+          class="max-w-7xl mx-auto w-full flex-1 px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 md:space-y-10 space-y-5"
         >
           <slot />
         </div>
       </div>
     </div>
+    <div
+      v-else
+      class="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 md:space-y-10 space-y-5"
+    >
+      <slot />
+    </div>
+
+    <!-- System Info Modal (Home Page Only) -->
+    <SystemInfoModal
+      v-if="currentRoute === '/' && !isStoriesPage"
+      :show="showSystemInfoModal"
+      @close="handleSystemInfoClose"
+    />
+
+    <!-- Math Info Modal (Global) -->
+    <MathProgramPromotion v-if="!isGamePage" :disabled="isVoiceActingPage" />
+
+    <!-- Zalo Join Group Modal (Global) -->
+    <ZaloJoinGroupModal v-if="!isGamePage && !isStoriesPage" />
+
+    <!-- Facebook Messenger Chat Widget (Global) -->
+    <FacebookMessengerChat v-if="!isStoriesPage" />
   </div>
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onUnmounted } from 'vue';
-import { Link, router, usePage } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import Header from './Header.vue';
+import ImpersonationBanner from '@/Components/ImpersonationBanner.vue';
+import ZaloJoinGroupModal from '@/Components/Layouts/ZaloJoinGroupModal.vue';
+import { useMobileSidebarDrawer } from '@/composables/useMobileSidebarDrawer';
+import MathProgramPromotion from '@/Components/Maths/MathProgramPromotion.vue';
+import SystemInfoModal from '@/Components/SystemInfoModal.vue';
 
-// Get auth data from Inertia
+const props = defineProps({
+  /** Khi true: chỉ nội dung chính, không sidebar / drawer (vd. Stories Show). */
+  hideSidebar: {
+    type: Boolean,
+    default: false,
+  },
+});
+
 const page = usePage();
-const user = page.props.auth?.user || null;
 const currentRoute = page.url;
+const currentLessonName = computed(() => page.props?.lesson?.name ?? null);
+const isVoiceActingPage = computed(() => {
+  const url = String(page.url || '');
+  const comp = String(page.component || '');
+  return (
+    comp === 'Stories/VoiceActing' ||
+    url.includes('/voice-acting') ||
+    url.startsWith('/profile/voice-actings')
+  );
+});
 
-// Profile dropdown state
-const showProfileDropdown = ref(false);
+const isGamePage = computed(() => {
+  const url = String(page.url || '');
+  const comp = String(page.component || '');
+  return comp === 'Games/Show' || url.includes('/maths/');
+});
 
-// Toggle profile dropdown
-const toggleProfileDropdown = () => {
-  showProfileDropdown.value = !showProfileDropdown.value;
+const isStoriesPage = computed(() => {
+  const url = String(page.url || '').split('?')[0];
+  return url === '/stories' || url.startsWith('/stories/');
+});
+
+const { isOpen, open, close } = useMobileSidebarDrawer();
+
+const showSystemInfoModal = ref(false);
+
+const handleSystemInfoClose = () => {
+  showSystemInfoModal.value = false;
 };
 
-// Close dropdown when clicking outside
-const closeDropdown = event => {
-  if (!event.target.closest('.relative')) {
-    showProfileDropdown.value = false;
+// Desktop sidebar state, stored in localStorage to remember user preference
+const isDesktopOpen = ref(true);
+const toggleDesktopSidebar = () => {
+  isDesktopOpen.value = !isDesktopOpen.value;
+};
+
+const handleTheaterModeToggle = () => {
+  toggleDesktopSidebar();
+};
+
+const handleOpenMobileSidebar = () => {
+  open();
+};
+
+const handleOpenSystemInfoModal = () => {
+  if (isStoriesPage.value) {
+    return;
   }
+  showSystemInfoModal.value = true;
 };
 
-// Logout function
-const logout = () => {
-  router.post(route('logout'));
-};
+onMounted(() => {
+  if (typeof window !== 'undefined') {
+    const stored = localStorage.getItem('desktopSidebarOpen');
+    if (stored !== null) {
+      isDesktopOpen.value = stored === 'true';
+    }
 
-// Check if current page is a quiz page
+    window.addEventListener(
+      'app:toggle-desktop-sidebar',
+      handleTheaterModeToggle
+    );
+    window.addEventListener('app:open-mobile-sidebar', handleOpenMobileSidebar);
+    window.addEventListener('systemInfoModal:open', handleOpenSystemInfoModal);
+  }
+});
+
+onBeforeUnmount(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener(
+      'app:toggle-desktop-sidebar',
+      handleTheaterModeToggle
+    );
+    window.removeEventListener(
+      'app:open-mobile-sidebar',
+      handleOpenMobileSidebar
+    );
+    window.removeEventListener(
+      'systemInfoModal:open',
+      handleOpenSystemInfoModal
+    );
+  }
+});
+
+watch(isDesktopOpen, val => {
+  if (typeof window !== 'undefined') {
+    localStorage.setItem('desktopSidebarOpen', val);
+  }
+});
+
 const isQuizPage = computed(() => {
   return (
     currentRoute.startsWith('/quizzes/') && currentRoute.includes('/start')
   );
 });
 
-// Show sidebar for all pages except home and quiz pages
-const showSidebar = computed(() => {
+const showSidebarByRoute = computed(() => {
   return (
     currentRoute !== '/' &&
     !currentRoute.startsWith('/home') &&
@@ -143,12 +224,10 @@ const showSidebar = computed(() => {
   );
 });
 
-// Add event listeners
-onMounted(() => {
-  document.addEventListener('click', closeDropdown);
-});
-
-onUnmounted(() => {
-  document.removeEventListener('click', closeDropdown);
+const showSidebarLayout = computed(() => {
+  if (props.hideSidebar) {
+    return false;
+  }
+  return showSidebarByRoute.value;
 });
 </script>

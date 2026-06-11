@@ -1,4 +1,5 @@
 <template>
+  <SeoHead :title="pageTitle" :description="metaDescription" />
   <div class="min-h-screen bg-gray-50">
     <!-- Quiz Header -->
     <QuizHeader :quiz="quiz" />
@@ -54,10 +55,19 @@
                   ]"
                 >
                   <span class="inline-flex items-center">
-                    <ion-icon
-                      name="chevron-back-outline"
-                      class="text-lg sm:text-xl mr-1 sm:mr-2"
-                    ></ion-icon>
+                    <svg
+                      class="text-lg sm:text-xl mr-1 sm:mr-2 h-5 w-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 19l-7-7 7-7"
+                      />
+                    </svg>
                     <span class="hidden sm:inline">Câu trước</span>
                     <span class="sm:hidden">Trước</span>
                   </span>
@@ -88,10 +98,19 @@
                   <span class="inline-flex items-center">
                     <span class="hidden sm:inline">Câu tiếp theo</span>
                     <span class="sm:hidden">Tiếp</span>
-                    <ion-icon
-                      name="chevron-forward-outline"
-                      class="text-lg sm:text-xl ml-1 sm:ml-2"
-                    ></ion-icon>
+                    <svg
+                      class="text-lg sm:text-xl ml-1 sm:ml-2 h-5 w-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
                   </span>
                 </button>
               </div>
@@ -216,6 +235,8 @@ import { ref, computed, onMounted } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import QuizHeader from '@/Components/Layouts/QuizHeader.vue';
+import SeoHead from '@/Components/SeoHead.vue';
+import { quizDocumentTitle, quizMetaDescription } from '@/composables/seo.js';
 
 // Import question components
 import FillSequenceQuestion from '@/Components/Questions/FillSequenceQuestion.vue';
@@ -236,6 +257,9 @@ const props = defineProps({
   questions: Array,
   auth: Object,
 });
+
+const pageTitle = computed(() => quizDocumentTitle(props.quiz));
+const metaDescription = computed(() => quizMetaDescription(props.quiz));
 
 const currentQuestionIndex = ref(0);
 const userAnswers = ref({});

@@ -1,0 +1,1107 @@
+# MATH_READING_BANK v1
+# level: rd8
+# title: Nhân có lời văn
+# desc: Đọc đề và giải bài toán nhân có lời văn
+# grade: grade_2
+# answer_type: number
+# target_count: 100
+
+---
+id: 001
+en: Tom has 2 bags. Each bag has 2 apples. How many apples does Tom have?
+vi: Tom có 2 túi. Mỗi túi có 2 quả táo. Hỏi Tom có bao nhiêu quả táo?
+answer_type: number
+correct: 4
+opt1: 2
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 002
+en: On each of 2 sheets, Mai places 3 cookies. How many cookies does Mai place in all?
+vi: Mai đặt 3 chiếc bánh quy trên mỗi tờ. Có 2 tờ như vậy. Hỏi Mai đặt tất cả bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 003
+en: Sam buys 3 packs of marbles. Each pack has 2. How many marbles does Sam get?
+vi: Sam mua 3 gói viên bi. Mỗi gói có 2 viên bi. Hỏi Sam có bao nhiêu viên bi?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 004
+en: There are 2 teams. Each team has 4 players. How many players are there in all?
+vi: Có 2 đội. Mỗi đội có 4 cầu thủ. Hỏi có tất cả bao nhiêu cầu thủ?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 005
+en: At the farm, 4 baskets each hold 2 stars. How many stars are there in all?
+vi: Ở nông trại, 4 giỏ, mỗi giỏ có 2 ngôi sao. Hỏi có tất cả bao nhiêu ngôi sao?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 006
+en: For art class, each of 3 children needs 3 eggs. How many eggs does the teacher need?
+vi: Giờ mỹ thuật, mỗi em trong 3 em cần 3 quả trứng. Hỏi cô cần bao nhiêu quả trứng?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 10
+opt3: 9
+opt4: 8
+
+---
+id: 007
+en: A shop puts 5 pencils on each tray. There are 2 trays on the counter. How many pencils are there?
+vi: Cửa hàng xếp 5 cái bút chì trên mỗi khay. Có 2 khay trên quầy. Hỏi có bao nhiêu cái bút chì?
+answer_type: number
+correct: 10
+opt1: 11
+opt2: 9
+opt3: 8
+opt4: 10
+
+---
+id: 008
+en: On each of 5 sheets, Mai places 2 seashells. How many seashells does Mai place in all?
+vi: Mai đặt 2 vỏ sò trên mỗi tờ. Có 5 tờ như vậy. Hỏi Mai đặt tất cả bao nhiêu vỏ sò?
+answer_type: number
+correct: 10
+opt1: 11
+opt2: 9
+opt3: 8
+opt4: 10
+
+---
+id: 009
+en: The teacher sets up 2 rows of desks with 6 desks in each row. How many desks are there?
+vi: Cô giáo xếp 2 hàng bàn, mỗi hàng 6 bàn. Hỏi có bao nhiêu bàn?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 010
+en: Each shelf holds 4 toy cars. There are 3 shelves like this. How many toy cars are on the shelves?
+vi: Mỗi kệ để 4 xe đồ chơi. Có 3 kệ như vậy. Hỏi trên các kệ có bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 011
+en: In the garden there are 4 flower pots with 3 balloons in each pot. How many balloons are there?
+vi: Trong vườn có 4 chậu, mỗi chậu 3 quả bóng bay. Hỏi có bao nhiêu quả bóng bay?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 012
+en: The teacher sets up 6 rows of desks with 2 desks in each row. How many desks are there?
+vi: Cô giáo xếp 6 hàng bàn, mỗi hàng 2 bàn. Hỏi có bao nhiêu bàn?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 013
+en: Each shelf holds 2 flowers. There are 7 shelves like this. How many flowers are on the shelves?
+vi: Mỗi kệ để 2 bông hoa. Có 7 kệ như vậy. Hỏi trên các kệ có bao nhiêu bông hoa?
+answer_type: number
+correct: 14
+opt1: 12
+opt2: 13
+opt3: 15
+opt4: 14
+
+---
+id: 014
+en: Lan counts 7 stickers in each box. She has 2 boxes. How many stickers does Lan have?
+vi: Lan đếm mỗi hộp có 7 nhãn dán. Lan có 2 hộp. Hỏi Lan có bao nhiêu nhãn dán?
+answer_type: number
+correct: 14
+opt1: 12
+opt2: 13
+opt3: 15
+opt4: 14
+
+---
+id: 015
+en: Lan counts 5 books in each box. She has 3 boxes. How many books does Lan have?
+vi: Lan đếm mỗi hộp có 5 quyển sách. Lan có 3 hộp. Hỏi Lan có bao nhiêu quyển sách?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13
+
+---
+id: 016
+en: There are 5 teams. Each team has 3 players. How many players are there in all?
+vi: Có 5 đội. Mỗi đội có 3 cầu thủ. Hỏi có tất cả bao nhiêu cầu thủ?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13
+
+---
+id: 017
+en: Each page in a book has 4 crayons to find. The book has 4 pages like that. How many crayons are in the book?
+vi: Mỗi trang sách có 4 cây bút màu cần đếm. Sách có 4 trang như vậy. Hỏi trong sách có bao nhiêu cây bút màu?
+answer_type: number
+correct: 16
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 17
+
+---
+id: 018
+en: At the farm, 8 baskets each hold 2 eggs. How many eggs are there in all?
+vi: Ở nông trại, 8 giỏ, mỗi giỏ có 2 quả trứng. Hỏi có tất cả bao nhiêu quả trứng?
+answer_type: number
+correct: 16
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 17
+
+---
+id: 019
+en: At the farm, 2 baskets each hold 8 pencils. How many pencils are there in all?
+vi: Ở nông trại, 2 giỏ, mỗi giỏ có 8 cái bút chì. Hỏi có tất cả bao nhiêu cái bút chì?
+answer_type: number
+correct: 16
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 17
+
+---
+id: 020
+en: Sam buys 6 packs of stickers. Each pack has 3. How many stickers does Sam get?
+vi: Sam mua 6 gói nhãn dán. Mỗi gói có 3 nhãn dán. Hỏi Sam có bao nhiêu nhãn dán?
+answer_type: number
+correct: 18
+opt1: 17
+opt2: 16
+opt3: 18
+opt4: 19
+
+---
+id: 021
+en: Each page in a book has 2 books to find. The book has 9 pages like that. How many books are in the book?
+vi: Mỗi trang sách có 2 quyển sách cần đếm. Sách có 9 trang như vậy. Hỏi trong sách có bao nhiêu quyển sách?
+answer_type: number
+correct: 18
+opt1: 17
+opt2: 16
+opt3: 18
+opt4: 19
+
+---
+id: 022
+en: On each of 3 sheets, Mai places 6 balloons. How many balloons does Mai place in all?
+vi: Mai đặt 6 quả bóng bay trên mỗi tờ. Có 3 tờ như vậy. Hỏi Mai đặt tất cả bao nhiêu quả bóng bay?
+answer_type: number
+correct: 18
+opt1: 17
+opt2: 16
+opt3: 18
+opt4: 19
+
+---
+id: 023
+en: The teacher sets up 2 rows of desks with 9 desks in each row. How many desks are there?
+vi: Cô giáo xếp 2 hàng bàn, mỗi hàng 9 bàn. Hỏi có bao nhiêu bàn?
+answer_type: number
+correct: 18
+opt1: 17
+opt2: 16
+opt3: 18
+opt4: 19
+
+---
+id: 024
+en: Tom has 4 bags. Each bag has 5 fish crackers. How many fish crackers does Tom have?
+vi: Tom có 4 túi. Mỗi túi có 5 miếng bánh cá. Hỏi Tom có bao nhiêu miếng bánh cá?
+answer_type: number
+correct: 20
+opt1: 20
+opt2: 18
+opt3: 19
+opt4: 21
+
+---
+id: 025
+en: A shop puts 4 apples on each tray. There are 5 trays on the counter. How many apples are there?
+vi: Cửa hàng xếp 4 quả táo trên mỗi khay. Có 5 khay trên quầy. Hỏi có bao nhiêu quả táo?
+answer_type: number
+correct: 20
+opt1: 20
+opt2: 18
+opt3: 19
+opt4: 21
+
+---
+id: 026
+en: There are 2 teams. Each team has 10 players. How many players are there in all?
+vi: Có 2 đội. Mỗi đội có 10 cầu thủ. Hỏi có tất cả bao nhiêu cầu thủ?
+answer_type: number
+correct: 20
+opt1: 20
+opt2: 18
+opt3: 19
+opt4: 21
+
+---
+id: 027
+en: For art class, each of 10 children needs 2 eggs. How many eggs does the teacher need?
+vi: Giờ mỹ thuật, mỗi em trong 10 em cần 2 quả trứng. Hỏi cô cần bao nhiêu quả trứng?
+answer_type: number
+correct: 20
+opt1: 20
+opt2: 18
+opt3: 19
+opt4: 21
+
+---
+id: 028
+en: Lan counts 3 marbles in each box. She has 7 boxes. How many marbles does Lan have?
+vi: Lan đếm mỗi hộp có 3 viên bi. Lan có 7 hộp. Hỏi Lan có bao nhiêu viên bi?
+answer_type: number
+correct: 21
+opt1: 22
+opt2: 20
+opt3: 21
+opt4: 19
+
+---
+id: 029
+en: In the garden there are 3 flower pots with 7 flowers in each pot. How many flowers are there?
+vi: Trong vườn có 3 chậu, mỗi chậu 7 bông hoa. Hỏi có bao nhiêu bông hoa?
+answer_type: number
+correct: 21
+opt1: 22
+opt2: 20
+opt3: 21
+opt4: 19
+
+---
+id: 030
+en: A shop puts 11 stars on each tray. There are 2 trays on the counter. How many stars are there?
+vi: Cửa hàng xếp 11 ngôi sao trên mỗi khay. Có 2 khay trên quầy. Hỏi có bao nhiêu ngôi sao?
+answer_type: number
+correct: 22
+opt1: 23
+opt2: 22
+opt3: 20
+opt4: 21
+
+---
+id: 031
+en: On each of 11 sheets, Mai places 2 flowers. How many flowers does Mai place in all?
+vi: Mai đặt 2 bông hoa trên mỗi tờ. Có 11 tờ như vậy. Hỏi Mai đặt tất cả bao nhiêu bông hoa?
+answer_type: number
+correct: 22
+opt1: 23
+opt2: 22
+opt3: 20
+opt4: 21
+
+---
+id: 032
+en: For art class, each of 6 children needs 4 pencils. How many pencils does the teacher need?
+vi: Giờ mỹ thuật, mỗi em trong 6 em cần 4 cái bút chì. Hỏi cô cần bao nhiêu cái bút chì?
+answer_type: number
+correct: 24
+opt1: 23
+opt2: 22
+opt3: 24
+opt4: 25
+
+---
+id: 033
+en: In the garden there are 8 flower pots with 3 toy cars in each pot. How many toy cars are there?
+vi: Trong vườn có 8 chậu, mỗi chậu 3 xe đồ chơi. Hỏi có bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 24
+opt1: 23
+opt2: 22
+opt3: 24
+opt4: 25
+
+---
+id: 034
+en: There are 4 teams. Each team has 6 players. How many players are there in all?
+vi: Có 4 đội. Mỗi đội có 6 cầu thủ. Hỏi có tất cả bao nhiêu cầu thủ?
+answer_type: number
+correct: 24
+opt1: 23
+opt2: 22
+opt3: 24
+opt4: 25
+
+---
+id: 035
+en: Sam buys 3 packs of crayons. Each pack has 8. How many crayons does Sam get?
+vi: Sam mua 3 gói cây bút màu. Mỗi gói có 8 cây bút màu. Hỏi Sam có bao nhiêu cây bút màu?
+answer_type: number
+correct: 24
+opt1: 23
+opt2: 22
+opt3: 24
+opt4: 25
+
+---
+id: 036
+en: In the garden there are 2 flower pots with 12 toy cars in each pot. How many toy cars are there?
+vi: Trong vườn có 2 chậu, mỗi chậu 12 xe đồ chơi. Hỏi có bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 24
+opt1: 23
+opt2: 22
+opt3: 24
+opt4: 25
+
+---
+id: 037
+en: The teacher sets up 12 rows of desks with 2 desks in each row. How many desks are there?
+vi: Cô giáo xếp 12 hàng bàn, mỗi hàng 2 bàn. Hỏi có bao nhiêu bàn?
+answer_type: number
+correct: 24
+opt1: 23
+opt2: 22
+opt3: 24
+opt4: 25
+
+---
+id: 038
+en: A shop puts 5 fish crackers on each tray. There are 5 trays on the counter. How many fish crackers are there?
+vi: Cửa hàng xếp 5 miếng bánh cá trên mỗi khay. Có 5 khay trên quầy. Hỏi có bao nhiêu miếng bánh cá?
+answer_type: number
+correct: 25
+opt1: 24
+opt2: 25
+opt3: 23
+opt4: 26
+
+---
+id: 039
+en: The teacher sets up 2 rows of desks with 13 desks in each row. How many desks are there?
+vi: Cô giáo xếp 2 hàng bàn, mỗi hàng 13 bàn. Hỏi có bao nhiêu bàn?
+answer_type: number
+correct: 26
+opt1: 24
+opt2: 25
+opt3: 27
+opt4: 26
+
+---
+id: 040
+en: Each shelf holds 2 balloons. There are 13 shelves like this. How many balloons are on the shelves?
+vi: Mỗi kệ để 2 quả bóng bay. Có 13 kệ như vậy. Hỏi trên các kệ có bao nhiêu quả bóng bay?
+answer_type: number
+correct: 26
+opt1: 24
+opt2: 25
+opt3: 27
+opt4: 26
+
+---
+id: 041
+en: Tom has 9 bags. Each bag has 3 stars. How many stars does Tom have?
+vi: Tom có 9 túi. Mỗi túi có 3 ngôi sao. Hỏi Tom có bao nhiêu ngôi sao?
+answer_type: number
+correct: 27
+opt1: 27
+opt2: 26
+opt3: 28
+opt4: 25
+
+---
+id: 042
+en: Tom has 3 bags. Each bag has 9 pencils. How many pencils does Tom have?
+vi: Tom có 3 túi. Mỗi túi có 9 cái bút chì. Hỏi Tom có bao nhiêu cái bút chì?
+answer_type: number
+correct: 27
+opt1: 27
+opt2: 26
+opt3: 28
+opt4: 25
+
+---
+id: 043
+en: Sam buys 7 packs of buttons. Each pack has 4. How many buttons does Sam get?
+vi: Sam mua 7 gói cái khuy. Mỗi gói có 4 cái khuy. Hỏi Sam có bao nhiêu cái khuy?
+answer_type: number
+correct: 28
+opt1: 26
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 044
+en: Each page in a book has 7 marbles to find. The book has 4 pages like that. How many marbles are in the book?
+vi: Mỗi trang sách có 7 viên bi cần đếm. Sách có 4 trang như vậy. Hỏi trong sách có bao nhiêu viên bi?
+answer_type: number
+correct: 28
+opt1: 26
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 045
+en: At the farm, 14 baskets each hold 2 fish crackers. How many fish crackers are there in all?
+vi: Ở nông trại, 14 giỏ, mỗi giỏ có 2 miếng bánh cá. Hỏi có tất cả bao nhiêu miếng bánh cá?
+answer_type: number
+correct: 28
+opt1: 26
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 046
+en: On each of 14 sheets, Mai places 2 seashells. How many seashells does Mai place in all?
+vi: Mai đặt 2 vỏ sò trên mỗi tờ. Có 14 tờ như vậy. Hỏi Mai đặt tất cả bao nhiêu vỏ sò?
+answer_type: number
+correct: 28
+opt1: 26
+opt2: 27
+opt3: 29
+opt4: 28
+
+---
+id: 047
+en: The teacher sets up 6 rows of desks with 5 desks in each row. How many desks are there?
+vi: Cô giáo xếp 6 hàng bàn, mỗi hàng 5 bàn. Hỏi có bao nhiêu bàn?
+answer_type: number
+correct: 30
+opt1: 30
+opt2: 28
+opt3: 29
+opt4: 31
+
+---
+id: 048
+en: Tom has 5 bags. Each bag has 6 eggs. How many eggs does Tom have?
+vi: Tom có 5 túi. Mỗi túi có 6 quả trứng. Hỏi Tom có bao nhiêu quả trứng?
+answer_type: number
+correct: 30
+opt1: 30
+opt2: 28
+opt3: 29
+opt4: 31
+
+---
+id: 049
+en: A shop puts 10 pencils on each tray. There are 3 trays on the counter. How many pencils are there?
+vi: Cửa hàng xếp 10 cái bút chì trên mỗi khay. Có 3 khay trên quầy. Hỏi có bao nhiêu cái bút chì?
+answer_type: number
+correct: 30
+opt1: 30
+opt2: 28
+opt3: 29
+opt4: 31
+
+---
+id: 050
+en: Each shelf holds 3 toy cars. There are 10 shelves like this. How many toy cars are on the shelves?
+vi: Mỗi kệ để 3 xe đồ chơi. Có 10 kệ như vậy. Hỏi trên các kệ có bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 30
+opt1: 30
+opt2: 28
+opt3: 29
+opt4: 31
+
+---
+id: 051
+en: In the garden there are 15 flower pots with 2 seashells in each pot. How many seashells are there?
+vi: Trong vườn có 15 chậu, mỗi chậu 2 vỏ sò. Hỏi có bao nhiêu vỏ sò?
+answer_type: number
+correct: 30
+opt1: 30
+opt2: 28
+opt3: 29
+opt4: 31
+
+---
+id: 052
+en: For art class, each of 8 children needs 4 apples. How many apples does the teacher need?
+vi: Giờ mỹ thuật, mỗi em trong 8 em cần 4 quả táo. Hỏi cô cần bao nhiêu quả táo?
+answer_type: number
+correct: 32
+opt1: 33
+opt2: 32
+opt3: 30
+opt4: 31
+
+---
+id: 053
+en: For art class, each of 4 children needs 8 fish crackers. How many fish crackers does the teacher need?
+vi: Giờ mỹ thuật, mỗi em trong 4 em cần 8 miếng bánh cá. Hỏi cô cần bao nhiêu miếng bánh cá?
+answer_type: number
+correct: 32
+opt1: 33
+opt2: 32
+opt3: 30
+opt4: 31
+
+---
+id: 054
+en: Each page in a book has 2 buttons to find. The book has 16 pages like that. How many buttons are in the book?
+vi: Mỗi trang sách có 2 cái khuy cần đếm. Sách có 16 trang như vậy. Hỏi trong sách có bao nhiêu cái khuy?
+answer_type: number
+correct: 32
+opt1: 33
+opt2: 32
+opt3: 30
+opt4: 31
+
+---
+id: 055
+en: Each page in a book has 11 books to find. The book has 3 pages like that. How many books are in the book?
+vi: Mỗi trang sách có 11 quyển sách cần đếm. Sách có 3 trang như vậy. Hỏi trong sách có bao nhiêu quyển sách?
+answer_type: number
+correct: 33
+opt1: 34
+opt2: 31
+opt3: 33
+opt4: 32
+
+---
+id: 056
+en: There are 11 teams. Each team has 3 players. How many players are there in all?
+vi: Có 11 đội. Mỗi đội có 3 cầu thủ. Hỏi có tất cả bao nhiêu cầu thủ?
+answer_type: number
+correct: 33
+opt1: 34
+opt2: 31
+opt3: 33
+opt4: 32
+
+---
+id: 057
+en: Tom has 17 bags. Each bag has 2 apples. How many apples does Tom have?
+vi: Tom có 17 túi. Mỗi túi có 2 quả táo. Hỏi Tom có bao nhiêu quả táo?
+answer_type: number
+correct: 34
+opt1: 33
+opt2: 32
+opt3: 34
+opt4: 35
+
+---
+id: 058
+en: There are 7 teams. Each team has 5 players. How many players are there in all?
+vi: Có 7 đội. Mỗi đội có 5 cầu thủ. Hỏi có tất cả bao nhiêu cầu thủ?
+answer_type: number
+correct: 35
+opt1: 34
+opt2: 35
+opt3: 33
+opt4: 36
+
+---
+id: 059
+en: Each shelf holds 7 seashells. There are 5 shelves like this. How many seashells are on the shelves?
+vi: Mỗi kệ để 7 vỏ sò. Có 5 kệ như vậy. Hỏi trên các kệ có bao nhiêu vỏ sò?
+answer_type: number
+correct: 35
+opt1: 34
+opt2: 35
+opt3: 33
+opt4: 36
+
+---
+id: 060
+en: Each shelf holds 4 cookies. There are 9 shelves like this. How many cookies are on the shelves?
+vi: Mỗi kệ để 4 chiếc bánh quy. Có 9 kệ như vậy. Hỏi trên các kệ có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 36
+opt1: 34
+opt2: 35
+opt3: 37
+opt4: 36
+
+---
+id: 061
+en: On each of 6 sheets, Mai places 6 toy cars. How many toy cars does Mai place in all?
+vi: Mai đặt 6 xe đồ chơi trên mỗi tờ. Có 6 tờ như vậy. Hỏi Mai đặt tất cả bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 36
+opt1: 34
+opt2: 35
+opt3: 37
+opt4: 36
+
+---
+id: 062
+en: On each of 4 sheets, Mai places 9 flowers. How many flowers does Mai place in all?
+vi: Mai đặt 9 bông hoa trên mỗi tờ. Có 4 tờ như vậy. Hỏi Mai đặt tất cả bao nhiêu bông hoa?
+answer_type: number
+correct: 36
+opt1: 34
+opt2: 35
+opt3: 37
+opt4: 36
+
+---
+id: 063
+en: Each shelf holds 12 cookies. There are 3 shelves like this. How many cookies are on the shelves?
+vi: Mỗi kệ để 12 chiếc bánh quy. Có 3 kệ như vậy. Hỏi trên các kệ có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 36
+opt1: 34
+opt2: 35
+opt3: 37
+opt4: 36
+
+---
+id: 064
+en: Sam buys 12 packs of books. Each pack has 3. How many books does Sam get?
+vi: Sam mua 12 gói quyển sách. Mỗi gói có 3 quyển sách. Hỏi Sam có bao nhiêu quyển sách?
+answer_type: number
+correct: 36
+opt1: 34
+opt2: 35
+opt3: 37
+opt4: 36
+
+---
+id: 065
+en: On each of 18 sheets, Mai places 2 cookies. How many cookies does Mai place in all?
+vi: Mai đặt 2 chiếc bánh quy trên mỗi tờ. Có 18 tờ như vậy. Hỏi Mai đặt tất cả bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 36
+opt1: 34
+opt2: 35
+opt3: 37
+opt4: 36
+
+---
+id: 066
+en: There are 19 teams. Each team has 2 players. How many players are there in all?
+vi: Có 19 đội. Mỗi đội có 2 cầu thủ. Hỏi có tất cả bao nhiêu cầu thủ?
+answer_type: number
+correct: 38
+opt1: 36
+opt2: 37
+opt3: 39
+opt4: 38
+
+---
+id: 067
+en: Sam buys 3 packs of crayons. Each pack has 13. How many crayons does Sam get?
+vi: Sam mua 3 gói cây bút màu. Mỗi gói có 13 cây bút màu. Hỏi Sam có bao nhiêu cây bút màu?
+answer_type: number
+correct: 39
+opt1: 40
+opt2: 39
+opt3: 38
+opt4: 37
+
+---
+id: 068
+en: Lan counts 3 crayons in each box. She has 13 boxes. How many crayons does Lan have?
+vi: Lan đếm mỗi hộp có 3 cây bút màu. Lan có 13 hộp. Hỏi Lan có bao nhiêu cây bút màu?
+answer_type: number
+correct: 39
+opt1: 40
+opt2: 39
+opt3: 38
+opt4: 37
+
+---
+id: 069
+en: A shop puts 5 stars on each tray. There are 8 trays on the counter. How many stars are there?
+vi: Cửa hàng xếp 5 ngôi sao trên mỗi khay. Có 8 khay trên quầy. Hỏi có bao nhiêu ngôi sao?
+answer_type: number
+correct: 40
+opt1: 38
+opt2: 41
+opt3: 40
+opt4: 39
+
+---
+id: 070
+en: There are 5 teams. Each team has 8 players. How many players are there in all?
+vi: Có 5 đội. Mỗi đội có 8 cầu thủ. Hỏi có tất cả bao nhiêu cầu thủ?
+answer_type: number
+correct: 40
+opt1: 38
+opt2: 41
+opt3: 40
+opt4: 39
+
+---
+id: 071
+en: The teacher sets up 4 rows of desks with 10 desks in each row. How many desks are there?
+vi: Cô giáo xếp 4 hàng bàn, mỗi hàng 10 bàn. Hỏi có bao nhiêu bàn?
+answer_type: number
+correct: 40
+opt1: 38
+opt2: 41
+opt3: 40
+opt4: 39
+
+---
+id: 072
+en: Lan counts 4 books in each box. She has 10 boxes. How many books does Lan have?
+vi: Lan đếm mỗi hộp có 4 quyển sách. Lan có 10 hộp. Hỏi Lan có bao nhiêu quyển sách?
+answer_type: number
+correct: 40
+opt1: 38
+opt2: 41
+opt3: 40
+opt4: 39
+
+---
+id: 073
+en: At the farm, 10 baskets each hold 4 eggs. How many eggs are there in all?
+vi: Ở nông trại, 10 giỏ, mỗi giỏ có 4 quả trứng. Hỏi có tất cả bao nhiêu quả trứng?
+answer_type: number
+correct: 40
+opt1: 38
+opt2: 41
+opt3: 40
+opt4: 39
+
+---
+id: 074
+en: A shop puts 2 pencils on each tray. There are 20 trays on the counter. How many pencils are there?
+vi: Cửa hàng xếp 2 cái bút chì trên mỗi khay. Có 20 khay trên quầy. Hỏi có bao nhiêu cái bút chì?
+answer_type: number
+correct: 40
+opt1: 38
+opt2: 41
+opt3: 40
+opt4: 39
+
+---
+id: 075
+en: Lan counts 7 buttons in each box. She has 6 boxes. How many buttons does Lan have?
+vi: Lan đếm mỗi hộp có 7 cái khuy. Lan có 6 hộp. Hỏi Lan có bao nhiêu cái khuy?
+answer_type: number
+correct: 42
+opt1: 41
+opt2: 40
+opt3: 42
+opt4: 43
+
+---
+id: 076
+en: At the farm, 7 baskets each hold 6 apples. How many apples are there in all?
+vi: Ở nông trại, 7 giỏ, mỗi giỏ có 6 quả táo. Hỏi có tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 42
+opt1: 41
+opt2: 40
+opt3: 42
+opt4: 43
+
+---
+id: 077
+en: Each shelf holds 3 toy cars. There are 14 shelves like this. How many toy cars are on the shelves?
+vi: Mỗi kệ để 3 xe đồ chơi. Có 14 kệ như vậy. Hỏi trên các kệ có bao nhiêu xe đồ chơi?
+answer_type: number
+correct: 42
+opt1: 41
+opt2: 40
+opt3: 42
+opt4: 43
+
+---
+id: 078
+en: A shop puts 11 apples on each tray. There are 4 trays on the counter. How many apples are there?
+vi: Cửa hàng xếp 11 quả táo trên mỗi khay. Có 4 khay trên quầy. Hỏi có bao nhiêu quả táo?
+answer_type: number
+correct: 44
+opt1: 45
+opt2: 44
+opt3: 42
+opt4: 43
+
+---
+id: 079
+en: For art class, each of 4 children needs 11 fish crackers. How many fish crackers does the teacher need?
+vi: Giờ mỹ thuật, mỗi em trong 4 em cần 11 miếng bánh cá. Hỏi cô cần bao nhiêu miếng bánh cá?
+answer_type: number
+correct: 44
+opt1: 45
+opt2: 44
+opt3: 42
+opt4: 43
+
+---
+id: 080
+en: A shop puts 4 eggs on each tray. There are 11 trays on the counter. How many eggs are there?
+vi: Cửa hàng xếp 4 quả trứng trên mỗi khay. Có 11 khay trên quầy. Hỏi có bao nhiêu quả trứng?
+answer_type: number
+correct: 44
+opt1: 45
+opt2: 44
+opt3: 42
+opt4: 43
+
+---
+id: 081
+en: Each page in a book has 5 stickers to find. The book has 9 pages like that. How many stickers are in the book?
+vi: Mỗi trang sách có 5 nhãn dán cần đếm. Sách có 9 trang như vậy. Hỏi trong sách có bao nhiêu nhãn dán?
+answer_type: number
+correct: 45
+opt1: 46
+opt2: 43
+opt3: 45
+opt4: 44
+
+---
+id: 082
+en: Each shelf holds 9 balloons. There are 5 shelves like this. How many balloons are on the shelves?
+vi: Mỗi kệ để 9 quả bóng bay. Có 5 kệ như vậy. Hỏi trên các kệ có bao nhiêu quả bóng bay?
+answer_type: number
+correct: 45
+opt1: 46
+opt2: 43
+opt3: 45
+opt4: 44
+
+---
+id: 083
+en: The teacher sets up 5 rows of desks with 9 desks in each row. How many desks are there?
+vi: Cô giáo xếp 5 hàng bàn, mỗi hàng 9 bàn. Hỏi có bao nhiêu bàn?
+answer_type: number
+correct: 45
+opt1: 46
+opt2: 43
+opt3: 45
+opt4: 44
+
+---
+id: 084
+en: Lan counts 5 marbles in each box. She has 9 boxes. How many marbles does Lan have?
+vi: Lan đếm mỗi hộp có 5 viên bi. Lan có 9 hộp. Hỏi Lan có bao nhiêu viên bi?
+answer_type: number
+correct: 45
+opt1: 46
+opt2: 43
+opt3: 45
+opt4: 44
+
+---
+id: 085
+en: Lan counts 3 books in each box. She has 15 boxes. How many books does Lan have?
+vi: Lan đếm mỗi hộp có 3 quyển sách. Lan có 15 hộp. Hỏi Lan có bao nhiêu quyển sách?
+answer_type: number
+correct: 45
+opt1: 46
+opt2: 43
+opt3: 45
+opt4: 44
+
+---
+id: 086
+en: In the garden there are 8 flower pots with 6 cookies in each pot. How many cookies are there?
+vi: Trong vườn có 8 chậu, mỗi chậu 6 chiếc bánh quy. Hỏi có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 48
+opt1: 48
+opt2: 49
+opt3: 47
+opt4: 46
+
+---
+id: 087
+en: A shop puts 8 eggs on each tray. There are 6 trays on the counter. How many eggs are there?
+vi: Cửa hàng xếp 8 quả trứng trên mỗi khay. Có 6 khay trên quầy. Hỏi có bao nhiêu quả trứng?
+answer_type: number
+correct: 48
+opt1: 48
+opt2: 49
+opt3: 47
+opt4: 46
+
+---
+id: 088
+en: Sam buys 6 packs of stickers. Each pack has 8. How many stickers does Sam get?
+vi: Sam mua 6 gói nhãn dán. Mỗi gói có 8 nhãn dán. Hỏi Sam có bao nhiêu nhãn dán?
+answer_type: number
+correct: 48
+opt1: 48
+opt2: 49
+opt3: 47
+opt4: 46
+
+---
+id: 089
+en: Each shelf holds 6 flowers. There are 8 shelves like this. How many flowers are on the shelves?
+vi: Mỗi kệ để 6 bông hoa. Có 8 kệ như vậy. Hỏi trên các kệ có bao nhiêu bông hoa?
+answer_type: number
+correct: 48
+opt1: 48
+opt2: 49
+opt3: 47
+opt4: 46
+
+---
+id: 090
+en: Tom has 4 bags. Each bag has 12 stars. How many stars does Tom have?
+vi: Tom có 4 túi. Mỗi túi có 12 ngôi sao. Hỏi Tom có bao nhiêu ngôi sao?
+answer_type: number
+correct: 48
+opt1: 48
+opt2: 49
+opt3: 47
+opt4: 46
+
+---
+id: 091
+en: Lan counts 12 stickers in each box. She has 4 boxes. How many stickers does Lan have?
+vi: Lan đếm mỗi hộp có 12 nhãn dán. Lan có 4 hộp. Hỏi Lan có bao nhiêu nhãn dán?
+answer_type: number
+correct: 48
+opt1: 48
+opt2: 49
+opt3: 47
+opt4: 46
+
+---
+id: 092
+en: For art class, each of 12 children needs 4 stars. How many stars does the teacher need?
+vi: Giờ mỹ thuật, mỗi em trong 12 em cần 4 ngôi sao. Hỏi cô cần bao nhiêu ngôi sao?
+answer_type: number
+correct: 48
+opt1: 48
+opt2: 49
+opt3: 47
+opt4: 46
+
+---
+id: 093
+en: At the farm, 16 baskets each hold 3 stars. How many stars are there in all?
+vi: Ở nông trại, 16 giỏ, mỗi giỏ có 3 ngôi sao. Hỏi có tất cả bao nhiêu ngôi sao?
+answer_type: number
+correct: 48
+opt1: 48
+opt2: 49
+opt3: 47
+opt4: 46
+
+---
+id: 094
+en: The teacher sets up 7 rows of desks with 7 desks in each row. How many desks are there?
+vi: Cô giáo xếp 7 hàng bàn, mỗi hàng 7 bàn. Hỏi có bao nhiêu bàn?
+answer_type: number
+correct: 49
+opt1: 47
+opt2: 48
+opt3: 50
+opt4: 49
+
+---
+id: 095
+en: For art class, each of 7 children needs 7 pencils. How many pencils does the teacher need?
+vi: Giờ mỹ thuật, mỗi em trong 7 em cần 7 cái bút chì. Hỏi cô cần bao nhiêu cái bút chì?
+answer_type: number
+correct: 49
+opt1: 47
+opt2: 48
+opt3: 50
+opt4: 49
+
+---
+id: 096
+en: Sam buys 5 packs of marbles. Each pack has 10. How many marbles does Sam get?
+vi: Sam mua 5 gói viên bi. Mỗi gói có 10 viên bi. Hỏi Sam có bao nhiêu viên bi?
+answer_type: number
+correct: 50
+opt1: 51
+opt2: 49
+opt3: 48
+opt4: 50
+
+---
+id: 097
+en: At the farm, 10 baskets each hold 5 stars. How many stars are there in all?
+vi: Ở nông trại, 10 giỏ, mỗi giỏ có 5 ngôi sao. Hỏi có tất cả bao nhiêu ngôi sao?
+answer_type: number
+correct: 50
+opt1: 51
+opt2: 49
+opt3: 48
+opt4: 50
+
+---
+id: 098
+en: For art class, each of 10 children needs 5 apples. How many apples does the teacher need?
+vi: Giờ mỹ thuật, mỗi em trong 10 em cần 5 quả táo. Hỏi cô cần bao nhiêu quả táo?
+answer_type: number
+correct: 50
+opt1: 51
+opt2: 49
+opt3: 48
+opt4: 50
+
+---
+id: 099
+en: At the farm, 5 baskets each hold 10 pencils. How many pencils are there in all?
+vi: Ở nông trại, 5 giỏ, mỗi giỏ có 10 cái bút chì. Hỏi có tất cả bao nhiêu cái bút chì?
+answer_type: number
+correct: 50
+opt1: 51
+opt2: 49
+opt3: 48
+opt4: 50
+
+---
+id: 100
+en: Tom has 10 bags. Each bag has 5 fish crackers. How many fish crackers does Tom have?
+vi: Tom có 10 túi. Mỗi túi có 5 miếng bánh cá. Hỏi Tom có bao nhiêu miếng bánh cá?
+answer_type: number
+correct: 50
+opt1: 51
+opt2: 49
+opt3: 48
+opt4: 50

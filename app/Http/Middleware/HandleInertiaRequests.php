@@ -46,8 +46,10 @@ class HandleInertiaRequests extends Middleware
                     'name' => $user->name,
                     'email' => $user->email,
                     'avatar' => $user->avatar,
+                    'type' => $user->type,
                 ] : null,
             ],
+            'impersonating' => fn () => $request->session()->has('impersonator_id'),
             'flash' => [
                 'message' => fn () => $request->session()->get('message'),
                 'error' => fn () => $request->session()->get('error'),

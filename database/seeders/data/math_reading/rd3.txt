@@ -1,0 +1,1108 @@
+# MATH_READING_BANK v1
+# level: rd3
+# title: Cộng trừ 1 bước (0-20)
+# desc: Đọc đề và giải bài toán cộng trừ một bước trong phạm vi 0 đến 20
+# grade: kindergarten
+# answer_type: number
+# number_range: 0-20
+# target_count: 100
+
+---
+id: 001
+en: Lily has 7 apples. She gets 5 more apples at the shop. How many apples does she have now?
+vi: Lily có 7 quả táo. Cô ấy mua thêm 5 quả táo ở cửa hàng. Lily có bao nhiêu quả táo?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 10
+opt3: 13
+opt4: 11
+
+---
+id: 002
+en: Tom has 9 candies. He eats 4 candies at snack time. How many candies does he have left?
+vi: Tom có 9 viên kẹo. Cậu ăn 4 viên kẹo lúc ăn vặt. Tom còn lại bao nhiêu viên kẹo?
+answer_type: number
+correct: 5
+opt1: 5
+opt2: 6
+opt3: 4
+opt4: 7
+
+---
+id: 003
+en: There are 6 pencils on the classroom table. The teacher adds 8 more pencils. How many pencils are there now?
+vi: Trên bàn lớp học có 6 cây bút chì. Cô giáo đặt thêm 8 cây bút chì nữa. Bây giờ có bao nhiêu cây bút chì?
+answer_type: number
+correct: 14
+opt1: 14
+opt2: 13
+opt3: 15
+opt4: 12
+
+---
+id: 004
+en: Sara has 12 stickers. She gives 3 stickers to her friend. How many stickers does Sara have now?
+vi: Sara có 12 cái nhãn dán. Cô tặng 3 cái cho bạn. Sara còn bao nhiêu nhãn dán?
+answer_type: number
+correct: 9
+opt1: 9
+opt2: 8
+opt3: 10
+opt4: 11
+
+---
+id: 005
+en: At the birthday party, there are 8 balloons. Then 6 more balloons are added. How many balloons are there in all?
+vi: Tại bữa tiệc sinh nhật, có 8 quả bóng bay. Sau đó có thêm 6 quả bóng nữa. Tổng cộng có bao nhiêu quả bóng?
+answer_type: number
+correct: 14
+opt1: 14
+opt2: 15
+opt3: 13
+opt4: 12
+
+---
+id: 006
+en: The library has 15 books on the shelf. A child borrows 6 books. How many books are left on the shelf?
+vi: Thư viện có 15 quyển sách trên kệ. Một bạn mượn 6 quyển. Còn lại bao nhiêu quyển sách trên kệ?
+answer_type: number
+correct: 9
+opt1: 9
+opt2: 10
+opt3: 8
+opt4: 11
+
+---
+id: 007
+en: Ben has 3 notebooks. His mom buys him 7 more notebooks at the shop. How many notebooks does Ben have now?
+vi: Ben có 3 quyển vở. Mẹ mua thêm cho cậu 7 quyển vở ở cửa hàng. Bây giờ Ben có bao nhiêu quyển vở?
+answer_type: number
+correct: 10
+opt1: 10
+opt2: 9
+opt3: 11
+opt4: 8
+
+---
+id: 008
+en: Mia has 16 flowers. She gives 7 flowers to her teacher. How many flowers does Mia have left?
+vi: Mia có 16 bông hoa. Cô ấy tặng 7 bông hoa cho cô giáo. Mia còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 9
+opt1: 9
+opt2: 10
+opt3: 8
+opt4: 7
+
+---
+id: 009
+en: Jack puts 4 toy cars on the shelf. Then he adds 9 more toy cars. How many toy cars are on the shelf now?
+vi: Jack đặt 4 chiếc xe đồ chơi lên kệ. Sau đó cậu thêm 9 chiếc nữa. Bây giờ có bao nhiêu chiếc xe đồ chơi trên kệ?
+answer_type: number
+correct: 13
+opt1: 13
+opt2: 14
+opt3: 12
+opt4: 11
+
+---
+id: 010
+en: There are 18 stars on the wall of the classroom. The teacher removes 8 stars. How many stars are left?
+vi: Trên tường lớp học có 18 ngôi sao. Cô giáo gỡ 8 ngôi sao xuống. Còn lại bao nhiêu ngôi sao?
+answer_type: number
+correct: 10
+opt1: 10
+opt2: 9
+opt3: 11
+opt4: 12
+
+---
+id: 011
+en: Anna has 5 balls. Her friend gives her 6 more balls at the birthday party. How many balls does Anna have now?
+vi: Anna có 5 quả bóng. Bạn của cô ấy tặng thêm 6 quả bóng tại bữa tiệc sinh nhật. Anna có bao nhiêu quả bóng?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 12
+opt3: 10
+opt4: 9
+
+---
+id: 012
+en: There are 14 pencils in the pencil box. 5 pencils are used up. How many pencils remain?
+vi: Trong hộp bút có 14 cây bút chì. 5 cây bút chì đã hết mực. Còn lại bao nhiêu cây bút chì?
+answer_type: number
+correct: 9
+opt1: 9
+opt2: 8
+opt3: 10
+opt4: 11
+
+---
+id: 013
+en: The shop has 6 toy bears. Then 8 more toy bears arrive. How many toy bears does the shop have now?
+vi: Cửa hàng có 6 con gấu đồ chơi. Sau đó thêm 8 con gấu nữa đến. Cửa hàng có bao nhiêu con gấu đồ chơi?
+answer_type: number
+correct: 14
+opt1: 14
+opt2: 13
+opt3: 15
+opt4: 16
+
+---
+id: 014
+en: Lily reads 11 books at the library. She returns 4 books. How many books does Lily still have?
+vi: Lily đọc 11 quyển sách ở thư viện. Cô trả lại 4 quyển. Lily còn lại bao nhiêu quyển sách?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 015
+en: At snack time, there are 7 apples on the table. The teacher puts 5 more apples on the table. How many apples are there now?
+vi: Lúc ăn vặt, trên bàn có 7 quả táo. Cô giáo đặt thêm 5 quả táo nữa lên bàn. Bây giờ có bao nhiêu quả táo?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 11
+opt3: 13
+opt4: 10
+
+---
+id: 016
+en: Tom has 20 candies. He gives 9 candies to his classmates. How many candies does Tom have left?
+vi: Tom có 20 viên kẹo. Cậu cho bạn cùng lớp 9 viên kẹo. Tom còn lại bao nhiêu viên kẹo?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 10
+opt3: 12
+opt4: 9
+
+---
+id: 017
+en: There are 3 notebooks in the bag. A student puts in 8 more notebooks. How many notebooks are in the bag now?
+vi: Trong cặp sách có 3 quyển vở. Một học sinh bỏ thêm 8 quyển vở vào. Bây giờ trong cặp có bao nhiêu quyển vở?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 10
+opt3: 12
+opt4: 13
+
+---
+id: 018
+en: Sara has 17 stickers. She uses 8 stickers to decorate her book. How many stickers does Sara have now?
+vi: Sara có 17 cái nhãn dán. Cô dùng 8 cái để trang trí sách. Sara còn lại bao nhiêu nhãn dán?
+answer_type: number
+correct: 9
+opt1: 9
+opt2: 10
+opt3: 8
+opt4: 11
+
+---
+id: 019
+en: At the birthday party, each child gets 2 candies. There are 6 children. But the problem only has one step: 6 + 2 candies found on the floor. There are 6 candies in the bowl and 2 more on the table. How many candies are there in total?
+vi: Trong bát có 6 viên kẹo và trên bàn có thêm 2 viên kẹo nữa. Có bao nhiêu viên kẹo tất cả?
+answer_type: number
+correct: 8
+opt1: 8
+opt2: 7
+opt3: 9
+opt4: 10
+
+---
+id: 020
+en: There are 13 flowers in the vase. 5 flowers fall off. How many flowers are still in the vase?
+vi: Trong bình hoa có 13 bông hoa. 5 bông hoa rụng xuống. Trong bình còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 8
+opt1: 8
+opt2: 7
+opt3: 9
+opt4: 6
+
+---
+id: 021
+en: Ben sees 9 books on the library shelf. He borrows 2 more books from the librarian. How many books does Ben have now?
+vi: Ben thấy 9 quyển sách trên kệ thư viện. Cậu mượn thêm 2 quyển sách từ thủ thư. Bây giờ Ben có bao nhiêu quyển sách?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 10
+opt3: 12
+opt4: 9
+
+---
+id: 022
+en: Mia has 15 balls. She gives 6 balls to her friends at the birthday party. How many balls does Mia have left?
+vi: Mia có 15 quả bóng. Cô ấy tặng 6 quả bóng cho bạn bè tại bữa tiệc sinh nhật. Mia còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 9
+opt1: 9
+opt2: 8
+opt3: 10
+opt4: 11
+
+---
+id: 023
+en: The shop sells 4 toy robots. Then 7 more toy robots are put on display. How many toy robots are there now?
+vi: Cửa hàng có 4 con robot đồ chơi. Sau đó có thêm 7 con robot nữa được bày ra. Bây giờ có bao nhiêu con robot đồ chơi?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 12
+opt3: 10
+opt4: 9
+
+---
+id: 024
+en: There are 19 apples in the basket at snack time. Children eat 9 apples. How many apples are left?
+vi: Trong rổ có 19 quả táo lúc ăn vặt. Các bạn ăn hết 9 quả. Còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 10
+opt1: 10
+opt2: 9
+opt3: 11
+opt4: 12
+
+---
+id: 025
+en: Jack has 5 pencils. His teacher gives him 6 more pencils. How many pencils does Jack have now?
+vi: Jack có 5 cây bút chì. Cô giáo cho cậu thêm 6 cây bút chì nữa. Bây giờ Jack có bao nhiêu cây bút chì?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 10
+opt3: 12
+opt4: 13
+
+---
+id: 026
+en: Anna has 14 stickers. She gives away 5 stickers to her classmates. How many stickers does Anna have left?
+vi: Anna có 14 cái nhãn dán. Cô ấy cho bạn cùng lớp 5 cái. Anna còn lại bao nhiêu nhãn dán?
+answer_type: number
+correct: 9
+opt1: 9
+opt2: 10
+opt3: 8
+opt4: 7
+
+---
+id: 027
+en: There are 7 notebooks in the classroom. The teacher brings in 9 more notebooks. How many notebooks are there in total?
+vi: Trong lớp học có 7 quyển vở. Cô giáo mang vào thêm 9 quyển vở nữa. Tổng cộng có bao nhiêu quyển vở?
+answer_type: number
+correct: 16
+opt1: 16
+opt2: 15
+opt3: 17
+opt4: 14
+
+---
+id: 028
+en: Lily has 18 flowers. She uses 9 flowers to make a bouquet. How many flowers does Lily have left?
+vi: Lily có 18 bông hoa. Cô ấy dùng 9 bông để cắm bình hoa. Lily còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 9
+opt1: 9
+opt2: 10
+opt3: 8
+opt4: 11
+
+---
+id: 029
+en: At the birthday party, there are 6 gift boxes. Then 5 more gift boxes arrive. How many gift boxes are there now?
+vi: Tại bữa tiệc sinh nhật có 6 hộp quà. Sau đó có thêm 5 hộp quà nữa đến. Bây giờ có bao nhiêu hộp quà?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 12
+opt3: 10
+opt4: 13
+
+---
+id: 030
+en: Tom has 16 candies. He eats 7 candies at snack time. How many candies does Tom have left?
+vi: Tom có 16 viên kẹo. Cậu ăn 7 viên kẹo lúc ăn vặt. Tom còn lại bao nhiêu viên kẹo?
+answer_type: number
+correct: 9
+opt1: 9
+opt2: 8
+opt3: 10
+opt4: 11
+
+---
+id: 031
+en: The library has 8 picture books on the table. A teacher adds 4 more picture books. How many picture books are there now?
+vi: Thư viện có 8 quyển sách tranh trên bàn. Cô giáo đặt thêm 4 quyển nữa. Bây giờ có bao nhiêu quyển sách tranh?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 11
+opt3: 13
+opt4: 14
+
+---
+id: 032
+en: Sara counts 20 stars drawn on the board. The teacher erases 11 stars. How many stars are left on the board?
+vi: Sara đếm được 20 ngôi sao được vẽ trên bảng. Cô giáo xóa 11 ngôi sao. Còn lại bao nhiêu ngôi sao trên bảng?
+answer_type: number
+correct: 9
+opt1: 9
+opt2: 10
+opt3: 8
+opt4: 11
+
+---
+id: 033
+en: There are 3 balls in the toy box. Ben puts 8 more balls into the box. How many balls are in the box now?
+vi: Trong hộp đồ chơi có 3 quả bóng. Ben bỏ thêm 8 quả bóng vào hộp. Bây giờ trong hộp có bao nhiêu quả bóng?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 10
+opt3: 12
+opt4: 13
+
+---
+id: 034
+en: Mia has 13 apples. She gives 4 apples to the children at the birthday party. How many apples does Mia have left?
+vi: Mia có 13 quả táo. Cô ấy tặng 4 quả táo cho các bạn tại bữa tiệc sinh nhật. Mia còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 9
+opt1: 9
+opt2: 10
+opt3: 8
+opt4: 7
+
+---
+id: 035
+en: The shop has 5 toy planes. Then 6 more toy planes are delivered. How many toy planes are in the shop now?
+vi: Cửa hàng có 5 chiếc máy bay đồ chơi. Sau đó có thêm 6 chiếc nữa được giao đến. Bây giờ cửa hàng có bao nhiêu chiếc máy bay đồ chơi?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 12
+opt3: 10
+opt4: 9
+
+---
+id: 036
+en: Jack has 17 pencils in his pencil case. He gives 8 pencils to his classmate. How many pencils does Jack have now?
+vi: Jack có 17 cây bút chì trong hộp bút. Cậu cho bạn cùng lớp 8 cây. Bây giờ Jack có bao nhiêu cây bút chì?
+answer_type: number
+correct: 9
+opt1: 9
+opt2: 10
+opt3: 8
+opt4: 11
+
+---
+id: 037
+en: Anna finds 4 stickers at the shop. Her dad buys her 7 more stickers. How many stickers does Anna have now?
+vi: Anna tìm thấy 4 cái nhãn dán ở cửa hàng. Bố mua thêm cho cô ấy 7 cái nhãn dán. Bây giờ Anna có bao nhiêu nhãn dán?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 10
+opt3: 12
+opt4: 13
+
+---
+id: 038
+en: There are 15 books in the library bag. A student takes out 6 books. How many books remain in the bag?
+vi: Trong túi thư viện có 15 quyển sách. Một học sinh lấy ra 6 quyển. Còn lại bao nhiêu quyển sách trong túi?
+answer_type: number
+correct: 9
+opt1: 9
+opt2: 10
+opt3: 8
+opt4: 11
+
+---
+id: 039
+en: At the birthday party, there are 9 cupcakes on the table. Then 2 more cupcakes are added. How many cupcakes are there in all?
+vi: Tại bữa tiệc sinh nhật, trên bàn có 9 chiếc bánh cupcake. Sau đó thêm 2 chiếc nữa. Có tất cả bao nhiêu chiếc bánh cupcake?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 10
+opt3: 12
+opt4: 13
+
+---
+id: 040
+en: Tom has 12 flowers. He puts 5 flowers in a vase. How many flowers does Tom have left?
+vi: Tom có 12 bông hoa. Cậu cắm 5 bông hoa vào bình. Tom còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 041
+en: Lily puts 6 pencils on her desk. A friend gives her 5 more pencils. How many pencils are on Lily's desk now?
+vi: Lily đặt 6 cây bút chì lên bàn học. Một người bạn cho cô ấy thêm 5 cây bút chì. Bây giờ trên bàn của Lily có bao nhiêu cây bút chì?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 12
+opt3: 10
+opt4: 9
+
+---
+id: 042
+en: There are 16 candies in the jar at the shop. A child buys 7 candies. How many candies are left in the jar?
+vi: Trong lọ ở cửa hàng có 16 viên kẹo. Một bạn nhỏ mua 7 viên. Còn lại bao nhiêu viên kẹo trong lọ?
+answer_type: number
+correct: 9
+opt1: 9
+opt2: 10
+opt3: 8
+opt4: 7
+
+---
+id: 043
+en: Sara has 3 notebooks. Her teacher gives her 9 more notebooks. How many notebooks does Sara have now?
+vi: Sara có 3 quyển vở. Cô giáo cho cô ấy thêm 9 quyển vở. Bây giờ Sara có bao nhiêu quyển vở?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 11
+opt3: 13
+opt4: 10
+
+---
+id: 044
+en: At snack time, there are 10 apples. Children eat 3 apples. How many apples are left?
+vi: Lúc ăn vặt, có 10 quả táo. Các bạn ăn 3 quả. Còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 8
+opt3: 6
+opt4: 9
+
+---
+id: 045
+en: Ben has 8 toy animals. He gets 4 more toy animals as a birthday gift. How many toy animals does Ben have now?
+vi: Ben có 8 con thú đồ chơi. Cậu nhận thêm 4 con thú đồ chơi làm quà sinh nhật. Bây giờ Ben có bao nhiêu con thú đồ chơi?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 046
+en: The classroom has 19 stars on the bulletin board. The teacher removes 10 stars. How many stars are left?
+vi: Trong lớp học có 19 ngôi sao trên bảng thông báo. Cô giáo gỡ 10 ngôi sao xuống. Còn lại bao nhiêu ngôi sao?
+answer_type: number
+correct: 9
+opt1: 9
+opt2: 8
+opt3: 10
+opt4: 11
+
+---
+id: 047
+en: Mia sees 7 toy dolls in the shop. Her mom buys her 5 more toy dolls. How many toy dolls does Mia have now?
+vi: Mia thấy 7 búp bê đồ chơi trong cửa hàng. Mẹ mua thêm cho cô ấy 5 con búp bê. Bây giờ Mia có bao nhiêu búp bê đồ chơi?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 11
+opt3: 13
+opt4: 14
+
+---
+id: 048
+en: Jack has 20 balls. He gives 12 balls to his friends. How many balls does Jack have now?
+vi: Jack có 20 quả bóng. Cậu tặng 12 quả bóng cho bạn bè. Bây giờ Jack có bao nhiêu quả bóng?
+answer_type: number
+correct: 8
+opt1: 8
+opt2: 9
+opt3: 7
+opt4: 6
+
+---
+id: 049
+en: Anna finds 5 flowers in the garden. She picks 6 more flowers. How many flowers does Anna have now?
+vi: Anna tìm thấy 5 bông hoa trong vườn. Cô ấy hái thêm 6 bông hoa nữa. Anna có bao nhiêu bông hoa?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 10
+opt3: 12
+opt4: 13
+
+---
+id: 050
+en: There are 14 books in the library. 5 students each return 1 book — wait, this is one step: 14 books are in the library and 5 books are returned to the shelf. How many books are on the shelf now?
+vi: Thư viện có 14 quyển sách và 5 quyển được trả lại kệ. Bây giờ trên kệ có bao nhiêu quyển sách?
+answer_type: number
+correct: 19
+opt1: 19
+opt2: 18
+opt3: 20
+opt4: 17
+
+---
+id: 051
+en: There are 9 pencils in the cup on the teacher's desk. A student takes 2 pencils. How many pencils are left in the cup?
+vi: Trong cốc trên bàn giáo viên có 9 cây bút chì. Một học sinh lấy 2 cây. Còn lại bao nhiêu cây bút chì trong cốc?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 052
+en: At the birthday party, there are 4 red balloons and 8 blue balloons. How many balloons are there in all?
+vi: Tại bữa tiệc sinh nhật, có 4 quả bóng đỏ và 8 quả bóng xanh. Có tất cả bao nhiêu quả bóng?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 11
+opt3: 13
+opt4: 10
+
+---
+id: 053
+en: Tom has 11 stickers. He gives 4 stickers to his sister. How many stickers does Tom have left?
+vi: Tom có 11 cái nhãn dán. Cậu cho em gái 4 cái. Tom còn lại bao nhiêu nhãn dán?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 8
+opt3: 6
+opt4: 9
+
+---
+id: 054
+en: Lily has 6 apples. She buys 7 more apples at the shop. How many apples does Lily have in all?
+vi: Lily có 6 quả táo. Cô ấy mua thêm 7 quả táo ở cửa hàng. Lily có tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 13
+opt1: 13
+opt2: 12
+opt3: 14
+opt4: 11
+
+---
+id: 055
+en: The shop has 15 toy cars. 8 toy cars are sold. How many toy cars are left in the shop?
+vi: Cửa hàng có 15 chiếc xe đồ chơi. 8 chiếc đã được bán. Cửa hàng còn lại bao nhiêu chiếc xe đồ chơi?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 056
+en: Sara has 2 notebooks. Her friend gives her 9 more notebooks. How many notebooks does Sara have now?
+vi: Sara có 2 quyển vở. Bạn của cô ấy cho thêm 9 quyển vở. Bây giờ Sara có bao nhiêu quyển vở?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 10
+opt3: 12
+opt4: 13
+
+---
+id: 057
+en: There are 18 flowers in the classroom vase. 11 flowers wilt and are removed. How many flowers are left?
+vi: Trong bình hoa lớp học có 18 bông hoa. 11 bông bị héo và bị lấy ra. Còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 058
+en: Ben has 5 books. He borrows 6 more books from the library. How many books does Ben have now?
+vi: Ben có 5 quyển sách. Cậu mượn thêm 6 quyển sách từ thư viện. Bây giờ Ben có bao nhiêu quyển sách?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 10
+opt3: 12
+opt4: 9
+
+---
+id: 059
+en: Mia counts 20 candies in her gift bag. She eats 13 candies. How many candies does Mia have left?
+vi: Mia đếm được 20 viên kẹo trong túi quà. Cô ấy ăn 13 viên. Mia còn lại bao nhiêu viên kẹo?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 8
+opt3: 6
+opt4: 9
+
+---
+id: 060
+en: Jack has 3 balls. He gets 8 more balls from the sports shop. How many balls does Jack have now?
+vi: Jack có 3 quả bóng. Cậu mua thêm 8 quả bóng từ cửa hàng thể thao. Bây giờ Jack có bao nhiêu quả bóng?
+answer_type: number
+correct: 11
+opt1: 11
+opt2: 12
+opt3: 10
+opt4: 9
+
+---
+id: 061
+en: At snack time, there are 13 apples in the bowl. Children eat 6 apples. How many apples are left?
+vi: Lúc ăn vặt, trong bát có 13 quả táo. Các bạn ăn 6 quả. Còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 062
+en: Anna has 4 stickers. The teacher gives her 8 more stickers for good work. How many stickers does Anna have now?
+vi: Anna có 4 cái nhãn dán. Cô giáo thưởng thêm 8 cái nhãn dán vì cô ấy học giỏi. Bây giờ Anna có bao nhiêu nhãn dán?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 11
+opt3: 13
+opt4: 10
+
+---
+id: 063
+en: There are 17 pencils on the classroom table. Students take 10 pencils. How many pencils are left on the table?
+vi: Trên bàn lớp học có 17 cây bút chì. Các học sinh lấy 10 cây. Còn lại bao nhiêu cây bút chì trên bàn?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 064
+en: The library receives 8 new books. It already had 4 books on the shelf. How many books are on the shelf now?
+vi: Thư viện nhận được 8 quyển sách mới. Trên kệ đã có sẵn 4 quyển. Bây giờ trên kệ có bao nhiêu quyển sách?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 11
+opt3: 13
+opt4: 14
+
+---
+id: 065
+en: Tom has 16 toy blocks. He puts 9 toy blocks back in the box. How many toy blocks does Tom still have out?
+vi: Tom có 16 khối đồ chơi. Cậu bỏ 9 khối vào hộp. Tom còn bao nhiêu khối đồ chơi bên ngoài?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 8
+opt3: 6
+opt4: 9
+
+---
+id: 066
+en: Lily has 9 flowers. She picks 3 more flowers from the garden. How many flowers does Lily have now?
+vi: Lily có 9 bông hoa. Cô ấy hái thêm 3 bông hoa từ vườn. Bây giờ Lily có bao nhiêu bông hoa?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 11
+opt3: 13
+opt4: 14
+
+---
+id: 067
+en: At the birthday party, there are 14 gift bags. After giving some away, only 7 remain. But this is one step — the birthday party started with 14 bags and 7 were given out. How many bags are left?
+vi: Tại bữa tiệc sinh nhật, có 14 túi quà. 7 túi đã được trao tặng. Còn lại bao nhiêu túi quà?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 068
+en: Sara puts 6 books on her shelf. Her mom gives her 6 more books. How many books does Sara have on her shelf now?
+vi: Sara đặt 6 quyển sách lên kệ. Mẹ cho cô ấy thêm 6 quyển sách nữa. Bây giờ Sara có bao nhiêu quyển sách trên kệ?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 11
+opt3: 13
+opt4: 10
+
+---
+id: 069
+en: Ben has 20 stickers. He gives 13 stickers to his friends at school. How many stickers does Ben have left?
+vi: Ben có 20 cái nhãn dán. Cậu cho bạn bè ở trường 13 cái. Ben còn lại bao nhiêu nhãn dán?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 070
+en: Mia has 4 notebooks. She buys 9 more notebooks at the shop. How many notebooks does Mia have in total?
+vi: Mia có 4 quyển vở. Cô ấy mua thêm 9 quyển vở ở cửa hàng. Mia có tổng cộng bao nhiêu quyển vở?
+answer_type: number
+correct: 13
+opt1: 13
+opt2: 12
+opt3: 14
+opt4: 11
+
+---
+id: 071
+en: Jack has 11 apples. He eats 4 apples at snack time. How many apples does Jack have left?
+vi: Jack có 11 quả táo. Cậu ăn 4 quả lúc ăn vặt. Jack còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 072
+en: Anna has 5 pencils. She finds 8 more pencils in her drawer. How many pencils does Anna have now?
+vi: Anna có 5 cây bút chì. Cô ấy tìm thấy thêm 8 cây bút chì trong ngăn kéo. Bây giờ Anna có bao nhiêu cây bút chì?
+answer_type: number
+correct: 13
+opt1: 13
+opt2: 12
+opt3: 14
+opt4: 11
+
+---
+id: 073
+en: There are 19 candies in the jar. The teacher gives away 12 candies. How many candies are left in the jar?
+vi: Trong lọ có 19 viên kẹo. Cô giáo phát 12 viên kẹo. Còn lại bao nhiêu viên kẹo trong lọ?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 8
+opt3: 6
+opt4: 9
+
+---
+id: 074
+en: Tom sees 6 toy trains at the shop. He buys 7 more toy trains. How many toy trains does Tom have now?
+vi: Tom thấy 6 đoàn tàu đồ chơi ở cửa hàng. Cậu mua thêm 7 cái nữa. Bây giờ Tom có bao nhiêu đoàn tàu đồ chơi?
+answer_type: number
+correct: 13
+opt1: 13
+opt2: 14
+opt3: 12
+opt4: 11
+
+---
+id: 075
+en: Lily has 15 stars cut out for the class project. She gives 8 stars to her group. How many stars does Lily have left?
+vi: Lily cắt được 15 ngôi sao cho dự án lớp học. Cô ấy tặng 8 ngôi sao cho nhóm của mình. Lily còn lại bao nhiêu ngôi sao?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 076
+en: The classroom has 7 red balls and 6 blue balls. How many balls are there altogether?
+vi: Trong lớp học có 7 quả bóng đỏ và 6 quả bóng xanh. Có tất cả bao nhiêu quả bóng?
+answer_type: number
+correct: 13
+opt1: 13
+opt2: 12
+opt3: 14
+opt4: 11
+
+---
+id: 077
+en: Sara has 18 flowers. She gives 11 flowers to her grandmother. How many flowers does Sara have left?
+vi: Sara có 18 bông hoa. Cô ấy tặng 11 bông hoa cho bà. Sara còn lại bao nhiêu bông hoa?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 078
+en: Ben has 4 books. He gets 9 more books as gifts at his birthday party. How many books does Ben have in all?
+vi: Ben có 4 quyển sách. Cậu nhận được 9 quyển sách làm quà sinh nhật. Ben có tất cả bao nhiêu quyển sách?
+answer_type: number
+correct: 13
+opt1: 13
+opt2: 12
+opt3: 14
+opt4: 15
+
+---
+id: 079
+en: Mia has 20 pencils. She gives 13 pencils to children who need them in the classroom. How many pencils does Mia have left?
+vi: Mia có 20 cây bút chì. Cô ấy cho 13 cây bút chì cho các bạn cần trong lớp. Mia còn lại bao nhiêu cây bút chì?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 080
+en: Jack puts 5 stickers on one page and 8 stickers on another page. How many stickers did Jack use in all?
+vi: Jack dán 5 nhãn dán lên một trang và 8 nhãn dán lên trang khác. Jack đã dùng tổng cộng bao nhiêu nhãn dán?
+answer_type: number
+correct: 13
+opt1: 13
+opt2: 14
+opt3: 12
+opt4: 11
+
+---
+id: 081
+en: At snack time, there are 12 apples. 5 children each take one apple. How many apples are left?
+vi: Lúc ăn vặt, có 12 quả táo. 5 bạn nhỏ mỗi người lấy một quả. Còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 082
+en: Anna has 6 notebooks. She receives 8 more notebooks from her aunt. How many notebooks does Anna have now?
+vi: Anna có 6 quyển vở. Dì tặng cho cô ấy thêm 8 quyển vở. Bây giờ Anna có bao nhiêu quyển vở?
+answer_type: number
+correct: 14
+opt1: 14
+opt2: 13
+opt3: 15
+opt4: 12
+
+---
+id: 083
+en: There are 17 toy bears in the shop. 10 toy bears are sold. How many toy bears are left in the shop?
+vi: Trong cửa hàng có 17 con gấu đồ chơi. 10 con đã được bán. Còn lại bao nhiêu con gấu đồ chơi trong cửa hàng?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 8
+opt3: 6
+opt4: 9
+
+---
+id: 084
+en: Tom reads 7 books at the library. The librarian recommends 7 more books. How many books does Tom now want to read?
+vi: Tom đọc 7 quyển sách ở thư viện. Thủ thư giới thiệu thêm 7 quyển sách nữa. Bây giờ Tom muốn đọc bao nhiêu quyển sách?
+answer_type: number
+correct: 14
+opt1: 14
+opt2: 13
+opt3: 15
+opt4: 12
+
+---
+id: 085
+en: Lily has 9 candies. She gives 2 candies to her little brother. How many candies does Lily have left?
+vi: Lily có 9 viên kẹo. Cô ấy cho em trai 2 viên kẹo. Lily còn lại bao nhiêu viên kẹo?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 8
+opt3: 6
+opt4: 9
+
+---
+id: 086
+en: Sara puts 5 flowers in a red vase and 9 flowers in a blue vase. How many flowers are there in total?
+vi: Sara cắm 5 bông hoa vào bình đỏ và 9 bông hoa vào bình xanh. Tổng cộng có bao nhiêu bông hoa?
+answer_type: number
+correct: 14
+opt1: 14
+opt2: 13
+opt3: 15
+opt4: 12
+
+---
+id: 087
+en: Ben has 20 stickers in his collection. He uses 13 stickers on his project. How many stickers are left?
+vi: Ben có 20 nhãn dán trong bộ sưu tập. Cậu dùng 13 cái cho dự án học. Còn lại bao nhiêu nhãn dán?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 088
+en: Mia has 6 apples. Her friend brings 8 more apples to share at snack time. How many apples are there in all?
+vi: Mia có 6 quả táo. Bạn của cô ấy mang thêm 8 quả táo để cùng ăn vặt. Có tất cả bao nhiêu quả táo?
+answer_type: number
+correct: 14
+opt1: 14
+opt2: 13
+opt3: 15
+opt4: 12
+
+---
+id: 089
+en: Jack has 16 balls. He loses 9 balls at the playground. How many balls does Jack have left?
+vi: Jack có 16 quả bóng. Cậu làm mất 9 quả ở sân chơi. Jack còn lại bao nhiêu quả bóng?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 8
+opt3: 6
+opt4: 9
+
+---
+id: 090
+en: Anna has 7 pencils. She buys 7 more pencils at the shop. How many pencils does Anna have now?
+vi: Anna có 7 cây bút chì. Cô ấy mua thêm 7 cây bút chì ở cửa hàng. Bây giờ Anna có bao nhiêu cây bút chì?
+answer_type: number
+correct: 14
+opt1: 14
+opt2: 13
+opt3: 15
+opt4: 16
+
+---
+id: 091
+en: At the birthday party, there are 13 candles on the cake. 6 candles blow out. How many candles are still lit?
+vi: Tại bữa tiệc sinh nhật, trên bánh có 13 cây nến. 6 cây nến tắt. Còn bao nhiêu cây nến vẫn đang cháy?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 092
+en: Tom has 6 notebooks and his sister has 9 notebooks. If Tom takes all his sister's notebooks, how many does he have?
+vi: Tom có 6 quyển vở và em gái có 9 quyển vở. Nếu Tom mượn thêm tất cả vở của em gái thì cậu có bao nhiêu quyển?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13
+
+---
+id: 093
+en: The library has 18 books. Students borrow 11 books. How many books are left at the library?
+vi: Thư viện có 18 quyển sách. Học sinh mượn 11 quyển. Thư viện còn lại bao nhiêu quyển sách?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 094
+en: Sara has 8 toy cars. She gets 7 more toy cars for her birthday. How many toy cars does Sara have now?
+vi: Sara có 8 chiếc xe đồ chơi. Cô ấy nhận thêm 7 chiếc xe đồ chơi nhân dịp sinh nhật. Bây giờ Sara có bao nhiêu chiếc xe đồ chơi?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13
+
+---
+id: 095
+en: Ben has 20 apples. He gives 13 apples to his classmates at snack time. How many apples does Ben have left?
+vi: Ben có 20 quả táo. Cậu cho bạn cùng lớp 13 quả lúc ăn vặt. Ben còn lại bao nhiêu quả táo?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 8
+opt3: 6
+opt4: 9
+
+---
+id: 096
+en: Mia has 7 flowers. She finds 8 more flowers in the garden. How many flowers does Mia have now?
+vi: Mia có 7 bông hoa. Cô ấy tìm thêm được 8 bông hoa trong vườn. Bây giờ Mia có bao nhiêu bông hoa?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13
+
+---
+id: 097
+en: Jack has 17 stickers. He gives 10 stickers to his friends. How many stickers does Jack have left?
+vi: Jack có 17 cái nhãn dán. Cậu cho bạn bè 10 cái. Jack còn lại bao nhiêu nhãn dán?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 8
+opt3: 6
+opt4: 9
+
+---
+id: 098
+en: Anna has 9 pencils. She gets 6 more pencils from the shop. How many pencils does Anna have in all?
+vi: Anna có 9 cây bút chì. Cô ấy mua thêm 6 cây bút chì ở cửa hàng. Anna có tất cả bao nhiêu cây bút chì?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13
+
+---
+id: 099
+en: At snack time, there are 20 candies in the bowl. Children eat 13 candies. How many candies are left in the bowl?
+vi: Lúc ăn vặt, trong bát có 20 viên kẹo. Các bạn ăn 13 viên. Còn lại bao nhiêu viên kẹo trong bát?
+answer_type: number
+correct: 7
+opt1: 7
+opt2: 6
+opt3: 8
+opt4: 9
+
+---
+id: 100
+en: Tom has 8 notebooks. His teacher gives him 7 more notebooks for the new school year. How many notebooks does Tom have now?
+vi: Tom có 8 quyển vở. Cô giáo tặng thêm cho cậu 7 quyển vở cho năm học mới. Bây giờ Tom có bao nhiêu quyển vở?
+answer_type: number
+correct: 15
+opt1: 15
+opt2: 14
+opt3: 16
+opt4: 13

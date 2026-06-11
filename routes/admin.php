@@ -1,33 +1,53 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
-use App\Http\Controllers\Admin\Questions\ListQuestionController;
-use App\Http\Controllers\Admin\Questions\CreateQuestionController;
-use App\Http\Controllers\Admin\Questions\StoreQuestionController;
-use App\Http\Controllers\Admin\Questions\EditQuestionController;
-use App\Http\Controllers\Admin\Questions\UpdateQuestionController;
-use App\Http\Controllers\Admin\Questions\DeleteQuestionController;
-use App\Http\Controllers\Admin\Questions\Types\MatchedGroupQuestionController;
-use App\Http\Controllers\Admin\Subjects\ListSubjectController;
-use App\Http\Controllers\Admin\Subjects\CreateSubjectController;
-use App\Http\Controllers\Admin\Subjects\StoreSubjectController;
-use App\Http\Controllers\Admin\Subjects\EditSubjectController as SubjectEditController;
-use App\Http\Controllers\Admin\Subjects\UpdateSubjectController as SubjectUpdateController;
-use App\Http\Controllers\Admin\Quizs\ListQuizController;
-use App\Http\Controllers\Admin\Quizs\CreateQuizController;
-use App\Http\Controllers\Admin\Quizs\StoreQuizController;
-use App\Http\Controllers\Admin\Quizs\EditQuizController as QuizEditController;
-use App\Http\Controllers\Admin\Quizs\UpdateQuizController as QuizUpdateController;
-use App\Http\Controllers\Admin\Users\UserController;
+use App\Http\Controllers\Admin\BugReports\BugReportController as AdminBugReportController;
+use App\Http\Controllers\Admin\Books\BookEditorController;
+use App\Http\Controllers\Admin\Books\CreateBookController;
+use App\Http\Controllers\Admin\Books\DeleteBookPageController;
+use App\Http\Controllers\Admin\Books\DeleteBookLineController;
+use App\Http\Controllers\Admin\Books\GenerateBookLineAudioController;
+use App\Http\Controllers\Admin\Books\ListBookController;
+use App\Http\Controllers\Admin\Books\StoreBookController;
+use App\Http\Controllers\Admin\Books\StoreBookLineController;
+use App\Http\Controllers\Admin\Books\StoreBookPageController;
+use App\Http\Controllers\Admin\Books\EditBookController;
+use App\Http\Controllers\Admin\Books\UpdateBookController;
+use App\Http\Controllers\Admin\Books\UpdateBookInfoController;
+use App\Http\Controllers\Admin\Books\UpdateBookLineController;
+use App\Http\Controllers\Admin\Books\UpdateBookPageController;
+use App\Http\Controllers\Admin\Books\UpdateBookPageImageController;
 use App\Http\Controllers\Admin\Histories\HistoryOfExamController;
-use App\Http\Controllers\Admin\Topics\ListTopicController;
-use App\Http\Controllers\Admin\Topics\CreateTopicController;
-use App\Http\Controllers\Admin\Topics\StoreTopicController;
-use App\Http\Controllers\Admin\Topics\EditTopicController as TopicEditController;
-use App\Http\Controllers\Admin\Topics\UpdateTopicController as TopicUpdateController;
-use App\Http\Controllers\Admin\Topics\AdminTopicController;
+use App\Http\Controllers\Admin\Questions\CreateQuestionController;
+use App\Http\Controllers\Admin\Questions\DeleteQuestionController;
+use App\Http\Controllers\Admin\Questions\GenerateQuestionAudioController;
+use App\Http\Controllers\Admin\Questions\EditQuestionController;
+use App\Http\Controllers\Admin\Questions\ListQuestionController;
+use App\Http\Controllers\Admin\Questions\StoreQuestionController;
+use App\Http\Controllers\Admin\Questions\Types\MatchedGroupQuestionController;
+use App\Http\Controllers\Admin\Questions\UpdateQuestionController;
+use App\Http\Controllers\Admin\Quizs\CreateQuizController;
+use App\Http\Controllers\Admin\Quizs\EditQuizController as QuizEditController;
+use App\Http\Controllers\Admin\Quizs\ListQuizController;
+use App\Http\Controllers\Admin\Quizs\StoreQuizController;
+use App\Http\Controllers\Admin\Quizs\UpdateQuizController as QuizUpdateController;
 use App\Http\Controllers\Admin\Settings\PageSettingController;
 use App\Http\Controllers\Admin\Settings\UpdateSettingController;
+use App\Http\Controllers\Admin\Subjects\CreateSubjectController;
+use App\Http\Controllers\Admin\Subjects\EditSubjectController as SubjectEditController;
+use App\Http\Controllers\Admin\Subjects\ListSubjectController;
+use App\Http\Controllers\Admin\Subjects\StoreSubjectController;
+use App\Http\Controllers\Admin\Subjects\UpdateSubjectController as SubjectUpdateController;
+use App\Http\Controllers\Admin\Topics\AdminTopicController;
+use App\Http\Controllers\Admin\Topics\CreateTopicController;
+use App\Http\Controllers\Admin\Topics\EditTopicController as TopicEditController;
+use App\Http\Controllers\Admin\Topics\ListTopicController;
+use App\Http\Controllers\Admin\Topics\StoreTopicController;
+use App\Http\Controllers\Admin\Topics\UpdateTopicController as TopicUpdateController;
+use App\Http\Controllers\Admin\Orders\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\Stories\StoryController;
+use App\Http\Controllers\Admin\StoryAccess\VerifiedOtpController as AdminStoryAccessVerifiedOtpController;
+use App\Http\Controllers\Admin\Users\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -46,12 +66,17 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard.report');
 
+    // ── Admin only routes (mod không được truy cập) ───────────────────────────
+    Route::middleware('admin_only')->group(function () {
+
     // Question Management
     Route::get('questions', [ListQuestionController::class, 'index'])->name('questions.index');
     Route::get('questions/create', [CreateQuestionController::class, 'create'])->name('questions.create');
     Route::post('questions', [StoreQuestionController::class, 'store'])->name('questions.store');
     Route::get('questions/{question}/edit', [EditQuestionController::class, 'edit'])->name('questions.edit');
     Route::put('questions/{question}', [UpdateQuestionController::class, 'update'])->name('questions.update');
+    Route::post('questions/{question}/generate-audio', GenerateQuestionAudioController::class)
+        ->name('questions.generate-audio');
     Route::delete('questions/{question}', [DeleteQuestionController::class, 'destroy'])->name('questions.destroy');
     Route::post('questions/bulk-delete', [DeleteQuestionController::class, 'bulkDelete'])->name('questions.bulk-delete');
     Route::post('questions/{question}/duplicate', [ListQuestionController::class, 'duplicate'])->name('questions.duplicate');
@@ -91,10 +116,26 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::get('quizzes/{quiz}/edit', [QuizEditController::class, 'edit'])->name('quizzes.edit');
     Route::put('quizzes/{quiz}', [QuizUpdateController::class, 'update'])->name('quizzes.update');
 
+    // Orders (payments / game access)
+    Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/users/search', [AdminOrderController::class, 'searchUsers'])
+        ->name('orders.users-search');
+    Route::get('orders/create', [AdminOrderController::class, 'create'])->name('orders.create');
+    Route::post('orders', [AdminOrderController::class, 'store'])->name('orders.store');
+    Route::get('orders/{order}/edit', [AdminOrderController::class, 'edit'])->name('orders.edit');
+    Route::put('orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
+    Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
+    Route::delete('orders/{order}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');
+
     // User Management
     Route::resource('users', UserController::class);
     Route::post('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
     Route::post('users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
+    Route::post('users/{user}/proxy-login', [UserController::class, 'proxyLogin'])->name('users.proxy-login');
+    Route::post('users/{user}/activate', [UserController::class, 'activate'])->name('users.activate');
+
+    Route::get('story-access/verified-otps', [AdminStoryAccessVerifiedOtpController::class, 'index'])
+        ->name('story-access.verified-otps.index');
 
     // Exam Results Management
     Route::get('exam-results', [HistoryOfExamController::class, 'index'])->name('exam-results.index');
@@ -108,9 +149,53 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::get('quiz-attempts/{attempt}', [HistoryOfExamController::class, 'show'])->name('quiz-attempts.show');
     Route::delete('quiz-attempts/{attempt}', [HistoryOfExamController::class, 'destroy'])->name('quiz-attempts.destroy');
 
+    // Story Management
+    Route::get('stories/videos', [StoryController::class, 'searchVideos'])->name('stories.videos.search');
+    Route::get('stories/create', [StoryController::class, 'create'])->name('stories.create');
+    Route::post('stories', [StoryController::class, 'store'])->name('stories.store');
+    Route::get('stories', [StoryController::class, 'index'])->name('stories.index');
+    Route::get('stories/{course:id}/edit', [StoryController::class, 'edit'])->name('stories.edit');
+    Route::post('stories/{course:id}/convert-image-webp', [StoryController::class, 'convertImageToWebp'])->name('stories.convert-image-webp');
+    Route::put('stories/{course:id}', [StoryController::class, 'update'])->name('stories.update');
+    Route::delete('stories/{course:id}', [StoryController::class, 'destroy'])->name('stories.destroy');
+    Route::get('stories/{course:id}/lessons', [StoryController::class, 'lessons'])->name('stories.lessons');
+    Route::put('stories/{course:id}/lessons/reorder', [StoryController::class, 'reorderLessons'])->name('stories.lessons.reorder');
+    Route::put('stories/{course:id}/lessons/{lesson}', [StoryController::class, 'updateLesson'])->name('stories.lessons.update');
+    Route::put('stories/{course:id}/lessons/{lesson}/video', [StoryController::class, 'updateLessonVideo'])->name('stories.lessons.update-video');
+    Route::delete('stories/{course:id}/lessons/{lesson}', [StoryController::class, 'destroyLesson'])->name('stories.lessons.destroy');
+
     // System Settings
     Route::get('settings', [PageSettingController::class, 'index'])->name('settings.index');
     Route::post('settings', [UpdateSettingController::class, 'update'])->name('settings.update');
+
+    }); // end admin_only
+
+    // Bug reports — admin (3) và mod (4)
+    Route::get('bug-reports', [AdminBugReportController::class, 'index'])->name('bug-reports.index');
+    Route::get('bug-reports/{bugReport}', [AdminBugReportController::class, 'show'])->name('bug-reports.show');
+    Route::put('bug-reports/{bugReport}', [AdminBugReportController::class, 'update'])->name('bug-reports.update');
+
+    // ── Books Management ──────────────────────────────────────────────────────
+    Route::get('books', [ListBookController::class, 'index'])->name('books.index');
+    Route::get('books/create', [CreateBookController::class, '__invoke'])->name('books.create');
+    Route::post('books', [StoreBookController::class, '__invoke'])->name('books.store');
+    Route::get('books/{book}/edit', [EditBookController::class, '__invoke'])->name('books.edit');
+    Route::post('books/{book}/edit', [UpdateBookInfoController::class, '__invoke'])->name('books.update-info');
+    Route::get('books/{book}/editor', [BookEditorController::class, '__invoke'])->name('books.editor');
+    Route::put('books/{book}', [UpdateBookController::class, '__invoke'])->name('books.update');
+    Route::delete('books/{book}', [ListBookController::class, 'destroy'])->name('books.destroy');
+
+    // Book Pages (JSON API — called from Editor via axios)
+    Route::post('books/{book}/pages', [StoreBookPageController::class, '__invoke'])->name('books.pages.store');
+    Route::put('books/{book}/pages/{page}', [UpdateBookPageController::class, '__invoke'])->name('books.pages.update');
+    Route::delete('books/{book}/pages/{page}', [DeleteBookPageController::class, '__invoke'])->name('books.pages.destroy');
+    Route::post('books/{book}/pages/{page}/image', [UpdateBookPageImageController::class, '__invoke'])->name('books.pages.update-image');
+
+    // Book Lines (JSON API — called from Editor via axios)
+    Route::post('books/{book}/pages/{page}/lines', [StoreBookLineController::class, '__invoke'])->name('books.lines.store');
+    Route::put('books/{book}/pages/{page}/lines/{line}', [UpdateBookLineController::class, '__invoke'])->name('books.lines.update');
+    Route::delete('books/{book}/pages/{page}/lines/{line}', [DeleteBookLineController::class, '__invoke'])->name('books.lines.destroy');
+    Route::post('books/{book}/pages/{page}/lines/{line}/generate-audio', [GenerateBookLineAudioController::class, '__invoke'])->name('books.lines.generate-audio');
 
     // Media Upload
     Route::post('media/upload-image', [\App\Http\Controllers\Admin\Media\UploadController::class, 'uploadImage'])->name('media.upload-image');

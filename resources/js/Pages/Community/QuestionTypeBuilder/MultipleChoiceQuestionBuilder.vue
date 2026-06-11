@@ -595,7 +595,7 @@ const wrapExistingMediaElements = () => {
       cursor: pointer;
       z-index: 10;
       transition: all 0.2s;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      box-shadow: none;
     `;
 
     deleteButton.addEventListener('mouseenter', () => {
@@ -658,7 +658,7 @@ const wrapExistingMediaElements = () => {
       cursor: pointer;
       z-index: 10;
       transition: all 0.2s;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      box-shadow: none;
     `;
 
     deleteButton.addEventListener('mouseenter', () => {
@@ -720,7 +720,7 @@ const wrapExistingMediaElements = () => {
       cursor: pointer;
       z-index: 10;
       transition: all 0.2s;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      box-shadow: none;
     `;
 
     deleteButton.addEventListener('mouseenter', () => {
@@ -1169,7 +1169,7 @@ const createMediaContainer = (mediaElement, mediaType = 'image') => {
     cursor: pointer;
     z-index: 10;
     transition: all 0.2s;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    box-shadow: none;
   `;
 
   deleteButton.addEventListener('mouseenter', () => {
@@ -1363,7 +1363,7 @@ input[type='checkbox'] {
   cursor: pointer;
   z-index: 10;
   transition: all 0.2s;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  box-shadow: none;
 }
 
 :deep(.rich-text-editor .editor-content .media-delete-btn:hover) {

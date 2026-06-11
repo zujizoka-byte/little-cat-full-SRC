@@ -19,15 +19,23 @@ class CommunityQuestionController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        $query = Question::query();
+        $query = Question::query()
+            ->select([
+                'id',
+                'subject_id',
+                'question_text',
+                'content_type',
+                'question_type',
+                'updated_at',
+            ])
+            ->with(['subject:id,name']);
 
         // Only filter by user_id if user is not admin
         if (Auth::user()->type !== User::TYPE_ADMIN) {
             $query->where('user_id', $userId);
         }
 
-        $query->with(['subject', 'options'])
-            ->orderBy('updated_at', 'desc');
+        $query->orderBy('updated_at', 'desc');
 
         // Apply search filter
         if ($request->filled('search')) {

@@ -39,7 +39,9 @@ return [
             'connection' => env('DB_QUEUE_CONNECTION'),
             'table' => env('DB_QUEUE_TABLE', 'jobs'),
             'queue' => env('DB_QUEUE', 'default'),
-            'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 90),
+            // Phải > thời gian chạy tối đa của job chậm nhất (ffmpeg + upload S3). Nếu nhỏ hơn,
+            // worker nhả job trong khi vẫn đang chạy → trùng attempt → MaxAttemptsExceededException.
+            'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 7200),
             'after_commit' => false,
         ],
 

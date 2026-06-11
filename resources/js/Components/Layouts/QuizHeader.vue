@@ -1,4 +1,5 @@
 <template>
+  <ImpersonationBanner />
   <!-- Quiz Header -->
   <header class="sticky top-0 z-40 bg-white shadow-sm border-b border-gray-200">
     <!-- Mobile Layout (sm and below) -->
@@ -247,6 +248,7 @@
 import { computed, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
+import ImpersonationBanner from '@/Components/ImpersonationBanner.vue';
 import avatarDefault from '@/assets/img/avatar-default.png';
 import Modal from '@/Components/Common/Modal.vue';
 

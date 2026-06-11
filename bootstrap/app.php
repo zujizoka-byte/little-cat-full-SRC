@@ -7,18 +7,23 @@ use Illuminate\Foundation\Configuration\Middleware;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-           ->withMiddleware(function (Middleware $middleware): void {
-               $middleware->web(append: [
-                   \App\Http\Middleware\HandleInertiaRequests::class,
-               ]);
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: [
+            \App\Http\Middleware\HandleInertiaRequests::class,
+            \Illuminate\Session\Middleware\AuthenticateSession::class,
+        ]);
 
-               $middleware->alias([
-                   'admin' => \App\Http\Middleware\AdminMiddleware::class,
-               ]);
-           })
+        $middleware->alias([
+            'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'admin_only' => \App\Http\Middleware\AdminOnlyMiddleware::class,
+            'admin_or_mod' => \App\Http\Middleware\EnsureUserIsAdminOrMod::class,
+            'auth.session' => \Illuminate\Session\Middleware\AuthenticateSession::class,
+        ]);
+    })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();

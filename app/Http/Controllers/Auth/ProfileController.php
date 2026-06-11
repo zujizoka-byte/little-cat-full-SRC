@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Order;
 use App\Models\Province;
 use App\Models\Ward;
 use Illuminate\Http\RedirectResponse;
@@ -28,6 +29,44 @@ class ProfileController extends Controller
             'user' => $user,
             'provinces' => $provinces,
             'wards' => $wards,
+        ]);
+    }
+
+    public function orders(Request $request): Response
+    {
+        $user = $request->user();
+
+        $orders = Order::query()
+            ->where('user_id', $user->id)
+            ->with('orderable')
+            ->latest('created_at')
+            ->limit(50)
+            ->get([
+                'id',
+                'user_id',
+                'orderable_type',
+                'orderable_id',
+                'invoice_number',
+                'status',
+                'currency',
+                'amount',
+                'meta',
+                'paid_at',
+                'expires_at',
+                'plan_expires_at',
+                'created_at',
+            ]);
+
+        $orders->each(function (Order $order) {
+            // Reduce payload for known orderable types.
+            if ($order->orderable instanceof \App\Models\Game) {
+                $order->orderable->setVisible(['id', 'slug', 'name', 'component_name']);
+            }
+        });
+
+        return Inertia::render('Auth/ProfileOrders', [
+            'user' => $user,
+            'orders' => $orders,
         ]);
     }
 
@@ -56,11 +95,15 @@ class ProfileController extends Controller
 
             // Update user profile
             $user->name = $data['name'];
-            $user->email = $data['email'];
             $user->phone = $data['phone'] ?? null;
             $user->address = $data['address'] ?? null;
             $user->province_id = $data['province_id'] ?? null;
             $user->ward_id = $data['ward_id'] ?? null;
+            $user->child_name = $data['child_name'] ?? null;
+            $user->child_birth_year = $data['child_birth_year'] ?? null;
+            $user->child_learning_goals = ! empty($data['child_learning_goals'])
+                ? array_values($data['child_learning_goals'])
+                : null;
 
             if (isset($data['avatar'])) {
                 $user->avatar = $data['avatar'];

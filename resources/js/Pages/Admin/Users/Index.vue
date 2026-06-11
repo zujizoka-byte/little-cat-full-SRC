@@ -134,6 +134,11 @@
                 Loại
               </th>
               <th
+                class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell"
+              >
+                Xác thực
+              </th>
+              <th
                 class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell"
               >
                 Ngày tham gia
@@ -189,6 +194,13 @@
                     <div class="text-xs text-gray-500 sm:hidden">
                       {{ getUserTypeLabel(user.type) }} •
                       <span
+                        v-if="user.deleted_at"
+                        class="text-red-600 font-medium"
+                      >
+                        Đã xoá
+                      </span>
+                      <span
+                        v-else
                         :class="
                           user.is_active ? 'text-green-600' : 'text-red-600'
                         "
@@ -215,6 +227,51 @@
                 </span>
               </td>
               <td
+                class="px-3 sm:px-6 py-4 whitespace-nowrap hidden md:table-cell text-sm"
+              >
+                <div class="flex flex-col gap-1">
+                  <span
+                    :class="
+                      user.email_verified_at
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-gray-100 text-gray-600'
+                    "
+                    class="inline-flex w-fit items-center px-2 py-0.5 rounded-full text-xs font-medium"
+                  >
+                    Email:
+                    {{
+                      user.email_verified_at ? 'đã xác thực' : 'chưa xác thực'
+                    }}
+                  </span>
+                  <span
+                    :class="
+                      user.is_manual_verify
+                        ? 'bg-blue-100 text-blue-700'
+                        : 'bg-amber-100 text-amber-700'
+                    "
+                    class="inline-flex w-fit items-center px-2 py-0.5 rounded-full text-xs font-medium"
+                  >
+                    Kích hoạt:
+                    {{
+                      user.is_manual_verify ? 'đã kích hoạt' : 'chưa kích hoạt'
+                    }}
+                  </span>
+                  <span
+                    v-if="
+                      user.pending_verified_email &&
+                      user.pending_verified_email !== user.email
+                    "
+                    class="text-[11px] text-gray-500 leading-tight"
+                    :title="`Sẽ đổi email user thành: ${user.pending_verified_email}`"
+                  >
+                    Email chờ duyệt:
+                    <span class="font-medium text-gray-700">{{
+                      user.pending_verified_email
+                    }}</span>
+                  </span>
+                </div>
+              </td>
+              <td
                 class="px-3 sm:px-6 py-4 whitespace-nowrap hidden lg:table-cell text-sm text-gray-900"
               >
                 {{ formatDate(user.created_at) }}
@@ -222,8 +279,68 @@
               <td
                 class="px-3 sm:px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
               >
-                <div class="flex justify-end space-x-1 sm:space-x-2">
+                <div
+                  class="flex justify-end items-center space-x-1 sm:space-x-2"
+                >
+                  <span
+                    v-if="user.deleted_at"
+                    class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded text-red-700 bg-red-50"
+                    title="Người dùng đã bị xoá mềm"
+                  >
+                    Đã xoá
+                  </span>
+                  <button
+                    v-if="!user.deleted_at && !user.is_manual_verify"
+                    type="button"
+                    class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
+                    title="Kích hoạt user (chỉ áp dụng khi đã xác thực email)"
+                    @click="confirmActivate(user)"
+                  >
+                    <svg
+                      class="w-3.5 h-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M5 13l4 4L19 7"
+                      />
+                    </svg>
+                    Kích hoạt
+                  </button>
+                  <span
+                    v-else-if="!user.deleted_at"
+                    class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded text-blue-700 bg-blue-50"
+                    title="User đã được kích hoạt"
+                  >
+                    Đã kích hoạt
+                  </span>
+                  <button
+                    v-if="!user.deleted_at && user.type !== 3"
+                    type="button"
+                    class="text-violet-600 hover:text-violet-700 p-1.5 sm:p-1 rounded hover:bg-violet-50"
+                    title="Đăng nhập proxy theo email user này"
+                    @click="confirmProxyLogin(user)"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"
+                      />
+                    </svg>
+                  </button>
                   <Link
+                    v-if="!user.deleted_at"
                     :href="route('admin.users.edit', user.id)"
                     class="text-blue-600 hover:text-blue-700 p-1.5 sm:p-1 rounded hover:bg-blue-50"
                     title="Chỉnh sửa"
@@ -341,6 +458,45 @@ function resetUserPassword(user) {
   ) {
     router.post(route('admin.users.reset-password', user.id));
   }
+}
+
+function confirmProxyLogin(user) {
+  if (
+    !confirm(
+      `Đăng nhập proxy với tài khoản:\n${user.email}\n\nBạn sẽ thấy hệ thống như user này cho đến khi bấm "Thoát proxy". Tiếp tục?`
+    )
+  ) {
+    return;
+  }
+  router.post(route('admin.users.proxy-login', user.id));
+}
+
+function confirmActivate(user) {
+  if (!user.email_verified_at) {
+    alert('Người dùng chưa xác thực email, không thể kích hoạt.');
+    return;
+  }
+  const willChangeEmail =
+    user.pending_verified_email && user.pending_verified_email !== user.email;
+  const lines = [`Kích hoạt người dùng:\n${user.email}`];
+  if (willChangeEmail) {
+    lines.push(
+      `\nEmail của user sẽ được cập nhật thành:\n${user.pending_verified_email}`
+    );
+  }
+  lines.push(
+    '\nSau khi kích hoạt, user sẽ truy cập được mục Stories. Tiếp tục?'
+  );
+  if (!confirm(lines.join('\n'))) {
+    return;
+  }
+  router.post(
+    route('admin.users.activate', user.id),
+    {},
+    {
+      preserveScroll: true,
+    }
+  );
 }
 
 function normalizeFilters(f) {

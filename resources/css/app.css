@@ -56,10 +56,10 @@ h1, h2, h3, h4, h5, h6, p, span, div, a, button, input, textarea, select {
 
 @keyframes glow {
     0% {
-        box-shadow: 0 0 5px rgba(90, 178, 230, 0.5);
+        opacity: 1;
     }
     100% {
-        box-shadow: 0 0 15px rgba(90, 178, 230, 0.8);
+        opacity: 0.65;
     }
 }
 
@@ -132,7 +132,7 @@ h1, h2, h3, h4, h5, h6, p, span, div, a, button, input, textarea, select {
 .animate-pulse-custom,
 .animate-float,
 .animate-glow {
-    will-change: transform, opacity, box-shadow;
+    will-change: transform, opacity;
 }
 
 /* Custom Primary Button */

@@ -16,6 +16,11 @@
 /public/build
 /public/hot
 /public/storage
+.claude/
+
+# VitePress
+/docs/node_modules
+/docs/.vitepress/cache
 /storage/*.key
 /storage/pail
 /vendor
@@ -23,3 +28,6 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 .backup
+python/*.vtt
+python/*.mp4
+python/*.mp3

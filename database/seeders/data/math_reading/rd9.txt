@@ -1,0 +1,1107 @@
+# MATH_READING_BANK v1
+# level: rd9
+# title: Chia có lời văn
+# desc: Đọc đề và giải bài toán chia có lời văn
+# grade: grade_3
+# answer_type: number
+# target_count: 100
+
+---
+id: 001
+en: A shop has 6 balloons to sell today. They are divided equally into 2 boxes. How many balloons are in each box?
+vi: Cửa hàng có 6 quả bóng bay bán hôm nay. Chia đều vào 2 hộp. Hỏi mỗi hộp có bao nhiêu quả bóng bay?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 4
+
+---
+id: 002
+en: 6 books are shared so that each of 3 dogs gets the same amount. How many books does one dog get?
+vi: 6 quyển sách được chia để 3 chú chó mỗi con nhận bằng nhau. Hỏi mỗi chú nhận bao nhiêu quyển sách?
+answer_type: number
+correct: 2
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 0
+
+---
+id: 003
+en: There are 8 cupcakes. They are set out in 2 equal rows with the same number in each row. How many cupcakes are in each row?
+vi: Có 8 bánh cupcake. Xếp thành 2 hàng bằng nhau. Hỏi mỗi hàng có bao nhiêu bánh cupcake?
+answer_type: number
+correct: 4
+opt1: 2
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 004
+en: Mai has 8 stars. She puts an equal number on each of 4 plates. How many stars are on one plate?
+vi: Mai có 8 ngôi sao. Mai xếp đều lên 4 đĩa. Hỏi mỗi đĩa có bao nhiêu ngôi sao?
+answer_type: number
+correct: 2
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 0
+
+---
+id: 005
+en: Mom has 9 toys. She gives the same number to each of 3 children. How many toys does each child get?
+vi: Mẹ có 9 món đồ chơi. Mẹ chia đều cho 3 con. Hỏi mỗi con được bao nhiêu món đồ chơi?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 4
+
+---
+id: 006
+en: The coach splits 10 apples into 5 equal groups for a game. How many apples are in each group?
+vi: Huấn luyện viên chia 10 quả táo thành 5 nhóm bằng nhau. Hỏi mỗi nhóm có bao nhiêu quả táo?
+answer_type: number
+correct: 2
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 0
+
+---
+id: 007
+en: Mom has 12 oranges. She gives the same number to each of 3 children. How many oranges does each child get?
+vi: Mẹ có 12 quả cam. Mẹ chia đều cho 3 con. Hỏi mỗi con được bao nhiêu quả cam?
+answer_type: number
+correct: 4
+opt1: 2
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 008
+en: 12 candies are put into 4 equal bowls. How many candies are in each bowl?
+vi: 12 viên kẹo được chia đều vào 4 bát. Hỏi mỗi bát có bao nhiêu viên kẹo?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 4
+
+---
+id: 009
+en: Tom and his friends share 12 stickers equally. There are 6 children sharing. How many stickers does each child get?
+vi: Tom và các bạn chia đều 12 nhãn dán. Có 6 bạn cùng chia. Hỏi mỗi bạn được bao nhiêu nhãn dán?
+answer_type: number
+correct: 2
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 0
+
+---
+id: 010
+en: Lan divided 14 stickers equally into 7 piles. How many stickers are in each pile?
+vi: Lan chia đều 14 nhãn dán thành 7 chồng. Hỏi mỗi chồng có bao nhiêu nhãn dán?
+answer_type: number
+correct: 2
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 0
+
+---
+id: 011
+en: 15 cookies are packed into 5 bags with the same amount in each bag. How many cookies go in one bag?
+vi: 15 chiếc bánh quy được đóng vào 5 túi, mỗi túi bằng nhau. Hỏi mỗi túi có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 4
+
+---
+id: 012
+en: Lan divided 16 pencils equally into 4 piles. How many pencils are in each pile?
+vi: Lan chia đều 16 cái bút chì thành 4 chồng. Hỏi mỗi chồng có bao nhiêu cái bút chì?
+answer_type: number
+correct: 4
+opt1: 2
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 013
+en: At a party, 16 apples are shared equally among 8 guests. How many apples does each guest get?
+vi: Trong bữa tiệc, 16 quả táo được chia đều cho 8 khách. Hỏi mỗi khách được bao nhiêu quả táo?
+answer_type: number
+correct: 2
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 0
+
+---
+id: 014
+en: A farmer places 16 cookies equally in 8 baskets. How many cookies go in each basket?
+vi: Bác nông dân xếp 16 chiếc bánh quy đều vào 8 giỏ. Hỏi mỗi giỏ có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 2
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 0
+
+---
+id: 015
+en: 6 friends earned 18 stars together. They share them equally. How many stars does each friend get?
+vi: 6 bạn kiếm được 18 ngôi sao cùng nhau. Các bạn chia đều. Hỏi mỗi bạn được bao nhiêu ngôi sao?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 4
+
+---
+id: 016
+en: The coach splits 18 balloons into 9 equal groups for a game. How many balloons are in each group?
+vi: Huấn luyện viên chia 18 quả bóng bay thành 9 nhóm bằng nhau. Hỏi mỗi nhóm có bao nhiêu quả bóng bay?
+answer_type: number
+correct: 2
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 0
+
+---
+id: 017
+en: Mai has 20 toys. She puts an equal number on each of 5 plates. How many toys are on one plate?
+vi: Mai có 20 món đồ chơi. Mai xếp đều lên 5 đĩa. Hỏi mỗi đĩa có bao nhiêu món đồ chơi?
+answer_type: number
+correct: 4
+opt1: 2
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 018
+en: 21 shells are shared so that each of 7 dogs gets the same amount. How many shells does one dog get?
+vi: 21 vỏ sò được chia để 7 chú chó mỗi con nhận bằng nhau. Hỏi mỗi chú nhận bao nhiêu vỏ sò?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 4
+
+---
+id: 019
+en: Tom and his friends share 22 books equally. There are 11 children sharing. How many books does each child get?
+vi: Tom và các bạn chia đều 22 quyển sách. Có 11 bạn cùng chia. Hỏi mỗi bạn được bao nhiêu quyển sách?
+answer_type: number
+correct: 2
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 0
+
+---
+id: 020
+en: Tom and his friends share 24 candies equally. There are 6 children sharing. How many candies does each child get?
+vi: Tom và các bạn chia đều 24 viên kẹo. Có 6 bạn cùng chia. Hỏi mỗi bạn được bao nhiêu viên kẹo?
+answer_type: number
+correct: 4
+opt1: 2
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 021
+en: A teacher has 24 stickers. She puts the same number on each of 8 tables. How many stickers are on each table?
+vi: Cô giáo có 24 nhãn dán. Cô chia đều lên 8 bàn. Hỏi mỗi bàn có bao nhiêu nhãn dán?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 4
+
+---
+id: 022
+en: 2 friends earned 10 pencils together. They share them equally. How many pencils does each friend get?
+vi: 2 bạn kiếm được 10 cái bút chì cùng nhau. Các bạn chia đều. Hỏi mỗi bạn được bao nhiêu cái bút chì?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 023
+en: Tom and his friends share 12 shells equally. There are 2 children sharing. How many shells does each child get?
+vi: Tom và các bạn chia đều 12 vỏ sò. Có 2 bạn cùng chia. Hỏi mỗi bạn được bao nhiêu vỏ sò?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 024
+en: 14 candies are packed into 2 bags with the same amount in each bag. How many candies go in one bag?
+vi: 14 viên kẹo được đóng vào 2 túi, mỗi túi bằng nhau. Hỏi mỗi túi có bao nhiêu viên kẹo?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 025
+en: A teacher has 15 marbles. She puts the same number on each of 3 tables. How many marbles are on each table?
+vi: Cô giáo có 15 viên bi. Cô chia đều lên 3 bàn. Hỏi mỗi bàn có bao nhiêu viên bi?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 026
+en: A farmer places 18 cupcakes equally in 3 baskets. How many cupcakes go in each basket?
+vi: Bác nông dân xếp 18 bánh cupcake đều vào 3 giỏ. Hỏi mỗi giỏ có bao nhiêu bánh cupcake?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 027
+en: There are 20 books. They are set out in 4 equal rows with the same number in each row. How many books are in each row?
+vi: Có 20 quyển sách. Xếp thành 4 hàng bằng nhau. Hỏi mỗi hàng có bao nhiêu quyển sách?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 028
+en: A shop has 21 seeds to sell today. They are divided equally into 3 boxes. How many seeds are in each box?
+vi: Cửa hàng có 21 hạt giống bán hôm nay. Chia đều vào 3 hộp. Hỏi mỗi hộp có bao nhiêu hạt giống?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 029
+en: 24 oranges are put into 4 equal bowls. How many oranges are in each bowl?
+vi: 24 quả cam được chia đều vào 4 bát. Hỏi mỗi bát có bao nhiêu quả cam?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 030
+en: 25 marbles are packed into 5 bags with the same amount in each bag. How many marbles go in one bag?
+vi: 25 viên bi được đóng vào 5 túi, mỗi túi bằng nhau. Hỏi mỗi túi có bao nhiêu viên bi?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 031
+en: At a party, 27 pencils are shared equally among 9 guests. How many pencils does each guest get?
+vi: Trong bữa tiệc, 27 cái bút chì được chia đều cho 9 khách. Hỏi mỗi khách được bao nhiêu cái bút chì?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 4
+
+---
+id: 032
+en: A farmer places 28 apples equally in 4 baskets. How many apples go in each basket?
+vi: Bác nông dân xếp 28 quả táo đều vào 4 giỏ. Hỏi mỗi giỏ có bao nhiêu quả táo?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 033
+en: 7 friends earned 28 cupcakes together. They share them equally. How many cupcakes does each friend get?
+vi: 7 bạn kiếm được 28 bánh cupcake cùng nhau. Các bạn chia đều. Hỏi mỗi bạn được bao nhiêu bánh cupcake?
+answer_type: number
+correct: 4
+opt1: 2
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 034
+en: The coach splits 30 stars into 5 equal groups for a game. How many stars are in each group?
+vi: Huấn luyện viên chia 30 ngôi sao thành 5 nhóm bằng nhau. Hỏi mỗi nhóm có bao nhiêu ngôi sao?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 035
+en: There are 30 balloons. They are set out in 6 equal rows with the same number in each row. How many balloons are in each row?
+vi: Có 30 quả bóng bay. Xếp thành 6 hàng bằng nhau. Hỏi mỗi hàng có bao nhiêu quả bóng bay?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 036
+en: A farmer places 30 marbles equally in 10 baskets. How many marbles go in each basket?
+vi: Bác nông dân xếp 30 viên bi đều vào 10 giỏ. Hỏi mỗi giỏ có bao nhiêu viên bi?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 4
+
+---
+id: 037
+en: A shop has 32 toys to sell today. They are divided equally into 8 boxes. How many toys are in each box?
+vi: Cửa hàng có 32 món đồ chơi bán hôm nay. Chia đều vào 8 hộp. Hỏi mỗi hộp có bao nhiêu món đồ chơi?
+answer_type: number
+correct: 4
+opt1: 2
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 038
+en: Mom has 33 stars. She gives the same number to each of 11 children. How many stars does each child get?
+vi: Mẹ có 33 ngôi sao. Mẹ chia đều cho 11 con. Hỏi mỗi con được bao nhiêu ngôi sao?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 4
+
+---
+id: 039
+en: 35 seeds are shared so that each of 5 dogs gets the same amount. How many seeds does one dog get?
+vi: 35 hạt giống được chia để 5 chú chó mỗi con nhận bằng nhau. Hỏi mỗi chú nhận bao nhiêu hạt giống?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 040
+en: Mom has 35 shells. She gives the same number to each of 7 children. How many shells does each child get?
+vi: Mẹ có 35 vỏ sò. Mẹ chia đều cho 7 con. Hỏi mỗi con được bao nhiêu vỏ sò?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 041
+en: Tom and his friends share 36 oranges equally. There are 6 children sharing. How many oranges does each child get?
+vi: Tom và các bạn chia đều 36 quả cam. Có 6 bạn cùng chia. Hỏi mỗi bạn được bao nhiêu quả cam?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 042
+en: A teacher has 36 candies. She puts the same number on each of 9 tables. How many candies are on each table?
+vi: Cô giáo có 36 viên kẹo. Cô chia đều lên 9 bàn. Hỏi mỗi bàn có bao nhiêu viên kẹo?
+answer_type: number
+correct: 4
+opt1: 2
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 043
+en: There are 36 apples. They are set out in 12 equal rows with the same number in each row. How many apples are in each row?
+vi: Có 36 quả táo. Xếp thành 12 hàng bằng nhau. Hỏi mỗi hàng có bao nhiêu quả táo?
+answer_type: number
+correct: 3
+opt1: 2
+opt2: 3
+opt3: 1
+opt4: 4
+
+---
+id: 044
+en: At a party, 40 cookies are shared equally among 8 guests. How many cookies does each guest get?
+vi: Trong bữa tiệc, 40 chiếc bánh quy được chia đều cho 8 khách. Hỏi mỗi khách được bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 045
+en: Mai has 40 cupcakes. She puts an equal number on each of 10 plates. How many cupcakes are on one plate?
+vi: Mai có 40 bánh cupcake. Mai xếp đều lên 10 đĩa. Hỏi mỗi đĩa có bao nhiêu bánh cupcake?
+answer_type: number
+correct: 4
+opt1: 2
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 046
+en: A farmer places 42 pencils equally in 6 baskets. How many pencils go in each basket?
+vi: Bác nông dân xếp 42 cái bút chì đều vào 6 giỏ. Hỏi mỗi giỏ có bao nhiêu cái bút chì?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 047
+en: 7 friends earned 42 apples together. They share them equally. How many apples does each friend get?
+vi: 7 bạn kiếm được 42 quả táo cùng nhau. Các bạn chia đều. Hỏi mỗi bạn được bao nhiêu quả táo?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 048
+en: A shop has 44 apples to sell today. They are divided equally into 11 boxes. How many apples are in each box?
+vi: Cửa hàng có 44 quả táo bán hôm nay. Chia đều vào 11 hộp. Hỏi mỗi hộp có bao nhiêu quả táo?
+answer_type: number
+correct: 4
+opt1: 2
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 049
+en: There are 45 stars. They are set out in 9 equal rows with the same number in each row. How many stars are in each row?
+vi: Có 45 ngôi sao. Xếp thành 9 hàng bằng nhau. Hỏi mỗi hàng có bao nhiêu ngôi sao?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 050
+en: A shop has 48 books to sell today. They are divided equally into 8 boxes. How many books are in each box?
+vi: Cửa hàng có 48 quyển sách bán hôm nay. Chia đều vào 8 hộp. Hỏi mỗi hộp có bao nhiêu quyển sách?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 051
+en: The coach splits 48 marbles into 12 equal groups for a game. How many marbles are in each group?
+vi: Huấn luyện viên chia 48 viên bi thành 12 nhóm bằng nhau. Hỏi mỗi nhóm có bao nhiêu viên bi?
+answer_type: number
+correct: 4
+opt1: 2
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 052
+en: At a party, 16 marbles are shared equally among 2 guests. How many marbles does each guest get?
+vi: Trong bữa tiệc, 16 viên bi được chia đều cho 2 khách. Hỏi mỗi khách được bao nhiêu viên bi?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 053
+en: A teacher has 18 cards. She puts the same number on each of 2 tables. How many cards are on each table?
+vi: Cô giáo có 18 lá bài. Cô chia đều lên 2 bàn. Hỏi mỗi bàn có bao nhiêu lá bài?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 10
+opt3: 9
+opt4: 8
+
+---
+id: 054
+en: 20 oranges are packed into 2 bags with the same amount in each bag. How many oranges go in one bag?
+vi: 20 quả cam được đóng vào 2 túi, mỗi túi bằng nhau. Hỏi mỗi túi có bao nhiêu quả cam?
+answer_type: number
+correct: 10
+opt1: 11
+opt2: 9
+opt3: 8
+opt4: 10
+
+---
+id: 055
+en: 22 balloons are put into 2 equal bowls. How many balloons are in each bowl?
+vi: 22 quả bóng bay được chia đều vào 2 bát. Hỏi mỗi bát có bao nhiêu quả bóng bay?
+answer_type: number
+correct: 11
+opt1: 12
+opt2: 9
+opt3: 11
+opt4: 10
+
+---
+id: 056
+en: Mom has 24 cards. She gives the same number to each of 3 children. How many cards does each child get?
+vi: Mẹ có 24 lá bài. Mẹ chia đều cho 3 con. Hỏi mỗi con được bao nhiêu lá bài?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 057
+en: Lan divided 24 candies equally into 2 piles. How many candies are in each pile?
+vi: Lan chia đều 24 viên kẹo thành 2 chồng. Hỏi mỗi chồng có bao nhiêu viên kẹo?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 058
+en: Lan divided 27 cookies equally into 3 piles. How many cookies are in each pile?
+vi: Lan chia đều 27 chiếc bánh quy thành 3 chồng. Hỏi mỗi chồng có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 10
+opt3: 9
+opt4: 8
+
+---
+id: 059
+en: At a party, 30 stickers are shared equally among 3 guests. How many stickers does each guest get?
+vi: Trong bữa tiệc, 30 nhãn dán được chia đều cho 3 khách. Hỏi mỗi khách được bao nhiêu nhãn dán?
+answer_type: number
+correct: 10
+opt1: 11
+opt2: 9
+opt3: 8
+opt4: 10
+
+---
+id: 060
+en: Mai has 32 books. She puts an equal number on each of 4 plates. How many books are on one plate?
+vi: Mai có 32 quyển sách. Mai xếp đều lên 4 đĩa. Hỏi mỗi đĩa có bao nhiêu quyển sách?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 061
+en: 33 cupcakes are shared so that each of 3 dogs gets the same amount. How many cupcakes does one dog get?
+vi: 33 bánh cupcake được chia để 3 chú chó mỗi con nhận bằng nhau. Hỏi mỗi chú nhận bao nhiêu bánh cupcake?
+answer_type: number
+correct: 11
+opt1: 12
+opt2: 9
+opt3: 11
+opt4: 10
+
+---
+id: 062
+en: 36 cards are put into 4 equal bowls. How many cards are in each bowl?
+vi: 36 lá bài được chia đều vào 4 bát. Hỏi mỗi bát có bao nhiêu lá bài?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 10
+opt3: 9
+opt4: 8
+
+---
+id: 063
+en: The coach splits 36 pencils into 3 equal groups for a game. How many pencils are in each group?
+vi: Huấn luyện viên chia 36 cái bút chì thành 3 nhóm bằng nhau. Hỏi mỗi nhóm có bao nhiêu cái bút chì?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 064
+en: 40 stickers are packed into 4 bags with the same amount in each bag. How many stickers go in one bag?
+vi: 40 nhãn dán được đóng vào 4 túi, mỗi túi bằng nhau. Hỏi mỗi túi có bao nhiêu nhãn dán?
+answer_type: number
+correct: 10
+opt1: 11
+opt2: 9
+opt3: 8
+opt4: 10
+
+---
+id: 065
+en: Lan divided 40 marbles equally into 5 piles. How many marbles are in each pile?
+vi: Lan chia đều 40 viên bi thành 5 chồng. Hỏi mỗi chồng có bao nhiêu viên bi?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 066
+en: Mai has 44 pencils. She puts an equal number on each of 4 plates. How many pencils are on one plate?
+vi: Mai có 44 cái bút chì. Mai xếp đều lên 4 đĩa. Hỏi mỗi đĩa có bao nhiêu cái bút chì?
+answer_type: number
+correct: 11
+opt1: 12
+opt2: 9
+opt3: 11
+opt4: 10
+
+---
+id: 067
+en: The coach splits 45 cupcakes into 5 equal groups for a game. How many cupcakes are in each group?
+vi: Huấn luyện viên chia 45 bánh cupcake thành 5 nhóm bằng nhau. Hỏi mỗi nhóm có bao nhiêu bánh cupcake?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 10
+opt3: 9
+opt4: 8
+
+---
+id: 068
+en: Mai has 48 balloons. She puts an equal number on each of 6 plates. How many balloons are on one plate?
+vi: Mai có 48 quả bóng bay. Mai xếp đều lên 6 đĩa. Hỏi mỗi đĩa có bao nhiêu quả bóng bay?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 069
+en: 48 balloons are shared so that each of 4 dogs gets the same amount. How many balloons does one dog get?
+vi: 48 quả bóng bay được chia để 4 chú chó mỗi con nhận bằng nhau. Hỏi mỗi chú nhận bao nhiêu quả bóng bay?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 070
+en: 49 toys are shared so that each of 7 dogs gets the same amount. How many toys does one dog get?
+vi: 49 món đồ chơi được chia để 7 chú chó mỗi con nhận bằng nhau. Hỏi mỗi chú nhận bao nhiêu món đồ chơi?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 071
+en: Mom has 50 books. She gives the same number to each of 5 children. How many books does each child get?
+vi: Mẹ có 50 quyển sách. Mẹ chia đều cho 5 con. Hỏi mỗi con được bao nhiêu quyển sách?
+answer_type: number
+correct: 10
+opt1: 11
+opt2: 9
+opt3: 8
+opt4: 10
+
+---
+id: 072
+en: 50 toys are put into 10 equal bowls. How many toys are in each bowl?
+vi: 50 món đồ chơi được chia đều vào 10 bát. Hỏi mỗi bát có bao nhiêu món đồ chơi?
+answer_type: number
+correct: 5
+opt1: 6
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 073
+en: At a party, 52 cards are shared equally among 13 guests. How many cards does each guest get?
+vi: Trong bữa tiệc, 52 lá bài được chia đều cho 13 khách. Hỏi mỗi khách được bao nhiêu lá bài?
+answer_type: number
+correct: 4
+opt1: 2
+opt2: 3
+opt3: 5
+opt4: 4
+
+---
+id: 074
+en: Mom has 54 seeds. She gives the same number to each of 6 children. How many seeds does each child get?
+vi: Mẹ có 54 hạt giống. Mẹ chia đều cho 6 con. Hỏi mỗi con được bao nhiêu hạt giống?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 10
+opt3: 9
+opt4: 8
+
+---
+id: 075
+en: 54 shells are put into 9 equal bowls. How many shells are in each bowl?
+vi: 54 vỏ sò được chia đều vào 9 bát. Hỏi mỗi bát có bao nhiêu vỏ sò?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 076
+en: Mai has 55 cookies. She puts an equal number on each of 5 plates. How many cookies are on one plate?
+vi: Mai có 55 chiếc bánh quy. Mai xếp đều lên 5 đĩa. Hỏi mỗi đĩa có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 11
+opt1: 12
+opt2: 9
+opt3: 11
+opt4: 10
+
+---
+id: 077
+en: Tom and his friends share 56 cards equally. There are 7 children sharing. How many cards does each child get?
+vi: Tom và các bạn chia đều 56 lá bài. Có 7 bạn cùng chia. Hỏi mỗi bạn được bao nhiêu lá bài?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 078
+en: A teacher has 56 oranges. She puts the same number on each of 8 tables. How many oranges are on each table?
+vi: Cô giáo có 56 quả cam. Cô chia đều lên 8 bàn. Hỏi mỗi bàn có bao nhiêu quả cam?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 079
+en: A teacher has 60 shells. She puts the same number on each of 6 tables. How many shells are on each table?
+vi: Cô giáo có 60 vỏ sò. Cô chia đều lên 6 bàn. Hỏi mỗi bàn có bao nhiêu vỏ sò?
+answer_type: number
+correct: 10
+opt1: 11
+opt2: 9
+opt3: 8
+opt4: 10
+
+---
+id: 080
+en: 60 cards are packed into 10 bags with the same amount in each bag. How many cards go in one bag?
+vi: 60 lá bài được đóng vào 10 túi, mỗi túi bằng nhau. Hỏi mỗi túi có bao nhiêu lá bài?
+answer_type: number
+correct: 6
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 4
+
+---
+id: 081
+en: Lan divided 63 oranges equally into 7 piles. How many oranges are in each pile?
+vi: Lan chia đều 63 quả cam thành 7 chồng. Hỏi mỗi chồng có bao nhiêu quả cam?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 10
+opt3: 9
+opt4: 8
+
+---
+id: 082
+en: At a party, 63 candies are shared equally among 9 guests. How many candies does each guest get?
+vi: Trong bữa tiệc, 63 viên kẹo được chia đều cho 9 khách. Hỏi mỗi khách được bao nhiêu viên kẹo?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 083
+en: A farmer places 64 stickers equally in 8 baskets. How many stickers go in each basket?
+vi: Bác nông dân xếp 64 nhãn dán đều vào 8 giỏ. Hỏi mỗi giỏ có bao nhiêu nhãn dán?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 084
+en: A shop has 66 pencils to sell today. They are divided equally into 6 boxes. How many pencils are in each box?
+vi: Cửa hàng có 66 cái bút chì bán hôm nay. Chia đều vào 6 hộp. Hỏi mỗi hộp có bao nhiêu cái bút chì?
+answer_type: number
+correct: 11
+opt1: 12
+opt2: 9
+opt3: 11
+opt4: 10
+
+---
+id: 085
+en: 8 friends earned 72 marbles together. They share them equally. How many marbles does each friend get?
+vi: 8 bạn kiếm được 72 viên bi cùng nhau. Các bạn chia đều. Hỏi mỗi bạn được bao nhiêu viên bi?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 10
+opt3: 9
+opt4: 8
+
+---
+id: 086
+en: The coach splits 72 cookies into 9 equal groups for a game. How many cookies are in each group?
+vi: Huấn luyện viên chia 72 chiếc bánh quy thành 9 nhóm bằng nhau. Hỏi mỗi nhóm có bao nhiêu chiếc bánh quy?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 087
+en: A farmer places 77 oranges equally in 7 baskets. How many oranges go in each basket?
+vi: Bác nông dân xếp 77 quả cam đều vào 7 giỏ. Hỏi mỗi giỏ có bao nhiêu quả cam?
+answer_type: number
+correct: 11
+opt1: 12
+opt2: 9
+opt3: 11
+opt4: 10
+
+---
+id: 088
+en: 11 friends earned 77 candies together. They share them equally. How many candies does each friend get?
+vi: 11 bạn kiếm được 77 viên kẹo cùng nhau. Các bạn chia đều. Hỏi mỗi bạn được bao nhiêu viên kẹo?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 089
+en: There are 80 pencils. They are set out in 8 equal rows with the same number in each row. How many pencils are in each row?
+vi: Có 80 cái bút chì. Xếp thành 8 hàng bằng nhau. Hỏi mỗi hàng có bao nhiêu cái bút chì?
+answer_type: number
+correct: 10
+opt1: 11
+opt2: 9
+opt3: 8
+opt4: 10
+
+---
+id: 090
+en: Mai has 80 apples. She puts an equal number on each of 10 plates. How many apples are on one plate?
+vi: Mai có 80 quả táo. Mai xếp đều lên 10 đĩa. Hỏi mỗi đĩa có bao nhiêu quả táo?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 091
+en: A shop has 81 cupcakes to sell today. They are divided equally into 9 boxes. How many cupcakes are in each box?
+vi: Cửa hàng có 81 bánh cupcake bán hôm nay. Chia đều vào 9 hộp. Hỏi mỗi hộp có bao nhiêu bánh cupcake?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 10
+opt3: 9
+opt4: 8
+
+---
+id: 092
+en: 84 stars are shared so that each of 7 dogs gets the same amount. How many stars does one dog get?
+vi: 84 ngôi sao được chia để 7 chú chó mỗi con nhận bằng nhau. Hỏi mỗi chú nhận bao nhiêu ngôi sao?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 093
+en: Mom has 84 balloons. She gives the same number to each of 12 children. How many balloons does each child get?
+vi: Mẹ có 84 quả bóng bay. Mẹ chia đều cho 12 con. Hỏi mỗi con được bao nhiêu quả bóng bay?
+answer_type: number
+correct: 7
+opt1: 6
+opt2: 7
+opt3: 5
+opt4: 8
+
+---
+id: 094
+en: The coach splits 88 stickers into 8 equal groups for a game. How many stickers are in each group?
+vi: Huấn luyện viên chia 88 nhãn dán thành 8 nhóm bằng nhau. Hỏi mỗi nhóm có bao nhiêu nhãn dán?
+answer_type: number
+correct: 11
+opt1: 12
+opt2: 9
+opt3: 11
+opt4: 10
+
+---
+id: 095
+en: There are 88 marbles. They are set out in 11 equal rows with the same number in each row. How many marbles are in each row?
+vi: Có 88 viên bi. Xếp thành 11 hàng bằng nhau. Hỏi mỗi hàng có bao nhiêu viên bi?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 096
+en: 90 books are put into 9 equal bowls. How many books are in each bowl?
+vi: 90 quyển sách được chia đều vào 9 bát. Hỏi mỗi bát có bao nhiêu quyển sách?
+answer_type: number
+correct: 10
+opt1: 11
+opt2: 9
+opt3: 8
+opt4: 10
+
+---
+id: 097
+en: Tom and his friends share 90 toys equally. There are 10 children sharing. How many toys does each child get?
+vi: Tom và các bạn chia đều 90 món đồ chơi. Có 10 bạn cùng chia. Hỏi mỗi bạn được bao nhiêu món đồ chơi?
+answer_type: number
+correct: 9
+opt1: 7
+opt2: 10
+opt3: 9
+opt4: 8
+
+---
+id: 098
+en: A teacher has 96 seeds. She puts the same number on each of 8 tables. How many seeds are on each table?
+vi: Cô giáo có 96 hạt giống. Cô chia đều lên 8 bàn. Hỏi mỗi bàn có bao nhiêu hạt giống?
+answer_type: number
+correct: 12
+opt1: 12
+opt2: 13
+opt3: 11
+opt4: 10
+
+---
+id: 099
+en: 96 shells are packed into 12 bags with the same amount in each bag. How many shells go in one bag?
+vi: 96 vỏ sò được đóng vào 12 túi, mỗi túi bằng nhau. Hỏi mỗi túi có bao nhiêu vỏ sò?
+answer_type: number
+correct: 8
+opt1: 6
+opt2: 7
+opt3: 9
+opt4: 8
+
+---
+id: 100
+en: Lan divided 99 cards equally into 9 piles. How many cards are in each pile?
+vi: Lan chia đều 99 lá bài thành 9 chồng. Hỏi mỗi chồng có bao nhiêu lá bài?
+answer_type: number
+correct: 11
+opt1: 12
+opt2: 9
+opt3: 11
+opt4: 10

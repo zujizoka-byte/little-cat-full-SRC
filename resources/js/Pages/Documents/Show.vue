@@ -1,5 +1,8 @@
 <template>
   <MasterLayout>
+    <template #sidebar>
+      <ExamsSidebar />
+    </template>
     <div class="max-w-6xl mx-auto px-4 py-8 space-y-6">
       <div
         class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 space-y-2"
@@ -466,6 +469,7 @@
 <script setup>
 import { computed, markRaw, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
+import ExamsSidebar from '@/Components/Layouts/Sidebars/ExamsSidebar.vue';
 
 // Import PDF.js - use legacy build to avoid private member issues
 let pdfjsLib = null;

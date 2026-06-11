@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
@@ -16,6 +17,7 @@ class Question extends Model
         'quiz_id',
         'question_text',
         'instruction',
+        'question_audio',
         'question_type',
         'question_data',
         'correct_answer',
@@ -73,11 +75,16 @@ class Question extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function narrations(): MorphToMany
+    {
+        return $this->morphToMany(Narration::class, 'narratable', 'narratables');
+    }
+
     public function getFeatureImageAttribute($value)
     {
         // Only return image URL if content_type is 'image' and value exists
         if ($this->content_type === 'image') {
-            return Storage::url($this->question_text);
+            return Storage::disk('public')->url($this->question_text);
         }
 
         return null;

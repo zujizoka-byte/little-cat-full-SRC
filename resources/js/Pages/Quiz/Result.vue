@@ -137,7 +137,7 @@
 
         <div class="flex justify-center space-x-4">
           <Link
-            href="/quizzes"
+            href="/exams"
             class="inline-block bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-200"
           >
             📚 Xem tất cả quiz
