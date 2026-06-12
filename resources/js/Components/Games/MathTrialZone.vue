@@ -1,5 +1,12 @@
 <template>
-  <section id="math-trial" class="py-6">
+  <section id="math-trial" class="relative py-6">
+    <DubbingCameraRecorder
+      v-if="state !== 'MENU'"
+      file-name-prefix="math-trial-record"
+      mode="canvas"
+      layout="math"
+      :draw-callback="drawMathCustom"
+    />
     <Transition name="tz-slide" mode="out-in">
       <!-- ══ MENU ════════════════════════════════════════════════ -->
       <div v-if="state === 'MENU'" key="menu" class="px-2">
@@ -273,7 +280,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import MathematicsOfQuantity from '@/Components/Games/MathematicsOfQuantity.vue';
 import MathematicsOfQuantityAddition from '@/Components/Games/MathematicsOfQuantity/MathematicsOfQuantityAddition.vue';
 import MathematicsOfQuantitySubtraction from '@/Components/Games/MathematicsOfQuantity/MathematicsOfQuantitySubtraction.vue';
@@ -281,6 +288,11 @@ import MathematicsOfQuantityComparing from '@/Components/Games/MathematicsOfQuan
 import MathematicsOfQuantityMissingArithmetic from '@/Components/Games/MathematicsOfQuantity/MathematicsOfQuantityMissingArithmetic.vue';
 import AdditionAndSubtraction from '@/Components/Games/AdditionAndSubtraction.vue';
 import MathTrialReading from '@/Components/Games/MathTrialReading.vue';
+import DubbingCameraRecorder from '@/Components/DubbingCameraRecorder.vue';
+import {
+  drawMathCanvasFrame,
+  initGlobalAudioContext,
+} from './mathCanvasHelper.js';
 import { route } from 'ziggy-js';
 
 const props = defineProps({
@@ -657,6 +669,38 @@ function onNext() {
     state.value = 'RESULT';
   }
 }
+
+function drawMathCustom(ctx, canvas, cameraVideo, cameraEnabled) {
+  const modeId = TRIAL_MODES[activeTabIndex.value]?.id || '';
+  drawMathCanvasFrame(ctx, canvas, cameraVideo, cameraEnabled, {
+    levelName: TRIAL_MODES[activeTabIndex.value]?.title || 'Học Toán',
+    score: score.value,
+    questionCount: questionNum.value,
+    questionsPerSession: TOTAL_QUESTIONS,
+    showHints: true,
+    problem: null,
+    isReadingComprehension: modeId.startsWith('reading'),
+    readingQuestion: null,
+    isTachGop: modeId === 'split' || modeId === 'compose',
+    isQuantity: [
+      'count',
+      'sequence',
+      'missing-number',
+      'comparing',
+      'find-hidden',
+      'find-hidden-hard',
+      'missing-operation',
+      'compare-expressions',
+    ].includes(modeId),
+    userAnswer: null,
+    feedback: null,
+    feedbackEmoji: '',
+  });
+}
+
+onMounted(() => {
+  initGlobalAudioContext();
+});
 </script>
 
 <style scoped>

@@ -1,13 +1,13 @@
 <template>
   <DubbingCameraRecorder
     :draw-callback="drawCustom"
-    :file-name-prefix="'reading-record-' + (page?.letter || 'page')"
+    :file-name-prefix="'reading-record-' + (props.page?.letter || 'page')"
     mode="canvas"
   />
 </template>
 
 <script setup>
-import { computed, watch } from 'vue';
+import { computed, watch, toRaw } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import avatarDefault from '@/assets/img/avatar-default.png';
 import DubbingCameraRecorder from '@/Components/DubbingCameraRecorder.vue';
@@ -67,11 +67,17 @@ watch(
 );
 
 // ── Custom Canvas Drawing Callback ──
+let loggedCount = 0;
 function drawCustom(ctx, canvas, cameraVideo, cameraEnabled) {
+  const rawPage = toRaw(props.page);
+  if (loggedCount < 10) {
+    console.log('[DubbingBar] props.page on draw:', JSON.stringify(rawPage));
+    loggedCount++;
+  }
   drawCanvasFrame(
     ctx,
     canvas,
-    props.page,
+    rawPage,
     props.activeLine,
     props.activeWord,
     cameraVideo,

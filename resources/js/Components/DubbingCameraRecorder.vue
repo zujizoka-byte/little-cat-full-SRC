@@ -128,7 +128,7 @@ import {
   ref,
   watch,
 } from 'vue';
-import { usePage } from '@inertiajs/vue3';
+import { usePage, router } from '@inertiajs/vue3';
 import avatarDefault from '@/assets/img/avatar-default.png';
 
 const props = defineProps({
@@ -302,11 +302,24 @@ const updateLayoutState = () => {
   }
 };
 
+let inertiaBeforeHook = null;
+
 onMounted(() => {
   updateLayoutState();
   if (typeof window !== 'undefined') {
     window.addEventListener('resize', updateLayoutState);
   }
+
+  inertiaBeforeHook = router.on('before', event => {
+    if (isRecording.value) {
+      const confirmLeave = confirm(
+        'Bạn đang lồng tiếng/ghi hình. Nếu chuyển trang, tiến trình quay sẽ dừng và lưu lại. Bạn có chắc chắn muốn chuyển trang?'
+      );
+      if (!confirmLeave) {
+        event.preventDefault();
+      }
+    }
+  });
 });
 
 // Recording State variables
@@ -530,25 +543,23 @@ async function startRecording() {
   recordChunks = [];
   elapsedSeconds.value = 0;
 
-  // 1. Get audio microphone stream (optional for math layout)
+  // 1. Get audio microphone stream (always try to request microphone for both layouts)
   let micStream = null;
-  if (props.layout !== 'math') {
-    try {
-      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      activeMicStream = micStream;
-    } catch (err) {
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    activeMicStream = micStream;
+  } catch (err) {
+    console.warn('Microphone access denied or not available:', err);
+    if (props.layout !== 'math') {
       cameraError.value = 'Bạn cần cấp quyền truy cập micro để ghi âm.';
       return;
     }
-  } else {
-    // Math layout: resume intercepted system audio context if suspended
-    if (typeof window !== 'undefined') {
-      if (
-        window.globalAudioCtx &&
-        window.globalAudioCtx.state === 'suspended'
-      ) {
-        window.globalAudioCtx.resume().catch(() => {});
-      }
+  }
+
+  // Resume intercepted system audio context if suspended
+  if (typeof window !== 'undefined') {
+    if (window.globalAudioCtx && window.globalAudioCtx.state === 'suspended') {
+      window.globalAudioCtx.resume().catch(() => {});
     }
   }
 
@@ -623,38 +634,65 @@ async function startRecording() {
   const videoTrack = canvasStream.getVideoTracks()[0];
   let mixedAudioTrack = null;
 
-  if (micStream) {
-    mixedAudioTrack = micStream.getAudioTracks()[0];
-  } else if (typeof window !== 'undefined' && window.globalAudioDestination) {
-    mixedAudioTrack = window.globalAudioDestination.stream.getAudioTracks()[0];
-  }
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (AudioContextClass) {
+    try {
+      activeAudioCtx = new AudioContextClass();
+      const destination = activeAudioCtx.createMediaStreamDestination();
+      let hasSource = false;
 
-  try {
-    const displayAudioTrack = displayStream?.getAudioTracks()[0];
-    if (displayAudioTrack && micStream) {
-      const AudioContextClass =
-        window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass) {
-        activeAudioCtx = new AudioContextClass();
-        const micSource = activeAudioCtx.createMediaStreamSource(
-          new MediaStream([micStream.getAudioTracks()[0]])
+      // 1. Connect mic stream
+      if (micStream && micStream.getAudioTracks().length > 0) {
+        const micSource = activeAudioCtx.createMediaStreamSource(micStream);
+        micSource.connect(destination);
+        hasSource = true;
+      }
+
+      // 2. Connect intercepted game audio
+      if (typeof window !== 'undefined' && window.globalAudioDestination) {
+        const gameSource = activeAudioCtx.createMediaStreamSource(
+          window.globalAudioDestination.stream
         );
+        gameSource.connect(destination);
+        hasSource = true;
+      }
+
+      // 3. Connect screen sharing/display audio (if available)
+      const displayAudioTrack = displayStream?.getAudioTracks()[0];
+      if (displayAudioTrack) {
         const displaySource = activeAudioCtx.createMediaStreamSource(
           new MediaStream([displayAudioTrack])
         );
-        const destination = activeAudioCtx.createMediaStreamDestination();
-
-        micSource.connect(destination);
         displaySource.connect(destination);
+        hasSource = true;
+      }
 
+      if (hasSource) {
         mixedAudioTrack = destination.stream.getAudioTracks()[0];
       }
+    } catch (e) {
+      console.warn(
+        'Web Audio API mixing failed, falling back to single source:',
+        e
+      );
+      if (micStream && micStream.getAudioTracks().length > 0) {
+        mixedAudioTrack = micStream.getAudioTracks()[0];
+      } else if (
+        typeof window !== 'undefined' &&
+        window.globalAudioDestination
+      ) {
+        mixedAudioTrack =
+          window.globalAudioDestination.stream.getAudioTracks()[0];
+      }
     }
-  } catch (e) {
-    console.warn(
-      'Web Audio API mixing failed, falling back to mic audio only:',
-      e
-    );
+  } else {
+    // Web Audio API not supported fallback
+    if (micStream && micStream.getAudioTracks().length > 0) {
+      mixedAudioTrack = micStream.getAudioTracks()[0];
+    } else if (typeof window !== 'undefined' && window.globalAudioDestination) {
+      mixedAudioTrack =
+        window.globalAudioDestination.stream.getAudioTracks()[0];
+    }
   }
 
   const tracks = [videoTrack];
@@ -764,11 +802,34 @@ function formatTime(sec) {
   return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
+const handleBeforeUnload = e => {
+  if (isRecording.value) {
+    e.preventDefault();
+    e.returnValue =
+      'Hệ thống đang ghi hình/lồng tiếng. Nếu tải lại trang, video đang quay sẽ bị mất. Bạn có chắc chắn muốn tải lại?';
+    return e.returnValue;
+  }
+};
+
+watch(isRecording, recording => {
+  if (typeof window !== 'undefined') {
+    if (recording) {
+      window.addEventListener('beforeunload', handleBeforeUnload);
+    } else {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    }
+  }
+});
+
 onBeforeUnmount(() => {
   stopCamera();
   stopRecording();
   if (typeof window !== 'undefined') {
     window.removeEventListener('resize', updateLayoutState);
+    window.removeEventListener('beforeunload', handleBeforeUnload);
+  }
+  if (inertiaBeforeHook) {
+    inertiaBeforeHook();
   }
 });
 </script>
