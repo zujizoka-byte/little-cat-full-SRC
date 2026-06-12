@@ -48,6 +48,20 @@ class StoryController extends Controller
             );
         }
 
+        if ($request->filled('tag_id')) {
+            $tagId = (string) $request->input('tag_id');
+            $query->whereHas('tags', function ($q) use ($tagId) {
+                $q->where('tags.id', $tagId);
+            });
+        }
+
+        if ($request->filled('level')) {
+            $level = (string) $request->input('level');
+            if (in_array($level, ['easy', 'medium', 'hard'], true)) {
+                $query->where('level', $level);
+            }
+        }
+
         $courses = $query
             ->orderBy('order_by')
             ->orderByDesc('updated_at')
@@ -56,7 +70,9 @@ class StoryController extends Controller
 
         return Inertia::render('Admin/Stories/Index', [
             'courses' => $courses,
-            'filters' => $request->only(['search', 'is_draft']),
+            'tags' => Tag::query()->orderBy('name')->get(['id', 'name', 'slug']),
+            'levelOptions' => $this->levelOptions(),
+            'filters' => $request->only(['search', 'is_draft', 'tag_id', 'level']),
         ]);
     }
 

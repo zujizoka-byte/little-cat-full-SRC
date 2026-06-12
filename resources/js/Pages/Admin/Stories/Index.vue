@@ -44,7 +44,9 @@
     <div
       class="bg-white rounded-lg border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6"
     >
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4"
+      >
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-2"
             >Tìm kiếm</label
@@ -56,6 +58,42 @@
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             @input="handleSearch"
           />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2"
+            >Tag</label
+          >
+          <select
+            v-model="filtersLocal.tag_id"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            @change="handleFilter"
+          >
+            <option value="">Tất cả</option>
+            <option v-for="tag in tags" :key="tag.id" :value="tag.id">
+              {{ tag.name }}
+            </option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2"
+            >Level</label
+          >
+          <select
+            v-model="filtersLocal.level"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            @change="handleFilter"
+          >
+            <option value="">Tất cả</option>
+            <option
+              v-for="opt in levelOptions"
+              :key="opt.value"
+              :value="opt.value"
+            >
+              {{ opt.label }}
+            </option>
+          </select>
         </div>
 
         <div>
@@ -282,6 +320,14 @@ import { useAlert } from '@/composables/useAlert';
 
 const props = defineProps({
   courses: Object,
+  tags: {
+    type: Array,
+    default: () => [],
+  },
+  levelOptions: {
+    type: Array,
+    default: () => [],
+  },
   filters: Object,
 });
 
@@ -291,6 +337,8 @@ const flashSuccess = computed(() => usePage().props.flash?.success ?? null);
 
 const filtersLocal = ref({
   search: props.filters?.search ?? '',
+  tag_id: props.filters?.tag_id ?? '',
+  level: props.filters?.level ?? '',
   is_draft: props.filters?.is_draft ?? '',
 });
 
@@ -314,7 +362,7 @@ const handleFilter = () => {
 };
 
 const clearFilters = () => {
-  filtersLocal.value = { search: '', is_draft: '' };
+  filtersLocal.value = { search: '', tag_id: '', level: '', is_draft: '' };
   router.get(
     route('admin.stories.index'),
     {},
