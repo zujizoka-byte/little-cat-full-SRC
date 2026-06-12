@@ -26,10 +26,10 @@
         <div>
           <div>
             <StoryVideoPlayer
-              v-if="lesson.video?.public_url"
+              v-if="lessonVideoSrc"
               :key="String(lesson.id)"
               ref="playerRef"
-              :src="lesson.video.public_url"
+              :src="lessonVideoSrc"
               :loop="repeatOneEnabled"
               @ended="handleVideoEnded"
               @timeupdate="handlePlayerTimeUpdate"
@@ -60,7 +60,7 @@
         v-if="activeTab === 'listening' && localVideoSteps.length > 0"
         :video-id="lesson.video.id"
         :steps="localVideoSteps"
-        :video-src="lesson.video.public_url"
+        :video-src="lessonVideoSrc"
         :subtitle-src="subtitleVttSrc"
         :current-time-sec="currentPlayerTimeSec"
         @seek-and-play="handleSeekAndPlay"
@@ -69,7 +69,7 @@
       />
 
       <div
-        v-if="lesson.video?.public_url && lesson.name"
+        v-if="lessonVideoSrc && lesson.name"
         class="mt-3 px-0 sm:px-0 sm:pt-1"
       >
         <div
@@ -174,6 +174,12 @@ watch(
 const onVideoStepsUpdated = steps => {
   localVideoSteps.value = cloneVideoSteps(steps);
 };
+
+const lessonVideoSrc = computed(() => {
+  const video = props.lesson?.video;
+  if (!video) return '';
+  return video.public_url || video.stream_url || '';
+});
 
 const pageTitle = computed(() =>
   lessonDocumentTitle(props.course, props.lesson)

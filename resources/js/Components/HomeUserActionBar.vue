@@ -1,72 +1,190 @@
 <template>
-  <section
-    class="border-b border-sky-100 bg-gradient-to-r from-sky-50 via-white to-indigo-50"
-  >
-    <div class="mx-auto max-w-7xl px-4 py-3">
+  <section class="mb-3 w-full sm:mb-4">
+    <!-- &lt; 2xl: nhiều hàng (điện thoại, iPad, laptop nhỏ) -->
+    <div
+      class="overflow-hidden rounded-md border border-slate-200 bg-white 2xl:hidden"
+      role="toolbar"
+      aria-label="Lối tắt nhanh"
+    >
       <div
-        class="rounded-2xl border border-sky-100 bg-white/80 px-4 py-4 shadow-sm backdrop-blur"
+        v-for="(row, rowIndex) in stackedRows"
+        :key="`row-${rowIndex}`"
+        class="flex border-t border-slate-200 first:border-t-0"
       >
-        <!-- Button group: wraps nicely on all screen sizes -->
-        <div class="flex flex-wrap items-center justify-start gap-2">
-          <!-- Chỉ hiển thị khi đã đăng nhập -->
-          <template v-if="user">
-            <Link
-              :href="route('profile.report')"
-              class="inline-flex items-center justify-center rounded-xl bg-sky-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 sm:px-4 sm:text-sm"
+        <template v-for="(action, actionIndex) in row" :key="action.key">
+          <Link
+            v-if="action.kind === 'link'"
+            :href="action.href"
+            class="flex min-h-[3rem] min-w-0 flex-1 items-center justify-start gap-2.5 py-2.5 pl-4 pr-2 transition-colors sm:min-h-[3.25rem] sm:gap-3 sm:pl-5 sm:pr-2.5"
+            :class="[
+              actionIndex > 0 ? 'border-l border-slate-200' : '',
+              action.toneClass,
+            ]"
+          >
+            <ActionIcon :name="action.icon" size="lg" />
+            <span
+              class="min-w-0 flex-1 text-left text-sm font-bold leading-snug sm:text-base"
+              >{{ action.label }}</span
             >
-              Xem báo cáo học tập
-            </Link>
-            <Link
-              :href="route('profile.voice-actings')"
-              class="inline-flex items-center justify-center rounded-xl border-2 border-sky-600 bg-white px-3 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 sm:px-4 sm:text-sm"
-            >
-              Xem video đã lồng tiếng
-            </Link>
-            <Link
-              v-if="hasPaidOrder"
-              :href="route('profile.orders')"
-              class="inline-flex items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:ring-offset-2 sm:px-4 sm:text-sm"
-            >
-              Đơn hàng của bạn
-            </Link>
-          </template>
-
-          <!-- Luôn hiển thị — kể cả khi chưa đăng nhập -->
+          </Link>
           <a
-            href="https://www.facebook.com/reel/26396345293400909"
+            v-else
+            :href="action.href"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center justify-center rounded-xl border border-pink-200 bg-pink-50 px-3 py-2 text-xs font-semibold text-pink-700 transition hover:bg-pink-100 focus:outline-none focus:ring-2 focus:ring-pink-300 focus:ring-offset-2 sm:px-4 sm:text-sm"
+            class="flex min-h-[3rem] min-w-0 flex-1 items-center justify-start gap-2.5 py-2.5 pl-4 pr-2 transition-colors sm:min-h-[3.25rem] sm:gap-3 sm:pl-5 sm:pr-2.5"
+            :class="[
+              actionIndex > 0 ? 'border-l border-slate-200' : '',
+              action.toneClass,
+            ]"
           >
-            📱 HD lồng tiếng điện thoại
+            <ActionIcon :name="action.icon" size="lg" />
+            <span
+              class="min-w-0 flex-1 text-left text-sm font-bold leading-snug sm:text-base"
+              >{{ action.label }}</span
+            >
           </a>
-          <a
-            href="https://www.facebook.com/share/v/18kr47FbDR/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center justify-center rounded-xl border border-pink-200 bg-pink-50 px-3 py-2 text-xs font-semibold text-pink-700 transition hover:bg-pink-100 focus:outline-none focus:ring-2 focus:ring-pink-300 focus:ring-offset-2 sm:px-4 sm:text-sm"
-          >
-            📋 HD lồng tiếng iPad
-          </a>
-          <a
-            href="https://www.facebook.com/reel/1004888291991765"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center justify-center rounded-xl border border-pink-200 bg-pink-50 px-3 py-2 text-xs font-semibold text-pink-700 transition hover:bg-pink-100 focus:outline-none focus:ring-2 focus:ring-pink-300 focus:ring-offset-2 sm:px-4 sm:text-sm"
-          >
-            💻 HD lồng tiếng máy tính
-          </a>
-        </div>
+        </template>
       </div>
+    </div>
+
+    <!-- 2xl+: một hàng ngang (màn rộng) -->
+    <div
+      class="hidden overflow-hidden rounded-md border border-slate-200 bg-white 2xl:flex"
+      role="toolbar"
+      aria-label="Lối tắt nhanh"
+    >
+      <template v-for="(action, index) in actions" :key="action.key">
+        <Link
+          v-if="action.kind === 'link'"
+          :href="action.href"
+          class="flex min-h-[3rem] min-w-0 flex-1 items-center justify-start gap-2 py-2 pl-4 pr-2 transition-colors"
+          :class="[
+            index > 0 ? 'border-l border-slate-200' : '',
+            action.toneClass,
+          ]"
+        >
+          <ActionIcon :name="action.icon" size="lg" />
+          <span
+            class="min-w-0 flex-1 text-left text-sm font-semibold leading-snug"
+            >{{ action.label }}</span
+          >
+        </Link>
+        <a
+          v-else
+          :href="action.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex min-h-[3rem] min-w-0 flex-1 items-center justify-start gap-2 py-2 pl-4 pr-2 transition-colors"
+          :class="[
+            index > 0 ? 'border-l border-slate-200' : '',
+            action.toneClass,
+          ]"
+        >
+          <ActionIcon :name="action.icon" size="lg" />
+          <span
+            class="min-w-0 flex-1 text-left text-sm font-semibold leading-snug"
+            >{{ action.label }}</span
+          >
+        </a>
+      </template>
     </div>
   </section>
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
+import ActionIcon from '@/Components/HomeUserActionBarIcon.vue';
 
 const page = usePage();
 const user = page.props.auth?.user || null;
-const hasPaidOrder = Boolean(page.props?.hasPaidOrder);
+
+const actions = computed(() => {
+  const items = [];
+
+  if (user) {
+    items.push({
+      key: 'report',
+      kind: 'link',
+      icon: 'chart',
+      href: route('profile.report'),
+      label: 'Xem báo cáo học tập',
+      toneClass: 'text-sky-700 hover:bg-sky-50',
+    });
+    items.push({
+      key: 'voice-actings',
+      kind: 'link',
+      icon: 'mic',
+      href: route('profile.voice-actings'),
+      label: 'Xem video đã lồng tiếng',
+      toneClass: 'text-sky-700 hover:bg-sky-50',
+    });
+  }
+
+  items.push(
+    {
+      key: 'fb-phone',
+      kind: 'external',
+      icon: 'play',
+      href: 'https://www.facebook.com/reel/26396345293400909',
+      label: 'HD lồng tiếng điện thoại',
+      toneClass: 'text-pink-700 hover:bg-pink-50',
+    },
+    {
+      key: 'fb-ipad',
+      kind: 'external',
+      icon: 'play',
+      href: 'https://www.facebook.com/share/v/18kr47FbDR/',
+      label: 'HD lồng tiếng iPad',
+      toneClass: 'text-pink-700 hover:bg-pink-50',
+    },
+    {
+      key: 'fb-pc',
+      kind: 'external',
+      icon: 'play',
+      href: 'https://www.facebook.com/reel/1004888291991765',
+      label: 'HD lồng tiếng máy tính',
+      toneClass: 'text-pink-700 hover:bg-pink-50',
+    }
+  );
+
+  return items;
+});
+
+function chunkIntoRows(items, rowSizes) {
+  const rows = [];
+  let index = 0;
+
+  for (const size of rowSizes) {
+    if (index >= items.length) {
+      break;
+    }
+    rows.push(items.slice(index, index + size));
+    index += size;
+  }
+
+  return rows;
+}
+
+const stackedRows = computed(() => {
+  const items = actions.value;
+  const count = items.length;
+
+  if (count === 0) {
+    return [];
+  }
+  if (count === 6) {
+    return chunkIntoRows(items, [2, 2, 1, 1]);
+  }
+  if (count === 5) {
+    return chunkIntoRows(items, [2, 1, 1, 1]);
+  }
+  if (count === 4) {
+    return chunkIntoRows(items, [1, 1, 1, 1]);
+  }
+
+  return chunkIntoRows(items, Array(count).fill(1));
+});
 </script>

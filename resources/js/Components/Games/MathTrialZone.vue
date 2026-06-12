@@ -10,8 +10,7 @@
     <Transition name="tz-slide" mode="out-in">
       <!-- ══ MENU ════════════════════════════════════════════════ -->
       <div v-if="state === 'MENU'" key="menu" class="px-2">
-        <!-- Header compact -->
-        <div class="mb-4">
+        <div v-if="!hideHeader" class="mb-4">
           <div
             class="inline-flex items-center gap-1.5 rounded-full border border-pink-200 bg-white px-3 py-1 text-sm font-black text-pink-500"
           >
@@ -189,7 +188,7 @@
               @wrong="onWrong"
               @next="onNext"
             />
-            <!-- Limit overlay: intercepts clicks after 6 answers -->
+            <!-- Limit overlay: intercepts clicks after daily trial limit -->
             <div
               v-if="limitReached"
               class="absolute inset-0 z-20 cursor-pointer rounded-3xl"
@@ -258,7 +257,7 @@
             </div>
 
             <a
-              :href="mathsHref"
+              :href="learnMoreHref"
               class="mt-2 inline-flex w-full items-center justify-center rounded-2xl py-3.5 text-base font-black text-white shadow-lg transition hover:scale-[1.02] active:scale-95"
               style="background: linear-gradient(135deg, #ff4d9e, #ff8830)"
             >
@@ -281,6 +280,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import MathematicsOfQuantity from '@/Components/Games/MathematicsOfQuantity.vue';
 import MathematicsOfQuantityAddition from '@/Components/Games/MathematicsOfQuantity/MathematicsOfQuantityAddition.vue';
 import MathematicsOfQuantitySubtraction from '@/Components/Games/MathematicsOfQuantity/MathematicsOfQuantitySubtraction.vue';
@@ -295,10 +295,20 @@ import {
 } from './mathCanvasHelper.js';
 import { route } from 'ziggy-js';
 
+const page = usePage();
+
 const props = defineProps({
   gameSlug: {
     type: String,
     default: '',
+  },
+  hideHeader: {
+    type: Boolean,
+    default: false,
+  },
+  unlimited: {
+    type: Boolean,
+    default: false,
   },
 });
 
@@ -530,10 +540,18 @@ const TRIAL_MODES = [
 ];
 
 const TOTAL_MODES = TRIAL_MODES.length;
-const mathsHref = route('maths.index');
+
+const isAccessMath = computed(() => Boolean(page.props.isAccessMath));
+
+const isUnlimited = computed(() => props.unlimited || isAccessMath.value);
+
+const learnMoreHref = computed(() => {
+  const slug = props.gameSlug || page.props.mathGameSlug || '';
+  return slug ? route('maths.show', slug) : route('maths.index');
+});
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-const PLAY_LIMIT = 6;
+const PLAY_LIMIT = 15;
 const LS_KEY = 'math_trial_daily';
 
 // ── localStorage helpers ──────────────────────────────────────────────────────
@@ -574,7 +592,9 @@ const progressPct = computed(() =>
   Math.min(100, (questionNum.value / TOTAL_QUESTIONS) * 100)
 );
 
-const limitReached = computed(() => totalAnswers.value >= PLAY_LIMIT);
+const limitReached = computed(
+  () => !isUnlimited.value && totalAnswers.value >= PLAY_LIMIT
+);
 
 const activeModeProps = computed(() => {
   const mode = TRIAL_MODES[activeTabIndex.value];

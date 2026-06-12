@@ -62,6 +62,20 @@
               />
 
               <SidebarItem
+                :href="route('admin.tags.index')"
+                :active="route().current('admin.tags.*')"
+                label="Quản lý tag"
+                :icon="HashtagIcon"
+              />
+
+              <SidebarItem
+                :href="route('admin.categories.index')"
+                :active="route().current('admin.categories.*')"
+                label="Quản lý categories"
+                :icon="RectangleStackIcon"
+              />
+
+              <SidebarItem
                 :href="route('admin.subjects.index')"
                 :active="route().current('admin.subjects.*')"
                 label="Quản lý môn học"
@@ -188,6 +202,8 @@ import {
   ChartBarIcon,
   CogIcon,
   TagIcon,
+  HashtagIcon,
+  RectangleStackIcon,
   FilmIcon,
   ClipboardDocumentListIcon,
   ShieldCheckIcon,

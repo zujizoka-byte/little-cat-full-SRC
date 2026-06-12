@@ -5,6 +5,8 @@
   />
   <MasterLayout hide-sidebar>
     <div class="pb-12">
+      <StoriesMathTrialPromo class="mb-5 sm:mb-6" />
+
       <!-- Quiz Result Report -->
       <QuizResultReport
         v-if="auth.user && reportData"
@@ -179,6 +181,7 @@ import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import MasterLayout from '@/Components/Layouts/MasterLayout.vue';
+import StoriesMathTrialPromo from '@/Components/Stories/StoriesMathTrialPromo.vue';
 import Pagination from '@/Components/Pagination.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 import QuizResultReport from '@/Components/QuizResultReport.vue';

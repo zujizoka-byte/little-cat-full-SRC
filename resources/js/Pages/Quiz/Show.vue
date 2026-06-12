@@ -215,6 +215,12 @@
       </div>
     </main>
 
+    <div
+      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 sm:pb-12 pt-2 sm:pt-4"
+    >
+      <StoriesMathTrialPromo />
+    </div>
+
     <!-- Submit Confirmation Modal -->
     <Modal
       :is-open="showSubmitModal"
@@ -235,6 +241,7 @@ import { ref, computed, onMounted } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import QuizHeader from '@/Components/Layouts/QuizHeader.vue';
+import StoriesMathTrialPromo from '@/Components/Stories/StoriesMathTrialPromo.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 import { quizDocumentTitle, quizMetaDescription } from '@/composables/seo.js';
 
