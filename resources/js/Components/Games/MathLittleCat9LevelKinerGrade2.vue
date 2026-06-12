@@ -52,14 +52,6 @@
       />
     </div>
 
-    <DubbingCameraRecorder
-      v-if="gameState !== 'LOBBY' && gameState !== 'LEVEL_SELECT'"
-      file-name-prefix="math-record"
-      mode="canvas"
-      layout="math"
-      :draw-callback="drawMathCustom"
-    />
-
     <Transition name="tm-fade" mode="out-in">
       <!-- LOBBY -->
       <div
@@ -983,11 +975,6 @@ import RegroupingGuideModal from './RegroupingGuideModal.vue';
 import SidebarOfGame from './SidebarOfGame.vue';
 import Top10HonorBoard from './Top10HonorBoard.vue';
 import { useMathLittleCatServerHistory } from '@/Components/Games/useMathLittleCatServerHistory';
-import DubbingCameraRecorder from '@/Components/DubbingCameraRecorder.vue';
-import {
-  drawMathCanvasFrame,
-  initGlobalAudioContext,
-} from './mathCanvasHelper.js';
 import mouseSoundUrl from '@/assets/audio/mouse-sound.mp3';
 // Tạm tắt AGE_BANDS — chờ chia level theo mầm non / tiền tiểu học / lớp 1–3
 // import {
@@ -2318,7 +2305,6 @@ function handleGlobalBackRequest() {
 }
 
 onMounted(() => {
-  initGlobalAudioContext();
   // loadSavedAgeBand();
   try {
     /** Legacy client-only key — history is server-only now */
@@ -2836,24 +2822,6 @@ function goToLevelMainScreen() {
   readingLoading.value = false;
   problem.value = null;
   startGameSelect();
-}
-
-function drawMathCustom(ctx, canvas, cameraVideo, cameraEnabled) {
-  drawMathCanvasFrame(ctx, canvas, cameraVideo, cameraEnabled, {
-    levelName: LEVEL_CONFIG[level.value]?.name || 'Level ' + level.value,
-    score: sessionScore.value,
-    questionCount: questionCount.value,
-    questionsPerSession: questionsPerSession.value,
-    showHints: showHints.value,
-    problem: problem.value,
-    isReadingComprehension: LEVEL_CONFIG[level.value]?.isReadingComprehension,
-    readingQuestion: readingQuestions.value[questionCount.value],
-    isTachGop: LEVEL_CONFIG[level.value]?.isTachGop,
-    isQuantity: LEVEL_CONFIG[level.value]?.isQuantity,
-    userAnswer: userAnswer.value,
-    feedback: feedback.value,
-    feedbackEmoji: feedbackEmoji.value,
-  });
 }
 
 function pickOption(opt) {
